@@ -302,6 +302,95 @@ a { color: var(--accent-text); }
   overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
 }
 
+/* ============ Chat source selector ============
+   Two sources shown side by side, each stating what it is and is not.
+   Same editorial language as the UNHCR story: quiet surfaces, a hairline,
+   UN blue for the active choice, orange left to Saber's own identity. */
+.src-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+@media (max-width: 760px) { .src-switch { grid-template-columns: minmax(0, 1fr); } }
+.src-opt {
+  text-align: left; background: transparent; cursor: pointer;
+  border: 1px solid var(--rule); border-radius: 12px; padding: 0.9rem 1rem;
+  display: flex; flex-direction: column; gap: 0.3rem; color: var(--text);
+  /* Overrides the global `button { white-space: nowrap }`, which would
+     otherwise hold each blurb on one unbreakable line and push the whole
+     page sideways - the same trap the expandable headings hit earlier.
+     min-width:0 lets the grid track actually shrink on narrow screens. */
+  white-space: normal; overflow-wrap: break-word; min-width: 0;
+}
+.src-opt:hover { border-color: var(--data-3); }
+.src-opt[aria-checked="true"] { border-color: var(--un-blue); box-shadow: inset 0 0 0 1px var(--un-blue); }
+.src-opt-name { font-family: var(--font-heading); font-weight: var(--heading-weight); font-size: 0.98rem; }
+.src-opt-kind {
+  font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted);
+}
+.src-opt[aria-checked="true"] .src-opt-kind { color: var(--un-blue); }
+.src-opt-blurb { font-size: 0.82rem; line-height: 1.55; color: var(--text-secondary); }
+
+.src-panel-lead { font-size: 0.9rem; line-height: 1.65; color: var(--text-secondary); max-width: 72ch; margin-bottom: 1rem; }
+.src-panel-note { font-size: 0.78rem; line-height: 1.6; color: var(--muted); max-width: 72ch; margin: 0.5rem 0; }
+
+.dc-search { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 1rem 0 0.25rem; }
+.dc-search label {
+  font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted); flex-basis: 100%;
+}
+.dc-search input { flex: 1 1 240px; padding: 0.6rem 0.8rem; }
+.dc-search button {
+  padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid var(--un-blue);
+  background: transparent; color: var(--un-blue); cursor: pointer; font-weight: 600;
+}
+.dc-search button:hover { background: rgba(74,168,224,0.12); }
+
+.dc-card { border-top: 1px solid var(--rule); padding-top: 1rem; margin-top: 1.5rem; }
+.dc-card-title { font-family: var(--font-heading); font-weight: var(--heading-weight); font-size: 1rem; margin-bottom: 0.25rem; }
+.dc-card-meta, .dc-card-src {
+  font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.05em; color: var(--muted); line-height: 1.6;
+}
+.dc-card-meta code { font-size: 0.95em; }
+.dc-card-src a { color: var(--un-blue); }
+.dc-card-note { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6; margin: 0.4rem 0 0.8rem; max-width: 70ch; }
+.dc-embed { min-height: 60px; }
+
+/* The curated working set, collapsed by default so the chat stays the
+   first thing in view. */
+.facts-wrap { margin: 1.25rem 0 1.5rem; }
+.facts-wrap > summary {
+  font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted); cursor: pointer; padding: 0.3rem 0; list-style: none;
+}
+.facts-wrap > summary::-webkit-details-marker { display: none; }
+.facts-wrap > summary::before { content: '+ '; }
+.facts-wrap[open] > summary::before { content: '\2212 '; }
+.facts-wrap > summary:hover { color: var(--text); }
+.facts-part { margin-top: 1.75rem; }
+.facts-part > h4 { font-family: var(--font-heading); font-weight: var(--heading-weight); font-size: 1rem; }
+.facts-lede { font-size: 0.86rem; line-height: 1.65; color: var(--text-secondary); max-width: 72ch; margin: 0.35rem 0 1rem; }
+.facts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem 2rem; }
+.fact { border-top: 1px solid var(--rule); padding-top: 0.85rem; min-width: 0; }
+.fact-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; }
+.fact-agency {
+  font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--un-blue);
+}
+.fact-tag {
+  font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); border: 1px solid var(--rule); border-radius: 3px; padding: 0.1rem 0.4rem;
+  white-space: nowrap; cursor: help;
+}
+.fact-tag-calc { border-style: dashed; }
+.fact-label { font-size: 0.9rem; color: var(--text); margin: 0.35rem 0 0.3rem; font-weight: 600; }
+.fact-value { font-size: 1.35rem; font-weight: 800; color: var(--text); line-height: 1.2; letter-spacing: -0.01em; }
+.fact-detail { font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); margin-top: 0.15rem; }
+.fact-insight { font-size: 0.82rem; line-height: 1.6; color: var(--text-secondary); margin-top: 0.45rem; }
+.fact-caveat { font-size: 0.78rem; line-height: 1.55; color: var(--muted); margin-top: 0.4rem; }
+.fact-src {
+  font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.05em;
+  color: var(--muted); margin-top: 0.5rem; line-height: 1.6;
+}
+.fact-src a { color: var(--un-blue); }
+
 /* ============ UNHCR data story ============
    Editorial rhythm: blocks are separated by whitespace and a single
    hairline rule instead of being boxed individually, which is what removes
@@ -1179,6 +1268,16 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
     <p class="tagline">Explore public data and reports from UNHCR and UNOPS, including forced displacement, asylum trends, infrastructure projects, budgets and sectors. Ask in everyday language, then follow the sources when you want the full detail.</p>
     <p class="tagline dim">The work is complex. Finding it doesn't have to be.</p>
 
+    <!-- Which data source answers: the UN's own live platform, or Saber's
+         working set. The official tier is client-side only, so it adds no
+         server cost; see static/js/chat-sources.js. -->
+    <div id="chatSourceSelector"></div>
+
+    <div id="officialPanel" hidden></div>
+
+    <div id="workingSetPanel">
+    <div id="workingSetFacts"></div>
+
     <div class="chat-boards-row">
       <div class="board board-recent" id="recentBoard">
         <div class="board-label">Recently Asked and Worth Asking</div>
@@ -1199,6 +1298,8 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
       <button class="new-chat-btn" onclick="newChat()" title="Clear conversation and start fresh">New chat</button>
       <button id="askBtn" onclick="ask()">Ask the data</button>
     </div>
+
+    </div><!-- /#workingSetPanel -->
 
     <p class="cost-note">Built mainly from public UNHCR and UNOPS repositories, combining cached reports, live APIs and data I have cross checked through my work on this project. AI helps retrieve and explain the material, but mistakes can still happen. If you spot one, please <a href="mailto:saibo.mj@outlook.com?subject=Possible%20data%20issue%20on%20the%20UN%20data%20explorer" aria-label="Report a possible data error by email">flag it</a> and I'll update it as soon as possible. Follow up questions keep the recent conversation context.</p>
     <button type="button" class="browse-sources-btn browse-sources-inline" id="chatBrowseSourcesBtn" onclick="openSourceLibrary(this)">Browse sources</button>
@@ -2795,6 +2896,10 @@ async function ask() {
      sections A-F from it. Both load before dashboard-motion.js so the
      optional motion layer sees the finished, already-readable markup. -->
 <script src="/static/js/unhcr-data.js"></script>
+<!-- The Chat source selector and the curated working set. The official
+     tier loads its chart components lazily, only when selected. -->
+<script src="/static/js/overlooked-facts.js"></script>
+<script src="/static/js/chat-sources.js"></script>
 <script src="/static/js/unhcr-story.js"></script>
 <!-- Optional progressive enhancement only - loaded strictly after
      dashboard.js so every Dashboard section has already rendered with
