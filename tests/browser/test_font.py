@@ -39,7 +39,7 @@ async def main():
         # Body text must NOT use Doto
         await page.click("#tabbtn-dashboard")
         await page.wait_for_timeout(500)
-        definition_font = await page.eval_on_selector(".summary-card .definition", "el => getComputedStyle(el).fontFamily")
+        definition_font = await page.eval_on_selector(".us-note", "el => getComputedStyle(el).fontFamily")
         record("definitions do NOT use Doto", "Doto" not in definition_font, definition_font)
         chart_table_font = await page.eval_on_selector(".chart-value-table td", "el => el ? getComputedStyle(el).fontFamily : 'n/a'")
         record("chart value table cells do NOT use Doto", "Doto" not in chart_table_font, chart_table_font)

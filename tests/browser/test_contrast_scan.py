@@ -50,8 +50,14 @@ CONTRAST_JS = """
     return (hi + 0.05) / (lo + 0.05);
   }
   const selectors = [
-    ['.summary-card .definition', 4.5],
-    ['.summary-card .behind', 4.5],
+    // UNHCR story body text, in place of the retired summary-card classes.
+    ['.us-note', 4.5],
+    ['.us-lede', 4.5],
+    ['.us-mult-def', 4.5],
+    ['.us-warn', 4.5],
+    ['.us-disclaimer', 4.5],
+    ['.us-mult-label', 4.5],
+    ['.us-meta-v', 4.5],
     ['.country-card .behind', 4.5],
     ['.stat-tile .behind-mini', 4.5],
     ['.methodology-note', 4.5],
