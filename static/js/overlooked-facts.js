@@ -1,0 +1,740 @@
+// ===================== Overlooked UN facts =====================
+// Saber's curated set: 29 data points across the UN system, each checked
+// against the agency's own latest report or data portal. This is the
+// "working set" tier of the Chat source selector - live connectors plus
+// material gathered inside the UN, including pages that are easy to lose.
+//
+// Same discipline as unhcr-data.js: every fact carries its agency, the
+// period it describes, whether the number is reported or calculated here,
+// and the sources behind it. "live_page" means the source has no fixed
+// publication date and changes over time, so the date recorded is the date
+// it was read.
+//
+// Derivation: "reported" = quoted from the source. "calculated" = worked
+// out here from reported figures, with the arithmetic in `formula`.
+// tests/test_overlooked_facts.py parses this file by stripping the single
+// assignment below, so keep it as one `window.X = <json>;` statement.
+window.OVERLOOKED_UN_FACTS = {
+  "schema": "overlooked-un-facts/1",
+  "compiled": "2026-11-30",
+  "compiled_by": "Saber Mejaat",
+  "about": "29 data points chosen on two tests: most people would be surprised by it, and it matters for millions of lives. Every number was checked against the agency's own latest report or data portal.",
+  "reporting_note": "UNHCR figures are end of 2025 (Global Trends 2025, published June 2026) unless marked otherwise. Agency results are for calendar year 2025.",
+  "provisional_note": "UNHCR's Mid-Year Trends 2026 reports 118.2 million forcibly displaced at the end of June 2026 and Sudan at 12.6 million. End-2025 figures are used throughout Part 1 so every row shares one reporting period and matches the dashboard.",
+  "parts": [
+    {
+      "id": "displacement",
+      "title": "Displacement",
+      "lede": "Most people forced to flee never get far: 58% stay inside their own country, and two in three refugees stay next door. The countries carrying the load are mostly not in Europe."
+    },
+    {
+      "id": "delivers",
+      "title": "What the UN system delivers",
+      "lede": "Much of what the UN does goes unseen because it works: 3.2 billion vaccine doses in a year, food aid at 43 US cents a person a day, and the rules behind international flights, phone networks and post."
+    },
+    {
+      "id": "big-picture",
+      "title": "The big picture",
+      "lede": "The entire UN system takes in about as much in a year as the world spends on its militaries in nine days, and its appeals are now funded at about a third."
+    }
+  ],
+  "facts": [
+    {
+      "id": "idp-share",
+      "part": "displacement",
+      "agency": "UNHCR",
+      "label": "Most people forced to flee stay in their own country",
+      "value": "58%",
+      "detail": "68.7M of 117.8M",
+      "period": "End of 2025",
+      "derivation": "reported",
+      "visual": "proportion",
+      "insight": "Most never cross a border, so they stay under their own government's protection, even when it caused their flight.",
+      "sources": [
+        "unhcr-global-trends-2025-report",
+        "unhcr-idp-country-site"
+      ]
+    },
+    {
+      "id": "next-door",
+      "part": "displacement",
+      "agency": "UNHCR",
+      "label": "Most refugees stay next door",
+      "value": "65%",
+      "period": "End of 2025",
+      "derivation": "reported",
+      "visual": "map",
+      "insight": "Two in three refugees live in a country bordering the one they fled.",
+      "sources": [
+        "unhcr-global-trends-2025-report"
+      ]
+    },
+    {
+      "id": "europe-sea",
+      "part": "displacement",
+      "agency": "UNHCR",
+      "label": "How many reach Europe by sea",
+      "value": "≈154,500",
+      "detail": "arrivals in 2025; 2,950 dead or missing",
+      "period": "2025",
+      "derivation": "calculated",
+      "formula": "154,500 ÷ 5,400,000 = 2.9%",
+      "visual": "counter",
+      "insight": "Counting migrants too, that equals under 3% of the 5.4 million people who fled across borders in 2025.",
+      "caveat": "Arrivals include migrants and people who fled in earlier years, so this is a sense of scale, not a share.",
+      "sources": [
+        "unhcr-europe-arrivals-dec-2025",
+        "unhcr-mediterranean-portal"
+      ]
+    },
+    {
+      "id": "largest-hosts",
+      "part": "displacement",
+      "agency": "UNHCR",
+      "label": "Largest host countries",
+      "value": "Colombia 2.8M · Germany 2.7M · Türkiye 2.4M · Uganda 1.9M · Iran 1.7M",
+      "period": "End of 2025",
+      "derivation": "reported",
+      "visual": "ranked-bar",
+      "insight": "The world's largest host is Colombia; Germany is the only EU country in the top five.",
+      "sources": [
+        "unhcr-global-trends-2025-report"
+      ]
+    },
+    {
+      "id": "per-inhabitant",
+      "part": "displacement",
+      "agency": "UNHCR",
+      "label": "Most refugees per inhabitant",
+      "value": "1 in 8 (Lebanon) · 1 in 4 (Jordan)",
+      "detail": "including Palestine refugees",
+      "period": "End of 2025",
+      "derivation": "reported",
+      "visual": "proportion",
+      "insight": "Lebanon hosts the most refugees per person; in 2026, about a million people inside Lebanon were displaced themselves.",
+      "sources": [
+        "unhcr-global-trends-2025-report",
+        "unhcr-moldova-press-release"
+      ]
+    },
+    {
+      "id": "origin-venezuela",
+      "part": "displacement",
+      "agency": "UNHCR",
+      "label": "Origin: Venezuela",
+      "value": "6.4M",
+      "detail": "417,000 refugees + 6M others in need of protection",
+      "period": "End of 2025",
+      "derivation": "reported",
+      "visual": "map",
+      "insight": "Of 7.9 million Venezuelans abroad, 6.9 million live in Latin America and the Caribbean rather than Europe or the US.",
+      "sources": [
+        "unhcr-global-trends-2025-report",
+        "unhcr-venezuela-situation"
+      ]
+    },
+    {
+      "id": "origin-ukraine",
+      "part": "displacement",
+      "agency": "UNHCR",
+      "label": "Origin: Ukraine",
+      "value": "5.2M",
+      "period": "End of 2025",
+      "derivation": "reported",
+      "visual": "map",
+      "insight": "About 95% are in Europe, the main reason rich countries' share of the world's refugees has grown since 2022.",
+      "sources": [
+        "unhcr-global-trends-2025-report",
+        "unhcr-hosting-metrics"
+      ]
+    },
+    {
+      "id": "origin-syria",
+      "part": "displacement",
+      "agency": "UNHCR",
+      "label": "Origin: Syria",
+      "value": "4.9M",
+      "period": "End of 2025",
+      "derivation": "reported",
+      "visual": "counter",
+      "insight": "About 1.3 million Syrians returned from abroad in 2025, despite insecurity and few ways to earn a living.",
+      "sources": [
+        "unhcr-global-trends-2025-web"
+      ]
+    },
+    {
+      "id": "origin-afghanistan",
+      "part": "displacement",
+      "agency": "UNHCR",
+      "label": "Origin: Afghanistan",
+      "value": "3.7M",
+      "detail": "down 36% in a year",
+      "period": "End of 2025",
+      "derivation": "reported",
+      "visual": "map",
+      "insight": "2.9 million Afghans returned or were deported in 2025, mostly involuntarily, after Iran and Pakistan changed policy.",
+      "sources": [
+        "unhcr-global-trends-2025-web",
+        "unhcr-afghanistan-situation-2025"
+      ]
+    },
+    {
+      "id": "origin-sudan",
+      "part": "displacement",
+      "agency": "UNHCR",
+      "label": "Origin: Sudan",
+      "value": "2.8M refugees",
+      "detail": "up 35% in 2025",
+      "period": "End of 2025",
+      "derivation": "calculated",
+      "formula": "9,100,000 ÷ 2,800,000 = 3.3 times",
+      "visual": "comparison",
+      "insight": "More than three times as many, 9.1 million, are displaced inside Sudan: the world's largest internal displacement.",
+      "sources": [
+        "unhcr-global-trends-2025-web"
+      ]
+    },
+    {
+      "id": "legal-papers",
+      "part": "delivers",
+      "agency": "UNHCR",
+      "label": "Identity and legal papers",
+      "value": "3M+ people",
+      "detail": "in 89 countries",
+      "period": "2025",
+      "derivation": "reported",
+      "visual": "counter",
+      "insight": "Helped to obtain civil status, identity or legal papers in 2025, down from 4.6 million a year earlier.",
+      "sources": [
+        "unhcr-global-report-2025-registration"
+      ]
+    },
+    {
+      "id": "resettlement",
+      "part": "delivers",
+      "agency": "UNHCR",
+      "label": "Safe, legal routes (resettlement)",
+      "value": "3%",
+      "period": "2025",
+      "derivation": "reported",
+      "visual": "proportion",
+      "insight": "Only 81,800 of 2.9 million refugees needing resettlement arrived in a new country in 2025, down from 188,800.",
+      "sources": [
+        "unhcr-global-trends-2025-report"
+      ]
+    },
+    {
+      "id": "vaccine-doses",
+      "part": "delivers",
+      "agency": "UNICEF",
+      "label": "Vaccine doses delivered",
+      "value": "3.2 billion",
+      "detail": "to 103 countries",
+      "period": "2025",
+      "derivation": "calculated",
+      "formula": "3,200,000,000 ÷ 365 = about 8,800,000 a day",
+      "visual": "counter",
+      "insight": "Vaccination has saved at least 154 million lives in 50 years, 101 million of them babies, a WHO-led study estimates.",
+      "sources": [
+        "unicef-annual-report-2025",
+        "who-immunization-154m"
+      ]
+    },
+    {
+      "id": "severe-wasting",
+      "part": "delivers",
+      "agency": "UNICEF",
+      "label": "Children treated for severe wasting",
+      "value": "9M+",
+      "period": "2025",
+      "derivation": "reported",
+      "visual": "comparison",
+      "insight": "With a peanut-paste sachet, nearly 9 in 10 recover; untreated, severe wasting makes death 12 times likelier.",
+      "sources": [
+        "unicef-rutf-30-years"
+      ]
+    },
+    {
+      "id": "wfp-daily-cost",
+      "part": "delivers",
+      "agency": "WFP",
+      "label": "Daily cost per person helped",
+      "value": "US$0.43",
+      "period": "2025",
+      "derivation": "reported",
+      "visual": "counter",
+      "insight": "WFP's average daily spending per person assisted in 2025; it reached 121 million people in 80 countries.",
+      "sources": [
+        "wfp-apr-2025-annex-iid",
+        "wfp-at-a-glance"
+      ]
+    },
+    {
+      "id": "wfp-logistics",
+      "part": "delivers",
+      "agency": "WFP",
+      "label": "Emergency logistics",
+      "value": "4,300 trucks · 55 aircraft · 135 ships",
+      "period": "2025",
+      "derivation": "reported",
+      "visual": "map",
+      "insight": "That fleet can be moving on any single day; in 2025 WFP ran emergency operations in 62 countries.",
+      "sources": [
+        "wfp-at-a-glance",
+        "wfp-12-things"
+      ]
+    },
+    {
+      "id": "smallpox",
+      "part": "delivers",
+      "agency": "WHO",
+      "label": "Smallpox eradicated",
+      "value": "300 million deaths → 0",
+      "period": "20th century to 1980",
+      "derivation": "reported",
+      "visual": "counter",
+      "insight": "The US$300 million eradication campaign has saved the world over US$1 billion every year since 1980.",
+      "sources": [
+        "who-smallpox-2020"
+      ]
+    },
+    {
+      "id": "guinea-worm",
+      "part": "delivers",
+      "agency": "WHO",
+      "label": "Guinea worm cases",
+      "value": "≈3.5 million → 10",
+      "detail": "mid-1980s to 2025",
+      "period": "2025",
+      "derivation": "reported",
+      "visual": "counter",
+      "insight": "Close to becoming the second human disease ever eradicated; smallpox is the only one so far.",
+      "sources": [
+        "who-dracunculiasis",
+        "who-gho-ntd"
+      ]
+    },
+    {
+      "id": "unops-paid-work",
+      "part": "delivers",
+      "agency": "UNOPS",
+      "label": "Paid local work",
+      "value": "26 million days",
+      "period": "2025",
+      "derivation": "reported",
+      "visual": "counter",
+      "insight": "10 million of those days went to women; two-thirds of UNOPS work was in special or fragile situations.",
+      "sources": [
+        "unops-annual-report-2025"
+      ]
+    },
+    {
+      "id": "unops-health",
+      "part": "delivers",
+      "agency": "UNOPS",
+      "label": "Health facilities built or rebuilt",
+      "value": "53 hospitals and clinics",
+      "period": "2025",
+      "derivation": "reported",
+      "visual": "map",
+      "insight": "Plus 64 schools and 103 km of roads, across more than 130 countries and territories.",
+      "sources": [
+        "unops-annual-report-2025"
+      ]
+    },
+    {
+      "id": "nobel-prizes",
+      "part": "delivers",
+      "agency": "UN system",
+      "label": "Nobel Peace Prizes",
+      "value": "12",
+      "period": "To date",
+      "derivation": "reported",
+      "visual": "counter",
+      "insight": "UNHCR has won twice; UN peacekeepers, UNICEF and WFP have also been honoured.",
+      "sources": [
+        "un-nobel-peace-prize"
+      ]
+    },
+    {
+      "id": "icao-passengers",
+      "part": "delivers",
+      "agency": "ICAO",
+      "label": "Air passengers",
+      "value": "≈5 billion",
+      "detail": "on 38 million flights",
+      "period": "2025",
+      "derivation": "reported",
+      "visual": "map",
+      "insight": "International flights rely on safety and navigation standards agreed through ICAO, the UN's aviation agency.",
+      "sources": [
+        "icao-safety-report-2026"
+      ]
+    },
+    {
+      "id": "itu-founded",
+      "part": "delivers",
+      "agency": "ITU",
+      "label": "Year founded",
+      "value": "1865",
+      "period": "Since 1865",
+      "derivation": "reported",
+      "visual": "counter",
+      "insight": "The UN's telecoms agency is 11 years older than the telephone and still coordinates radio spectrum worldwide.",
+      "sources": [
+        "itu-history",
+        "itu-160-years"
+      ]
+    },
+    {
+      "id": "upu-territory",
+      "part": "delivers",
+      "agency": "UPU",
+      "label": "Countries in one postal territory",
+      "value": "192",
+      "period": "Since 1874",
+      "derivation": "reported",
+      "visual": "map",
+      "insight": "Since 1874, one set of rules lets a letter cross borders as if 192 countries were one postal territory.",
+      "sources": [
+        "upu-150-years"
+      ]
+    },
+    {
+      "id": "ozone-treaty",
+      "part": "delivers",
+      "agency": "UNEP",
+      "label": "Parties to the ozone treaty",
+      "value": "198",
+      "detail": "every country",
+      "period": "Current",
+      "derivation": "reported",
+      "visual": "proportion",
+      "insight": "It has phased out 99% of ozone-destroying chemicals; the Antarctic ozone hole should heal by about 2066.",
+      "sources": [
+        "unep-ozone-key-facts"
+      ]
+    },
+    {
+      "id": "un-revenue-vs-military",
+      "part": "big-picture",
+      "agency": "UN system",
+      "label": "Yearly revenue vs world military spending",
+      "value": "≈9 days",
+      "detail": "$67.6B in 2023 vs $2.7T in 2024",
+      "period": "2023 and 2024",
+      "derivation": "calculated",
+      "formula": "2,700,000,000,000 ÷ 365 = about 7,400,000,000 a day; 67,600,000,000 ÷ 7,400,000,000 = 9.1 days",
+      "visual": "counter",
+      "insight": "The entire UN system's yearly income equals about nine days of what the world spends on its militaries.",
+      "caveat": "The two figures are a year apart (2023 and 2024), the latest available for each.",
+      "sources": [
+        "un-jiu-budgeting-2024",
+        "un-sg-security-we-need"
+      ]
+    },
+    {
+      "id": "peacekeeping-budget",
+      "part": "big-picture",
+      "agency": "UN Peacekeeping",
+      "label": "Annual budget, July 2026 to June 2027",
+      "value": "US$5.1 billion",
+      "period": "July 2026 to June 2027",
+      "derivation": "reported",
+      "visual": "comparison",
+      "insight": "Under half of 1% of world military spending, and 10% smaller than the year before.",
+      "sources": [
+        "un-press-ga-ab-4513",
+        "un-peacekeeping-funding"
+      ]
+    },
+    {
+      "id": "ocha-appeals",
+      "part": "big-picture",
+      "agency": "OCHA",
+      "label": "Share of 2025 humanitarian appeals funded",
+      "value": "35%",
+      "detail": "$16.0B of $45.5B",
+      "period": "2025",
+      "derivation": "reported",
+      "visual": "proportion",
+      "insight": "Appeals got about a third of what they needed; aid reached 25 million fewer people than in 2024.",
+      "caveat": "OCHA's live 2026 funding figure changes over time; check the Financial Tracking Service for a current number.",
+      "sources": [
+        "ocha-humanitarian-action-2025",
+        "ocha-top-news-dec-2025",
+        "ocha-fts"
+      ]
+    },
+    {
+      "id": "unhcr-needs-funded",
+      "part": "big-picture",
+      "agency": "UNHCR",
+      "label": "Share of 2025 needs funded",
+      "value": "37%",
+      "detail": "$3.9B of $10.6B",
+      "period": "2025",
+      "derivation": "reported",
+      "visual": "comparison",
+      "insight": "UNHCR had 2016-level resources for more than twice as many people; its workforce shrank by over a third.",
+      "sources": [
+        "unhcr-global-report-2025",
+        "unhcr-workforce-update"
+      ]
+    }
+  ],
+  "sources": {
+    "unhcr-global-trends-2025-report": {
+      "org": "UNHCR",
+      "title": "Global Trends: Forced Displacement in 2025 (report)",
+      "published": "2026-06-11",
+      "url": "https://www.unhcr.org/sites/default/files/2026-06/global-trends-report-2025.pdf"
+    },
+    "unhcr-global-trends-2025-web": {
+      "org": "UNHCR",
+      "title": "Global Trends 2025 (web page)",
+      "published": "2026-06-11",
+      "url": "https://unhcr.org/globaltrends"
+    },
+    "unhcr-idp-country-site": {
+      "org": "UNHCR",
+      "title": "Internally Displaced People",
+      "published": "live_page",
+      "url": "https://www.unhcr.org/tr/en/internally-displaced-people"
+    },
+    "unhcr-moldova-press-release": {
+      "org": "UNHCR",
+      "title": "Global Trends 2025 press release: 7 in 10 refugees in long-term displacement",
+      "published": "2026-06-11",
+      "url": "https://www.unhcr.org/md/en/node/270"
+    },
+    "unhcr-hosting-metrics": {
+      "org": "UNHCR",
+      "title": "Refugee hosting metrics (Refugee Data Finder explainer)",
+      "published": "live_page",
+      "url": "https://www.unhcr.org/refugee-statistics/insights/explainers/refugee-hosting-metrics.html"
+    },
+    "unhcr-venezuela-situation": {
+      "org": "UNHCR",
+      "title": "Venezuela situation",
+      "published": "live_page",
+      "url": "https://www.unhcr.org/ie/node/593"
+    },
+    "unhcr-europe-arrivals-dec-2025": {
+      "org": "UNHCR Regional Bureau for Europe",
+      "title": "Arrivals and displaced populations: Europe situations, data and trends (December 2025)",
+      "published": "2025-12",
+      "url": "https://data.unhcr.org/en/documents/download/121178"
+    },
+    "unhcr-mediterranean-portal": {
+      "org": "UNHCR",
+      "title": "Operational Data Portal: Mediterranean situation",
+      "published": "live_page",
+      "url": "https://data.unhcr.org/en/situations/mediterranean"
+    },
+    "unhcr-afghanistan-situation-2025": {
+      "org": "UNHCR",
+      "title": "Global Report 2025: Afghanistan situation overview",
+      "published": "2026-06",
+      "url": "https://www.unhcr.org/sites/default/files/2026-06/global-report-2025-situation-overview-afghanistan.pdf"
+    },
+    "unhcr-global-report-2025-registration": {
+      "org": "UNHCR",
+      "title": "Global Report 2025: access to territory, registration and documentation",
+      "published": "2026-06",
+      "url": "https://www.unhcr.org/sites/default/files/2026-06/global-report-2025-outcome-area-access-to-territory-registration.pdf"
+    },
+    "unhcr-global-report-2025": {
+      "org": "UNHCR",
+      "title": "Global Report 2025",
+      "published": "2026-06",
+      "url": "https://www.unhcr.org/publications/global-report-2025"
+    },
+    "unhcr-workforce-update": {
+      "org": "UNHCR",
+      "title": "Global Report 2025 summary",
+      "published": "2026-06",
+      "url": "https://www.unhcr.org/us/node/27727"
+    },
+    "unhcr-mid-year-trends-2026": {
+      "org": "UNHCR",
+      "title": "Mid-Year Trends 2026",
+      "published": "2026-autumn",
+      "url": "https://www.unhcr.org/europe/mid-year-trends"
+    },
+    "unhcr-figures-at-a-glance": {
+      "org": "UNHCR",
+      "title": "Figures at a glance",
+      "published": "live_page",
+      "url": "https://www.unhcr.org/en-us/figures-at-a-glance.html"
+    },
+    "unicef-annual-report-2025": {
+      "org": "UNICEF",
+      "title": "UNICEF Annual Report 2025",
+      "published": "2026-06",
+      "url": "https://www.unicef.org/reports/unicef-annual-report/2025"
+    },
+    "unicef-rutf-30-years": {
+      "org": "UNICEF",
+      "title": "Fast facts: 30 years of life-saving therapeutic food for children, yet millions more still need it",
+      "published": "2026-05-04",
+      "url": "https://www.unicef.org/press-releases/fast-facts-30-years-life-saving-therapeutic-food-children-yet-millions-more-still"
+    },
+    "who-immunization-154m": {
+      "org": "WHO",
+      "title": "Global immunization efforts have saved at least 154 million lives over the past 50 years",
+      "published": "2024-04-24",
+      "url": "https://www.who.int/news/item/24-04-2024-global-immunization-efforts-have-saved-at-least-154-million-lives-over-the-past-50-years"
+    },
+    "who-smallpox-2020": {
+      "org": "WHO",
+      "title": "Commemorating smallpox eradication: a legacy of hope for COVID-19 and other diseases",
+      "published": "2020-05-08",
+      "url": "https://www.who.int/news/item/08-05-2020-commemorating-smallpox-eradication-a-legacy-of-hope-for-covid-19-and-other-diseases"
+    },
+    "who-dracunculiasis": {
+      "org": "WHO",
+      "title": "Dracunculiasis (guinea-worm disease) fact sheet",
+      "published": "2025-01-30",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/dracunculiasis-(guinea-worm-disease)"
+    },
+    "who-gho-ntd": {
+      "org": "WHO",
+      "title": "Global Health Observatory: neglected tropical diseases",
+      "published": "live_page",
+      "url": "https://www.who.int/gho/neglected_diseases/leishmaniasis/en/"
+    },
+    "wfp-apr-2025-annex-iid": {
+      "org": "WFP",
+      "title": "Annual Performance Report for 2025, Annex II-D: expenditure per beneficiary",
+      "published": "2026-06",
+      "url": "https://executiveboard.wfp.org/document_download/WFP-0000173790"
+    },
+    "wfp-apr-2025-annex-i": {
+      "org": "WFP",
+      "title": "Annual Performance Report for 2025, Annex I: key figures 2020-2025",
+      "published": "2026-06",
+      "url": "https://executiveboard.wfp.org/document_download/WFP-0000173767"
+    },
+    "wfp-at-a-glance": {
+      "org": "WFP",
+      "title": "WFP at a glance",
+      "published": "live_page",
+      "url": "https://www.wfp.org/stories/wfp-glance"
+    },
+    "wfp-12-things": {
+      "org": "WFP",
+      "title": "12 things you may not know about the World Food Programme",
+      "published": "live_page",
+      "url": "https://www.wfp.org/stories/12-things-you-may-not-know-about-world-food-programme"
+    },
+    "unops-annual-report-2025": {
+      "org": "UNOPS",
+      "title": "UNOPS Annual Report 2025",
+      "published": "2026-06-05",
+      "url": "https://content.unops.org/publications/Annual-brochures/AR_2025-EN_web_lo.pdf"
+    },
+    "un-nobel-peace-prize": {
+      "org": "United Nations",
+      "title": "The UN and the Nobel Peace Prize",
+      "published": "live_page",
+      "url": "https://www.un.org/en/about-us/nobel-peace-prize"
+    },
+    "icao-safety-report-2026": {
+      "org": "ICAO",
+      "title": "Our latest Safety Report spotlights aviation's progress and its most urgent challenge",
+      "published": "2026-10-07",
+      "url": "https://unitingaviation.com/news/safety/our-latest-safety-report-spotlights-aviations-progress-and-its-most-urgent-challenge/"
+    },
+    "itu-history": {
+      "org": "ITU",
+      "title": "Overview of ITU's history",
+      "published": "live_page",
+      "url": "https://www.itu.int/en/history/documents/itu-history-overview.pdf"
+    },
+    "itu-160-years": {
+      "org": "ITU",
+      "title": "The story of ITU: 160 years of technology for humanity",
+      "published": "2025-05",
+      "url": "https://wtisd.itu.int/2025/?p=1621"
+    },
+    "upu-150-years": {
+      "org": "UPU",
+      "title": "150 years of the UPU",
+      "published": "2024",
+      "url": "https://upu.int/en/universal-postal-union/outreach-campaigns/150-years-of-the-upu"
+    },
+    "unep-ozone-key-facts": {
+      "org": "UNEP Ozone Secretariat",
+      "title": "Ozone layer key facts",
+      "published": "live_page",
+      "url": "https://ozone.unep.org/node/4056"
+    },
+    "un-jiu-budgeting-2024": {
+      "org": "UN Joint Inspection Unit",
+      "title": "Budgeting in organizations of the United Nations system, Part I (JIU/REP/2024/3)",
+      "published": "2024-12",
+      "url": "https://digitallibrary.un.org/record/4081965/files/JIU_REP_2024_3_%28Part_I%29-EN.pdf"
+    },
+    "un-sg-security-we-need": {
+      "org": "United Nations Secretary-General",
+      "title": "The Security We Need: Rebalancing Military Spending for a Sustainable and Peaceful Future",
+      "published": "2025-09",
+      "url": "https://www.un.org/en/node/233972"
+    },
+    "un-press-ga-ab-4513": {
+      "org": "United Nations",
+      "title": "Fifth Committee approves landmark decision to ease UN's chronic liquidity crisis, $5.1 billion peacekeeping budget for 2026-2027",
+      "published": "2026-06-30",
+      "url": "https://press.un.org/en/2026/gaab4513.doc.htm"
+    },
+    "un-peacekeeping-funding": {
+      "org": "UN Peacekeeping",
+      "title": "How we are funded",
+      "published": "live_page",
+      "url": "https://peacekeeping.un.org/en/how-we-are-funded"
+    },
+    "ocha-humanitarian-action-2025": {
+      "org": "OCHA",
+      "title": "Humanitarian Action: 2025 overview",
+      "published": "live_page",
+      "url": "https://humanitarianaction.info/overview/2025"
+    },
+    "ocha-top-news-dec-2025": {
+      "org": "OCHA",
+      "title": "Today's top news: Global Humanitarian Overview 2026, Sudan, Occupied Palestinian Territory",
+      "published": "2025-12-08",
+      "url": "https://www.unocha.org/news/todays-top-news-global-humanitarian-overview-2026-sudan-occupied-palestinian-territory"
+    },
+    "ocha-gho-2026": {
+      "org": "OCHA",
+      "title": "Global Humanitarian Overview 2026",
+      "published": "2025-12-08",
+      "url": "https://reliefweb.int/report/world/global-humanitarian-overview-2026-enaresfr"
+    },
+    "ocha-fts": {
+      "org": "OCHA",
+      "title": "Financial Tracking Service",
+      "published": "live_page",
+      "url": "https://fts.unocha.org"
+    }
+  },
+  "dropped": {
+    "note": "Claims considered and left out because no UN source supports them.",
+    "items": [
+      "The EU's share of the world's refugees",
+      "A per-person host ranking beyond Lebanon and Jordan",
+      "A count of famines WFP prevented",
+      "UNICEF's \"45% of the world's under-fives\" (published for 2024 only)"
+    ]
+  },
+  "supporting_sources": {
+    "note": "Cited by the notes above rather than by a single fact: newer provisional figures, cross-checks, and where to look for a live number.",
+    "ids": [
+      "unhcr-mid-year-trends-2026",
+      "unhcr-figures-at-a-glance",
+      "wfp-apr-2025-annex-i",
+      "ocha-gho-2026"
+    ]
+  }
+};
