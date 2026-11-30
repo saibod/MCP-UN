@@ -1,3 +1,21 @@
+---
+title: UN Data Dashboard
+emoji: 🌍
+colorFrom: blue
+colorTo: gray
+sdk: docker
+app_port: 8080
+pinned: false
+---
+
+<!--
+The block above is Hugging Face Spaces configuration and has to be the very
+first thing in this file, before the heading. It is what makes a push to a
+Space build this Dockerfile instead of looking for a Gradio app, and
+app_port must match the PORT the Dockerfile sets. GitHub renders it as a
+small table; tests/test_deploy_config.py keeps the two ports in step.
+-->
+
 # Saber — UN Data Dashboard (UNHCR + UNOPS)
 
 A live dashboard you can ask plain-English questions about UNHCR refugee/asylum
@@ -510,20 +528,84 @@ telemetry. If you'd rather it not exist at all, or want it replaced with
 something real (e.g. an actual count of questions asked this session,
 which I can build honestly), say so.
 
-## Deploy (Windows, Fly.io)
+## Deploy on Hugging Face Spaces (free — the recommended host)
 
-1. Install the [Fly CLI](https://fly.io/install) and `fly auth login`.
-2. Clone this repo and `cd` into it.
-3. Edit `fly.toml` if you want a different app name (must be globally unique
-   on Fly.io) — it's currently set to `un-data-saibo-2026` to match the app
-   already created.
-4. Deploy:
+This is the host to use if the goal is a $0 bill. A Space runs the
+Dockerfile in this repo as a persistent container on the free CPU tier, and
+the app needs that: it keeps the "people here now" counts, the question
+ticker and the connector state in process memory, and it writes report
+extractions into `reports_cache/` while running. A serverless host (Vercel
+functions, Lambda and friends) would break both — each request can land on a
+different instance, so presence counts fragment, and the filesystem is
+read-only outside `/tmp`, so caching a newly read report fails. That is why
+this is a Space and not a serverless function.
+
+1. Create the Space: huggingface.co → New Space → **Docker** SDK, blank
+   template, visibility Public. No port or build settings to fill in; the
+   front-matter at the top of this README and the `Dockerfile` carry them.
+2. Add the key as a Space **secret** (Settings → Variables and secrets →
+   New secret), named exactly `KIMI_API_KEY`. A secret, not a variable —
+   variables are visible to anyone who can see the Space.
+3. Push this repo to the Space, from the folder you already work in:
+   ```cmd
+   cd C:\Users\saber\Documents\un-dashboard
+   git remote add space https://huggingface.co/spaces/<your-username>/<space-name>
+   git push space HEAD:main
    ```
-   fly deploy
-   fly secrets set KIMI_API_KEY=sk-your-real-key-here
-   fly open
-   ```
+   If the push asks for a password, use a Hugging Face **access token** with
+   write permission (huggingface.co/settings/tokens), not your account
+   password.
+4. Watch the build in the Space's "Logs" tab. First build takes a few
+   minutes; after that it is seconds.
 5. Ask it something: "How many refugees from Syria between 2020 and 2024?"
+
+Two things to know about the free tier, so nothing is a surprise:
+
+- A Space **sleeps after about 48 hours with no visitors** and takes roughly
+  half a minute to wake on the next request. Nothing is lost, but the first
+  visitor after a quiet spell waits.
+- Because it sleeps and restarts, in-memory state resets: the presence
+  counts and the question ticker start from empty. The verified figures, the
+  reports and the committed cache are all on disk and unaffected.
+
+## Shutting the Fly.io bill down to $0
+
+Fly bills by the machine-second, and a machine that is merely idle still
+bills. `fly.toml` in this repo is already set to scale to zero
+(`auto_stop_machines = 'stop'`, `min_machines_running = 0`), which stops the
+charge for idle time, but the account had **more machines than one region's
+worth** — the invoice showed an extra Stockholm (`arn`) machine. Scaling to
+zero does not remove those; they have to go.
+
+Once the Space above is serving, the surest way to $0 is to delete the Fly
+app outright:
+
+```cmd
+fly machines list -a saber-mejaat-mcp-ai-un
+fly apps destroy saber-mejaat-mcp-ai-un
+```
+
+`fly machines list` first, so you can see what you are about to remove. The
+destroy is irreversible and the app name is released.
+
+If you would rather keep the app and only stop the cost, scale it to nothing
+instead:
+
+```cmd
+fly scale count 0 -a saber-mejaat-mcp-ai-un
+fly machines list -a saber-mejaat-mcp-ai-un
+```
+
+Then check **both**: Fly dashboard → Billing (that the running total stops
+moving) and the Machines list (that nothing is in `started`). A Fly machine
+destroyed in one region can leave a volume behind, which also bills, so
+`fly volumes list -a saber-mejaat-mcp-ai-un` is worth one look.
+
+If `fly` is not recognised on a new machine, the CLI is not installed yet:
+```cmd
+powershell -Command "iwr https://fly.io/install.ps1 -useb | iex"
+```
+then open a **new** terminal before calling `fly` again.
 
 ## Cost
 
@@ -534,12 +616,15 @@ which I can build honestly), say so.
   40,000 input tokens for the "read" call alone (~$0.12), plus the
   synthesis call after it — figure a few cents per report question, not
   fractions of a cent like the plain data tools.
-- Fly.io: bumped `fly.toml` memory from 256mb to 512mb to safely hold a PDF
-  in memory during extraction. Fly's free allowance may not cover 512mb
-  depending on your current usage — check your Fly billing dashboard after
-  deploying. If you want to stay strictly on the free tier and skip report
-  reading, revert `fly.toml` to `memory = '256mb'` and don't add report
-  URLs/questions.
+- Hugging Face Spaces, free CPU tier: $0. This is the recommended host —
+  see the deploy section above.
+- Fly.io: $0 only once the app is destroyed or scaled to zero. `fly.toml`
+  keeps `memory = '512mb'`, which is what holds a PDF in memory during
+  extraction; Fly bills additional RAM above its included allowance, and it
+  bills idle machine time, which is what produced the charges on the
+  invoice. The teardown steps are in the section above. Dropping back to
+  `memory = '256mb'` lowers the rate but does not make it free, so it is
+  not the fix.
 
 ## Using the MCP server directly (Claude Desktop)
 
