@@ -34,6 +34,11 @@ const COUNTUP_STATES = new WeakMap();
 // quantitative headline value - mirrors the class names dashboard.js
 // actually renders for each section.
 const COUNTUP_TARGET_SELECTORS = [
+  // The UNHCR story renders its headline figures as .us-big; the exact
+  // final text is already in the DOM before this file runs, so a missing
+  // match here only means "not animated", never "not shown".
+  '#summaryCards .us-big',
+  '#additionalIndicators .us-big',
   '#summaryCards .big-number',
   '#unhcrKeyIndicators .stat-value',
   '#additionalIndicators .stat-value',
@@ -79,8 +84,12 @@ function runCountup(el, onComplete) {
   const shape = parseCountupFormat(finalText);
   if (!shape || !isFinite(finalValue)) { el.textContent = finalText; if (onComplete) onComplete(); return; } // unparseable/missing value - never invent a number, never animate
 
+  // Monotonic ease-out, deliberately with no overshoot. An overshoot would
+  // briefly render a number HIGHER than the one UNHCR published (a 68.7M
+  // figure would pass through ~70.1M on its way back down), which on a page
+  // whose whole premise is source integrity is not a flourish worth having.
+  // The value only ever rises toward its official figure and stops there.
   const duration = 900;
-  const overshootValue = finalValue * 1.02;
   const start = performance.now();
   let rafId = null;
   const safetyTimeout = window.setTimeout(() => {
@@ -90,14 +99,7 @@ function runCountup(el, onComplete) {
   }, 2000);
   function frame(now) {
     const t = Math.min(1, (now - start) / duration);
-    let value;
-    if (t < 0.7) {
-      const localT = t / 0.7;
-      value = overshootValue * (1 - Math.pow(1 - localT, 3)); // quick acceleration toward the overshoot point
-    } else {
-      const localT = (t - 0.7) / 0.3;
-      value = overshootValue + (finalValue - overshootValue) * (1 - Math.pow(1 - localT, 2)); // slow ease back down
-    }
+    const value = finalValue * (1 - Math.pow(1 - t, 3)); // quick start, gentle settle, never above the final value
     el.textContent = formatCountupFrame(value, shape);
     if (t < 1) {
       rafId = requestAnimationFrame(frame);

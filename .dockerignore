@@ -1,0 +1,24 @@
+# The Dockerfile does `COPY . .`, so without this every local development
+# artifact is uploaded into the build context and baked into the image. A
+# Windows .venv in particular is binaries that cannot run in a Linux
+# container anyway.
+#
+# Everything the app actually reads at runtime - main.py, mcp_server.py,
+# static/, reports_catalog.json and reports_cache/ - is deliberately NOT
+# excluded here.
+.venv/
+venv/
+env/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+
+.git/
+.gitignore
+.env
+
+# Test-only, never imported by the running app.
+tests/
+pytest.ini
+requirements-dev.txt

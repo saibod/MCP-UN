@@ -53,6 +53,23 @@
   --heading-weight: 800;
   --heading-line-height: 1.2;
   --heading-letter-spacing: 0.01em;
+
+  /* ---------- UNHCR data palette ----------
+     Data marks never use Saber's orange. Orange stays the personal
+     identity colour (portrait ring, nav, creative content); UN blue marks
+     the focused year and active data, and everything else is a controlled
+     neutral ladder where lightness alone carries emphasis. One accent plus
+     neutral steps per chart - no per-category hues. */
+  --un-blue: #4aa8e0;          /* focused year / active data mark (dark theme) */
+  --un-blue-soft: #2b6d92;     /* secondary data mark */
+  --data-1: #cfd4de;           /* neutral ladder, most emphasis */
+  --data-2: #99a0ad;
+  --data-3: #6d7480;
+  --data-4: #4a505b;
+  --data-5: #343942;           /* least emphasis */
+  --rule: #262933;             /* hairline rules between story blocks */
+  --quiet-surface: #0e1016;    /* quiet inset surface, no shadow */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
 }
 :root[data-theme="light"] {
   --bg: #f4f5f7;
@@ -73,6 +90,18 @@
   --accent-text: #92400e;      /* 7.1:1 on white (dark theme keeps pure orange, 9.3:1 on near-black) */
   --danger-text: #b91c1c;      /* 6.5:1 on white (dark theme keeps --accent2, 3.8:1+ on near-black is fine there) */
   --good-text: #0a6e40;        /* 6.3:1 on white */
+  /* Light theme inverts the data ladder: darkest = most emphasis, so the
+     same "lightness is the data" rule reads correctly on paper-white. UN
+     blue darkens to stay legible as a mark and as link text on white. */
+  --un-blue: #0b5f87;
+  --un-blue-soft: #6aa3c2;
+  --data-1: #3d434e;
+  --data-2: #666d7a;
+  --data-3: #8c93a0;
+  --data-4: #b4bac5;
+  --data-5: #d6dae1;
+  --rule: #e2e6ec;
+  --quiet-surface: #f8f9fb;
 }
 
 /* ---------- Shared heading system ---------- */
@@ -263,6 +292,186 @@ a { color: var(--accent-text); }
 .long-wait-note {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 0.82rem; color: var(--muted); margin-top: 0.4rem;
+}
+
+/* Visually hidden but available to assistive technology. Used for text that
+   only makes sense when announced (a year button's "no verified value"
+   state, a table caption that would otherwise duplicate a visible heading). */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* ============ UNHCR data story ============
+   Editorial rhythm: blocks are separated by whitespace and a single
+   hairline rule instead of being boxed individually, which is what removes
+   the "card soup" without losing grouping. No shadows, no gradients, no
+   glass. Large type is reserved for figures that genuinely carry the page;
+   metadata sits small and monospaced so it reads as apparatus, not prose. */
+.us-section { margin-top: 3.25rem; }
+.us-section > h2 { margin-bottom: 0.35rem; }
+.us-section > .section-sub { max-width: 72ch; margin-bottom: 1.5rem; }
+
+.us-lede { color: var(--text-secondary); line-height: 1.7; max-width: 72ch; font-size: 0.95rem; }
+
+.us-meta-row {
+  display: flex; flex-wrap: wrap; gap: 2rem;
+  margin: 1.25rem 0; padding: 0.9rem 0;
+  border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+}
+.us-meta { display: flex; flex-direction: column; gap: 0.2rem; }
+.us-meta-k {
+  font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.09em;
+  text-transform: uppercase; color: var(--muted);
+}
+.us-meta-v { font-size: 0.92rem; color: var(--text); font-weight: 600; }
+
+.us-warn, .us-disclaimer {
+  font-size: 0.85rem; line-height: 1.65; color: var(--text-secondary);
+  border-left: 2px solid var(--rule); padding: 0.1rem 0 0.1rem 0.9rem;
+  margin-top: 1rem; max-width: 74ch;
+}
+.us-warn { border-left-color: var(--un-blue-soft); }
+.us-disclaimer { border-left-color: var(--accent-text); }
+
+/* Year focus control. Highlighting a year never hides the others. */
+.us-yearbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1.75rem; }
+.us-year {
+  font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600;
+  background: transparent; color: var(--muted);
+  border: 1px solid var(--rule); border-radius: 999px;
+  padding: 0.3rem 0.95rem; cursor: pointer;
+  display: inline-flex; align-items: baseline; gap: 0.4rem;
+}
+.us-year:hover { color: var(--text); border-color: var(--data-3); }
+.us-year.is-focus { color: var(--un-blue); border-color: var(--un-blue); }
+.us-year-gap { font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.us-yearbar-note { flex-basis: 100%; font-size: 0.76rem; color: var(--muted); margin-top: 0.15rem; }
+
+.us-block-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 2.75rem; }
+@media (max-width: 900px) { .us-block-grid { grid-template-columns: 1fr; } }
+
+.us-block { border-top: 1px solid var(--rule); padding-top: 1.1rem; min-width: 0; }
+.us-block-title {
+  font-family: var(--font-heading); font-weight: var(--heading-weight);
+  line-height: var(--heading-line-height); letter-spacing: var(--heading-letter-spacing);
+  font-size: 1rem; color: var(--text); margin-bottom: 0.3rem;
+}
+.us-block-sub {
+  font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.05em;
+  color: var(--muted); line-height: 1.5; margin-bottom: 0.9rem;
+}
+
+.us-figure-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1.5rem; margin-bottom: 0.75rem; }
+.us-figure { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; }
+.us-big { font-size: 2.3rem; font-weight: 800; color: var(--text); line-height: 1.05; letter-spacing: -0.02em; }
+.us-big-year, .us-change-k {
+  font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.05em;
+  text-transform: uppercase; color: var(--muted);
+}
+.us-change { display: flex; flex-direction: column; gap: 0.15rem; }
+.us-change-v { font-size: 1rem; font-weight: 700; color: var(--un-blue); }
+
+.us-tag {
+  font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.08em;
+  text-transform: uppercase; padding: 0.12rem 0.45rem; border-radius: 3px;
+  border: 1px solid var(--rule); color: var(--muted); cursor: help; white-space: nowrap;
+}
+.us-tag-calc { border-style: dashed; }
+
+.us-svg { width: 100%; height: auto; display: block; margin: 0.5rem 0 0.9rem; }
+.us-svg-field { max-width: 320px; }
+.us-axis { stroke: var(--rule); stroke-width: 1; }
+.us-bar { fill: var(--data-4); }
+.us-bar-focus { fill: var(--un-blue); }
+.us-bar-step-0 { fill: var(--data-4); }
+.us-bar-step-1 { fill: var(--data-3); }
+.us-bar-step-2 { fill: var(--data-2); }
+.us-bar-step-3 { fill: var(--un-blue); }
+.us-bar-missing { stroke: var(--data-5); stroke-width: 2; stroke-dasharray: 3 3; }
+.us-bar-val { fill: var(--text); font-size: 11px; font-weight: 700; font-family: var(--font-mono); }
+.us-bar-year { fill: var(--muted); font-size: 10px; font-family: var(--font-mono); }
+.us-bar-na { fill: var(--muted); font-size: 9px; font-family: var(--font-mono); }
+
+.us-unit { fill: var(--data-5); }
+.us-unit-0 { fill: var(--un-blue); }
+.us-unit-1 { fill: var(--un-blue-soft); }
+.us-unit-2 { fill: var(--data-3); }
+.us-unit-3 { fill: var(--data-4); }
+.us-unit-4 { fill: var(--data-5); }
+.us-key { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; margin: 0.25rem 0 0.9rem; }
+.us-key li { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--text-secondary); }
+.us-key-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.us-key-val { font-family: var(--font-mono); color: var(--muted); font-size: 0.74rem; }
+
+/* Small multiples: one row per population group, one shared scale, no
+   stacking - because these groups are not additive. */
+/* Capped so the bars read as a chart with a comparable baseline rather
+   than as full-bleed rules running the whole page width. */
+.us-mults { display: flex; flex-direction: column; gap: 1.1rem; margin: 1.1rem 0; max-width: 680px; }
+.us-mults-tight { gap: 0.7rem; }
+.us-mult-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.3rem; }
+.us-mult-label { font-size: 0.88rem; color: var(--text); font-weight: 600; }
+.us-mult-val { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700; color: var(--text); white-space: nowrap; }
+.us-mult-track { height: 10px; background: var(--quiet-surface); border-radius: 2px; overflow: hidden; }
+.us-mult-fill { height: 100%; background: var(--un-blue); border-radius: 2px; }
+/* Ladder rungs step from quiet to emphasised as each one adds a further
+   population group, so lightness carries the cumulative relationship. */
+.us-fill-step-0 { background: var(--data-4); }
+.us-fill-step-1 { background: var(--data-3); }
+.us-fill-step-2 { background: var(--data-2); }
+.us-fill-step-3 { background: var(--un-blue); }
+.us-mult-def { font-size: 0.8rem; color: var(--muted); line-height: 1.55; margin-top: 0.35rem; max-width: 70ch; }
+
+.us-outside { margin-top: 1.5rem; padding-top: 1.1rem; border-top: 1px solid var(--rule); }
+.us-outside-title { font-size: 0.9rem; color: var(--text); margin-bottom: 0.3rem; }
+
+.us-note { font-size: 0.83rem; line-height: 1.65; color: var(--text-secondary); margin-top: 0.55rem; max-width: 72ch; }
+.us-note-lead { font-size: 0.92rem; color: var(--text-secondary); }
+.us-note-excl, .us-note-warn { color: var(--muted); }
+.us-src {
+  font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.06em;
+  color: var(--muted); margin-top: 0.9rem; line-height: 1.6;
+}
+.us-src a { color: var(--un-blue); }
+
+.us-ledger { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.us-ledger caption { text-align: left; }
+.us-ledger th, .us-ledger td { text-align: left; padding: 0.5rem 0.7rem 0.5rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.us-ledger thead th {
+  font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--muted); font-weight: 600;
+}
+.us-ledger tbody th { font-weight: 600; color: var(--text); }
+.us-ledger td { color: var(--text-secondary); }
+.us-ledger a { color: var(--un-blue); }
+.us-ledger-warnings { margin-top: 1rem; }
+/* The ledger is genuinely tabular, so it scrolls inside its own container
+   rather than reflowing into an unreadable stack - and the container is
+   what scrolls, so the page itself never gains horizontal overflow. */
+.us-ledger-scroll { overflow-x: auto; max-width: 100%; }
+@media (max-width: 760px) { .us-ledger { min-width: 620px; } }
+
+.us-table-wrap { margin-top: 0.9rem; }
+.us-table-wrap > summary {
+  font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--muted); cursor: pointer;
+  padding: 0.25rem 0; list-style: none;
+}
+.us-table-wrap > summary::-webkit-details-marker { display: none; }
+.us-table-wrap > summary::before { content: '+ '; }
+.us-table-wrap[open] > summary::before { content: '\2212 '; }
+.us-table-wrap > summary:hover { color: var(--text); }
+.us-table-wrap .chart-value-table { margin-top: 0.4rem; }
+
+/* One-time reveal. Blocks are fully visible and readable without it; this
+   only softens their first appearance. */
+.us-block { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .us-block { transition: opacity 420ms ease, transform 420ms ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .us-block, .us-mult-fill { transition: none !important; animation: none !important; }
 }
 
 .header-text { flex: 1; min-width: 0; }
@@ -1025,42 +1234,77 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
       </span>
     </div>
 
-    <!-- 3. Four report based summary cards -->
-    <div class="dash-section" style="margin-top:1.75rem;" id="summaryCardsSection">
-      <div class="summary-dash-grid" id="summaryCards"></div>
+    <!-- ============ UNHCR data story ============
+         One narrative in six parts (A-F) rather than a grid of unrelated
+         statistic cards. Every figure is rendered by unhcr-story.js from
+         the provenance-carrying dataset in unhcr-data.js. Container ids are
+         the ones the Dashboard already used, so the existing resilience and
+         motion tests keep anchoring to the same elements. -->
+
+    <!-- A. Start here -->
+    <div class="dash-section us-section" id="unhcrStartHereSection">
+      <h2>Three years of UNHCR Global Trends</h2>
+      <div id="unhcrStartHere"></div>
     </div>
 
-    <!-- What changed in 2025 narrative (replaces the old AI report-highlights duplicate grid) -->
-    <div class="dash-section">
-      <h2>What changed in 2025?</h2>
-      <p class="section-sub">Global forced displacement declined by 4.4 per cent to 117.8 million people at the end of 2025. The decrease reflected large refugee and internal displacement return movements, particularly involving Afghanistan, Sudan, Syria and the Democratic Republic of the Congo.</p>
-      <p class="section-sub">UNHCR cautions that many returns happened under adverse circumstances or in fragile contexts with limited services, damaged infrastructure and restricted livelihood opportunities.</p>
+    <!-- B. Three years at a glance -->
+    <div class="dash-section us-section" id="summaryCardsSection">
+      <h2>Three years at a glance</h2>
+      <p class="section-sub">The headline populations UNHCR reports, shown for every year at once. Each figure states whether UNHCR published it directly or this project calculated it from a change the report describes.</p>
+      <div id="summaryCards"></div>
     </div>
 
-    <!-- 4. UNHCR Key Indicators -->
-    <div class="dash-section" id="keyIndicatorsSection">
-      <h2>UNHCR Key Indicators at the end of 2025</h2>
-      <p class="section-sub">These figures come from UNHCR Global Trends 2025 and the Refugee Data Finder. They are verified annual statistics, not AI generated estimates. Published 11 June 2026. Source: <a href="https://www.unhcr.org/global-trends" target="_blank" rel="noopener">unhcr.org/global-trends</a></p>
-      <div class="dashboard-stats" id="unhcrKeyIndicators"></div>
+    <!-- C. What the headline number contains -->
+    <div class="dash-section us-section" id="keyIndicatorsSection">
+      <h2>What the headline number contains</h2>
+      <p class="section-sub">&ldquo;Forcibly displaced&rdquo; is not one population. It is five, with different legal meanings and different rights, and they cannot simply be added together.</p>
+      <div id="unhcrKeyIndicators"></div>
     </div>
 
-    <!-- 4. Expandable Behind the Numbers: UNHCR -->
+    <!-- D. Context people often miss -->
+    <div class="dash-section us-section" id="unhcrFindingsSection">
+      <h2>Context people often miss</h2>
+      <p class="section-sub">Findings that are visible in the official reports but rarely make it onto a dashboard. Each one states what it does not tell you.</p>
+      <div id="unhcrVizGrid"></div>
+    </div>
+
+    <!-- E. Movement and solutions -->
+    <div class="dash-section us-section" id="unhcrSolutionsSection">
+      <h2>Movement and solutions</h2>
+      <p class="section-sub">Return, resettlement and naturalisation are different outcomes with different legal meanings. They are not stages of one process.</p>
+      <div id="additionalIndicators"></div>
+    </div>
+
+    <!-- Country detail, unchanged and still accurate - kept behind a panel
+         so the story above stays readable at a glance. -->
     <div class="dash-section" id="unhcrBehindSection">
       <div class="xsection" id="unhcrBehindNumbers">
         <button class="xsection-head" id="unhcrBehindNumbers-head" aria-expanded="false" aria-controls="unhcrBehindNumbers-body" type="button">
           <span class="xsection-icon" aria-hidden="true">+</span>
-          <span class="career-title">Behind the UNHCR numbers</span>
+          <span class="career-title">Country detail behind the UNHCR figures</span>
         </button>
         <div class="xsection-body" id="unhcrBehindNumbers-body" role="region" aria-labelledby="unhcrBehindNumbers-head">
           <div class="xsection-body-inner"><div class="expandable-body-pad" style="padding-left:0.15rem;">
-            <p class="section-sub">Definitions, methodology notes, category splits and charts, all sourced directly from UNHCR Global Trends 2025 - see each chart's own source line. The headline figures above are the official numbers regardless of whether this panel is open.</p>
-            <div class="viz-grid" id="unhcrVizGrid"></div>
+            <p class="section-sub">Country level figures from UNHCR Global Trends 2025. The figures above are the official numbers whether or not this panel is open.</p>
             <h3 style="margin-top:1.5rem;font-size:1rem;">Top origin countries <span class="as-of">Data at the end of 2025</span></h3>
             <div class="country-grid" id="topOriginGrid"></div>
             <h3 style="margin-top:1.5rem;font-size:1rem;">Top hosting countries <span class="as-of">Data at the end of 2025</span></h3>
             <div class="country-grid" id="topHostingGrid"></div>
-            <h3 style="margin-top:1.5rem;font-size:1rem;">More from UNHCR Global Trends 2025</h3>
-            <div class="dashboard-stats" id="additionalIndicators"></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- F. Sources and methods ledger -->
+    <div class="dash-section us-section" id="unhcrLedgerSection">
+      <div class="xsection" id="unhcrSourceLedger">
+        <button class="xsection-head" id="unhcrSourceLedger-head" aria-expanded="false" aria-controls="unhcrSourceLedger-body" type="button">
+          <span class="xsection-icon" aria-hidden="true">+</span>
+          <span class="career-title">Sources and methods for the UNHCR figures</span>
+        </button>
+        <div class="xsection-body" id="unhcrSourceLedger-body" role="region" aria-labelledby="unhcrSourceLedger-head">
+          <div class="xsection-body-inner"><div class="expandable-body-pad" style="padding-left:0.15rem;">
+            <div id="unhcrLedger"></div>
           </div></div>
         </div>
       </div>
@@ -2545,6 +2789,13 @@ async function ask() {
 }
 </script>
 <script src="/static/js/dashboard.js"></script>
+<!-- The UNHCR data story. unhcr-data.js is the verified dataset (a plain
+     synchronous assignment, so the official values are in the DOM from
+     first paint with no fetch and no loading state); unhcr-story.js renders
+     sections A-F from it. Both load before dashboard-motion.js so the
+     optional motion layer sees the finished, already-readable markup. -->
+<script src="/static/js/unhcr-data.js"></script>
+<script src="/static/js/unhcr-story.js"></script>
 <!-- Optional progressive enhancement only - loaded strictly after
      dashboard.js so every Dashboard section has already rendered with
      plain, final text by the time this runs. If this 404s, is blocked, or

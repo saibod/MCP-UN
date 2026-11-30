@@ -24,39 +24,6 @@ function flagSvg(key) {
 }
 
 // ---------- Mini SVG visualisations (no chart library needed for these compact ones) ----------
-function miniDonutSvg(segments, size = 120, strokeWidth = 18) {
-  const total = segments.reduce((s, x) => s + x.value, 0);
-  const r = (size - strokeWidth) / 2;
-  const c = size / 2;
-  const circumference = 2 * Math.PI * r;
-  let offset = 0;
-  const arcs = segments.map(seg => {
-    const frac = seg.value / total;
-    const dash = frac * circumference;
-    const el = `<circle class="donut-arc" cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${seg.color}" stroke-width="${strokeWidth}" stroke-dasharray="${dash} ${circumference - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${c} ${c})"></circle>`;
-    offset += dash;
-    return el;
-  }).join('');
-  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Donut chart">${arcs}</svg>`;
-}
-function miniRingSvg(pct, size = 120, strokeWidth = 14, color = 'var(--accent-text)') {
-  const r = (size - strokeWidth) / 2;
-  const c = size / 2;
-  const circumference = 2 * Math.PI * r;
-  const dash = (pct / 100) * circumference;
-  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${pct} per cent">
-    <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#1c1e28" stroke-width="${strokeWidth}"></circle>
-    <circle class="ring-arc" cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-dasharray="${dash} ${circumference - dash}" stroke-linecap="round" transform="rotate(-90 ${c} ${c})"></circle>
-    <text x="${c}" y="${c + 7}" text-anchor="middle" class="ring-label">${pct}%</text>
-  </svg>`;
-}
-function legendList(segments) {
-  return `<div class="mini-legend">${segments.map(s => `<div><span class="swatch" style="background:${s.color}"></span>${escapeHtml(s.label)}: ${s.display || s.value}</div>`).join('')}</div>`;
-}
-function splitBarHtml(aPct, aLabel, bLabel) {
-  return `<div class="split-bar"><span class="a" style="width:${aPct}%">${aPct}%</span><span class="b" style="width:${100 - aPct}%">${100 - aPct}%</span></div>
-    <div style="display:flex;justify-content:space-between;font-size:0.76rem;color:var(--muted);"><span>${escapeHtml(aLabel)}</span><span>${escapeHtml(bLabel)}</span></div>`;
-}
 function columnChartHtml(cols) {
   const max = Math.max(...cols.map(c => c.value));
   return `<div class="column-chart">${cols.map(c => `
@@ -75,115 +42,6 @@ function nestedBarHtml(totalDisplay, partPct, partLabel, totalLabel) {
 
 // ---------- Country tooltip removed in favour of always-visible cards (Section 7/8) ----------
 
-// ============ SECTION 4: Three report based summary cards ============
-// A fourth "People who returned in 2025" card used to live here too, but it
-// duplicated the dedicated return card that already sits beside the UNHCR
-// video in renderPeopleReturnedVideo() below - removed rather than shown
-// twice. #summaryCards is a content-weighted twelve-column grid (see
-// .summary-dash-grid in index.html): the primary card is the widest single
-// fact on the page (span-6/summary-primary) and the two supporting cards
-// share the rest of the row (span-3/summary-support each) on wide desktop,
-// reflowing to a full-width primary + two half-width supports around
-// 1024px, then stacking on mobile.
-function renderSummaryCards() {
-  const el = document.getElementById('summaryCards');
-  const donutSegs = [
-    { label: 'Internally displaced people', value: 67228580, color: '#f59e0b' },
-    { label: 'Refugees (UNHCR mandate)', value: 28461306, color: '#ef4444' },
-    { label: 'Asylum seekers', value: 8998091, color: '#38bdf8' },
-    { label: 'Palestine refugees (UNRWA)', value: 5964782, color: '#a78bfa' },
-    { label: 'Other people needing protection', value: 7177473, color: '#34d399' },
-  ];
-
-  el.innerHTML = `
-    <div class="summary-card summary-primary">
-      <h3>Forcibly displaced worldwide</h3>
-      <div class="big-number">117.8M</div>
-      <div class="definition">People forcibly displaced at the end of 2025 because of persecution, conflict, violence, human rights violations or events seriously disturbing public order.</div>
-      <div class="behind"><strong>Behind the number</strong>One in every 70 people in the world was forcibly displaced at the end of 2025. The total fell by 4.4 per cent from the previous year, but many returns took place in fragile or adverse conditions.</div>
-      <div class="card-viz mini-donut-wrap">
-        ${miniDonutSvg(donutSegs)}
-        ${legendList(donutSegs.map(s => ({ ...s, display: fmtCompact(s.value) })))}
-      </div>
-      <div style="font-size:0.82rem;font-weight:600;margin-top:0.4rem;">What makes up the 117.8 million?</div>
-      <div class="methodology-note">Approximately 1.4 million Palestine refugees in Gaza were also internally displaced in 2025. UNHCR counts them once in the global total, under the UNRWA category. The chart uses the mutually exclusive values published in the Global Trends data table. Stateless people are not included as a slice here, since statelessness can overlap with displacement and many stateless people have never been displaced.</div>
-      <div class="card-source">Source: UNHCR Global Trends 2025 (<a href="https://www.unhcr.org/global-trends" target="_blank" rel="noopener">unhcr.org/global-trends</a>)</div>
-    </div>
-
-    <div class="summary-card summary-support">
-      <h3>Most displacement remains inside national borders</h3>
-      <div class="big-number">68.7M</div>
-      <div class="definition">People displaced within their own country by conflict or violence at the end of 2025.</div>
-      <div class="behind"><strong>Behind the number</strong>Internally displaced people represented 58 per cent of everyone forcibly displaced. Almost half of them were concentrated in five countries: Sudan, Colombia, Syria, Yemen and Afghanistan.</div>
-      <div class="card-viz mini-ring-wrap">${miniRingSvg(58)}<div class="mini-legend">58% of all forcibly displaced people</div></div>
-      <div class="card-source">Source: UNHCR Global Trends 2025 (<a href="https://www.unhcr.org/global-trends" target="_blank" rel="noopener">unhcr.org/global-trends</a>)</div>
-    </div>
-
-    <div class="summary-card summary-support">
-      <h3>Where most refugees are hosted</h3>
-      <div class="big-number">68%</div>
-      <div class="definition">Share of refugees and other people in need of international protection hosted by low and middle income countries.</div>
-      <div class="behind"><strong>Behind the number</strong>Most people fleeing conflict remain close to home. Sixty five per cent lived in a country neighbouring their country of origin. High income countries hosted 29 per cent.</div>
-      <div class="card-viz mini-donut-wrap">
-        ${miniDonutSvg([
-          { label: 'Low income', value: 18, color: '#ef4444' },
-          { label: 'Lower middle income', value: 17, color: '#f59e0b' },
-          { label: 'Upper middle income', value: 33, color: '#38bdf8' },
-          { label: 'High income', value: 29, color: '#34d399' },
-          { label: 'Not classified', value: 3, color: '#6b7280' },
-        ])}
-        ${legendList([
-          { label: 'Low income', value: 18, color: '#ef4444', display: '18%' },
-          { label: 'Lower middle income', value: 17, color: '#f59e0b', display: '17%' },
-          { label: 'Upper middle income', value: 33, color: '#38bdf8', display: '33%' },
-          { label: 'High income', value: 29, color: '#34d399', display: '29%' },
-          { label: 'Not classified', value: 3, color: '#6b7280', display: '3%' },
-        ])}
-      </div>
-      <div style="margin-top:0.6rem;">${splitBarHtml(65, 'Hosted in neighbouring countries: 65%', 'Hosted elsewhere: 35%')}</div>
-      <div class="card-source">Source: UNHCR Global Trends 2025 (<a href="https://www.unhcr.org/about-unhcr/overview/figures-glance" target="_blank" rel="noopener">Figures at a Glance</a>)</div>
-    </div>
-  `;
-}
-
-// ============ SECTION 5: UNHCR Key Indicators (with Behind the number) ============
-function renderUnhcrKeyIndicators() {
-  const el = document.getElementById('unhcrKeyIndicators');
-  const items = [
-    { label: 'Forcibly displaced worldwide', value: '117.8M', sub: 'Down 4.4% from the previous year', behind: 'That is around one person in every 70 worldwide. A lower total does not automatically mean safer conditions, because many returns in 2025 took place in fragile or adverse circumstances.' },
-    { label: 'Internally displaced people', value: '68.7M', behind: 'Most people forced to flee never crossed an international border. Internally displaced people represented 58 per cent of the global forced displacement total.' },
-    { label: 'Refugees under the UNHCR mandate and other people in need of international protection', value: '35.6M', behind: 'Seven in ten came from only six countries: Afghanistan, South Sudan, Sudan, Syria, Ukraine and Venezuela. The number declined by 3 per cent during 2025, mainly because of large return movements.' },
-    { label: 'Asylum seekers', value: '9M', behind: 'These are people waiting for a decision on a request for international protection. An asylum seeker is not a separate kind of refugee. It describes a person whose claim has not yet received a final decision.' },
-    { label: 'Palestine refugees (UNRWA mandate)', value: '6M', behind: 'About 1.4 million Palestine refugees in Gaza were also internally displaced in 2025. They are counted only once in the 117.8 million global total.' },
-    { label: 'Stateless people', value: '4.5M', behind: 'This figure covers stateless people reported across 100 countries. UNHCR considers the true global number significantly higher. Many stateless people have never been displaced, so this figure must not be added to the forced displacement total.' },
-  ];
-  el.innerHTML = items.map((i, idx) => `
-    <div class="stat-tile">
-      <div class="stat-label">${escapeHtml(i.label)}</div>
-      <div class="stat-value">${i.value}</div>
-      ${i.sub ? `<div class="stat-sub">${escapeHtml(i.sub)}</div>` : ''}
-      <div class="behind-mini"><strong>Behind the number</strong>${escapeHtml(i.behind)}</div>
-    </div>`).join('');
-}
-
-// ============ Additional UNHCR indicators (Section 9) ============
-function renderAdditionalIndicators() {
-  const el = document.getElementById('additionalIndicators');
-  const items = [
-    { value: '38%', label: 'of forcibly displaced people are children', behind: 'That represents approximately 45 million children. Among refugees specifically, the share was slightly higher at 39 per cent.' },
-    { value: '2.4M', label: 'children born as refugees from 2018 to 2025', behind: 'UNHCR estimates an average of 305,000 children were born as refugees each year during this period, roughly 835 children every day (a calculation based on that published annual average).' },
-    { value: '4.36M', label: 'refugees who returned in 2025', behind: 'Refugee returns were the second highest recorded since UNHCR began reporting them in 1965. Separately: 81,800 resettled or admitted through sponsorship, 93,300 naturalised or granted permanent residency.' },
-    { value: '68%', label: 'hosted in low and middle income countries', behind: 'Least developed countries alone provided asylum to 26 per cent. High income countries hosted 29 per cent.' },
-    { value: '65%', label: 'hosted in neighbouring countries', behind: 'Most people fleeing conflict seek safety close to their country of origin. Distance travelled should not be confused with the seriousness of the protection need.' },
-    { value: '202', label: 'countries of origin', behind: 'Forced displacement reaches almost every part of the world, but seven in ten refugees and other people in need of international protection came from only six countries.' },
-  ];
-  el.innerHTML = items.map((i, idx) => `
-    <div class="stat-tile">
-      <div class="stat-value">${i.value}</div>
-      <div class="stat-label" style="margin-top:0.3rem;text-transform:none;letter-spacing:normal;font-size:0.8rem;">${escapeHtml(i.label)}</div>
-      <div class="behind-mini"><strong>Behind the number</strong>${escapeHtml(i.behind)}</div>
-    </div>`).join('');
-}
 
 // ============ SECTION 8/10: UNOPS Key Indicators ============
 function renderUnopsKeyIndicators() {
@@ -372,66 +230,6 @@ function safeChart(canvasId, config) {
   }
 }
 
-function renderUnhcrBehindNumbers() {
-  const grid = document.getElementById('unhcrVizGrid');
-  grid.innerHTML = [
-    renderVizCard('chart1', 'How 117.8 million people are counted', 'End of 2025', 'UNHCR Global Trends 2025', 'https://www.unhcr.org/global-trends', 'Mutually exclusive categories: IDPs, refugees, asylum seekers, Palestine refugees and other people needing protection.'),
-    renderVizCard('chart2', 'Host countries by income group', 'End of 2025', 'UNHCR Figures at a Glance', 'https://www.unhcr.org/about-unhcr/overview/figures-glance', 'Low, lower middle, upper middle, high income and not classified shares of hosting.'),
-    renderVizCard('chart3', 'Most refugees stay close to home', 'End of 2025', 'UNHCR Global Trends 2025', 'https://www.unhcr.org/global-trends', '65% hosted in a neighbouring country, 35% hosted elsewhere.'),
-    renderVizCard('chart4', 'Returns in 2025', '2025', 'UNHCR Global Trends 2025', 'https://www.unhcr.org/global-trends', 'IDP returns (10.3M) far outweighed refugee returns (4.36M) in absolute terms.'),
-    renderVizCard('chart5', 'Top countries of origin', 'End of 2025', 'UNHCR Global Trends 2025', 'https://www.unhcr.org/global-trends', 'Venezuela, Ukraine, Syria, Afghanistan and Sudan produced the most forcibly displaced people.'),
-    renderVizCard('chart6', 'Top hosting countries', 'End of 2025', 'UNHCR Global Trends 2025', 'https://www.unhcr.org/global-trends', 'Colombia, Germany, Türkiye, Uganda and Iran hosted the most refugees and other protected people.'),
-  ].join('');
-
-  safeChart('chart1', {
-    type: 'doughnut',
-    data: {
-      labels: ['Internally displaced people', 'Refugees (UNHCR mandate)', 'Asylum seekers', 'Palestine refugees (UNRWA)', 'Other people needing protection'],
-      datasets: [{ data: [67228580, 28461306, 8998091, 5964782, 7177473], backgroundColor: CHART_PALETTE }],
-    },
-    options: baseChartOptions({ plugins: { legend: { position: 'bottom', labels: { color: '#e7e9ee', font: { size: 10 } } } } }),
-  });
-
-  safeChart('chart2', {
-    type: 'pie',
-    data: {
-      labels: ['Low income', 'Lower middle income', 'Upper middle income', 'High income', 'Not classified'],
-      datasets: [{ data: [18, 17, 33, 29, 3], backgroundColor: CHART_PALETTE }],
-    },
-    options: baseChartOptions({ plugins: { legend: { position: 'bottom', labels: { color: '#e7e9ee', font: { size: 10 } } } } }),
-  });
-
-  safeChart('chart3', {
-    type: 'doughnut',
-    data: { labels: ['Neighbouring countries', 'Other countries'], datasets: [{ data: [65, 35], backgroundColor: ['#f59e0b', '#3a3d4a'] }] },
-    options: baseChartOptions({ plugins: { legend: { position: 'bottom', labels: { color: '#e7e9ee' } } } }),
-  });
-
-  safeChart('chart4', {
-    type: 'bar',
-    data: { labels: ['IDP returns', 'Refugee returns'], datasets: [{ label: 'People', data: [10308567, 4362272], backgroundColor: ['#f59e0b', '#ef4444'] }] },
-    options: baseChartOptions({ plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { color: '#7a7f8f' }, grid: { color: '#22242f' } }, x: { ticks: { color: '#7a7f8f' }, grid: { display: false } } } }),
-  });
-
-  safeChart('chart5', {
-    type: 'bar',
-    data: {
-      labels: ['Venezuela', 'Ukraine', 'Syrian Arab Republic', 'Afghanistan', 'Sudan'],
-      datasets: [{ label: 'People', data: [6500000, 5200000, 4900000, 3700000, 2800000], backgroundColor: '#f59e0b' }],
-    },
-    options: baseChartOptions({ indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { color: '#7a7f8f' }, grid: { color: '#22242f' } }, y: { ticks: { color: '#7a7f8f' }, grid: { display: false } } } }),
-  });
-
-  safeChart('chart6', {
-    type: 'bar',
-    data: {
-      labels: ['Colombia', 'Germany', 'Türkiye', 'Uganda', 'Islamic Rep. of Iran'],
-      datasets: [{ label: 'People hosted', data: [2800000, 2700000, 2400000, 1900000, 1700000], backgroundColor: '#ef4444' }],
-    },
-    options: baseChartOptions({ indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { color: '#7a7f8f' }, grid: { color: '#22242f' } }, y: { ticks: { color: '#7a7f8f' }, grid: { display: false } } } }),
-  });
-
-}
 
 function renderUnopsBehindNumbers() {
   const grid = document.getElementById('unopsVizGrid');
@@ -523,6 +321,15 @@ const CATEGORY_LABELS_FRONTEND = { refugees: 'Refugees', asylum_seekers: 'Asylum
 function initMapOnce() {
   if (mapInitialized) return;
   mapInitialized = true;
+  // If Leaflet itself never loaded there is nothing a data request can do
+  // about it, so say so immediately rather than leaving an empty rectangle
+  // on screen for however long the map-data round trip takes. loadMap()
+  // still runs below for the textual validation summary and connector
+  // status, and its own catch writes this same message if it gets further.
+  if (typeof L === 'undefined') {
+    const mapEl = document.getElementById('leafletMap');
+    if (mapEl) mapEl.innerHTML = '<p class="map-unavailable-note">The interactive map is unavailable right now (the mapping library did not load). The figures above are unaffected.</p>';
+  }
   loadMap();
   loadConnectorStatus();
   document.querySelectorAll('input[name="mapCategory"]').forEach(radio => {
@@ -813,12 +620,8 @@ function safeRenderInto(containerId, fn, label) {
     el.innerHTML = dashboardSectionFallbackHtml(label);
   }
 }
-safeRenderInto('summaryCards', renderSummaryCards, 'summary cards');
-safeRenderInto('unhcrKeyIndicators', renderUnhcrKeyIndicators, 'UNHCR key indicators');
-safeRenderInto('unhcrVizGrid', renderUnhcrBehindNumbers, 'UNHCR Behind the Numbers charts');
 safeRenderInto('topOriginGrid', () => renderCountryCards('topOriginGrid', TOP_ORIGIN), 'top countries of origin');
 safeRenderInto('topHostingGrid', () => renderCountryCards('topHostingGrid', TOP_HOSTING), 'top hosting countries');
-safeRenderInto('additionalIndicators', renderAdditionalIndicators, 'additional UNHCR indicators');
 safeRenderInto('returnedVideoGrid', renderPeopleReturnedVideo, 'people returned and the UNHCR video');
 safeRenderInto('unopsKeyIndicators', renderUnopsKeyIndicators, 'UNOPS key indicators');
 safeRenderInto('unopsVizGrid', renderUnopsBehindNumbers, 'UNOPS Behind the Numbers charts');

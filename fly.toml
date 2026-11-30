@@ -7,11 +7,26 @@ primary_region = 'iad'
 [http_service]
   internal_port = 8080
   force_https = true
-  auto_stop_machines = 'off'
+  # This app does no background work: presence is counted from request
+  # heartbeats and pruned on request, reports are served from the committed
+  # cache, and nothing polls on a timer. So when nobody is on the site there
+  # is nothing for a machine to do, and keeping one awake only costs money.
+  #
+  # 'off' with min_machines_running = 1 billed a machine 24/7 regardless of
+  # traffic. 'stop' with 0 lets Fly shut the machine down when idle and
+  # start it again on the next request, which bills only for time actually
+  # spent serving. The trade is a short cold start on the first request
+  # after an idle period.
+  auto_stop_machines = 'stop'
   auto_start_machines = true
-  min_machines_running = 1
+  min_machines_running = 0
   processes = ['app']
 
 [[vm]]
   size = 'shared-cpu-1x'
+  # shared-cpu-1x includes 256mb; the extra 256mb is what shows up on the
+  # bill as "Additional RAM". It is kept because parsing an uncached report
+  # PDF with pypdf can briefly need well over 256mb, and running out of
+  # memory mid-request would kill the machine. With auto_stop_machines above,
+  # this RAM is only billed while the machine is awake.
   memory = '512mb'
