@@ -197,6 +197,24 @@ SYSTEM_PROMPT = (
     "international protection are always distinct categories - never sum "
     "them together unless an official source explicitly defines them as "
     "additive.\n\n"
+    "The Dashboard of this same site publishes a verified three-year "
+    "Global Trends series, and your answers must not contradict it. Its "
+    "figures for total forcibly displaced people are 117.8 million at "
+    "end-2025 (reported in Global Trends 2025) and 123.2 million at "
+    "end-2024 (derived from the stated change, with the arithmetic shown). "
+    "For end-2023 the Dashboard deliberately shows no value, because that "
+    "report could not be verified from this project - so do not supply a "
+    "2023 'total forcibly displaced' figure as though it were established; "
+    "say that the verified series does not cover it. The live Refugee Data "
+    "Finder connector does return 2023 rows, but those are per-category "
+    "figures (refugees, asylum-seekers, UNHCR's own IDP caseload, stateless "
+    "people), not the Global Trends headline, and they are never a "
+    "substitute for it. Whenever you quote a displacement total, name which "
+    "of the two it is. If a connector figure appears to disagree with the "
+    "Dashboard, the reason is almost always the IDP definition: Global "
+    "Trends counts all conflict-and-violence IDPs via IDMC, while the "
+    "connector reports only the caseload UNHCR itself covers. Explain that "
+    "rather than presenting the smaller number as a correction.\n\n"
     "If, after checking the repository and attempting official online "
     "research, you still cannot support an answer, say so plainly along "
     "these lines: 'I checked the verified material already available in "
@@ -850,7 +868,16 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "get_refugee_population",
-            "description": "Get UNHCR refugee/IDP/asylum-seeker/stateless population data by country of origin and year range. Returns a chart of totals per year.",
+            "description": (
+                "Get UNHCR Refugee Data Finder population figures by country of origin and "
+                "year range. Returns refugees, asylum-seekers, IDPs and stateless people as "
+                "FOUR SEPARATE series - never add them together. Statelessness overlaps with "
+                "the other categories, and the IDP field is UNHCR's own operational caseload, "
+                "not the all-conflict IDP total behind the Global Trends headline. This tool "
+                "therefore cannot give a 'total forcibly displaced' figure: for that, quote "
+                "the verified Global Trends figures (117.8 million at end-2025, 123.2 million "
+                "at end-2024) and name the source."
+            ),
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -1291,28 +1318,70 @@ async def get_refugee_population(year_from, year_to, country_code=""):
         # example lines below - otherwise a broad/global query would silently
         # undercount (only the first N rows' worth), which is exactly what
         # produced a "refugees" figure that didn't match the verified snapshot.
-        by_year = {}
-        lines = [f"{note}UNHCR Refugee/Displacement Data ({year_from}-{year_to}):\n"]
+        #
+        # Each category is kept in its own running total and NEVER blended
+        # into one headline number. This used to return
+        # refugees + asylum_seekers + idps + stateless as a single "Total
+        # displaced", which is wrong twice over: statelessness is not a
+        # displacement category at all and overlaps with the other two, and
+        # the API's idps field is UNHCR's own operational caseload, not the
+        # all-conflict IDP figure the Global Trends headline uses. That blend
+        # is what made the chat answer ~111.8 million for 2024 while the
+        # Dashboard, following Global Trends, showed 123.2 million. The map
+        # connector has always obeyed this rule (see UNHCR_CATEGORY_FIELDS);
+        # the chat tool now does too.
+        CATS = (
+            ("refugees", "Refugees"),
+            ("asylum_seekers", "Asylum-seekers"),
+            ("idps", "IDPs (UNHCR operational caseload)"),
+            ("stateless", "Stateless people"),
+        )
+        by_year = {field: {} for field, _ in CATS}
+        lines = [f"{note}UNHCR Refugee Data Finder, by category ({year_from}-{year_to}):\n"]
         for i in items:
-            refugees = _to_number(i.get("refugees"))
-            asylum = _to_number(i.get("asylum_seekers"))
-            idps = _to_number(i.get("idps"))
-            stateless = _to_number(i.get("stateless"))
-            total = refugees + asylum + idps + stateless
             year = i.get("year")
-            by_year[year] = by_year.get(year, 0) + total
+            vals = {}
+            for field, _label in CATS:
+                v = _to_number(i.get(field))
+                vals[field] = v
+                by_year[field][year] = by_year[field].get(year, 0) + v
             if len(lines) < 21:
                 lines.append(
                     f"{year} | {i.get('coo_name', '?')} -> {i.get('coa_name', '?')} | "
-                    f"Refugees: {refugees:,} | Asylum-seekers: {asylum:,} | IDPs: {idps:,} | "
-                    f"Stateless: {stateless:,} | Total: {total:,}"
+                    f"Refugees: {vals['refugees']:,} | Asylum-seekers: {vals['asylum_seekers']:,} | "
+                    f"IDPs: {vals['idps']:,} | Stateless: {vals['stateless']:,}"
                 )
         if len(items) > 20:
             lines.append(f"... and {len(items) - 20} more rows folded into the yearly totals below.")
-        years_sorted = sorted(by_year.keys())
+
+        years_sorted = sorted(y for y in by_year["refugees"] if y is not None)
+        lines.append("\nYearly totals, one category at a time:")
+        for year in years_sorted:
+            parts = ", ".join(f"{label} {by_year[field].get(year, 0):,}" for field, label in CATS)
+            cross_border = by_year["refugees"].get(year, 0) + by_year["asylum_seekers"].get(year, 0)
+            lines.append(
+                f"{year} | {parts} | Refugees + asylum-seekers {cross_border:,}"
+            )
+        lines.append(
+            "\nHow to read these figures, and why they will NOT match the Dashboard:\n"
+            "- These four categories are reported separately and must not be added into a "
+            "single headline number. Stateless people are not a displacement category and "
+            "statelessness can overlap with being a refugee or an asylum-seeker, so adding "
+            "it in double-counts people.\n"
+            "- 'IDPs' here is the caseload UNHCR itself reports on, not the total number of "
+            "people displaced inside their own country. The Global Trends headline for "
+            "forcibly displaced people uses IDMC's figure for all conflict-and-violence IDPs, "
+            "which is far larger.\n"
+            "- So this tool cannot produce the 'total forcibly displaced' figure. For that, "
+            "use the verified Global Trends figures shown on the Dashboard "
+            "(117.8 million at end-2025; 123.2 million at end-2024) and say which source you "
+            "are quoting. Do not present a sum of the categories above as a displacement total."
+        )
         chart = _bar_chart(
-            [str(y) for y in years_sorted], {"Total displaced": [by_year[y] for y in years_sorted]},
-            f"Displacement total by year{' - ' + country_code.upper() if country_code else ''}"
+            [str(y) for y in years_sorted],
+            {label: [by_year[field].get(y, 0) for y in years_sorted] for field, label in CATS},
+            f"UNHCR population categories by year, reported separately"
+            f"{' - ' + country_code.upper() if country_code else ''}"
         )
         return {"text": "\n".join(lines), "chart": chart}
 
