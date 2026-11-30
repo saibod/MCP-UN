@@ -1,0 +1,2557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saber, UN MCP Live Data and Report Explorer</title>
+<link rel="icon" type="image/webp" href="/static/faces/gaze_px0p0_py0p0_256.webp">
+<!-- Doto: open licensed (OFL) dotted-display font, used only for the
+     heading system (see .heading-dotted below) - inspired by, not copied
+     from, the Nothing phones product page. Self-hosted under
+     /static/fonts/doto/ rather than pulled from the Fontsource CDN, so the
+     heading style is available with no runtime network dependency at all -
+     see static/fonts/doto/README.md for why and where the files came
+     from. The font-family fallback stack still applies if these files are
+     ever missing for any reason. -->
+<link rel="stylesheet" href="/static/fonts/doto/doto.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #08090d;
+  --panel: #12141c;
+  --border: #22242f;
+  --text: #e7e9ee;
+  --muted: #7a7f8f;
+  --accent1: #f59e0b;
+  --accent2: #ef4444;
+  --good: #34d399;
+  /* Dark theme: Saber's personal orange leads. Light theme (see below) shifts
+     these three specifically toward UN blue, per the design brief - cursor
+     accent, portrait ring and active nav/tab highlights. Everything else
+     (the orange used for personal/creative content) stays orange in both
+     themes, since that's a content-based rule, not a theme-based one. */
+  --accent-dynamic: var(--accent1);
+  --glow-color: rgba(245,158,11,0.10);
+  /* Secondary body text (definitions, behind-the-number boxes, connector
+     values, board text). In dark theme this is a light gray on a near-black
+     panel - already high contrast. */
+  --text-secondary: #c3c7d1;
+  /* Readable-as-TEXT variant of the orange accent. --accent1 itself stays
+     pure orange for decorative use (bars, chart colors, borders, big
+     numbers-as-graphics) where contrast rules are looser or don't apply;
+     this variable is for anything read as prose - links, labels, badges. */
+  --accent-text: var(--accent1);
+  --danger-text: var(--accent2);
+  --good-text: var(--good);
+  /* Shared heading system - one family/weight/line-height/letter-spacing
+     for every heading level; only font-size varies per level (set where
+     each selector already lived, not duplicated here). Never applied to
+     body copy, definitions, citations, chart-axis labels, map popup text
+     or the multilingual intro rotator (Doto has no Arabic/CJK glyphs, and
+     more importantly those aren't headings). */
+  --font-heading: 'Doto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --heading-weight: 800;
+  --heading-line-height: 1.2;
+  --heading-letter-spacing: 0.01em;
+}
+:root[data-theme="light"] {
+  --bg: #f4f5f7;
+  --panel: #ffffff;
+  --border: #dde1e6;
+  --text: #14161c;
+  --muted: #5b6472;
+  --accent-dynamic: #009EDB;
+  --glow-color: rgba(0,158,219,0.12);
+  /* Every value below was chosen against a measured WCAG contrast ratio of
+     at least 4.5:1 on a white panel (#ffffff) - the light theme's actual
+     background - not merely "looks readable". The previous light theme
+     reused the dark theme's near-white text colors (#c3c7d1, #d3d6dd)
+     verbatim, which measured 1.69:1 and 1.46:1 on white: both far below the
+     WCAG AA minimum, and the reason definitions and behind-the-number boxes
+     were close to unreadable in light mode. */
+  --text-secondary: #33394a;   /* 11.5:1 on white */
+  --accent-text: #92400e;      /* 7.1:1 on white (dark theme keeps pure orange, 9.3:1 on near-black) */
+  --danger-text: #b91c1c;      /* 6.5:1 on white (dark theme keeps --accent2, 3.8:1+ on near-black is fine there) */
+  --good-text: #0a6e40;        /* 6.3:1 on white */
+}
+
+/* ---------- Shared heading system ---------- */
+/* One rule, one place - every heading-level element and every "title" style
+   listed in the design brief (summary/country/expandable/source-card
+   titles, About section titles, the Recently Asked label, connector-card
+   headings, chat status titles) shares this family/weight/line-height/
+   letter-spacing. Each selector keeps its own font-size where it's already
+   declared elsewhere - only the shared properties live here, so nothing
+   needs a repeated font-family declaration anywhere else in this file. */
+h1, h2, h3, h4,
+.heading-dotted,
+.summary-card h3,
+.country-card .country-name,
+.xsection-head .career-title,
+.project-card strong,
+.board-label,
+.thinking-status .thinking-label,
+.connector-card h4,
+.source-lib-group-title,
+.source-card-title {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  line-height: var(--heading-line-height);
+  letter-spacing: var(--heading-letter-spacing);
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: radial-gradient(circle at 20% -10%, #1b1420 0%, var(--bg) 45%);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+:root[data-theme="light"] body { background: radial-gradient(circle at 20% -10%, #e8f6fd 0%, var(--bg) 45%); }
+.cursor-glow {
+  position: fixed;
+  width: 420px; height: 420px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--glow-color), transparent 70%);
+  transform: translate(-50%, -50%);
+  z-index: 0;
+  transition: opacity 0.3s, background 0.25s ease;
+}
+a { color: var(--accent-text); }
+:focus-visible { outline: 2px solid var(--accent-dynamic); outline-offset: 2px; }
+
+/* ---------- Tabs ---------- */
+.tabbar {
+  max-width: 1040px; margin: 0 auto; padding: 1.5rem 1.5rem 0;
+  display: flex; gap: 0.5rem; position: relative; z-index: 1;
+}
+.tab-btn {
+  background: transparent; border: 1px solid var(--border); color: var(--muted);
+  padding: 0.65rem 1.25rem; border-radius: 999px; font-size: 0.88rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.tab-btn:hover { color: var(--text); border-color: var(--accent-text); }
+.tab-btn.active {
+  background: var(--accent-dynamic);
+  color: #0a0a0a; border-color: transparent;
+}
+.tab-panel { display: none; flex: 1; }
+.tab-panel.active { display: block; }
+
+/* ---------- Shared header: portrait + animated multilingual greeting + title ---------- */
+/* Reused identically on Chat, Dashboard and About. One shared JS module (a
+   single page-level timer) drives every .intro-text instance and every
+   .gaze-avatar image in sync, so switching tabs never restarts or
+   duplicates the rotation. Portrait size: 96px desktop, 72px mobile, both
+   above the 44px minimum touch target so no extra padding is needed. */
+.site-header {
+  max-width: 1040px; margin: 0 auto; padding: 2.5rem 1.5rem 1rem;
+  display: flex; align-items: center; gap: 1.5rem;
+  position: relative; z-index: 1;
+}
+.site-header .avatar-wrap {
+  perspective: 700px; flex-shrink: 0; cursor: pointer;
+  border-radius: 50%; /* keeps the focus ring circular */
+}
+.site-header .avatar {
+  position: relative;
+  width: 96px; height: 96px; border-radius: 50%; overflow: hidden;
+  transform-style: preserve-3d; transition: transform 0.15s ease-out, box-shadow 0.25s ease;
+  box-shadow: 0 20px 60px -20px var(--glow-color);
+  border: 2px solid var(--accent-dynamic);
+}
+.site-header .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* No blink frames exist for the portrait yet, so a blink is simulated with a
+   pair of eyelid overlays that close and reopen - the actual image is never
+   distorted or swapped mid-blink. */
+.site-header .avatar::before, .site-header .avatar::after {
+  content: ''; position: absolute; left: 0; right: 0; background: var(--panel);
+  height: 0%; z-index: 2; pointer-events: none; transition: height 0.12s ease;
+}
+.site-header .avatar::before { top: 0; }
+.site-header .avatar::after { bottom: 0; }
+.site-header .avatar.blinking::before, .site-header .avatar.blinking::after { height: 52%; }
+@media (prefers-reduced-motion: reduce) {
+  .site-header .avatar::before, .site-header .avatar::after { transition: none; }
+}
+
+/* ---------- Portrait easter egg: rapid-activation lights-out ---------- */
+/* A single fixed circular element with a massive outer box-shadow - the
+   shadow paints the whole viewport dark EXCEPT through the element's own
+   circular shape, which stays fully transparent, leaving the real portrait
+   underneath completely untouched and visible. Nothing about html, body,
+   the root app, tab panels or Dashboard content is ever hidden, dimmed or
+   removed - this is the entire effect, layered on top as an isolated,
+   independent overlay. */
+.lights-out-spotlight {
+  position: fixed; border-radius: 50%; pointer-events: none; z-index: 9998;
+  opacity: 0; box-shadow: 0 0 0 9999px rgba(2,2,4,0.94);
+  transition: opacity 200ms ease;
+}
+.lights-out-spotlight.lights-out-visible { opacity: 1; transition: opacity 200ms ease; }
+.lights-out-spotlight.lights-out-instant { opacity: 1; transition: none; }
+
+.lights-out-bubble {
+  position: fixed; z-index: 9999; max-width: 300px; pointer-events: none;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  padding: 0.9rem 1.1rem; box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  opacity: 0; transform: translateY(6px);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+.lights-out-bubble.lights-out-visible { opacity: 1; transform: translateY(0); }
+.lights-out-bubble.lights-out-instant { opacity: 1; transform: none; transition: none; }
+.lights-out-bubble-text {
+  /* Readable interface font, not Doto - this is an interaction aside, not a heading or a question. */
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 0.85rem; line-height: 1.55; color: var(--text);
+}
+.lights-out-progress {
+  height: 3px; border-radius: 999px; background: var(--accent-text); margin-top: 0.75rem;
+  transform-origin: left center; transform: scaleX(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lights-out-spotlight, .lights-out-bubble { transition: none; }
+  .lights-out-progress { transition: none !important; }
+}
+
+/* ---------- Shared playful-message toast (source appreciation, copy
+   reaction, chart-category reaction) - see easter-eggs.js. Deliberately a
+   separate, quieter surface from .lights-out-bubble: modest orange only on
+   the feedback link, never the whole card. Only one of these is ever
+   visible at once (enforced in JS, not CSS). ---------- */
+.egg-toast {
+  position: fixed; z-index: 9985; max-width: 300px; pointer-events: none;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 0.75rem 0.9rem; box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+  opacity: 0; transform: translateY(6px);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+.egg-toast.egg-toast-visible { opacity: 1; transform: translateY(0); }
+.egg-toast.egg-toast-instant { opacity: 1; transform: none; transition: none; }
+.egg-toast-text {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 0.83rem; line-height: 1.5; color: var(--text);
+}
+.egg-toast-actions { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-top: 0.6rem; }
+.egg-toast-feedback {
+  pointer-events: auto; font-size: 0.76rem; color: var(--accent-text); text-decoration: underline;
+}
+.egg-toast-dismiss {
+  pointer-events: none; opacity: 0; background: transparent; border: 1px solid var(--border); color: var(--muted);
+  border-radius: 999px; font-size: 0.72rem; padding: 0.15rem 0.6rem; cursor: pointer; flex-shrink: 0;
+  transition: opacity 150ms ease;
+}
+.egg-toast-dismiss.egg-toast-dismiss-ready { pointer-events: auto; opacity: 1; }
+.egg-toast-dismiss:hover { color: var(--text); border-color: var(--accent-text); }
+@media (prefers-reduced-motion: reduce) {
+  .egg-toast { transition: none; }
+  .egg-toast-dismiss { transition: none; }
+}
+
+@keyframes chartLegendShake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+  100% { transform: translateX(0); }
+}
+.chart-legend-shake { animation: chartLegendShake 220ms ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .chart-legend-shake { animation: none !important; } }
+
+.long-wait-note {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 0.82rem; color: var(--muted); margin-top: 0.4rem;
+}
+
+.header-text { flex: 1; min-width: 0; }
+.intro-rotator { min-height: 2.7em; display: flex; align-items: center; overflow: hidden; }
+.intro-text {
+  color: var(--accent-text); font-weight: 700; font-size: 0.98rem; letter-spacing: 0.01em;
+  transition: opacity 0.5s ease, filter 0.5s ease, transform 0.5s ease;
+  opacity: 1; filter: blur(0); transform: translateY(0);
+}
+.intro-text.entering { opacity: 0; filter: blur(4px); transform: translateY(6px); }
+@media (prefers-reduced-motion: reduce) {
+  .intro-text, .bar-fill, .donut-arc, .ring-arc { transition: none !important; animation: none !important; }
+}
+.header-text h1 {
+  font-size: 1.85rem; color: var(--text); margin-top: 0.15rem;
+}
+.chat-top-status { margin-left: auto; flex-shrink: 0; align-self: flex-start; }
+
+.container { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem 4rem; position: relative; z-index: 1; }
+.tagline { color: var(--text-secondary); margin-top: 0.75rem; font-size: 0.97rem; max-width: 68ch; line-height: 1.6; }
+.tagline.dim { color: var(--muted); }
+.section-note { color: var(--muted); font-size: 0.84rem; line-height: 1.6; margin-top: 0.6rem; max-width: 74ch; }
+
+/* ---------- Estimated active users ---------- */
+.active-badge {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-size: 0.76rem; color: var(--muted);
+  background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.25);
+  padding: 0.35rem 0.75rem; border-radius: 999px; cursor: help;
+}
+.active-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good); animation: livepulse 1.6s infinite; flex-shrink: 0; }
+@keyframes livepulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* ---------- Chat: Recently Asked and Worth Asking / Most Asked Topics ---------- */
+/* Recently Asked occupies ~2/3 of the row, Most Asked Topics ~1/3, on wide
+   desktop; if one panel is genuinely unavailable, the other expands to the
+   full row rather than leaving an empty column (see chat.js/index.html's
+   own render logic - unavailability toggles a modifier class, not a CSS
+   media condition, since availability is a data state, not a viewport one). */
+.chat-boards-row { display: flex; gap: 1.25rem; margin-bottom: 1.75rem; align-items: stretch; }
+.chat-boards-row .board { margin-bottom: 0; flex: 1 1 0; min-width: 0; }
+.chat-boards-row .board-recent { flex-grow: 2; }
+.chat-boards-row .board-topics { flex-grow: 1; }
+.chat-boards-row .board.board-unavailable { display: none; }
+.chat-boards-row .board.board-solo { flex-grow: 1; flex-basis: 100%; }
+@media (max-width: 760px) {
+  /* flex: 1 1 0 (basis 0) is correct for the wide side-by-side row, but on
+     a column-direction flex container that same basis-0 sizing collapses
+     each board toward zero height (0 main-axis size to start, with no
+     externally-constrained container height to grow against) - so mobile
+     explicitly resets every board back to its natural content height
+     instead of a flex-computed one. */
+  .chat-boards-row { flex-direction: column; }
+  .chat-boards-row .board, .chat-boards-row .board-recent, .chat-boards-row .board-topics { flex: 1 1 auto; }
+}
+
+.board {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  padding: 1rem 1.25rem; margin-bottom: 1.75rem; overflow: hidden;
+}
+.board-label {
+  color: var(--muted); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em;
+  margin-bottom: 0.5rem;
+}
+.board-empty { color: var(--muted); font-size: 0.85rem; font-family: 'Courier New', monospace; }
+
+/* Recently Asked rows - real <button> elements, not clickable divs, so
+   click/tap/Enter/Space all populate the input via native button
+   activation with no extra keydown handling required. */
+.board-row {
+  display: flex; align-items: baseline; gap: 0.75rem; font-family: 'Courier New', monospace;
+  padding: 0.5rem 0.3rem; justify-content: space-between; width: 100%;
+  background: none; border: none; border-radius: 8px; color: inherit; text-align: left;
+  cursor: pointer; font: inherit;
+}
+.board-row:hover { background: rgba(245,158,11,0.06); }
+.board-row:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.board-row .board-left { display: flex; gap: 0.75rem; min-width: 0; flex: 1 1 auto; }
+.board-row .board-prefix { color: var(--accent-text); font-size: 0.85rem; flex-shrink: 0; }
+
+/* Stable-height typewriter: .board-text-ghost carries the complete question
+   in normal flow (invisible, but still occupies space) so the wrapped box
+   height is reserved BEFORE any animation starts. .board-text is
+   absolutely positioned over it and does the actual typing - characters
+   appearing there can never shift the ghost's box or any row around it.
+   Both layers share identical font/size/line-height/letter-spacing/width
+   so their wrapped heights always match exactly. Doto is used here as a
+   deliberate, explicit exception to the "headings only" rule - regular
+   (400) weight, not the 800 heading weight, since only those two weights
+   are self-hosted; 800 read as too heavy for a full sentence of body text. */
+.board-text-wrap { position: relative; min-width: 0; flex: 1 1 auto; }
+.board-text-ghost, .board-text {
+  font-family: var(--font-heading); font-weight: 400; font-size: 0.95rem;
+  letter-spacing: 0.03em; line-height: 1.6; white-space: normal; overflow-wrap: break-word;
+}
+.board-text-ghost { visibility: hidden; display: block; }
+.board-text { position: absolute; inset: 0; color: var(--text-secondary); }
+.board-text .tw-cursor { display: inline-block; margin-left: 1px; animation: tw-blink 0.85s step-end infinite; color: var(--accent-text); }
+@keyframes tw-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .board-text .tw-cursor { animation: none; opacity: 0; } }
+
+.board-time { color: var(--muted); font-size: 0.76rem; flex-shrink: 0; font-family: 'Courier New', monospace; }
+.board-archive-badge {
+  color: var(--muted); font-size: 0.68rem; flex-shrink: 0; font-family: 'Courier New', monospace;
+  border: 1px solid var(--border); border-radius: 999px; padding: 0.15rem 0.55rem; align-self: center;
+}
+@media (max-width: 640px) { .board-row { flex-wrap: wrap; } .board-time, .board-archive-badge { margin-left: 1.6rem; } }
+
+/* Most Asked Topics leaderboard */
+.topic-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 0.3rem; }
+.topic-rank { color: var(--accent-text); font-family: var(--font-heading); font-weight: 800; font-size: 1rem; flex-shrink: 0; width: 1.4em; text-align: center; }
+.topic-body { flex: 1 1 auto; min-width: 0; }
+.topic-label { color: var(--text); font-size: 0.88rem; margin-bottom: 0.3rem; }
+.topic-bar-track { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.topic-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent1), var(--accent2)); border-radius: 999px; }
+.topic-count { color: var(--muted); font-size: 0.76rem; flex-shrink: 0; font-family: 'Courier New', monospace; }
+.board-scope-note { color: var(--muted); font-size: 0.72rem; line-height: 1.5; margin-top: 0.75rem; }
+
+.input-box { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
+input {
+  flex: 1; padding: 1rem 1.25rem; border: 1px solid var(--border);
+  border-radius: 14px; background: var(--panel); color: var(--text);
+  font-size: 1rem; outline: none;
+}
+input:focus { border-color: var(--accent-text); }
+button {
+  padding: 1rem 1.75rem; border: none; border-radius: 14px;
+  background: linear-gradient(90deg, var(--accent1), var(--accent2)); color: #0a0a0a;
+  font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+button:hover { opacity: 0.9; }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+.new-chat-btn {
+  background: transparent; border: 1px solid var(--border); color: var(--muted);
+  font-weight: 600; padding: 1rem 1.25rem;
+}
+.new-chat-btn:hover { border-color: var(--accent-text); color: var(--accent-text); opacity: 1; }
+
+#chatThread { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1rem; }
+.turn-user {
+  align-self: flex-end; max-width: 80%; background: rgba(245,158,11,0.12);
+  border: 1px solid rgba(245,158,11,0.25); border-radius: 14px 14px 2px 14px;
+  padding: 0.85rem 1.1rem; font-size: 0.92rem;
+}
+.turn-answer {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+  padding: 1.5rem 1.75rem; white-space: pre-wrap; line-height: 1.7; font-size: 0.95rem; overflow-x: auto;
+}
+.turn-content > *:first-child { margin-top: 0; }
+.turn-content > *:last-child { margin-bottom: 0; }
+.turn-content code { background: var(--bg); padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.85em; }
+.turn-content ul, .turn-content ol { padding-left: 1.3rem; margin: 0.6rem 0; }
+.turn-content li { margin-bottom: 0.3rem; }
+.turn-content h3, .turn-content h4, .turn-content h5, .turn-content h6 { margin: 1rem 0 0.4rem; }
+.turn-content table.answer-table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.88rem; }
+.turn-content table.answer-table th, .turn-content table.answer-table td {
+  text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--border); color: var(--text-secondary);
+}
+.turn-content table.answer-table th { color: var(--muted); font-weight: 700; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.03em; }
+.answer-links { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.9rem; }
+.answer-links a {
+  background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); color: var(--accent-text);
+  padding: 0.4rem 0.85rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+  text-decoration: none;
+}
+.answer-links a:hover { background: rgba(245,158,11,0.2); }
+.answer-data-note { font-size: 0.82rem; color: var(--text-secondary); font-style: italic; margin-top: 0.8rem; }
+
+/* Thinking / success indicator - real preloaded SVG images with onerror
+   fallback to pure text, so a missing/broken asset can never show a broken
+   image box. */
+.turn-status { transition: opacity 0.3s ease; }
+.turn-status.idle-fade { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .turn-status { transition: none; } }
+.thinking-status { display: flex; align-items: center; gap: 1rem; padding: 1rem 0.5rem; }
+.thinking-status img { width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0; }
+.thinking-status .thinking-copy { display: flex; flex-direction: column; gap: 0.35rem; }
+.thinking-dots span {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent1); margin-right: 4px;
+  animation: pulse 1.1s infinite ease-in-out;
+}
+.thinking-dots span:nth-child(2) { animation-delay: 0.15s; }
+.thinking-dots span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes pulse { 0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
+.thinking-status .thinking-label { color: var(--accent-text); font-size: 0.95rem; }
+.thinking-status.ready .thinking-label { color: var(--good-text); }
+.thinking-status.error .thinking-label { color: var(--danger-text); }
+
+.cost-note { text-align: center; color: var(--text-secondary); font-size: 0.8rem; margin-top: 1rem; }
+.cost-note a { color: var(--accent-text); text-decoration: underline; }
+
+.chart-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem; margin-top: 0.75rem; }
+.chart-wrap canvas { max-height: 320px; }
+
+/* ---------- Dashboard tab ---------- */
+/* Dashboard reads wider than the shared 1040px .container (About stays
+   narrow via its own .about-header override further down) - wide enough
+   for a content-weighted grid to breathe without Chat/About being affected. */
+.dash-header { max-width: 1240px; }
+.dash-header p { color: var(--muted); margin-bottom: 0.5rem; font-size: 0.95rem; max-width: 78ch; }
+
+.dash-section { margin-bottom: 2.25rem; }
+.dash-section h2 { font-size: 1.3rem; margin-bottom: 0.3rem; }
+.dash-section .section-sub { color: var(--muted); font-size: 0.86rem; margin-bottom: 1rem; max-width: 78ch; line-height: 1.55; }
+.dash-section .as-of { color: var(--muted); font-size: 0.72rem; font-weight: 400; }
+
+/* Compact, accessible fallback shown by safeRenderInto() when a section
+   genuinely fails to produce visible content - never a blank rectangle,
+   never a fabricated figure. */
+.dash-section-error {
+  background: var(--panel); border: 1px dashed var(--border); border-radius: 14px;
+  padding: 1rem 1.2rem; color: var(--text-secondary); font-size: 0.85rem; line-height: 1.55;
+}
+
+/* Summary cards (Section 4): content-weighted twelve column grid, not a
+   generic auto-fit - the primary "Forcibly displaced worldwide" card is the
+   single widest fact on the page. Single-class selectors throughout (not
+   ".summary-dash-grid .summary-primary") so the narrower-width overrides
+   below, which match at equal specificity, reliably win by source order -
+   see the .dash-grid comment earlier in this file for why a compound
+   selector would silently defeat them regardless of order. */
+.summary-dash-grid {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1rem, 1.8vw, 1.5rem); align-items: start; width: 100%; container-type: inline-size;
+}
+.summary-primary { grid-column: span 6; }
+.summary-support { grid-column: span 3; }
+/* ~1024px: primary card goes full width, the two supporting cards form a
+   complete second row at half width each. */
+@container (min-width: 52.01rem) and (max-width: 68rem) {
+  .summary-primary { grid-column: 1 / -1; }
+  .summary-support { grid-column: span 6; }
+}
+/* Mobile: every summary card stacks full width. */
+@container (max-width: 52rem) { .summary-dash-grid > * { grid-column: 1 / -1; } }
+@media (max-width: 900px) { .summary-dash-grid > * { grid-column: 1 / -1; } }
+.summary-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+  padding: clamp(1.1rem, 2vw, 1.5rem);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.summary-card:hover { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) {
+  .summary-card, .stat-tile, .country-card, .connector-card { transition: none; }
+  .summary-card:hover, .stat-tile:hover, .country-card:hover, .connector-card:hover { transform: none; }
+}
+.summary-card h3 { font-size: 0.98rem; margin-bottom: 0.5rem; color: var(--text); }
+.summary-card .big-number { font-size: 2.1rem; font-weight: 800; color: var(--accent-text); line-height: 1; margin-bottom: 0.5rem; }
+.summary-card .definition { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.55; margin-bottom: 0.75rem; }
+.summary-card .behind { background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.18); border-radius: 12px; padding: 0.8rem 0.95rem; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 0.85rem; }
+.summary-card .behind strong { color: var(--accent-text); display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.3rem; }
+.summary-card .card-viz { margin: 0.75rem 0; }
+.summary-card .methodology-note { color: var(--muted); font-size: 0.76rem; line-height: 1.5; margin-top: 0.6rem; font-style: italic; }
+.summary-card .card-source { font-size: 0.78rem; color: var(--muted); margin-top: 0.6rem; }
+.summary-card .card-source a { color: var(--accent-text); }
+
+/* ---------- Adaptive twelve column dashboard grid ---------- */
+/* Reusable across any Dashboard section that needs more than one card per
+   row. Spans are assigned from the number/kind of items actually rendered
+   (see dashboard.js) rather than baked into a fixed template, so a missing
+   or unavailable card never leaves a blank column behind it - the
+   surviving items get reassigned wider spans and reflow to fill the row.
+   Container queries let a section react to the width it's actually given;
+   the plain media query below is a fallback for browsers without container
+   query support (same 900px breakpoint this row already used). */
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1rem, 1.8vw, 1.5rem);
+  align-items: start;
+  width: 100%;
+  container-type: inline-size;
+  margin-top: 0.75rem;
+}
+/* Single-class selectors on purpose, not ".dash-grid .span-4" - the
+   responsive overrides below match ".dash-grid > *" (also a single class +
+   universal selector), and CSS specificity ties are broken by source order,
+   not visual intent. A compound ".dash-grid .span-4" selector would outrank
+   ".dash-grid > *" regardless of which rule comes later in the stylesheet,
+   silently defeating the mobile/narrow-container full-width override. */
+.span-3 { grid-column: span 3; }
+.span-4 { grid-column: span 4; }
+.span-6 { grid-column: span 6; }
+.span-8 { grid-column: span 8; }
+.span-12 { grid-column: 1 / -1; }
+@container (max-width: 52rem) { .dash-grid > * { grid-column: 1 / -1; } }
+@media (max-width: 900px) { .dash-grid > * { grid-column: 1 / -1; } }
+
+/* People returned summary card (span-4 alongside the video, or span-12 with
+   a 3-column internal layout if the video component is genuinely absent -
+   see .returned-card.full-width below and renderPeopleReturnedVideo). */
+.returned-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 1.4rem 1.5rem; display: flex; flex-direction: column; justify-content: center; height: 100%; }
+.returned-card .big-number { font-size: 2.1rem; font-weight: 800; color: var(--accent-text); line-height: 1; margin-bottom: 0.5rem; }
+.returned-split-compact { display: flex; gap: 1.25rem; margin: 0.6rem 0; font-size: 0.82rem; color: var(--text-secondary); }
+.returned-split-compact strong { display: block; color: var(--accent-text); font-size: 1rem; }
+.returned-detail-btn {
+  align-self: flex-start; margin-top: 0.85rem; background: transparent; border: 1px solid var(--border);
+  color: var(--text-secondary); padding: 0.5rem 1rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+}
+.returned-detail-btn:hover, .returned-detail-btn:focus-visible { border-color: var(--accent-text); color: var(--accent-text); }
+/* Fallback layout when the video component cannot mount at all - the
+   returned card takes the full row and reorganizes internally into three
+   areas (headline+definition, return category chart, pathways/sources)
+   instead of staying a narrow four-column tower by itself. */
+.returned-card.full-width { display: block; }
+.returned-card.full-width .returned-full-grid {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.5rem; align-items: start; container-type: inline-size;
+}
+/* Same single-class-selector rule as .span-4/.span-8 above, so the
+   responsive overrides (equal specificity, later in source order) actually
+   win at narrow widths instead of losing to a more specific selector. */
+.rf-headline { grid-column: span 4; }
+.rf-chart { grid-column: span 4; }
+.rf-pathways { grid-column: span 4; }
+@container (max-width: 52rem) { .returned-full-grid > * { grid-column: 1 / -1; } }
+@media (max-width: 900px) { .returned-full-grid > * { grid-column: 1 / -1; } }
+
+/* Video card (span-8). The title, relevance sentence, official-source label
+   and "Watch on YouTube" link live OUTSIDE the swappable 16:9 aspect area,
+   so they stay visible no matter whether that area is showing the preview
+   button or the iframe - an embed failure only ever affects the aspect
+   box, never the surrounding card, so the column is never left empty. */
+.video-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 1rem; display: flex; flex-direction: column; height: 100%; }
+.video-card h3 { font-size: 0.95rem; margin-bottom: 0.4rem; }
+.video-badge {
+  display: inline-block; align-self: flex-start; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--accent-text); background: rgba(245,158,11,0.12); padding: 0.15rem 0.55rem; border-radius: 999px; margin-bottom: 0.6rem;
+}
+.video-relevance { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6; margin-bottom: 0.7rem; }
+.video-aspect { position: relative; width: 100%; padding-top: 56.25%; border-radius: 10px; overflow: hidden; background: #0d0f16; }
+.video-aspect iframe, .video-aspect .video-play-fallback { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-play-fallback { display: flex; align-items: center; justify-content: center; background: #0d0f16; color: var(--muted); border: none; cursor: pointer; font-size: 0.85rem; gap: 0.6rem; }
+.video-play-fallback .play-icon { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: rgba(245,158,11,0.16); color: var(--accent-text); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+.watch-youtube-link { display: inline-block; color: var(--accent-text); font-size: 0.82rem; font-weight: 600; margin-top: 0.75rem; }
+.watch-youtube-link:hover { text-decoration: underline; }
+
+/* Compact SVG visualisations reused across cards/indicators */
+.mini-donut-wrap, .mini-ring-wrap { display: flex; align-items: center; gap: 1rem; }
+.mini-legend { font-size: 0.76rem; color: var(--muted); display: flex; flex-direction: column; gap: 0.25rem; }
+.mini-legend .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 0.4rem; }
+.ring-label { font-size: 1.3rem; font-weight: 800; fill: var(--accent-text); }
+.donut-arc { transition: stroke-dashoffset 1s cubic-bezier(0.16,1,0.3,1); }
+.ring-arc { transition: stroke-dashoffset 1s cubic-bezier(0.16,1,0.3,1); }
+
+.split-bar { display: flex; height: 28px; border-radius: 8px; overflow: hidden; margin: 0.5rem 0; }
+.split-bar span { display: flex; align-items: center; justify-content: center; font-size: 0.74rem; font-weight: 700; color: #0a0a0a; }
+.split-bar .a { background: var(--accent1); }
+.split-bar .b { background: #3a3d4a; color: var(--text); }
+
+.column-chart { display: flex; align-items: flex-end; gap: 1.25rem; height: 130px; margin: 0.75rem 0 0.25rem; }
+.column-chart .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; flex: 1; height: 100%; }
+.column-chart .col .bar { width: 100%; max-width: 56px; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, var(--accent1), var(--accent2)); transition: height 1s cubic-bezier(0.16,1,0.3,1); }
+.column-chart .col .col-value { font-size: 0.82rem; font-weight: 700; margin-bottom: 0.3rem; }
+.column-chart .col .col-label { font-size: 0.72rem; color: var(--muted); margin-top: 0.4rem; text-align: center; }
+
+.counter-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.6rem; }
+.counter-pill { background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.18); border-radius: 10px; padding: 0.55rem 0.85rem; font-size: 0.78rem; color: var(--muted); }
+.counter-pill strong { display: block; color: var(--accent-text); font-size: 1rem; }
+
+.nested-bar-wrap { margin: 0.6rem 0; }
+.nested-bar-track { height: 30px; background: #1c1e28; border-radius: 8px; overflow: hidden; position: relative; }
+.nested-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent1), var(--accent2)); display: flex; align-items: center; padding-left: 0.6rem; font-size: 0.76rem; font-weight: 700; color: #0a0a0a; border-radius: 8px; transition: width 1s cubic-bezier(0.16,1,0.3,1); white-space: nowrap; }
+.nested-bar-caption { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); margin-top: 0.3rem; }
+
+.dashboard-stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.85rem; margin-bottom: 1rem;
+}
+.stat-tile {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stat-tile:hover { transform: translateY(-2px); }
+.stat-tile .stat-label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem; }
+.stat-tile .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+.stat-tile .stat-value.unavailable { font-size: 0.95rem; font-weight: 600; color: var(--muted); }
+.stat-tile .stat-sub { color: var(--accent-text); font-size: 0.8rem; margin-top: 0.2rem; }
+.stat-tile .behind-mini { color: var(--muted); font-size: 0.78rem; line-height: 1.5; margin-top: 0.55rem; padding-top: 0.55rem; border-top: 1px solid var(--border); }
+.stat-tile .behind-mini strong { color: var(--accent-text); display: block; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.25rem; }
+
+/* Behind the Numbers gallery */
+.viz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
+.viz-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 1.1rem 1.25rem; }
+.viz-card h4 { font-size: 0.92rem; margin-bottom: 0.15rem; }
+.viz-card .viz-period { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.7rem; }
+.viz-card canvas { max-height: 240px; }
+.viz-card .viz-summary { font-size: 0.78rem; color: var(--muted); margin-top: 0.6rem; line-height: 1.5; }
+.viz-card .viz-source { font-size: 0.74rem; color: var(--muted); margin-top: 0.4rem; }
+.viz-card .viz-source a { color: var(--accent-text); }
+.chart-value-table { width: 100%; border-collapse: collapse; margin-top: 0.7rem; font-size: 0.78rem; }
+.chart-value-table caption { text-align: left; color: var(--muted); font-size: 0.72rem; margin-bottom: 0.35rem; }
+.chart-value-table th, .chart-value-table td { text-align: left; padding: 0.3rem 0.5rem 0.3rem 0; border-bottom: 1px solid var(--border); color: var(--text-secondary); }
+.chart-value-table th { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 0.66rem; letter-spacing: 0.04em; }
+.chart-value-table td.num { text-align: right; font-weight: 700; color: var(--text); }
+
+/* Country cards (top origin / top hosting) */
+.country-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+.country-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 1.1rem 1.3rem; transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
+.country-card:hover { transform: translateY(-2px); }
+.country-card .country-top { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.5rem; }
+.country-flag { width: 30px; height: 20px; border-radius: 3px; overflow: hidden; flex-shrink: 0; border: 1px solid var(--border); }
+.country-flag img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.country-card .rank-tag { color: var(--muted); font-size: 0.76rem; font-weight: 700; }
+.country-card .country-name { font-size: 1rem; flex: 1; }
+.country-card .country-value { font-size: 1.5rem; font-weight: 800; color: var(--accent-text); margin-bottom: 0.5rem; }
+.country-card .behind { background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.18); border-radius: 10px; padding: 0.7rem 0.85rem; font-size: 0.81rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 0.6rem; }
+.country-card .country-sources { font-size: 0.76rem; color: var(--muted); display: flex; flex-direction: column; gap: 0.15rem; }
+.country-card .country-sources a { color: var(--accent-text); }
+
+/* Featured project */
+.project-feature { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.7rem; margin: 0.9rem 0; }
+.project-stat { background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.18); border-radius: 10px; padding: 0.7rem 0.85rem; }
+.project-stat .pv { font-size: 1.05rem; font-weight: 800; color: var(--accent-text); }
+.project-stat .pl { font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; line-height: 1.35; }
+
+/* Connector status panel */
+.connector-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.connector-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.2rem; transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
+.connector-card:hover { transform: translateY(-2px); }
+.connector-card h4 { font-size: 0.9rem; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.5rem; }
+.connector-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.connector-dot.ok { background: var(--good); }
+.connector-dot.error { background: var(--accent2); }
+.connector-row { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); padding: 0.25rem 0; border-bottom: 1px solid var(--border); gap: 0.75rem; }
+.connector-row:last-child { border-bottom: none; }
+.connector-row .cv { color: var(--text-secondary); text-align: right; }
+.connector-unavailable { color: var(--danger-text); font-size: 0.82rem; margin-top: 0.5rem; }
+
+.map-category-select { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem; font-size: 0.85rem; }
+.map-category-select .map-category-caption { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; width: 100%; }
+.map-category-select label { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; color: var(--text-secondary); }
+.map-category-select input[type="radio"] { accent-color: var(--accent-dynamic); width: 15px; height: 15px; cursor: pointer; }
+.map-validation-note { color: var(--muted); font-size: 0.76rem; margin-top: 0.6rem; }
+#leafletMap { height: 420px; border-radius: 12px; overflow: hidden; background: #0d0f16; }
+/* #leafletMap keeps a fixed dark background in BOTH themes (it's map
+   imagery, not page chrome), so its own unavailable-state text needs a
+   fixed light color too - var(--muted) is tuned for each theme's page
+   background and is too dark to read here once light theme lightens it.
+   Scoped with the #leafletMap ID (not just the class) so it reliably beats
+   ".dash-header p"'s var(--muted), which otherwise wins on specificity. */
+#leafletMap .map-unavailable-note { padding: 1rem; color: #a8adba; }
+.map-legend { display: flex; gap: 1.25rem; margin-top: 0.75rem; font-size: 0.8rem; color: var(--muted); flex-wrap: wrap; }
+.map-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+/* Expandables (how it works / registration) */
+.process-diagram { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.9rem 0; }
+.process-step { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.22); border-radius: 999px; padding: 0.4rem 0.85rem; font-size: 0.78rem; color: var(--accent-text); font-weight: 600; }
+.process-arrow { color: var(--muted); }
+
+.source-manifest { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.6rem; }
+.source-manifest a { display: block; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.7rem 0.9rem; font-size: 0.84rem; text-decoration: none; color: var(--text-secondary); }
+.source-manifest a:hover { border-color: var(--accent-text); }
+.source-manifest a span { display: block; color: var(--muted); font-size: 0.74rem; margin-top: 0.2rem; }
+
+/* ---------- About tab ---------- */
+.story {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+  padding: 1.75rem 2rem; margin-bottom: 1.75rem; line-height: 1.8; font-size: 0.98rem; color: var(--text-secondary);
+}
+.story p { margin-bottom: 1rem; }
+.story p:last-child { margin-bottom: 0; }
+
+.about-section { margin-bottom: 1.75rem; }
+.about-section .section-heading-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+.about-section h2 { font-size: 1.15rem; margin-bottom: 0.75rem; color: var(--text); }
+.about-section .section-heading-row h2 { margin-bottom: 0; }
+.about-section .section-note { color: var(--muted); font-size: 0.86rem; line-height: 1.6; margin-bottom: 0.7rem; max-width: 68ch; }
+
+/* Narrow, readable About reading column (About-only; Dashboard stays wide) */
+.about-header { max-width: 720px; }
+
+/* Internal links inside About prose (Tunisia, Lyon, ReDI School...) open and
+   focus the matching Career/Resources entry - styled distinctly from plain
+   external links, using UN blue since these point at UN-adjacent biography
+   content rather than Saber's personal creative work. */
+.about-link-internal {
+  background: none; border: none; padding: 0; font: inherit; cursor: pointer;
+  color: var(--accent-dynamic); text-decoration: underline; text-underline-offset: 2px;
+}
+.about-link-internal:hover { opacity: 0.8; }
+.ext-link { display: inline-flex; align-items: center; gap: 0.25rem; }
+.ext-link .ext-indicator { font-size: 0.72em; opacity: 0.75; }
+
+/* ---------- Reusable expandable section (About Career/Resources, Dashboard how-it-works) ---------- */
+.xsection { border-bottom: 1px solid var(--border); }
+.xsection:first-child { border-top: 1px solid var(--border); }
+.xsection-head {
+  width: 100%; display: flex; align-items: center; gap: 0.85rem; background: none; border: none;
+  text-align: left; padding: 0.85rem 0.15rem; cursor: pointer; color: var(--text); font: inherit;
+  min-width: 0; /* lets long entry titles wrap instead of forcing horizontal overflow */
+  white-space: normal; /* overrides the global `button { white-space: nowrap }`, which every
+                           child span here was otherwise inheriting - that inherited nowrap,
+                           not the grid/flex sizing, was the actual cause of the overflow */
+}
+.xsection-head:hover { color: var(--accent-dynamic); }
+.xsection-icon {
+  display: inline-flex; align-items: center; justify-content: center; width: 1.1em; height: 1.1em; flex-shrink: 0;
+  color: var(--accent-text); font-size: 1.1rem; transition: transform 0.2s ease;
+}
+.xsection-head[aria-expanded="true"] .xsection-icon { transform: rotate(45deg); }
+.xsection-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; }
+.xsection-body.open { grid-template-rows: 1fr; }
+.xsection-body-inner { overflow: hidden; min-height: 0; }
+.xsection-body .expandable-body-pad { padding: 0.2rem 0.15rem 1.1rem 2rem; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.7; }
+.xsection-body .expandable-body-pad p { margin-bottom: 0.85rem; }
+.xsection-body .expandable-body-pad a { color: var(--accent-text); }
+@media (prefers-reduced-motion: reduce) { .xsection-body, .xsection-icon { transition: none; } }
+
+/* Career row head: date | title | org, collapsing to a stack on mobile */
+.career-head-grid {
+  display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: baseline; flex: 1; min-width: 0;
+}
+.career-date { font-family: 'Courier New', monospace; font-size: 0.78rem; color: var(--muted); overflow-wrap: break-word; }
+.career-title { font-size: 0.95rem; overflow-wrap: break-word; }
+.career-org { color: var(--muted); font-size: 0.86rem; overflow-wrap: break-word; }
+.career-links { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.9rem; }
+.career-links a { color: var(--accent-text); font-size: 0.85rem; font-weight: 600; text-decoration: none; }
+.career-links a:hover { text-decoration: underline; }
+@media (max-width: 640px) {
+  /* minmax(0, 1fr), not bare 1fr - a single 1fr track's minimum width is
+     still "auto" (content-based) by default, which is exactly what let a
+     long organization name force the row past 100% width on narrow
+     screens even though the grid was already down to one column. */
+  .career-head-grid { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
+}
+
+.cv-btn {
+  display: inline-flex; align-items: center; gap: 0.4rem; background: transparent; border: 1px solid var(--border);
+  color: var(--text-secondary); padding: 0.5rem 1rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+  text-decoration: none; flex-shrink: 0;
+}
+.cv-btn:hover { border-color: var(--accent-text); color: var(--accent-text); }
+.cv-btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+
+/* ---------- Browse sources / source library ---------- */
+.browse-sources-btn {
+  display: inline-flex; align-items: center; gap: 0.4rem; background: transparent; border: 1px solid var(--border);
+  color: var(--text-secondary); padding: 0.5rem 1rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+  cursor: pointer; margin-top: 0.9rem;
+}
+.browse-sources-btn:hover, .browse-sources-btn:focus-visible { border-color: var(--accent-text); color: var(--accent-text); }
+.browse-sources-btn.browse-sources-inline {
+  margin: 0.4rem auto 0; padding: 0.15rem 0.65rem; font-size: 0.76rem; display: flex; width: fit-content;
+}
+.source-lib-overlay {
+  position: fixed; inset: 0; background: rgba(4,5,8,0.65); backdrop-filter: blur(2px);
+  display: flex; align-items: flex-start; justify-content: center; padding: 4vh 1rem; z-index: 500; overflow-y: auto;
+}
+.source-lib-overlay[hidden] { display: none; }
+.source-lib-modal {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px; max-width: 780px; width: 100%;
+  padding: 1.5rem 1.75rem 2rem; box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.source-lib-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.source-lib-head h2 { margin: 0; }
+.source-lib-close {
+  background: transparent; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 999px;
+  width: 2.1rem; height: 2.1rem; font-size: 1.2rem; line-height: 1; cursor: pointer; flex-shrink: 0;
+}
+.source-lib-close:hover, .source-lib-close:focus-visible { border-color: var(--accent-text); color: var(--accent-text); }
+.source-lib-sub { color: var(--text-secondary); font-size: 0.9rem; margin: 0.6rem 0 1rem; }
+.source-lib-status { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem; }
+.source-lib-status .connector-row { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
+.source-lib-group { margin-bottom: 1.4rem; }
+.source-lib-group-title { font-size: 1rem; margin: 0 0 0.6rem; }
+.source-card {
+  border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 0.6rem; background: var(--bg);
+}
+.source-card-title { font-size: 0.95rem; margin: 0 0 0.3rem; }
+.source-card-meta { font-size: 0.78rem; color: var(--text-secondary); display: flex; flex-wrap: wrap; gap: 0.15rem 0.8rem; margin-bottom: 0.4rem; }
+.source-card-badge {
+  display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px;
+  border: 1px solid var(--border);
+}
+.source-card-badge.cached { color: var(--good-text); border-color: var(--good-text); }
+.source-card-badge.catalogued { color: var(--text-secondary); }
+.source-card-link { color: var(--accent-text); font-size: 0.84rem; }
+.source-search-row { display: flex; gap: 0.4rem; margin-top: 0.5rem; }
+.source-search-row input {
+  flex: 1; background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 6px;
+  padding: 0.35rem 0.6rem; font-size: 0.82rem;
+}
+.source-search-row button {
+  background: transparent; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 6px;
+  padding: 0.35rem 0.7rem; font-size: 0.8rem; cursor: pointer;
+}
+.source-search-results { margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-secondary); }
+.source-search-results .match { border-left: 2px solid var(--border); padding-left: 0.6rem; margin-bottom: 0.4rem; }
+.source-lib-unavailable {
+  border-top: 1px dashed var(--border); padding-top: 1rem; margin-top: 0.5rem; font-size: 0.82rem; color: var(--text-secondary);
+}
+.source-lib-unavailable h3 { font-size: 0.9rem; margin: 0 0 0.5rem; }
+.source-lib-unavailable ul { margin: 0; padding-left: 1.1rem; }
+.source-lib-unavailable li { margin-bottom: 0.4rem; }
+
+/* Resources filter buttons */
+.resource-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.9rem 0 1.1rem; }
+.resource-filter-btn {
+  background: transparent; border: 1px solid var(--border); color: var(--muted);
+  padding: 0.4rem 0.9rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all 0.15s;
+}
+.resource-filter-btn:hover { color: var(--text); border-color: var(--accent-text); }
+.resource-filter-btn.active { background: var(--accent-dynamic); color: #0a0a0a; border-color: transparent; }
+
+.project-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.85rem;
+}
+.project-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem;
+  text-decoration: none; color: inherit; display: block; transition: all 0.2s;
+}
+.project-card:hover { border-color: var(--accent-text); transform: translateY(-3px); }
+.project-card .proj-kind {
+  display: inline-block; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--accent-text); background: rgba(245,158,11,0.12); padding: 0.15rem 0.5rem; border-radius: 999px; margin-bottom: 0.5rem;
+}
+.project-card strong { display: block; margin-bottom: 0.3rem; font-size: 0.95rem; }
+.project-card small { color: var(--muted); line-height: 1.4; display: block; }
+
+/* Creative / music cards - a distinct visual treatment within the same
+   resource grid for the 3 Creative Side Projects entries specifically. */
+.music-card { position: relative; overflow: hidden; }
+.music-card .waveform { display: flex; align-items: flex-end; gap: 2px; height: 22px; margin: 0.6rem 0; opacity: 0.6; transition: opacity 0.2s, transform 0.2s; }
+.music-card .waveform span { width: 3px; background: var(--accent1); border-radius: 2px; flex-shrink: 0; }
+.music-card:hover .waveform { opacity: 1; transform: scaleY(1.05); }
+@media (prefers-reduced-motion: reduce) { .music-card .waveform { transition: none; } .music-card:hover .waveform { transform: none; } }
+.music-card .play-icon {
+  display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: rgba(245,158,11,0.14); color: var(--accent-text); font-size: 0.7rem; flex-shrink: 0;
+}
+.music-card .collaborator-credit { font-size: 0.72rem; color: var(--muted); margin-top: 0.4rem; }
+
+/* ---------- Footer (shown on every tab) ---------- */
+.site-footer {
+  max-width: 1040px; margin: 0 auto; width: 100%;
+  padding: 1.75rem 1.5rem 2.5rem; position: relative; z-index: 1;
+  display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: center; justify-content: center;
+  border-top: 1px solid var(--border); margin-top: 1rem;
+}
+.site-footer a {
+  color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 0.4rem; transition: color 0.2s;
+}
+.site-footer a:hover { color: var(--accent-text); }
+.new-pill {
+  background: linear-gradient(90deg, var(--accent1), var(--accent2)); color: #0a0a0a;
+  font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+  padding: 0.12rem 0.4rem; border-radius: 999px;
+}
+
+@media (max-width: 640px) {
+  .site-header { gap: 0.9rem; padding-top: 2rem; flex-wrap: wrap; }
+  .site-header .avatar { width: 72px; height: 72px; }
+  .header-text h1 { font-size: 1.3rem; }
+  .intro-text { font-size: 0.82rem; }
+  .intro-rotator { min-height: 2.3em; }
+  .chat-top-status { margin-left: 0; }
+  .tagline { max-width: none; }
+  .turn-user { max-width: 95%; }
+  .tabbar { justify-content: center; flex-wrap: wrap; }
+  .column-chart { height: 100px; }
+  /* The input row (text field + New chat + Ask the data) doesn't fit in
+     one line under ~500px with both buttons at their full desktop size -
+     wrapping the input onto its own row keeps the buttons from pushing the
+     page into horizontal scroll. */
+  .input-box { flex-wrap: wrap; }
+  .input-box input { flex: 1 1 100%; }
+}
+</style>
+</head>
+<body>
+<div class="cursor-glow" id="glow"></div>
+
+<div class="tabbar" role="tablist" aria-label="Site sections">
+  <button class="tab-btn active" id="tabbtn-dashboard" data-tab="dashboard" role="tab" aria-selected="true" aria-controls="tab-dashboard" tabindex="0" onclick="switchTab('dashboard')">Dashboard</button>
+  <button class="tab-btn" id="tabbtn-chat" data-tab="chat" role="tab" aria-selected="false" aria-controls="tab-chat" tabindex="-1" onclick="switchTab('chat')">Chat</button>
+  <button class="tab-btn" id="tabbtn-about" data-tab="about" role="tab" aria-selected="false" aria-controls="tab-about" tabindex="-1" onclick="switchTab('about')">About</button>
+</div>
+
+<!-- ============ CHAT TAB ============ -->
+<section id="tab-chat" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-chat" tabindex="0">
+  <div class="site-header">
+    <div class="avatar-wrap tilt-target">
+      <div class="avatar">
+        <img src="/static/img/saber-normal.svg" class="gaze-avatar" alt="Saber's portrait">
+      </div>
+    </div>
+    <div class="header-text">
+      <div class="intro-rotator" aria-live="polite">
+        <span class="intro-text" lang="en" dir="ltr">Hello world, it's Saber</span>
+      </div>
+      <h1>UN MCP Chat</h1>
+    </div>
+    <div class="chat-top-status">
+      <span class="active-badge" id="activeBadge" title="Estimated from anonymous activity during the past five minutes.">
+        <span class="active-dot"></span>
+        <span id="activeBadgeText">Estimated people asking now: —</span>
+      </span>
+    </div>
+  </div>
+
+  <div class="container">
+    <p class="tagline">Explore public data and reports from UNHCR and UNOPS, including forced displacement, asylum trends, infrastructure projects, budgets and sectors. Ask in everyday language, then follow the sources when you want the full detail.</p>
+    <p class="tagline dim">The work is complex. Finding it doesn't have to be.</p>
+
+    <div class="chat-boards-row">
+      <div class="board board-recent" id="recentBoard">
+        <div class="board-label">Recently Asked and Worth Asking</div>
+        <div id="recentList"><div class="board-empty">Loading recent questions…</div></div>
+      </div>
+
+      <div class="board board-topics" id="topicsBoard">
+        <div class="board-label">Most Asked Topics</div>
+        <div id="topicsList"><div class="board-empty">Loading topic ranking…</div></div>
+        <p class="board-scope-note">Based on recent successful anonymous questions available to this prototype. The ranking can reset when the service restarts.</p>
+      </div>
+    </div>
+
+    <div id="chatThread"></div>
+
+    <div class="input-box">
+      <input type="text" id="question" placeholder="Ask about displacement, asylum, demographics or UNOPS projects…" onkeypress="if(event.key==='Enter') ask()">
+      <button class="new-chat-btn" onclick="newChat()" title="Clear conversation and start fresh">New chat</button>
+      <button id="askBtn" onclick="ask()">Ask the data</button>
+    </div>
+
+    <p class="cost-note">Built mainly from public UNHCR and UNOPS repositories, combining cached reports, live APIs and data I have cross checked through my work on this project. AI helps retrieve and explain the material, but mistakes can still happen. If you spot one, please <a href="mailto:saibo.mj@outlook.com?subject=Possible%20data%20issue%20on%20the%20UN%20data%20explorer" aria-label="Report a possible data error by email">flag it</a> and I'll update it as soon as possible. Follow up questions keep the recent conversation context.</p>
+    <button type="button" class="browse-sources-btn browse-sources-inline" id="chatBrowseSourcesBtn" onclick="openSourceLibrary(this)">Browse sources</button>
+  </div>
+</section>
+
+<!-- ============ DASHBOARD TAB ============ -->
+<section id="tab-dashboard" class="tab-panel active" role="tabpanel" aria-labelledby="tabbtn-dashboard" tabindex="0">
+  <div class="site-header">
+    <div class="avatar-wrap tilt-target">
+      <div class="avatar">
+        <img src="/static/img/saber-normal.svg" class="gaze-avatar" alt="Saber's portrait">
+      </div>
+    </div>
+    <div class="header-text">
+      <div class="intro-rotator" aria-live="polite">
+        <span class="intro-text" lang="en" dir="ltr">Hello world, it's Saber</span>
+      </div>
+      <h1>UN Data at a Glance</h1>
+    </div>
+  </div>
+
+  <div class="container dash-header">
+    <p>Explore verified figures from UNHCR and UNOPS reports, then use the live map to explore the public data behind them. The reports provide the official big picture. The APIs add a more experimental and regularly updated layer.</p>
+    <p class="section-note">Report figures appear first because they have been reviewed, defined and published with clear reporting periods. Live connectors appear later because coverage, categories and availability can change.</p>
+    <button type="button" class="browse-sources-btn" id="dashBrowseSourcesBtn" onclick="openSourceLibrary(this)">Browse sources</button>
+
+    <!-- 2. Estimated people reading now -->
+    <div class="dash-section" style="margin-top:1.25rem;margin-bottom:1.5rem;">
+      <span class="active-badge" id="dashActiveBadge" title="Estimated from anonymous activity during the past minute or two. Not a stored identity, not a random number.">
+        <span class="active-dot"></span>
+        <span id="dashActiveBadgeText">Estimated people reading now: &mdash;</span>
+      </span>
+    </div>
+
+    <!-- 3. Four report based summary cards -->
+    <div class="dash-section" style="margin-top:1.75rem;" id="summaryCardsSection">
+      <div class="summary-dash-grid" id="summaryCards"></div>
+    </div>
+
+    <!-- What changed in 2025 narrative (replaces the old AI report-highlights duplicate grid) -->
+    <div class="dash-section">
+      <h2>What changed in 2025?</h2>
+      <p class="section-sub">Global forced displacement declined by 4.4 per cent to 117.8 million people at the end of 2025. The decrease reflected large refugee and internal displacement return movements, particularly involving Afghanistan, Sudan, Syria and the Democratic Republic of the Congo.</p>
+      <p class="section-sub">UNHCR cautions that many returns happened under adverse circumstances or in fragile contexts with limited services, damaged infrastructure and restricted livelihood opportunities.</p>
+    </div>
+
+    <!-- 4. UNHCR Key Indicators -->
+    <div class="dash-section" id="keyIndicatorsSection">
+      <h2>UNHCR Key Indicators at the end of 2025</h2>
+      <p class="section-sub">These figures come from UNHCR Global Trends 2025 and the Refugee Data Finder. They are verified annual statistics, not AI generated estimates. Published 11 June 2026. Source: <a href="https://www.unhcr.org/global-trends" target="_blank" rel="noopener">unhcr.org/global-trends</a></p>
+      <div class="dashboard-stats" id="unhcrKeyIndicators"></div>
+    </div>
+
+    <!-- 4. Expandable Behind the Numbers: UNHCR -->
+    <div class="dash-section" id="unhcrBehindSection">
+      <div class="xsection" id="unhcrBehindNumbers">
+        <button class="xsection-head" id="unhcrBehindNumbers-head" aria-expanded="false" aria-controls="unhcrBehindNumbers-body" type="button">
+          <span class="xsection-icon" aria-hidden="true">+</span>
+          <span class="career-title">Behind the UNHCR numbers</span>
+        </button>
+        <div class="xsection-body" id="unhcrBehindNumbers-body" role="region" aria-labelledby="unhcrBehindNumbers-head">
+          <div class="xsection-body-inner"><div class="expandable-body-pad" style="padding-left:0.15rem;">
+            <p class="section-sub">Definitions, methodology notes, category splits and charts, all sourced directly from UNHCR Global Trends 2025 - see each chart's own source line. The headline figures above are the official numbers regardless of whether this panel is open.</p>
+            <div class="viz-grid" id="unhcrVizGrid"></div>
+            <h3 style="margin-top:1.5rem;font-size:1rem;">Top origin countries <span class="as-of">Data at the end of 2025</span></h3>
+            <div class="country-grid" id="topOriginGrid"></div>
+            <h3 style="margin-top:1.5rem;font-size:1rem;">Top hosting countries <span class="as-of">Data at the end of 2025</span></h3>
+            <div class="country-grid" id="topHostingGrid"></div>
+            <h3 style="margin-top:1.5rem;font-size:1rem;">More from UNHCR Global Trends 2025</h3>
+            <div class="dashboard-stats" id="additionalIndicators"></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. People who returned and the UNHCR video -->
+    <div class="dash-section" id="peopleReturnedVideoSection">
+      <h2>Behind every return figure is a person</h2>
+      <div class="dash-grid" id="returnedVideoGrid"></div>
+      <div class="xsection" id="returnedDetail">
+        <button class="xsection-head" id="returnedDetail-head" aria-expanded="false" aria-controls="returnedDetail-body" type="button">
+          <span class="xsection-icon" aria-hidden="true">+</span>
+          <span class="career-title">Behind the return figures</span>
+        </button>
+        <div class="xsection-body" id="returnedDetail-body" role="region" aria-labelledby="returnedDetail-head">
+          <div class="xsection-body-inner"><div class="expandable-body-pad" id="returnedDetailContent" style="padding-left:0.15rem;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. UNOPS Key Indicators -->
+    <div class="dash-section" id="unopsIndicatorsSection">
+      <h2>UNOPS Key Indicators 2025</h2>
+      <p class="section-sub">UNOPS combines international technical, procurement and project management expertise with delivery through national institutions, businesses, workers and communities. Source: <a href="https://www.unops.org/news-and-stories/news/practical-solutions-to-address-immense-needs-unops-annual-report-2025" target="_blank" rel="noopener">UNOPS Annual Report 2025</a></p>
+      <div class="dashboard-stats" id="unopsKeyIndicators"></div>
+    </div>
+
+    <!-- 7. Expandable Behind the Numbers: UNOPS -->
+    <div class="dash-section" id="unopsBehindSection">
+      <div class="xsection" id="unopsBehindNumbers">
+        <button class="xsection-head" id="unopsBehindNumbers-head" aria-expanded="false" aria-controls="unopsBehindNumbers-body" type="button">
+          <span class="xsection-icon" aria-hidden="true">+</span>
+          <span class="career-title">Behind the UNOPS numbers</span>
+        </button>
+        <div class="xsection-body" id="unopsBehindNumbers-body" role="region" aria-labelledby="unopsBehindNumbers-head">
+          <div class="xsection-body-inner"><div class="expandable-body-pad" style="padding-left:0.15rem;">
+            <p class="section-sub">Every chart below uses figures directly from the UNOPS 2025 Annual Report and Purchase for Impact 2025 report - see each chart's own source line.</p>
+            <div class="viz-grid" id="unopsVizGrid"></div>
+            <h3 style="margin-top:1.5rem;font-size:1rem;">Global expertise, local delivery</h3>
+            <p class="section-sub">UNOPS brings international standards, specialist knowledge and global procurement capacity. Much of the actual delivery and investment still happens through suppliers, workers and institutions in the countries where projects operate.</p>
+            <div id="globalLocalContent"></div>
+            <h3 style="margin-top:1.5rem;font-size:1rem;">Featured project at scale</h3>
+            <div id="featuredProjectContent"></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Live API map -->
+    <div class="dash-section" id="liveMapSection">
+      <h2>Live API Map</h2>
+      <p class="section-sub" style="font-weight:600;color:var(--text);">A visibility layer, not the official global total</p>
+      <p class="section-sub">The report sections above use reviewed annual publications. This map is different. It requests public machine readable records from UNHCR and UNOPS connectors, groups them by country and places the totals at country centres.</p>
+      <p class="section-sub">Use the map to explore patterns and available records. Do not use it as a replacement for the official headline figures above. API coverage can change because of reporting schedules, category definitions, missing coordinates, pagination, publication gaps or temporary connector failures.</p>
+      <p class="section-sub">Refugees, asylum seekers and stateless people are reported separately below because these categories can overlap and are never added together into one figure. Amber circles always show UNOPS project delivery records, a different kind of record entirely.</p>
+
+      <div class="connector-panel" id="connectorPanel">
+        <div class="connector-card"><h4>UNHCR connector</h4><div class="connector-row">Loading…</div></div>
+        <div class="connector-card"><h4>UNOPS connector</h4><div class="connector-row">Loading…</div></div>
+      </div>
+
+      <div class="map-category-select" role="radiogroup" aria-label="UNHCR population category shown on the map">
+        <span class="map-category-caption">UNHCR population category on the map (one at a time, never summed)</span>
+        <label><input type="radio" name="mapCategory" value="refugees" checked> Refugees</label>
+        <label><input type="radio" name="mapCategory" value="asylum_seekers"> Asylum seekers</label>
+        <label><input type="radio" name="mapCategory" value="stateless"> Stateless people</label>
+      </div>
+
+      <div id="leafletMap"></div>
+      <div class="map-legend" id="mapLegend">
+        <span><i class="legend-dot" style="background:#f59e0b"></i> UNOPS project delivery records</span>
+        <span><i class="legend-dot" style="background:#ef4444"></i> UNHCR hosting records - <span id="mapLegendCategory">Refugees</span></span>
+      </div>
+      <p class="map-validation-note" id="mapValidationNote"></p>
+    </div>
+
+    <!-- 12. How the data and APIs work -->
+    <div class="dash-section" id="howItWorksSection">
+      <h2>How the data and APIs work</h2>
+      <div class="xsection" id="howMapWorks">
+        <button class="xsection-head" id="howMapWorks-head" aria-expanded="false" aria-controls="howMapWorks-body" type="button">
+          <span class="xsection-icon" aria-hidden="true">+</span>
+          <span class="career-title">How this map works</span>
+        </button>
+        <div class="xsection-body" id="howMapWorks-body" role="region" aria-labelledby="howMapWorks-head">
+          <div class="xsection-body-inner"><div class="expandable-body-pad">
+            <p>An API is a structured doorway into a data system. The dashboard sends a request containing fields such as the year, country and population category. The connector returns machine readable records. The website then groups those records, calculates the selected totals and turns them into circles, cards or charts.</p>
+            <p>APIs are useful because they make public data easier to explore. They are not automatically more authoritative than a published report. A connector can return only one page of results, omit records without coordinates, mix reporting periods or become temporarily unavailable.</p>
+            <p>This is why the dashboard uses annual reports for official headline figures and APIs for exploration and visibility.</p>
+            <div class="process-diagram">
+              <span class="process-step">Request</span><span class="process-arrow">&rarr;</span>
+              <span class="process-step">Official UN connector</span><span class="process-arrow">&rarr;</span>
+              <span class="process-step">Returned records</span><span class="process-arrow">&rarr;</span>
+              <span class="process-step">Validation and pagination</span><span class="process-arrow">&rarr;</span>
+              <span class="process-step">Country aggregation</span><span class="process-arrow">&rarr;</span>
+              <span class="process-step">Map display</span>
+            </div>
+          </div></div>
+        </div>
+      </div>
+      <div class="xsection" id="howRegistrationWorks">
+        <button class="xsection-head" id="howRegistrationWorks-head" aria-expanded="false" aria-controls="howRegistrationWorks-body" type="button">
+          <span class="xsection-icon" aria-hidden="true">+</span>
+          <span class="career-title">How does UNHCR register refugees?</span>
+        </button>
+        <div class="xsection-body" id="howRegistrationWorks-body" role="region" aria-labelledby="howRegistrationWorks-head">
+          <div class="xsection-body-inner"><div class="expandable-body-pad">
+            <p>Registration and refugee recognition are related, but they are not the same process.</p>
+            <p>In many countries, national authorities receive and register asylum applications. In some contexts, UNHCR carries out registration directly or works jointly with the government.</p>
+            <p>Registration records identity information and protection needs. Depending on the operation and its legal safeguards, this may include biographical information, a photograph and biometric data. UNHCR uses identity systems to help prevent duplicate registrations and protect the continuity of a person's identity record.</p>
+            <p>Refugee Status Determination is the separate legal or administrative process used to decide whether a person qualifies as a refugee under international, regional or national law. Governments normally have primary responsibility. UNHCR may conduct the process where a national system is unavailable or where its mandate requires it.</p>
+            <p>Registration does not automatically guarantee refugee recognition, assistance or resettlement. Resettlement is available only to a very small fraction of the global refugee population.</p>
+            <p>Published UNHCR statistics combine information collected through UNHCR operations, national governments, UNRWA and the Internal Displacement Monitoring Centre. Reporting periods, legal categories and operational coverage can therefore differ.</p>
+            <p>
+              <a href="https://www.unhcr.org/registration-guidance/chapter5/registration/" target="_blank" rel="noopener">UNHCR Registration Guidance</a><br>
+              <a href="https://www.unhcr.org/what-we-do/protect-human-rights/protection/refugee-status-determination" target="_blank" rel="noopener">UNHCR Refugee Status Determination</a><br>
+              <a href="https://help.unhcr.org/global/registration/" target="_blank" rel="noopener">UNHCR Registration Frequently Asked Questions</a>
+            </p>
+          </div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 13. Sources and methodology -->
+    <div class="dash-section" id="sourcesSection">
+      <h2>Sources and methodology</h2>
+      <p class="section-sub">Every factual figure on this dashboard traces back to one of these official publications. Official documents cached by this application preserve their original source URL, title, publication date and organisation.</p>
+      <div class="source-manifest">
+        <a href="https://www.unhcr.org/global-trends" target="_blank" rel="noopener">UNHCR Global Trends 2025<span>Primary source for displacement totals and returns</span></a>
+        <a href="https://www.unhcr.org/refugee-statistics" target="_blank" rel="noopener">UNHCR Refugee Data Finder<span>Interactive statistics explorer</span></a>
+        <a href="https://www.unhcr.org/about-unhcr/overview/figures-glance" target="_blank" rel="noopener">UNHCR Figures at a Glance<span>Hosting and income group breakdowns</span></a>
+        <a href="https://www.unhcr.org/registration-guidance/chapter5/registration/" target="_blank" rel="noopener">UNHCR Registration Guidance<span>How registration works</span></a>
+        <a href="https://www.unhcr.org/what-we-do/protect-human-rights/protection/refugee-status-determination" target="_blank" rel="noopener">UNHCR Refugee Status Determination<span>Legal recognition process</span></a>
+        <a href="https://help.unhcr.org/global/registration/" target="_blank" rel="noopener">UNHCR Registration FAQ<span>Common questions on registration</span></a>
+        <a href="https://www.unops.org/news-and-stories/news/practical-solutions-to-address-immense-needs-unops-annual-report-2025" target="_blank" rel="noopener">UNOPS Annual Report 2025<span>Delivery, procurement and partner survey figures</span></a>
+        <a href="https://content.unops.org/publications/Purchase-for-impact-2025_EN.pdf" target="_blank" rel="noopener">UNOPS Purchase for Impact 2025<span>Local procurement figures</span></a>
+        <a href="https://www.unops.org/news-and-stories/news/for-more-jobs-services-and-climate-resilience-across-afghanistan" target="_blank" rel="noopener">UNOPS Afghanistan Community Resilience and Livelihoods Project<span>Featured project source, 13 February 2026</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT TAB ============ -->
+<section id="tab-about" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-about" tabindex="0">
+  <div class="site-header">
+    <div class="avatar-wrap tilt-target">
+      <div class="avatar">
+        <img src="/static/img/saber-normal.svg" class="gaze-avatar" alt="Saber's portrait">
+      </div>
+    </div>
+    <div class="header-text">
+      <div class="intro-rotator" aria-live="polite">
+        <span class="intro-text" lang="en" dir="ltr">Hello world, it's Saber</span>
+      </div>
+      <h1>About</h1>
+    </div>
+  </div>
+
+  <div class="container about-header">
+    <div class="story" id="aboutIntro"></div>
+
+    <div class="about-section" id="careerSection">
+      <div class="section-heading-row">
+        <h2>Career, Side Quests and Places That Taught Me Things</h2>
+        <a class="cv-btn" id="cvDownloadBtn" aria-disabled="true">Download CV</a>
+      </div>
+      <div id="careerList"></div>
+    </div>
+
+    <div class="about-section" id="resourcesSection">
+      <h2>Open Repositories, Borrowed Brains and Other Rabbit Holes</h2>
+      <p class="section-note">None of this appeared from a digital vacuum. Here are some of the people, repositories and tools that influenced the project, or are worth exploring if humanitarian data, reproducible analysis and AI are your kind of rabbit hole.</p>
+      <p class="section-note">These are independent references and experiments, not endorsements by the UN. Repository and Space status may change.</p>
+      <div class="resource-filters" id="resourceFilters" role="group" aria-label="Filter resources by category"></div>
+      <div class="project-grid" id="resourceGrid"></div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <a href="https://www.linkedin.com/in/sabermj/" target="_blank" rel="noopener">LinkedIn</a>
+  <a href="mailto:saibo.mj@outlook.com">Contact Me</a>
+  <a href="https://github.com/saibod/MCP-UN" target="_blank" rel="noopener">GitHub <span class="new-pill">New</span></a>
+</footer>
+
+<div class="source-lib-overlay" id="sourceLibOverlay" hidden>
+  <div class="source-lib-modal" role="dialog" aria-modal="true" aria-labelledby="sourceLibTitle" id="sourceLibModal">
+    <div class="source-lib-head">
+      <h2 class="heading-dotted" id="sourceLibTitle">Source Library</h2>
+      <button type="button" class="source-lib-close" id="sourceLibClose" aria-label="Close source library">&times;</button>
+    </div>
+    <p class="source-lib-sub">Cached and catalogued UNHCR and UNOPS reports, plus the same live connector status shown on the dashboard. Every entry here links to a real document or a real API - nothing on this list is a placeholder.</p>
+    <div class="source-lib-status" id="sourceLibStatus" aria-live="polite">Loading source library…</div>
+    <div class="source-lib-groups" id="sourceLibGroups"></div>
+    <div class="source-lib-unavailable" id="sourceLibUnavailable"></div>
+  </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<!-- Loaded here (after Chart.js, before every other script that creates a
+     chart or renders Dashboard/Chat content) so the legend-click hook it
+     installs on Chart.defaults is in place before the FIRST `new Chart(...)`
+     call anywhere in the app - Chart.js copies the default legend onClick
+     into each chart's own options at construction time, so patching it any
+     later would silently miss every chart already built by dashboard.js.
+     Deliberately self-contained (its own escapeHtml/reduced-motion checks)
+     rather than relying on globals from the inline script below, since it
+     runs before that script has executed. -->
+<script src="/static/js/easter-eggs.js"></script>
+<script>
+// Declared before anything else runs - switchTab's very first invocation
+// (below) can reach into gaze-tracking code that reads this.
+const PREFERS_REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Also declared this early for the same reason: switchTab's first call
+// (still further below) resets gaze/tilt state via resetGazeToNeutral,
+// defined down in the gaze-tracking section but relying on these bindings
+// existing already - a `let`/`const` used before its own declaration line
+// throws (temporal dead zone), unlike a plain hoisted `function`.
+const gazeAvatarImgs = document.querySelectorAll('.gaze-avatar');
+const tiltTargets = document.querySelectorAll('.tilt-target');
+const glow = document.getElementById('glow');
+const GAZE_FALLBACK_SRC = '/static/img/saber-normal.svg';
+const TILT_MAX_DEG = 6;
+
+// Full 11x11 gaze grid - all 121 frames (-15..15 in steps of 3, both axes).
+// The vertical (asset py) axis is visually inverted compared with browser
+// coordinates: a negative py frame visually looks DOWN, a positive py frame
+// visually looks UP. That inversion is applied exactly once, in
+// computeGazeTarget() below - horizontal (px) is never inverted, and the
+// live CSS tilt transform is derived from the same already-inverted py so
+// it stays visually consistent with the displayed image.
+const GAZE_VALUES = [-15, -12, -9, -6, -3, 0, 3, 6, 9, 12, 15];
+const GAZE_MIN = -15, GAZE_MAX = 15, GAZE_STEP = 3;
+const GAZE_HYSTERESIS_MARGIN = 0.15; // a boundary-hugging pointer must cross slightly past the midpoint before the frame switches, not just reach it
+
+// ===================== Tabs =====================
+// Dashboard is the default/fallback tab - a missing or unrecognized hash
+// always resolves here, never to Chat.
+// Declared here (ahead of switchTab, which can call resetGazeToNeutral /
+// scheduleGazeRecompute - defined much further down, in the gaze-tracking
+// section - as early as its very first invocation below) so there's no
+// temporal-dead-zone gap between switchTab's first call and these bindings
+// existing.
+let lastPointer = null;          // {x, y} in viewport coordinates, or null if unknown/left the page
+let pendingGazeFrame = null;     // requestAnimationFrame handle for the throttled pointermove handler
+let currentGazePx = 0, currentGazePy = 0;  // last APPLIED grid cell (already in asset/inverted-Y space)
+let lastAppliedGazeSrc = null;
+let gazeRequestVersion = 0;      // bumped on every cell change, so a slower/stale image load can never overwrite a newer one
+const gazeImageCache = new Map(); // "px,py" -> decoded HTMLImageElement, or null once confirmed unavailable
+
+const VALID_TABS = ['dashboard', 'chat', 'about'];
+function getTabFromHash() {
+  const h = decodeURIComponent((location.hash || '').replace('#', '')).toLowerCase();
+  return VALID_TABS.includes(h) ? h : 'dashboard';
+}
+function switchTab(name, opts) {
+  if (!VALID_TABS.includes(name)) name = 'dashboard';
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.remove('active');
+    b.setAttribute('aria-selected', 'false');
+    b.tabIndex = -1;
+  });
+  document.getElementById('tab-' + name).classList.add('active');
+  const activeBtn = document.querySelector(`.tab-btn[data-tab="${name}"]`);
+  activeBtn.classList.add('active');
+  activeBtn.setAttribute('aria-selected', 'true');
+  activeBtn.tabIndex = 0;
+  // dashboard.js (which defines initMapOnce) loads as a separate script
+  // tag AFTER this one - it isn't defined yet the first time switchTab
+  // runs (the initial-hash resolution call below fires during this
+  // script's own synchronous execution, before dashboard.js has loaded).
+  if (name === 'dashboard' && typeof initMapOnce === 'function') initMapOnce();
+  if (!opts || opts.updateHash !== false) {
+    const newHash = '#' + name;
+    if (location.hash !== newHash) history.pushState({ tab: name }, '', newHash);
+  }
+  // The portrait that was tracking the pointer a moment ago is now hidden
+  // and a different one just appeared. Re-derive the newly-visible
+  // portrait's direction from the last known pointer position on the next
+  // frame instead of resetting to neutral and making the visitor move the
+  // mouse again. `scheduleGazeRecompute` is defined further down in this
+  // same script but is safe to call here regardless (function declarations
+  // are hoisted for the whole script, not just below their own source
+  // position).
+  if (typeof scheduleGazeRecompute === 'function') scheduleGazeRecompute();
+  // Switching tabs never touches the intro rotator's timer (started once
+  // below, never recreated) or the gaze-tracking listeners (also attached
+  // once) - both keep running exactly as they were.
+}
+// Back/forward navigation re-applies whatever tab the resulting hash names
+// (or Dashboard, if it names none) - never re-pushes a new entry itself.
+window.addEventListener('popstate', () => switchTab(getTabFromHash(), { updateHash: false }));
+// Resolves the initial tab from the URL hash as the very first thing this
+// script does. The server-rendered HTML already has Dashboard marked
+// active by default (see the tabbar/tab-panel markup above), so the no-hash
+// and invalid-hash cases never flash Chat or anything else first - this
+// call only has visible effect when the hash names Chat or About.
+switchTab(getTabFromHash(), { updateHash: false });
+
+// Standard ARIA tablist keyboard pattern: Left/Right (and Home/End) move
+// focus AND activate the newly focused tab; the mouse/click path above is
+// unaffected. Only these 3 tab buttons carry role="tab", so this listener
+// never fires for anything else on the page.
+document.querySelectorAll('.tab-btn[role="tab"]').forEach(btn => {
+  btn.addEventListener('keydown', (e) => {
+    const tabs = Array.from(document.querySelectorAll('.tab-btn[role="tab"]'));
+    const i = tabs.indexOf(btn);
+    let nextIndex = null;
+    if (e.key === 'ArrowRight') nextIndex = (i + 1) % tabs.length;
+    else if (e.key === 'ArrowLeft') nextIndex = (i - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') nextIndex = 0;
+    else if (e.key === 'End') nextIndex = tabs.length - 1;
+    if (nextIndex !== null) {
+      e.preventDefault();
+      const nextTab = tabs[nextIndex];
+      switchTab(nextTab.dataset.tab);
+      nextTab.focus();
+    }
+  });
+});
+
+function escapeHtml(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+
+// ===================== Safe answer rendering (no raw Markdown escape chars) =====================
+// The model's answer text is escaped FIRST (so it can never contain a
+// literal < or >), then a small set of Markdown patterns are turned into
+// real tags on top of that already-escaped text. Every tag that ends up in
+// the output was generated by this code, never copied unescaped from model
+// text - so there is no unsanitized-HTML injection path, and visitors
+// never see raw *, _, ` or | characters that were meant to be formatting.
+function renderInlineMarkdown(escapedText) {
+  let out = escapedText;
+  // Links: [label](url) - only http(s)/mailto are turned into real links;
+  // anything else (e.g. a javascript: URL) is left as plain escaped text.
+  out = out.replace(/\[([^\[\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g,
+    (m, label, url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  out = out.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+  out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  out = out.replace(/(?<![A-Za-z0-9])_([^_]+)_(?![A-Za-z0-9])/g, '<em>$1</em>');
+  out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+  return out;
+}
+function splitTableRow(line) {
+  return line.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+}
+function renderMarkdownSafe(rawText) {
+  const lines = (rawText || '').replace(/\r\n/g, '\n').split('\n');
+  const blocks = [];
+  let listBuffer = null, paraBuffer = [];
+  const flushPara = () => {
+    if (paraBuffer.length) { blocks.push(`<p>${renderInlineMarkdown(escapeHtml(paraBuffer.join(' ')))}</p>`); paraBuffer = []; }
+  };
+  const flushList = () => {
+    if (listBuffer) {
+      const tag = listBuffer.type;
+      blocks.push(`<${tag}>` + listBuffer.items.map(i => `<li>${renderInlineMarkdown(escapeHtml(i))}</li>`).join('') + `</${tag}>`);
+      listBuffer = null;
+    }
+  };
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i].trim();
+    if (line === '') { flushPara(); flushList(); i++; continue; }
+
+    const headingMatch = line.match(/^(#{1,4})\s+(.*)$/);
+    if (headingMatch) {
+      flushPara(); flushList();
+      const level = Math.min(6, headingMatch[1].length + 2); // subordinate to the page's own h1/h2
+      blocks.push(`<h${level}>${renderInlineMarkdown(escapeHtml(headingMatch[2]))}</h${level}>`);
+      i++; continue;
+    }
+
+    // GFM-style table: a pipe row immediately followed by a |---|---| separator row.
+    if (/^\|.*\|$/.test(line) && lines[i + 1] && /^\|?[\s:|-]+\|?$/.test(lines[i + 1].trim()) && lines[i + 1].includes('-')) {
+      flushPara(); flushList();
+      const headerCells = splitTableRow(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && /^\|.*\|$/.test(lines[i].trim())) { rows.push(splitTableRow(lines[i].trim())); i++; }
+      let table = '<table class="answer-table"><thead><tr>' +
+        headerCells.map(c => `<th>${renderInlineMarkdown(escapeHtml(c))}</th>`).join('') + '</tr></thead><tbody>';
+      rows.forEach(r => { table += '<tr>' + r.map(c => `<td>${renderInlineMarkdown(escapeHtml(c))}</td>`).join('') + '</tr>'; });
+      blocks.push(table + '</tbody></table>');
+      continue;
+    }
+
+    const ulMatch = line.match(/^[-*]\s+(.*)$/);
+    if (ulMatch) {
+      flushPara();
+      if (!listBuffer || listBuffer.type !== 'ul') { flushList(); listBuffer = { type: 'ul', items: [] }; }
+      listBuffer.items.push(ulMatch[1]);
+      i++; continue;
+    }
+    const olMatch = line.match(/^\d+[.)]\s+(.*)$/);
+    if (olMatch) {
+      flushPara();
+      if (!listBuffer || listBuffer.type !== 'ol') { flushList(); listBuffer = { type: 'ol', items: [] }; }
+      listBuffer.items.push(olMatch[1]);
+      i++; continue;
+    }
+
+    flushList();
+    paraBuffer.push(line);
+    i++;
+  }
+  flushPara(); flushList();
+  return blocks.join('');
+}
+
+function fmtCompact(n) {
+  if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, '') + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+  return String(n);
+}
+
+// ===================== Shared multilingual animated introduction =====================
+const INTRO_PHRASES = [
+  { text: "Hello world, it's Saber", lang: 'en', dir: 'ltr' },
+  { text: "Salut tout le monde, c'est Saber", lang: 'fr', dir: 'ltr' },
+  { text: 'مرحبا بالعالم، أنا صابر', lang: 'ar', dir: 'rtl' },
+  { text: 'Ciao a tutti, sono Saber', lang: 'it', dir: 'ltr' },
+  { text: '大家好，我是 Saber', lang: 'zh-Hant', dir: 'ltr' },
+];
+const INTRO_INTERVAL_MS = 15000;
+let introIndex = 0;
+
+function applyIntroPhrase(span, phrase) {
+  span.classList.add('entering');
+  void span.offsetWidth;
+  span.textContent = phrase.text;
+  span.lang = phrase.lang;
+  span.dir = phrase.dir;
+  requestAnimationFrame(() => span.classList.remove('entering'));
+}
+function advanceIntro() {
+  introIndex = (introIndex + 1) % INTRO_PHRASES.length;
+  const phrase = INTRO_PHRASES[introIndex];
+  document.querySelectorAll('.intro-text').forEach(span => applyIntroPhrase(span, phrase));
+}
+setInterval(advanceIntro, INTRO_INTERVAL_MS);
+
+// ===================== Portrait click: blink + theme toggle =====================
+const THEME_STORAGE_KEY = 'saber_theme';
+function applyTheme(theme) { document.documentElement.setAttribute('data-theme', theme); }
+function getSavedTheme() {
+  try { return localStorage.getItem(THEME_STORAGE_KEY) || 'dark'; } catch (e) { return 'dark'; }
+}
+let currentTheme = getSavedTheme();
+applyTheme(currentTheme);
+
+// Shared by every Chart.js instance on the page (chat + dashboard) so chart
+// legends/ticks/grid lines never stay hardcoded to one theme's colors -
+// reads the CURRENT CSS variable values, so it always matches whichever
+// theme is active right now.
+function themeColors() {
+  const cs = getComputedStyle(document.documentElement);
+  return {
+    text: cs.getPropertyValue('--text').trim() || '#e7e9ee',
+    muted: cs.getPropertyValue('--muted').trim() || '#7a7f8f',
+    border: cs.getPropertyValue('--border').trim() || '#22242f',
+  };
+}
+
+// Every Chart.js instance created anywhere on the page (chat or dashboard)
+// registers itself here, so a single theme toggle can recolor legends,
+// ticks and grid lines on every chart currently on screen instead of
+// leaving them stuck in whichever theme was active when they were created.
+const THEME_AWARE_CHARTS = [];
+function registerThemeAwareChart(chart) {
+  if (chart) THEME_AWARE_CHARTS.push(chart);
+  return chart;
+}
+function refreshChartsForTheme() {
+  const c = themeColors();
+  THEME_AWARE_CHARTS.forEach(chart => {
+    if (!chart || !chart.options) return;
+    try {
+      if (chart.options.plugins && chart.options.plugins.legend && chart.options.plugins.legend.labels) {
+        chart.options.plugins.legend.labels.color = c.text;
+      }
+      if (chart.options.plugins && chart.options.plugins.title) chart.options.plugins.title.color = c.text;
+      if (chart.options.scales) {
+        Object.values(chart.options.scales).forEach(scale => {
+          if (scale.ticks) scale.ticks.color = c.muted;
+          if (scale.grid) scale.grid.color = c.border;
+        });
+      }
+      chart.update();
+    } catch (e) { /* a chart tied to a since-removed canvas can't be updated - harmless */ }
+  });
+}
+window.addEventListener('saber-theme-change', refreshChartsForTheme);
+
+// Always-visible, theme-aware numeric equivalent of a chart - every category
+// and its exact value, not just "which one was largest". Doubles as the
+// fallback content when Chart.js itself is unavailable (see safeChart in
+// dashboard.js), so the same table serves both the accessibility
+// requirement and the CDN-failure requirement.
+function renderValueTable(labels, datasets, caption) {
+  const headerCells = datasets.map(ds => `<th scope="col">${escapeHtml(ds.label || 'Value')}</th>`).join('');
+  const rows = labels.map((label, i) => {
+    const cells = datasets.map(ds => {
+      const v = ds.data[i];
+      const display = typeof v === 'number' ? v.toLocaleString() : escapeHtml(String(v));
+      return `<td class="num">${display}</td>`;
+    }).join('');
+    return `<tr><th scope="row">${escapeHtml(String(label))}</th>${cells}</tr>`;
+  }).join('');
+  return `<table class="chart-value-table">
+    ${caption ? `<caption>${escapeHtml(caption)}</caption>` : ''}
+    <thead><tr><th scope="col"></th>${headerCells}</tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function triggerBlink() {
+  if (PREFERS_REDUCED_MOTION) return;
+  const avatars = document.querySelectorAll('.site-header .avatar');
+  avatars.forEach(el => el.classList.add('blinking'));
+  setTimeout(() => avatars.forEach(el => el.classList.remove('blinking')), 140);
+}
+function togglePortraitTheme() {
+  // Every genuine activation still ignored entirely while the lights-out
+  // recovery is active - no blink, no theme flip, nothing queued.
+  if (lightsOutActive) return;
+  triggerBlink();
+  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  applyTheme(currentTheme);
+  try { localStorage.setItem(THEME_STORAGE_KEY, currentTheme); } catch (e) { /* storage unavailable - theme just won't persist across visits */ }
+  window.dispatchEvent(new CustomEvent('saber-theme-change', { detail: { theme: currentTheme } }));
+  registerPortraitActivationForEasterEgg();
+}
+document.querySelectorAll('.site-header .avatar-wrap').forEach(wrap => {
+  wrap.setAttribute('role', 'button');
+  wrap.setAttribute('tabindex', '0');
+  wrap.setAttribute('aria-label', 'Saber portrait, blink and change theme');
+  wrap.addEventListener('click', togglePortraitTheme);
+  wrap.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePortraitTheme(); }
+  });
+});
+
+// ===================== Portrait easter egg: rapid activation lights-out =====================
+// Six genuine activations within three seconds triggers a playful,
+// fully self-contained six-second effect - never on ordinary single or
+// double clicks (5 within the window never trigger it). The normal
+// blink+theme-toggle above still runs on every activation, including the
+// 6th; this only ever ADDS the overlay on top of that, and the overlay
+// itself never touches data-theme, localStorage, or the saved theme -
+// whatever theme the clicks themselves landed on stays active unchanged
+// after recovery. Purely a fixed, isolated visual layer: never affects
+// Dashboard rendering, Chart.js, the map, chat state, focus, or portrait
+// gaze tracking.
+const LIGHTS_OUT_THRESHOLD = 6;
+const LIGHTS_OUT_WINDOW_MS = 3000;
+const LIGHTS_OUT_DURATION_MS = 6000;
+const LIGHTS_OUT_COOLDOWN_MS = 2000;
+const LIGHTS_OUT_MESSAGE = "Oh great, now you broke the light. Didn't your parents tell you not to switch it that fast? Give me six seconds. I'm working on it.";
+let portraitActivationTimestamps = [];
+let lightsOutActive = false;
+let lightsOutCooldownUntil = 0;
+let lightsOutRecoveryTimer = null;
+let lightsOutPositionRaf = null;
+let lightsOutListenersAttached = false;
+
+function registerPortraitActivationForEasterEgg() {
+  const now = Date.now();
+  if (now < lightsOutCooldownUntil) return; // short post-effect cooldown - lets normal toggling resume without immediately re-arming the burst counter
+  portraitActivationTimestamps.push(now);
+  portraitActivationTimestamps = portraitActivationTimestamps.filter(t => now - t <= LIGHTS_OUT_WINDOW_MS);
+  if (portraitActivationTimestamps.length >= LIGHTS_OUT_THRESHOLD) triggerLightsOut();
+}
+
+function lightsOutOverlayEls() {
+  let spotlight = document.getElementById('lightsOutSpotlight');
+  let bubble = document.getElementById('lightsOutBubble');
+  if (!spotlight) {
+    spotlight = document.createElement('div');
+    spotlight.id = 'lightsOutSpotlight';
+    spotlight.className = 'lights-out-spotlight';
+    spotlight.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(spotlight);
+  }
+  if (!bubble) {
+    bubble = document.createElement('div');
+    bubble.id = 'lightsOutBubble';
+    bubble.className = 'lights-out-bubble';
+    bubble.setAttribute('role', 'status');
+    bubble.setAttribute('aria-live', 'polite');
+    const text = document.createElement('div');
+    text.className = 'lights-out-bubble-text';
+    bubble.appendChild(text);
+    const progress = document.createElement('div');
+    progress.className = 'lights-out-progress';
+    progress.id = 'lightsOutProgress';
+    bubble.appendChild(progress);
+    document.body.appendChild(bubble);
+  }
+  return { spotlight, bubble };
+}
+
+// Anchors the spotlight and bubble to the CURRENTLY VISIBLE portrait's real
+// bounding rect - throws (never silently mispositions) if there is no
+// active portrait or it has no usable size, so the caller can cancel the
+// whole effect cleanly instead of showing a stray overlay anchored nowhere.
+function positionLightsOutOverlay() {
+  const el = activePortraitEl();
+  if (!el) throw new Error('lights-out: no active portrait to anchor to');
+  const rect = el.getBoundingClientRect();
+  if (!rect || (rect.width === 0 && rect.height === 0)) throw new Error('lights-out: active portrait has no usable bounding rect');
+  const { spotlight, bubble } = lightsOutOverlayEls();
+
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const radius = Math.max(rect.width, rect.height) / 2 + 10;
+  spotlight.style.left = `${cx - radius}px`;
+  spotlight.style.top = `${cy - radius}px`;
+  spotlight.style.width = `${radius * 2}px`;
+  spotlight.style.height = `${radius * 2}px`;
+
+  const bubbleRect = bubble.getBoundingClientRect();
+  const bubbleWidth = bubbleRect.width || 280;
+  const bubbleHeight = bubbleRect.height || 110;
+  const placeBelow = rect.top < bubbleHeight + 24; // move below the portrait when there is insufficient space above it
+  let bubbleTop = placeBelow ? rect.bottom + 14 : rect.top - bubbleHeight - 14;
+  bubbleTop = Math.max(8, Math.min(bubbleTop, window.innerHeight - bubbleHeight - 8));
+  let bubbleLeft = Math.max(8, Math.min(cx - bubbleWidth / 2, window.innerWidth - bubbleWidth - 8));
+  bubble.style.top = `${bubbleTop}px`;
+  bubble.style.left = `${bubbleLeft}px`;
+  bubble.classList.toggle('lights-out-bubble-below', placeBelow);
+}
+
+function cancelLightsOutEarly() {
+  // Positioning failed for some reason mid-effect - cancel completely
+  // rather than leave a stray or misplaced overlay on screen.
+  endLightsOut();
+}
+
+// One throttled rAF coalesces any number of scroll/resize events into a
+// single reposition per frame, never one listener call each.
+function scheduleLightsOutPosition() {
+  if (lightsOutPositionRaf != null) return;
+  lightsOutPositionRaf = requestAnimationFrame(() => {
+    lightsOutPositionRaf = null;
+    if (!lightsOutActive) return;
+    try { positionLightsOutOverlay(); } catch (e) { cancelLightsOutEarly(); }
+  });
+}
+function onLightsOutScrollResize() { scheduleLightsOutPosition(); }
+function onLightsOutKeydown(e) {
+  if (e.key === 'Escape') { e.preventDefault(); endLightsOut(); }
+}
+
+function triggerLightsOut() {
+  if (lightsOutActive) return; // a single recovery timer only - already active, never overlaps
+  const { spotlight, bubble } = lightsOutOverlayEls();
+  bubble.querySelector('.lights-out-bubble-text').textContent = LIGHTS_OUT_MESSAGE;
+  try {
+    positionLightsOutOverlay();
+  } catch (e) {
+    return; // positioning failed - leave the site fully visible, nothing engaged, no timer armed
+  }
+  lightsOutActive = true;
+
+  const instant = PREFERS_REDUCED_MOTION;
+  spotlight.classList.add(instant ? 'lights-out-instant' : 'lights-out-visible');
+  bubble.classList.add(instant ? 'lights-out-instant' : 'lights-out-visible');
+
+  const progress = document.getElementById('lightsOutProgress');
+  if (progress) {
+    progress.style.transition = 'none';
+    progress.style.transform = 'scaleX(1)';
+    if (instant) {
+      progress.style.transform = 'scaleX(0)';
+    } else {
+      requestAnimationFrame(() => {
+        progress.style.transition = `transform ${LIGHTS_OUT_DURATION_MS}ms linear`;
+        progress.style.transform = 'scaleX(0)';
+      });
+    }
+  }
+
+  window.addEventListener('scroll', onLightsOutScrollResize, true);
+  window.addEventListener('resize', onLightsOutScrollResize);
+  document.addEventListener('keydown', onLightsOutKeydown, true);
+  lightsOutListenersAttached = true;
+  lightsOutRecoveryTimer = setTimeout(() => endLightsOut(), LIGHTS_OUT_DURATION_MS);
+}
+
+function endLightsOut() {
+  if (!lightsOutActive) return;
+  lightsOutActive = false;
+  if (lightsOutRecoveryTimer != null) { clearTimeout(lightsOutRecoveryTimer); lightsOutRecoveryTimer = null; }
+  if (lightsOutPositionRaf != null) { cancelAnimationFrame(lightsOutPositionRaf); lightsOutPositionRaf = null; }
+  if (lightsOutListenersAttached) {
+    window.removeEventListener('scroll', onLightsOutScrollResize, true);
+    window.removeEventListener('resize', onLightsOutScrollResize);
+    document.removeEventListener('keydown', onLightsOutKeydown, true);
+    lightsOutListenersAttached = false;
+  }
+  const { spotlight, bubble } = lightsOutOverlayEls();
+  spotlight.classList.remove('lights-out-visible', 'lights-out-instant');
+  bubble.classList.remove('lights-out-visible', 'lights-out-instant');
+  // Data-theme, localStorage and the saved theme were never touched by this
+  // effect - whatever the triggering clicks themselves set stays exactly
+  // as it is now that the overlay is gone.
+  portraitActivationTimestamps = []; // clear all click timestamps when recovery finishes
+  lightsOutCooldownUntil = Date.now() + LIGHTS_OUT_COOLDOWN_MS; // short cooldown so it cannot immediately retrigger
+}
+
+// ===================== Avatar: cursor-direction gaze tracking (full 11x11 grid) =====================
+// All 121 frames, addressed directly by (px, py) grid coordinates instead
+// of a fixed set of named directions. No continuous interpolation and no
+// per-frame animation loop - a pointermove event computes one target cell
+// and applies it once, throttled to at most once per animation frame via
+// requestAnimationFrame. This keeps the response immediate and prevents
+// any drift once the pointer stops moving.
+gazeAvatarImgs.forEach(img => img.addEventListener('error', () => {
+  if (!img.src.endsWith('saber-normal.svg')) img.src = GAZE_FALLBACK_SRC;
+}));
+
+// Matches the real filename convention the face_looker tool actually
+// produces (verified directly against the real generated asset files and
+// their index.csv manifest, not just the repo's own README - which turned
+// out to describe a DIFFERENT, incorrect convention). face_looker formats
+// each angle as a Python float string (e.g. -15.0, 0.0, 12.0) before
+// substituting characters, so the trailing "p0" is not a typo to strip -
+// it is always present, including for zero and whole numbers:
+// -15 -> "-15.0" -> "m15.0" -> "m15p0"; 0 -> "0.0" -> "0p0"; 12 -> "12p0".
+function angleToToken(v) { return (v < 0 ? `m${Math.abs(v)}` : `${v}`) + 'p0'; }
+function gazeFrameSrc(px, py) { return `/static/faces/gaze_px${angleToToken(px)}_py${angleToToken(py)}_256.webp`; }
+function gazeCacheKey(px, py) { return `${px},${py}`; }
+
+function clamp(value, minimum, maximum) { return Math.min(maximum, Math.max(minimum, value)); }
+function snapToGazeGrid(value) { return clamp(Math.round(value / GAZE_STEP) * GAZE_STEP, GAZE_MIN, GAZE_MAX); }
+
+// Only accept a new grid cell once the raw value has moved clearly past the
+// boundary of the currently-shown cell (not just over the bare midpoint) -
+// minimal hysteresis so a pointer hovering near a cell edge doesn't flicker
+// between two adjacent frames.
+function snapAxisWithHysteresis(rawValue, currentCell) {
+  const plainSnap = snapToGazeGrid(rawValue);
+  if (plainSnap === currentCell) return currentCell;
+  const direction = Math.sign(plainSnap - currentCell);
+  const boundary = currentCell + direction * GAZE_STEP * (0.5 + GAZE_HYSTERESIS_MARGIN);
+  const stillInsideCurrentCell = direction > 0 ? rawValue < boundary : rawValue > boundary;
+  return stillInsideCurrentCell ? currentCell : plainSnap;
+}
+
+// Normalizes one axis of pointer displacement against however much room is
+// actually available in that direction (distance from the portrait's own
+// center to the relevant viewport edge) rather than a fixed pixel range -
+// this is what lets every one of the 11 steps per axis be reached even
+// when the portrait isn't centered in the viewport.
+function normalizeAxis(delta, negativeReach, positiveReach, deadZone) {
+  const magnitude = Math.abs(delta);
+  if (magnitude <= deadZone) return 0;
+  const reach = delta < 0 ? negativeReach : positiveReach;
+  const usableReach = Math.max(1, reach - deadZone);
+  return Math.sign(delta) * Math.min(1, (magnitude - deadZone) / usableReach);
+}
+
+// Caps how much of the viewport-edge distance normalizeAxis treats as "full
+// reach". The true edge distance is still used whenever it's SMALLER than
+// this cap (a portrait sitting close to a screen edge) - that's what
+// actually guarantees every grid cell stays reachable regardless of where
+// the portrait sits. The cap only kicks in for the common case (portrait
+// nowhere near an edge, true edge distance is hundreds of pixels), where
+// normalizing against the full uncapped distance would require moving the
+// pointer most of the way across the viewport just to leave the center
+// cell - measured directly against this build, and a real regression
+// against "keep the current, immediate, responsive behaviour".
+const GAZE_FULL_RESPONSE_CAP = 220;
+
+// Pure function: pointer position + the active portrait's own bounding
+// rect -> raw (pre-snap) grid-space coordinates. The vertical inversion
+// (asset py is the opposite sign of real on-screen "up"/"down") is applied
+// exactly once, right here on rawY - nowhere else in this file inverts
+// anything, and the horizontal axis is never inverted at all.
+function computeGazeTarget(pointerX, pointerY, portraitRect) {
+  const centerX = portraitRect.left + portraitRect.width / 2;
+  const centerY = portraitRect.top + portraitRect.height / 2;
+  const deltaX = pointerX - centerX;
+  const deltaY = pointerY - centerY;
+  const deadZone = Math.max(8, Math.min(portraitRect.width, portraitRect.height) * 0.08);
+  const normalizedX = normalizeAxis(
+    deltaX, Math.min(centerX, GAZE_FULL_RESPONSE_CAP), Math.min(window.innerWidth - centerX, GAZE_FULL_RESPONSE_CAP), deadZone
+  );
+  const normalizedY = normalizeAxis(
+    deltaY, Math.min(centerY, GAZE_FULL_RESPONSE_CAP), Math.min(window.innerHeight - centerY, GAZE_FULL_RESPONSE_CAP), deadZone
+  );
+  return { rawX: normalizedX * GAZE_MAX, rawY: -normalizedY * GAZE_MAX };
+}
+
+// Currently-visible portrait only - the other two tabs' portraits are
+// inside display:none panels and have no meaningful bounding rect.
+function activePortraitEl() {
+  const panel = document.querySelector('.tab-panel.active');
+  return panel ? panel.querySelector('.avatar-wrap') : null;
+}
+
+// Loads + decodes one frame off-screen and caches the result (a decoded
+// HTMLImageElement on success, or null once confirmed unavailable) so the
+// visible <img> is only ever swapped to something already known-good -
+// the currently-displayed frame stays up while a new one is still loading,
+// and a missing frame never produces a blank/broken image.
+function loadGazeImage(px, py) {
+  const key = gazeCacheKey(px, py);
+  if (gazeImageCache.has(key)) return Promise.resolve(gazeImageCache.get(key));
+  return new Promise(resolve => {
+    const img = new Image();
+    const finish = (ok) => { const result = ok ? img : null; gazeImageCache.set(key, result); resolve(result); };
+    img.onload = () => { if (img.decode) img.decode().then(() => finish(true)).catch(() => finish(true)); else finish(true); };
+    img.onerror = () => finish(false);
+    img.src = gazeFrameSrc(px, py);
+  });
+}
+
+// Applies a grid cell: updates the tilt immediately (a live CSS transform,
+// cheap and always available), then asynchronously swaps the portrait
+// image once the target frame has actually loaded and decoded. A request
+// version guards against a slow, stale load (for a cell the pointer has
+// since moved away from) overwriting whatever the most recent request
+// produced.
+function applyGazeCoordinates(px, py) {
+  if (px === currentGazePx && py === currentGazePy) return; // update only when the selected grid cell actually changes
+  currentGazePx = px; currentGazePy = py;
+
+  // tiltY (rotateY, horizontal) matches px directly - px is never inverted.
+  // tiltX (rotateX, vertical) matches py directly - py is already the
+  // once-inverted asset value, and using the same sign for tilt keeps the
+  // live 3D tilt visually consistent with whichever image frame is shown.
+  const tiltY = (px / GAZE_MAX) * TILT_MAX_DEG;
+  const tiltX = (py / GAZE_MAX) * TILT_MAX_DEG;
+  tiltTargets.forEach(el => { el.style.transform = `rotateY(${tiltY}deg) rotateX(${tiltX}deg)`; });
+
+  gazeRequestVersion++;
+  const version = gazeRequestVersion;
+  loadGazeImage(px, py).then(img => {
+    if (version !== gazeRequestVersion) return; // a newer cell was requested meanwhile - this result is stale, discard it
+    if (!img) return; // frame unavailable - keep showing whatever is already displayed, never blank
+    if (img.src === lastAppliedGazeSrc) return;
+    lastAppliedGazeSrc = img.src;
+    // Every tab's portrait gets the same src, including the two currently
+    // hidden ones, so whichever becomes visible next after a tab switch
+    // already shows a plausible frame before its own recompute runs.
+    gazeAvatarImgs.forEach(el => { el.src = img.src; });
+  });
+}
+
+function updateActivePortrait(clientX, clientY) {
+  const portrait = activePortraitEl();
+  if (!portrait) return;
+  const rect = portrait.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return; // not measurable right now - leave the last applied state alone
+  const { rawX, rawY } = computeGazeTarget(clientX, clientY, rect);
+  applyGazeCoordinates(
+    snapAxisWithHysteresis(rawX, currentGazePx),
+    snapAxisWithHysteresis(rawY, currentGazePy)
+  );
+}
+
+function recomputeActivePortraitGaze() {
+  if (!lastPointer) { applyGazeCoordinates(0, 0); return; }
+  updateActivePortrait(lastPointer.x, lastPointer.y);
+}
+
+// Called by switchTab: the portrait that was visible a moment ago is now
+// hidden and a different one just appeared. Re-derive its direction from
+// the last known pointer position on the next frame (after the new panel's
+// layout has applied) instead of resetting to neutral and making the
+// visitor move the mouse again.
+function scheduleGazeRecompute() {
+  requestAnimationFrame(recomputeActivePortraitGaze);
+}
+
+// Cursor left the document, or the window lost focus - there is no
+// pointer position to track anymore, so go neutral and forget it until the
+// pointer moves again.
+function resetGazeToNeutral() {
+  lastPointer = null;
+  applyGazeCoordinates(0, 0);
+}
+
+function handlePointerMove(e) {
+  lastPointer = { x: e.clientX, y: e.clientY };
+  if (glow) { glow.style.left = e.clientX + 'px'; glow.style.top = e.clientY + 'px'; }
+  if (pendingGazeFrame !== null) return; // a frame is already scheduled - it will pick up this position when it runs
+  pendingGazeFrame = requestAnimationFrame(() => {
+    pendingGazeFrame = null;
+    recomputeActivePortraitGaze();
+  });
+}
+
+function scheduleIdle(fn) {
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(fn);
+  else setTimeout(() => fn({ timeRemaining: () => 0, didTimeout: true }), 60);
+}
+
+// Priority load: the neutral frame first, then the eight frames
+// immediately surrounding it - covers the vast majority of ordinary,
+// close-to-center pointer movement before the page is even fully
+// interactive, without blocking initial render on all 121 requests.
+function preloadPriorityGazeFrames() {
+  return loadGazeImage(0, 0).then(() => Promise.all(
+    [-3, 0, 3].flatMap(px => [-3, 0, 3]
+      .filter(py => !(px === 0 && py === 0))
+      .map(py => loadGazeImage(px, py)))
+  ));
+}
+
+// Everything else, in small idle-time batches - never blocks interactivity,
+// never runs on mobile (gated by IS_TOUCH_DEVICE below, same as continuous
+// tracking itself; touch devices only ever show the neutral portrait).
+function preloadRemainingGazeFramesInBackground() {
+  const near = new Set([-3, 0, 3]);
+  const remaining = [];
+  for (const px of GAZE_VALUES) for (const py of GAZE_VALUES) {
+    if (near.has(px) && near.has(py)) continue; // already covered by preloadPriorityGazeFrames
+    remaining.push([px, py]);
+  }
+  const BATCH_SIZE = 8;
+  let i = 0;
+  function loadNextBatch() {
+    const end = Math.min(i + BATCH_SIZE, remaining.length);
+    for (; i < end; i++) loadGazeImage(remaining[i][0], remaining[i][1]);
+    if (i < remaining.length) scheduleIdle(loadNextBatch);
+  }
+  scheduleIdle(loadNextBatch);
+}
+
+// Continuous pointer-based gaze tracking is a desktop-mouse thing - on a
+// touch device there's no hover to track, and firing this on every touch
+// scroll/drag would be wasted work at best and a stray tilt/gaze twitch at
+// worst. Portrait interaction on touch is a tap (already handled by the
+// existing click/keydown listener on .avatar-wrap), not continuous
+// tracking - and touch devices never preload any gaze frame beyond the
+// static neutral placeholder already shipped in the page markup.
+const IS_TOUCH_DEVICE = window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
+if (!IS_TOUCH_DEVICE) {
+  preloadPriorityGazeFrames().finally(() => {
+    document.addEventListener('mousemove', handlePointerMove);
+    document.addEventListener('mouseleave', resetGazeToNeutral);
+    window.addEventListener('blur', resetGazeToNeutral);
+    preloadRemainingGazeFramesInBackground();
+  });
+}
+
+function setQ(q) {
+  switchTab('chat');
+  document.getElementById('question').value = q;
+  document.getElementById('question').focus();
+}
+
+// ===================== Reusable expandable section component =====================
+// Shared by About (Career, Resources) and Dashboard (how-it-works panels).
+// State lives entirely in the DOM (aria-expanded + a CSS class + `inert`),
+// so there's no separate JS model that can drift out of sync with the
+// screen. Multiple sections can stay open at once - opening one never
+// closes another.
+function xsectionHtml(id, headHtml, bodyHtml) {
+  return `
+    <div class="xsection" id="${id}">
+      <button class="xsection-head" id="${id}-head" aria-expanded="false" aria-controls="${id}-body" type="button">
+        <span class="xsection-icon" aria-hidden="true">+</span>
+        ${headHtml}
+      </button>
+      <div class="xsection-body" id="${id}-body" role="region" aria-labelledby="${id}-head">
+        <div class="xsection-body-inner"><div class="expandable-body-pad">${bodyHtml}</div></div>
+      </div>
+    </div>`;
+}
+function setExpandableOpen(id, open) {
+  const head = document.getElementById(id + '-head');
+  const body = document.getElementById(id + '-body');
+  if (!head || !body) return false;
+  head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  body.classList.toggle('open', open);
+  // `inert` removes the collapsed body from focus/tab order and the
+  // accessibility tree without fighting the CSS grid-row height animation
+  // (unlike `hidden`, which would cut the animation off instantly).
+  body.inert = !open;
+  return true;
+}
+function toggleExpandable(id) {
+  const head = document.getElementById(id + '-head');
+  if (!head) return;
+  setExpandableOpen(id, head.getAttribute('aria-expanded') !== 'true');
+}
+// Click delegation - works for any .xsection-head added to the page at any
+// time (Career/Resources render asynchronously after fetch), no per-button
+// listener wiring required.
+document.addEventListener('click', (e) => {
+  const head = e.target.closest('.xsection-head');
+  if (head) toggleExpandable(head.closest('.xsection').id);
+});
+function openExpandableAndFocus(id, opts) {
+  const el = document.getElementById(id);
+  const head = document.getElementById(id + '-head');
+  if (!el || !head) return false;
+  setExpandableOpen(id, true);
+  history.replaceState(null, '', '#' + id);
+  const behavior = (opts && opts.scrollBehavior) || (PREFERS_REDUCED_MOTION ? 'auto' : 'smooth');
+  el.scrollIntoView({ behavior, block: 'start' });
+  head.focus();
+  return true;
+}
+// Direct links, bookmarks or a page reload with a matching hash open that
+// section automatically once its content exists in the DOM.
+function tryOpenHashExpandable() {
+  const id = decodeURIComponent(location.hash.replace('#', ''));
+  if (id) openExpandableAndFocus(id, { scrollBehavior: 'auto' });
+}
+window.addEventListener('hashchange', tryOpenHashExpandable);
+
+// ===================== Anonymous session id (for the real active-user estimate) =====================
+const SESSION_ID_KEY = 'saber_session_id';
+function getSessionId() {
+  try {
+    let id = localStorage.getItem(SESSION_ID_KEY);
+    if (!id) {
+      id = 'sess-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      localStorage.setItem(SESSION_ID_KEY, id);
+    }
+    return id;
+  } catch (e) { return ''; } // storage unavailable - estimate just undercounts this visitor, non-fatal
+}
+const SESSION_ID = getSessionId();
+
+async function loadActiveEstimate() {
+  const el = document.getElementById('activeBadgeText');
+  try {
+    const r = await fetch(`/api/active-estimate?surface=chat&session_id=${encodeURIComponent(SESSION_ID)}`);
+    const d = await r.json();
+    if (!d.available) { el.textContent = 'Live estimate unavailable'; return; }
+    el.textContent = `Estimated people asking now: ${d.count}`;
+  } catch (e) {
+    el.textContent = 'Live estimate unavailable';
+  }
+}
+loadActiveEstimate();
+setInterval(loadActiveEstimate, 60000);
+
+// ===================== Chat tab: Recently Asked and Worth Asking (real questions + curated archive) =====================
+function formatAgo(askedAtSec) {
+  const sec = Math.max(1, Math.round(Date.now() / 1000 - askedAtSec));
+  if (sec < 60) return 'Just now';
+  if (sec < 3600) { const m = Math.max(1, Math.round(sec / 60)); return `${m} minute${m === 1 ? '' : 's'} ago`; }
+  if (sec < 86400) { const h = Math.round(sec / 3600); return `${h} hour${h === 1 ? '' : 's'} ago`; }
+  if (sec < 172800) return 'Yesterday';
+  const d = Math.round(sec / 86400);
+  return `${d} days ago`;
+}
+
+const TW_STAGGER_MS = 220, TW_SPEED_MS = 16;
+
+// Types into an already-sized `.board-text` layer (its box was already
+// reserved by the sibling `.board-text-ghost` at render time - see
+// boardRowHtml below - so characters appearing here never shift anything
+// around it). The animated layer stays aria-hidden throughout; the
+// button's own aria-label (set once at render time, never touched again)
+// is the screen-reader-accessible copy of the complete question from the
+// very first frame. Returns nothing under reduced motion (text is already
+// final) or a cancel handle otherwise so a mid-flight animation can be
+// stopped cleanly if its row is removed by a later refresh.
+function typeText(span, text, delayMs) {
+  span.setAttribute('aria-hidden', 'true');
+  if (PREFERS_REDUCED_MOTION) {
+    span.textContent = text;
+    return null;
+  }
+  const cursor = document.createElement('span');
+  cursor.className = 'tw-cursor';
+  cursor.setAttribute('aria-hidden', 'true');
+  cursor.textContent = '▌';
+  span.textContent = '';
+  span.appendChild(cursor);
+  let i = 0;
+  let cancelled = false;
+  let timerId = setTimeout(function tick() {
+    // The row was removed from the document (a refresh rebuilt the list
+    // out from under this animation) - stop cleanly instead of writing
+    // into a detached node or leaking a runaway timer.
+    if (cancelled || !document.body.contains(span)) return;
+    if (i < text.length) {
+      cursor.insertAdjacentText('beforebegin', text[i]);
+      i++;
+      timerId = setTimeout(tick, TW_SPEED_MS);
+    } else {
+      cursor.remove();
+    }
+  }, delayMs);
+  return { cancel() { cancelled = true; clearTimeout(timerId); } };
+}
+
+// Tracks which question texts have already been rendered/typed, so a
+// refresh only animates genuinely NEW questions rather than replaying the
+// whole list (and a timestamp-only refresh never touches the typed text).
+let renderedRecentTexts = [];
+let activeTypeAnimations = [];
+
+function boardRowHtml(q, i) {
+  const isArchive = q.source === 'archive';
+  const rightHtml = isArchive
+    ? `<span class="board-archive-badge">From the archive</span>`
+    : `<span class="board-time" data-asked-at="${q.asked_at}">${escapeHtml(formatAgo(q.asked_at))}</span>`;
+  // The complete question is the button's accessible name (aria-label) -
+  // set once here, at render time, and never modified by the typing
+  // animation, so assistive technology has the full text immediately and
+  // permanently, independent of what the aria-hidden visual layer is
+  // doing. A real <button>, not a clickable div - native activation
+  // already covers click, tap, Enter and Space with no extra keydown code.
+  return `
+    <button type="button" class="board-row" data-index="${i}" aria-label="${escapeHtml(q.text)}">
+      <span class="board-left">
+        <span class="board-prefix" aria-hidden="true">&gt;</span>
+        <span class="board-text-wrap">
+          <span class="board-text-ghost" aria-hidden="true">${escapeHtml(q.text)}</span>
+          <span class="board-text"></span>
+        </span>
+      </span>
+      ${rightHtml}
+    </button>`;
+}
+
+function renderRecentList(questions) {
+  const el = document.getElementById('recentList');
+  activeTypeAnimations.forEach(a => a && a.cancel());
+  activeTypeAnimations = [];
+  if (!questions.length) {
+    el.innerHTML = '<div class="board-empty">No questions asked yet. Be the first.</div>';
+    renderedRecentTexts = [];
+    return;
+  }
+  const isFirstRender = renderedRecentTexts.length === 0;
+  const newTexts = questions.map(q => q.text);
+  // Every LIVE entry here is a real, successful, safe United Nations
+  // question with a real server timestamp; ARCHIVE entries are curated
+  // "worth asking" examples that only fill slots live activity hasn't and
+  // never receive any timestamp, fake or otherwise (see
+  // /api/recent-questions) - the badge is the only thing distinguishing them.
+  el.innerHTML = questions.map((q, i) => boardRowHtml(q, i)).join('');
+  el.querySelectorAll('.board-row[data-index]').forEach(row => {
+    const i = Number(row.dataset.index);
+    row.addEventListener('click', () => setQ(questions[i].text));
+  });
+  el.querySelectorAll('.board-text').forEach((span, i) => {
+    const isNew = !renderedRecentTexts.includes(newTexts[i]);
+    if (isFirstRender || isNew) {
+      activeTypeAnimations.push(typeText(span, newTexts[i], i * TW_STAGGER_MS));
+    } else {
+      // Already seen this page visit - render instantly, no replay. The
+      // row is still a fresh DOM node each refresh (innerHTML was rebuilt
+      // above), so the visible text needs to be set here too - the
+      // aria-label carrying the accessible name was already set in
+      // boardRowHtml above and needs no further attention.
+      span.textContent = newTexts[i];
+      span.setAttribute('aria-hidden', 'true');
+    }
+  });
+  renderedRecentTexts = newTexts;
+}
+
+function refreshRecentTimestamps() {
+  // Refreshing a timestamp only ever touches .board-time text content -
+  // the typewriter/aria-label machinery on .board-text is untouched, so a
+  // periodic timestamp tick can never restart an animation.
+  document.querySelectorAll('#recentList .board-time[data-asked-at]').forEach(span => {
+    const askedAt = Number(span.dataset.askedAt);
+    if (askedAt) span.textContent = formatAgo(askedAt);
+  });
+}
+
+async function loadRecentQuestions() {
+  try {
+    const r = await fetch('/api/recent-questions');
+    const d = await r.json();
+    renderRecentList(d.questions || []);
+    updateChatBoardsRowLayout();
+  } catch (e) {
+    document.getElementById('recentList').innerHTML = '<div class="board-empty">Recently asked is unavailable right now.</div>';
+    updateChatBoardsRowLayout();
+  }
+}
+loadRecentQuestions();
+setInterval(loadRecentQuestions, 25000); // re-fetches the list (animates only new entries) and refreshes relative times together
+setInterval(refreshRecentTimestamps, 20000);
+
+// ===================== Chat tab: Most Asked Topics (server-classified, real activity only) =====================
+function topicRowHtml(topic, maxCount) {
+  const pct = maxCount > 0 ? Math.max(4, Math.round((topic.count / maxCount) * 100)) : 0;
+  return `
+    <div class="topic-row">
+      <span class="topic-rank" aria-hidden="true">${topic.rank}</span>
+      <span class="topic-body">
+        <span class="topic-label">${escapeHtml(topic.label)}</span>
+        <span class="topic-bar-track"><span class="topic-bar-fill" style="width:${pct}%"></span></span>
+      </span>
+      <span class="topic-count">${topic.count}</span>
+    </div>`;
+}
+
+function renderTopicsList(data) {
+  const el = document.getElementById('topicsList');
+  if (!data || data.available === false) {
+    el.innerHTML = '<div class="board-empty">Topic ranking is unavailable right now.</div>';
+    return;
+  }
+  const topics = data.topics || [];
+  if (!topics.length) {
+    el.innerHTML = '<div class="board-empty">No live topic ranking yet.</div>';
+    return;
+  }
+  const maxCount = Math.max(...topics.map(t => t.count));
+  el.innerHTML = topics.map(t => topicRowHtml(t, maxCount)).join('');
+}
+
+let lastTopicsAvailable = true;
+async function loadMostAskedTopics() {
+  try {
+    const r = await fetch('/api/most-asked-topics');
+    const d = await r.json();
+    renderTopicsList(d);
+    lastTopicsAvailable = d.available !== false;
+  } catch (e) {
+    renderTopicsList({ available: false });
+    lastTopicsAvailable = false;
+  } finally {
+    updateChatBoardsRowLayout();
+  }
+}
+loadMostAskedTopics();
+setInterval(loadMostAskedTopics, 45000);
+
+// Neither panel ever leaves an empty column beside it - if Most Asked
+// Topics is genuinely unavailable (fetch failed), Recently Asked expands
+// to the full row rather than sitting next to dead space. Both panels
+// being fine is the overwhelmingly common case, so this only ever changes
+// anything in the rare unavailable case.
+function updateChatBoardsRowLayout() {
+  const topicsBoard = document.getElementById('topicsBoard');
+  const recentBoard = document.getElementById('recentBoard');
+  if (!topicsBoard || !recentBoard) return;
+  const topicsUnavailable = !lastTopicsAvailable;
+  topicsBoard.classList.toggle('board-unavailable', topicsUnavailable);
+  recentBoard.classList.toggle('board-solo', topicsUnavailable);
+}
+setInterval(refreshRecentTimestamps, 20000);
+
+// ===================== Chat (multi-turn) =====================
+let conversationHistory = [];
+let chartCounter = 0;
+const COLORS = ['#f59e0b', '#ef4444', '#38bdf8', '#a78bfa', '#34d399', '#fb923c', '#818cf8'];
+
+function newChat() {
+  conversationHistory = [];
+  document.getElementById('chatThread').innerHTML = '';
+}
+
+function renderChartInto(canvasId, chart) {
+  if (!chart || !chart.labels || !chart.labels.length) return;
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const wrap = canvas.closest('.chart-wrap') || canvas.parentElement;
+
+  if (typeof Chart === 'undefined') {
+    // Chart.js unavailable - the same value table that normally
+    // accompanies a chart becomes the whole visible/accessible result.
+    const fallback = document.createElement('div');
+    fallback.innerHTML = renderValueTable(chart.labels, chart.datasets, chart.title || 'Chart library unavailable right now - values shown as a table instead.');
+    canvas.replaceWith(fallback);
+    return;
+  }
+
+  const c = themeColors();
+  const ctx = canvas.getContext('2d');
+  const instance = new Chart(ctx, {
+    type: chart.type === 'line' ? 'line' : 'bar',
+    data: {
+      labels: chart.labels,
+      datasets: chart.datasets.map((ds, i) => ({
+        label: ds.label, data: ds.data,
+        backgroundColor: chart.type === 'line' ? 'transparent' : COLORS[i % COLORS.length] + 'cc',
+        borderColor: COLORS[i % COLORS.length], borderWidth: 2, tension: 0.3,
+      })),
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: chart.datasets.length > 1, labels: { color: c.text } },
+        title: { display: !!chart.title, text: chart.title || '', color: c.text },
+      },
+      scales: {
+        x: { ticks: { color: c.muted }, grid: { color: c.border } },
+        y: { ticks: { color: c.muted }, grid: { color: c.border }, beginAtZero: true },
+      },
+    },
+  });
+  registerThemeAwareChart(instance);
+
+  if (wrap) {
+    const tableWrap = document.createElement('div');
+    tableWrap.innerHTML = renderValueTable(chart.labels, chart.datasets, chart.title || '');
+    wrap.appendChild(tableWrap.firstElementChild);
+  }
+}
+
+// Real, preloaded SVG images (no photos required) - onerror falls back to
+// text-only so a missing/broken asset can never show a broken image box.
+const THINKING_IMG_SRC = '/static/img/saber-thinking.svg';
+const OK_IMG_SRC = '/static/img/saber-ok.svg';
+[THINKING_IMG_SRC, OK_IMG_SRC].forEach(src => { const img = new Image(); img.src = src; });
+
+// addEventListener rather than an inline onerror= attribute - both work in
+// a real browser, but wiring it in JS is what's actually testable and
+// matches how the rest of this app avoids inline handler attributes.
+function imgWithFallback(src) {
+  const img = document.createElement('img');
+  img.src = src;
+  img.alt = '';
+  img.addEventListener('error', () => img.remove());
+  return img;
+}
+// ===================== Chat status state machine: idle / thinking / success / error =====================
+// The status indicator (thinking/ready/error image + label) and the actual
+// answer content live in two SEPARATE elements inside .turn-answer, so
+// showing the "answer ready" image never overwrites or hides the answer -
+// they're always both visible at once once the answer lands.
+function renderThinkingStatus(statusEl) {
+  statusEl.classList.remove('idle-fade');
+  statusEl.innerHTML = `
+    <div class="thinking-status" role="status" aria-live="polite">
+      <span class="thinking-copy">
+        <span class="thinking-label">Thinking…</span>
+        <span class="thinking-dots"><span></span><span></span><span></span></span>
+      </span>
+    </div>`;
+  statusEl.querySelector('.thinking-status').prepend(imgWithFallback(THINKING_IMG_SRC));
+}
+function renderReadyStatus(statusEl) {
+  statusEl.classList.remove('idle-fade');
+  statusEl.innerHTML = `
+    <div class="thinking-status ready" role="status" aria-live="polite">
+      <span class="thinking-copy"><span class="thinking-label">Answer ready</span></span>
+    </div>`;
+  statusEl.querySelector('.thinking-status').prepend(imgWithFallback(OK_IMG_SRC));
+}
+function renderErrorStatus(statusEl) {
+  // Never shows the okay image - only thinking/ok assets exist, and an
+  // error must never be presented using the success image.
+  statusEl.classList.remove('idle-fade');
+  statusEl.innerHTML = `
+    <div class="thinking-status error" role="status" aria-live="polite">
+      <span class="thinking-copy"><span class="thinking-label">Something went wrong</span></span>
+    </div>`;
+}
+async function settleStatusToIdle(statusEl) {
+  if (PREFERS_REDUCED_MOTION) { statusEl.innerHTML = ''; return; }
+  statusEl.classList.add('idle-fade');
+  await new Promise(resolve => setTimeout(resolve, 300));
+  statusEl.innerHTML = '';
+  statusEl.classList.remove('idle-fade');
+}
+
+const NO_CONFIDENT_ANSWER_TEXT = "I could not verify that answer in the connected United Nations sources. Try adding a country, year, agency or programme, or explore the official links below.";
+const FETCH_FAILED_TEXT = "The data service didn't answer this time. Please try again in a moment. Adding a country or year may also help.";
+
+async function ask() {
+  const input = document.getElementById('question'), btn = document.getElementById('askBtn'), thread = document.getElementById('chatThread');
+  const q = input.value.trim();
+  if (!q) return;
+
+  btn.disabled = true;
+  input.value = '';
+
+  const userTurn = document.createElement('div');
+  userTurn.className = 'turn-user';
+  userTurn.textContent = q;
+  thread.appendChild(userTurn);
+
+  const answerTurn = document.createElement('div');
+  answerTurn.className = 'turn-answer';
+  const statusEl = document.createElement('div');
+  statusEl.className = 'turn-status';
+  const contentEl = document.createElement('div');
+  contentEl.className = 'turn-content';
+  answerTurn.appendChild(statusEl);
+  answerTurn.appendChild(contentEl);
+
+  // 1. Submission immediately displays the thinking image.
+  renderThinkingStatus(statusEl);
+  thread.appendChild(answerTurn);
+  answerTurn.scrollIntoView({ behavior: 'smooth', block: 'end' });
+
+  // Long response check-in: if THIS SAME request is still genuinely pending
+  // 8s after it was actually submitted, update the existing loading area
+  // in place (never a popup) while keeping the thinking portrait visible.
+  // Cleared in `finally` below the moment the request ends for any reason,
+  // so it can never fire for a completed, failed or already-superseded
+  // request, never restarts, and there is only ever one such timer per
+  // request (a plain local variable, not shared state).
+  const longWaitTimer = setTimeout(() => {
+    const thinkingEl = statusEl.querySelector('.thinking-status:not(.ready):not(.error)');
+    if (!thinkingEl || thinkingEl.querySelector('.long-wait-note')) return;
+    const note = document.createElement('div');
+    note.className = 'long-wait-note';
+    note.textContent = 'Still checking. Fabricating a number would be faster, but considerably worse.';
+    thinkingEl.appendChild(note);
+  }, 8000);
+
+  try {
+    // 2. Thinking stays visible for the whole request...
+    const r = await fetch('/api/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q, history: conversationHistory, session_id: SESSION_ID })
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const d = await r.json();
+
+    // ...and while the answer and any chart are being rendered. Internal
+    // tool/function names (d.tool_used) are never rendered here - the
+    // visitor only ever sees the final answer text, safely Markdown-
+    // rendered rather than dumped as raw escaped text with visible *_`|
+    // characters.
+    const answerText = d.answer || NO_CONFIDENT_ANSWER_TEXT;
+    let h = renderMarkdownSafe(answerText);
+    // A short, factual note about the retrieval path (e.g. "the live IATI
+    // feed didn't provide a reliable ranking, so this uses UNOPS's Annual
+    // Report") - always AFTER the answer, never in place of it.
+    if (d.data_note) {
+      h += `<p class="answer-data-note">${escapeHtml(d.data_note)}</p>`;
+    }
+    if (d.links && d.links.length) {
+      h += `<div class="answer-links">` + d.links.map(l =>
+        `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)}</a>`
+      ).join('') + `</div>`;
+    }
+    // 3. Display the completed answer.
+    contentEl.innerHTML = h;
+
+    if (d.chart && d.chart.labels && d.chart.labels.length) {
+      const canvasId = `chart-${chartCounter++}`;
+      const wrap = document.createElement('div');
+      wrap.className = 'chart-wrap';
+      wrap.innerHTML = `<canvas id="${canvasId}"></canvas>`;
+      contentEl.appendChild(wrap);
+      renderChartInto(canvasId, d.chart);
+    }
+
+    // 4. Only now, with the answer already visible, replace the status
+    // with the okay image.
+    renderReadyStatus(statusEl);
+    // 5. Keep it visible for ~1.5s without hiding the answer (reduced
+    // motion skips the wait - the final state is what matters, not the delay).
+    await new Promise(resolve => setTimeout(resolve, PREFERS_REDUCED_MOTION ? 0 : 1500));
+    // 6. Return the status area smoothly to idle.
+    await settleStatusToIdle(statusEl);
+
+    conversationHistory.push({ role: 'user', content: q });
+    conversationHistory.push({ role: 'assistant', content: d.answer || '' });
+    conversationHistory = conversationHistory.slice(-12);
+
+    if (d.category === 'un_question') { loadRecentQuestions(); loadMostAskedTopics(); } // pick up the newly stored question and topic event
+  } catch (err) {
+    // 7. Any HTTP, parsing, rendering or network error lands here - the
+    // okay image is never shown, since renderReadyStatus above is only
+    // reached after every prior step already succeeded.
+    renderErrorStatus(statusEl);
+    contentEl.innerHTML = `<p style="color:var(--danger-text)">${FETCH_FAILED_TEXT}</p>`;
+  } finally {
+    clearTimeout(longWaitTimer);
+    btn.disabled = false;
+    answerTurn.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }
+}
+</script>
+<script src="/static/js/dashboard.js"></script>
+<!-- Optional progressive enhancement only - loaded strictly after
+     dashboard.js so every Dashboard section has already rendered with
+     plain, final text by the time this runs. If this 404s, is blocked, or
+     throws, the Dashboard remains fully visible; see the file's own header
+     comment and dashboard.js's window.__dashboardRendered handoff. -->
+<script src="/static/js/dashboard-motion.js"></script>
+<script src="/static/js/about.js"></script>
+<script src="/static/js/sources.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#22c55e"/>
+    </linearGradient>
+  </defs>
+  <circle cx="120" cy="120" r="118" fill="#111827" stroke="url(#g3)" stroke-width="3"/>
+  <circle cx="120" cy="95" r="42" fill="none" stroke="url(#g3)" stroke-width="4"/>
+  <path d="M50 210 C 50 150 190 150 190 210" fill="none" stroke="url(#g3)" stroke-width="4"/>
+  <circle cx="182" cy="58" r="30" fill="#111827" stroke="url(#g3)" stroke-width="4"/>
+  <path d="M168 58 L 178 68 L 198 46" fill="none" stroke="url(#g3)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="120" y="230" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="14" fill="#64748b">replace with your success-face photo</text>
+</svg>

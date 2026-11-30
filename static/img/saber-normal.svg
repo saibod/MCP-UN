@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+  </defs>
+  <circle cx="120" cy="120" r="118" fill="#111827" stroke="url(#g1)" stroke-width="3"/>
+  <circle cx="120" cy="95" r="42" fill="none" stroke="url(#g1)" stroke-width="4"/>
+  <path d="M50 210 C 50 150 190 150 190 210" fill="none" stroke="url(#g1)" stroke-width="4"/>
+  <text x="120" y="230" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="14" fill="#64748b">replace with your photo</text>
+</svg>
