@@ -46,7 +46,15 @@ jobs:
       - name: Deploy
         # --remote-only builds on Fly's builders rather than needing Docker
         # on the runner.
-        run: flyctl deploy --remote-only
+        #
+        # --ha=false keeps this to a single machine. flyctl defaults to
+        # creating two for high availability, which is the right default for
+        # a service that must survive a host failure, and the wrong one here:
+        # this is one person's dashboard, the figures are served from a
+        # committed cache, and a second machine doubles what the app can cost
+        # while awake. Without this flag a machine destroyed by hand comes
+        # back on the next deploy.
+        run: flyctl deploy --remote-only --ha=false
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
 
