@@ -1,0 +1,70 @@
+# Deploys the app to Fly.io from a GitHub runner.
+#
+# Why this exists rather than `fly deploy` from a laptop: the machine this
+# project is developed on is managed, and Device Guard blocks the downloaded
+# flyctl binary from running at all. The CLI works fine on a GitHub runner,
+# so the deploy happens there instead. Nothing has to execute locally.
+#
+# Deliberately manual (workflow_dispatch only). A push-triggered deploy would
+# mean every commit to the branch ships to production, including work in
+# progress, so the deploy stays something you ask for. To make it automatic
+# later, add:
+#     push:
+#       branches: [claude/un-data-mcp-server-u3tev9]
+#
+# Requires one repository secret: FLY_API_TOKEN
+#   Settings -> Secrets and variables -> Actions -> New repository secret
+#   Get the value from the Fly dashboard (Account -> Access Tokens), which
+#   needs no CLI.
+#
+# KIMI_API_KEY is NOT set here. It belongs to the Fly app, not to this
+# workflow - set it once in the Fly dashboard under the app's Secrets, where
+# it persists across deploys. Putting it here would mean the key passes
+# through CI logs on every run for no reason.
+name: Deploy to Fly.io
+
+on:
+  workflow_dispatch:
+
+# One deploy at a time. Two overlapping runs would fight over the same
+# machines, and cancel-in-progress could abort a rollout half-done.
+concurrency:
+  group: fly-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the branch being deployed
+        uses: actions/checkout@v4
+
+      - name: Install flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy
+        # --remote-only builds on Fly's builders rather than needing Docker
+        # on the runner.
+        run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      # Read-only, and the reason it is here: the invoice showed a machine in
+      # a second region (arn) billing alongside the one in iad. Without a
+      # working local CLI there is no other way to see which machines exist.
+      # Anything outside the primary_region in fly.toml is a candidate for
+      # the fly-machine-destroy workflow.
+      - name: Show machines and regions
+        if: always()
+        run: flyctl machines list -a saber-mejaat-mcp-ai-un
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      - name: Show volumes
+        # A volume keeps billing even when every machine is stopped, so it is
+        # worth seeing. Empty output is the healthy result.
+        if: always()
+        run: flyctl volumes list -a saber-mejaat-mcp-ai-un
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

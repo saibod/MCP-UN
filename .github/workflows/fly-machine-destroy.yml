@@ -1,0 +1,87 @@
+# Destroys ONE Fly machine, by id, that you type in when starting the run.
+#
+# This exists for one reason: the Fly invoice showed a machine in arn
+# (Stockholm) billing alongside the one in iad, and flyctl cannot run on the
+# managed laptop this project is developed on (Device Guard blocks the
+# binary). Scaling to zero does not remove a machine in a second region, so
+# without this there is no way to clear it.
+#
+# Destroying a machine is irreversible, so nothing here has a default and
+# nothing is inferred:
+#   - you paste the machine id, which you read from the "Show machines and
+#     regions" step of the deploy workflow;
+#   - you retype the app name, which must match fly.toml exactly, so a
+#     mistyped id cannot act on some other app;
+#   - you type the word "destroy" to confirm.
+#
+# Use the deploy workflow's machines list first. If every machine is already
+# in the primary region from fly.toml, there is nothing here to do - a single
+# idle machine costs nothing once auto_stop_machines = 'stop' is live.
+name: Destroy a Fly machine
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 'App name, exactly as in fly.toml'
+        required: true
+      machine_id:
+        description: 'Machine id to destroy (from the deploy run''s machines list)'
+        required: true
+      confirm:
+        description: 'Type "destroy" to confirm this cannot be undone'
+        required: true
+
+concurrency:
+  group: fly-machines
+  cancel-in-progress: false
+
+jobs:
+  destroy:
+    name: Destroy machine
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the confirmation and the app name
+        # Guard before flyctl is even installed, so a half-typed run stops
+        # here rather than part-way through. The app name is pinned to the
+        # one this repository deploys; nothing else can be targeted.
+        #
+        # The inputs go through env, not `${{ }}` inside the script. A
+        # `${{ }}` expansion is pasted into the shell before it runs, so a
+        # value containing shell syntax would execute as code; read as "$VAR"
+        # it stays a string whatever it holds.
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          APP: ${{ inputs.app }}
+        run: |
+          if [ "$CONFIRM" != "destroy" ]; then
+            echo "::error::Confirmation was not the word 'destroy'. Nothing was changed."
+            exit 1
+          fi
+          if [ "$APP" != "saber-mejaat-mcp-ai-un" ]; then
+            echo "::error::App name does not match fly.toml. Nothing was changed."
+            exit 1
+          fi
+
+      - name: Install flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Show the machines before
+        run: flyctl machines list -a "$APP"
+        env:
+          APP: ${{ inputs.app }}
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      - name: Destroy the machine
+        run: flyctl machine destroy "$MACHINE_ID" -a "$APP" --force
+        env:
+          APP: ${{ inputs.app }}
+          MACHINE_ID: ${{ inputs.machine_id }}
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      - name: Show the machines after
+        if: always()
+        run: flyctl machines list -a "$APP"
+        env:
+          APP: ${{ inputs.app }}
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
