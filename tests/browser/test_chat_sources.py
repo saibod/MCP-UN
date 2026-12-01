@@ -77,6 +77,49 @@ async def main():
             "els => els.filter(a => !/(^|\\.)(un\\.org|unhcr\\.org|unicef\\.org|who\\.int|wfp\\.org|unops\\.org|upu\\.int|itu\\.int|unep\\.org|unocha\\.org|reliefweb\\.int|humanitarianaction\\.info|unitingaviation\\.com)$/.test(new URL(a.href).hostname)).length")
         record("every source link points at an official UN-system host", offsite == 0, offsite)
 
+        # ---------------- the Mid-Year Trends 2026 snapshot ----------------
+        my = await page.evaluate("""() => {
+            const w = document.getElementById('workingSetMidYear');
+            const det = w && w.querySelector('details');
+            return {
+              present: !!w,
+              collapsed: det ? !det.open : null,
+              summary: det ? det.querySelector('summary').textContent : '',
+              items: w ? w.querySelectorAll('.my-item').length : 0,
+              subs: w ? w.querySelectorAll('.my-item-sub').length : 0,
+              quotes: w ? w.querySelectorAll('.my-quote').length : 0,
+              origins: w ? w.querySelectorAll('.my-origins > li').length : 0,
+              text: w ? w.textContent : ''
+            };
+        }""")
+        record("the mid-year snapshot renders in the working set", my["present"] and my["items"] == 20, my["items"])
+        record("it is collapsed by default so it does not bury the chat", my["collapsed"], my["collapsed"])
+        record("it names itself as a provisional half-year snapshot",
+               "provisional half-year snapshot" in my["summary"], my["summary"])
+        record("every figure shows the sentence it came from", my["quotes"] >= 20, my["quotes"])
+        record("the five largest countries of origin are listed", my["origins"] == 5, my["origins"])
+
+        record("both global totals are shown, not just the headline",
+               "118.2M" in my["text"] and "121.7M" in my["text"])
+        record("the broader total is labelled as protection, not displacement",
+               "protects and/or assists" in my["text"])
+        record("the three refugee sub-categories are marked as a breakdown",
+               my["subs"] == 3, my["subs"])
+        record("the composition is stated as not additive",
+               "not additive" in my["text"])
+        record("it says it must never stand in for an annual figure",
+               "never stand in" in my["text"])
+        record("the Gaza single-count is disclosed",
+               "counted once" in my["text"])
+
+        # The annual series and the half-year snapshot must stay apart: 117.8M
+        # belongs to the Dashboard's end-2025 figure, 118.2M to mid-2026.
+        leak = await page.evaluate("""() => {
+            const w = document.getElementById('workingSetMidYear');
+            return w ? /117\\.8/.test(w.textContent) : false;
+        }""")
+        record("the end-2025 annual figure does not leak into the snapshot", not leak)
+
         # ---------------- switching ----------------
         await page.click(".src-opt[data-source='official']")
         await page.wait_for_timeout(600)

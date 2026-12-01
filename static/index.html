@@ -391,6 +391,59 @@ a { color: var(--accent-text); }
 }
 .fact-src a { color: var(--un-blue); }
 
+/* ---- Mid-Year Trends 2026 snapshot (inside the working set) ----
+   Reuses .facts-wrap for the disclosure so it reads as a sibling of the
+   curated facts rather than a different kind of thing. */
+.my-group { margin-top: 1.75rem; }
+.my-group > h5 {
+  font-family: var(--font-heading); font-weight: var(--heading-weight);
+  font-size: 1rem; margin: 0;
+}
+.my-lede {
+  font-size: 0.86rem; line-height: 1.65; color: var(--text-secondary);
+  max-width: 72ch; margin: 0.35rem 0 1rem;
+}
+.my-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 1.5rem 2rem; }
+.my-item { border-top: 1px solid var(--rule); padding-top: 0.85rem; min-width: 0; }
+/* A sub-category is a breakdown of the figure above it, not a sibling. The
+   inset rule says so visually; the markup says so for a screen reader. */
+.my-item-sub {
+  border-top-style: dashed; padding-left: 0.85rem;
+  border-left: 2px solid var(--rule);
+}
+.my-value {
+  font-size: 1.35rem; font-weight: 800; color: var(--text);
+  line-height: 1.2; letter-spacing: -0.01em;
+}
+.my-item-sub .my-value { font-size: 1.1rem; font-weight: 700; color: var(--text-secondary); }
+.my-label { font-size: 0.9rem; color: var(--text); margin: 0.3rem 0; font-weight: 600; }
+.my-def { font-size: 0.78rem; line-height: 1.55; color: var(--muted); margin-top: 0.3rem; }
+.my-insight { font-size: 0.82rem; line-height: 1.6; color: var(--text-secondary); margin-top: 0.45rem; }
+/* The quoted sentence from the report. Quiet by design: it is there to be
+   checked, not read first. */
+.my-quote {
+  font-size: 0.72rem; line-height: 1.55; color: var(--muted);
+  margin-top: 0.5rem; padding-left: 0.6rem;
+  border-left: 2px solid var(--rule); font-style: italic;
+}
+.my-note { font-size: 0.8rem; line-height: 1.6; color: var(--text-secondary); max-width: 72ch; margin: 0.8rem 0; }
+.my-note-warn {
+  border-left: 3px solid var(--un-blue); padding: 0.55rem 0 0.55rem 0.8rem;
+  background: var(--quiet-surface);
+}
+.my-note .my-quote { display: block; border-left: 0; padding-left: 0; margin-top: 0.4rem; }
+.my-origins { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+.my-origins > li {
+  display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 1rem;
+  align-items: baseline; border-top: 1px solid var(--rule); padding-top: 0.5rem;
+}
+.my-origin-name { font-size: 0.88rem; color: var(--text); font-weight: 600; }
+.my-origin-val { font-family: var(--font-mono); font-size: 0.88rem; color: var(--text); }
+.my-origin-note { grid-column: 1 / -1; font-size: 0.76rem; line-height: 1.5; color: var(--muted); }
+@media (max-width: 760px) {
+  .my-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ============ UNHCR data story ============
    Editorial rhythm: blocks are separated by whitespace and a single
    hairline rule instead of being boxed individually, which is what removes
@@ -1277,6 +1330,14 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 
     <div id="workingSetPanel">
     <div id="workingSetFacts"></div>
+
+    <!-- The Mid-Year Trends 2026 snapshot. It lives here rather than on the
+         Dashboard for two reasons: the Dashboard carries the annual Global
+         Trends series and a half-year report must never sit inside it, and
+         this is exactly what the working set is for - a report whose figures
+         otherwise get lost. Rendered from static/js/unhcr-midyear-2026.js,
+         every figure quoting the cached report. -->
+    <div id="workingSetMidYear"></div>
 
     <div class="chat-boards-row">
       <div class="board board-recent" id="recentBoard">
@@ -2899,6 +2960,10 @@ async function ask() {
 <!-- The Chat source selector and the curated working set. The official
      tier loads its chart components lazily, only when selected. -->
 <script src="/static/js/overlooked-facts.js"></script>
+<!-- The Mid-Year Trends 2026 snapshot. Must load before chat-sources.js,
+     which reads it at init; if it is missing the snapshot is simply left
+     out and the rest of the working set renders unaffected. -->
+<script src="/static/js/unhcr-midyear-2026.js"></script>
 <script src="/static/js/chat-sources.js"></script>
 <script src="/static/js/unhcr-story.js"></script>
 <!-- Optional progressive enhancement only - loaded strictly after

@@ -247,6 +247,66 @@
     };
   }
 
+  // ---------- working set: the Mid-Year Trends 2026 snapshot ----------
+  // Collapsed by default. It sits beside the 29 curated facts rather than on
+  // the Dashboard, because the Dashboard holds the annual Global Trends
+  // series and a half-year report must never appear inside it.
+  function midYearMarkup() {
+    var d = window.UNHCR_MIDYEAR_2026;
+    if (!d || !d.entries) return '';
+
+    var groups = d.groups.map(function (g) {
+      var rows = d.entries
+        .filter(function (e) { return e.group === g.id; })
+        .sort(function (a, b) { return (a.order || 0) - (b.order || 0); })
+        .map(midYearRow).join('');
+      return '<section class="my-group"><h5>' + esc(g.title) + '</h5>' +
+        '<p class="my-lede">' + esc(g.lede) + '</p>' +
+        '<div class="my-grid">' + rows + '</div>' +
+        (g.id === 'composition'
+          ? '<p class="my-note my-note-warn">' + esc(d.non_additive_note.text) +
+            '<span class="my-quote">“' + esc(d.non_additive_note.quote) + '”</span></p>'
+          : '') +
+        '</section>';
+    }).join('');
+
+    var origins = '<section class="my-group"><h5>' + esc(d.origins.label) + '</h5>' +
+      '<p class="my-lede">' + esc(d.origins.insight) + '</p>' +
+      '<ol class="my-origins">' + d.origins.countries.map(function (c) {
+        return '<li><span class="my-origin-name">' + esc(c.name) + '</span>' +
+          '<span class="my-origin-val">' + esc(c.display) + '</span>' +
+          (c.note ? '<span class="my-origin-note">' + esc(c.note) + '</span>' : '') +
+          '</li>';
+      }).join('') + '</ol></section>';
+
+    return '<details class="facts-wrap my-wrap"><summary>' +
+      esc(d.report.title) + ' — provisional half-year snapshot</summary>' +
+      '<p class="src-panel-note"><strong>' + esc(d.report.reporting_period) + '.</strong> ' +
+      esc(d.report.as_of) + '.</p>' +
+      '<p class="my-note my-note-warn">' + esc(d.provisional_note.text) + '</p>' +
+      '<p class="src-panel-note">' + esc(d.coverage_note.text) + '</p>' +
+      groups + origins +
+      '<p class="fact-src"><a href="' + esc(d.report.url) +
+      '" target="_blank" rel="noopener">' + esc(d.report.title) + ' · ' +
+      esc(d.report.org) + '</a></p>' +
+      '</details>';
+  }
+
+  function midYearRow(e) {
+    // Sub-categories are marked in the markup as well as indented, so the
+    // relationship survives for a screen reader that gets no visual indent.
+    var isSub = e.level === 'sub';
+    return '<article class="my-item' + (isSub ? ' my-item-sub' : '') + '">' +
+      '<p class="my-value">' + esc(e.display) + '</p>' +
+      '<h6 class="my-label">' + (isSub ? '<span class="sr-only">Part of the previous figure: </span>' : '') +
+      esc(e.label) + '</h6>' +
+      (e.definition ? '<p class="my-def">' + esc(e.definition) + '</p>' : '') +
+      '<p class="my-insight">' + esc(e.insight) + '</p>' +
+      (e.caveat ? '<p class="fact-caveat"><strong>Note:</strong> ' + esc(e.caveat) + '</p>' : '') +
+      '<p class="my-quote">“' + esc(e.quote) + '”</p>' +
+      '</article>';
+  }
+
   // ---------- init ----------
   function init() {
     var host = byId('chatSourceSelector');
@@ -265,6 +325,19 @@
         f.innerHTML = '';
       }
     }
+
+    // Rendered in its own try/catch: a problem in the snapshot must not take
+    // the 29 facts or the selector down with it.
+    var my = byId('workingSetMidYear');
+    if (my) {
+      try {
+        my.innerHTML = midYearMarkup();
+      } catch (e) {
+        console.warn('Chat sources: the mid-year snapshot could not be rendered:', e);
+        my.innerHTML = '';
+      }
+    }
+
     select(current);
   }
 
