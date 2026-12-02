@@ -325,9 +325,17 @@ function initCardRevealEnhancement() {
     const box = document.querySelector(sel);
     if (!box || typeof MutationObserver !== 'function') return;
     new MutationObserver((records) => {
-      if (CARD_SEEN_CONTAINERS.has(box)) return;
+      const seen = CARD_SEEN_CONTAINERS.has(box);
+      // Real content replacing a loading placeholder in view: fade it in,
+      // while loading-states.js fades the placeholder out (batch 6f).
+      const replacingPlaceholder = records.some((r) => Array.from(r.removedNodes).some((n) =>
+        n.nodeType === 1 && (n.classList.contains('skeleton') || (n.querySelector && n.querySelector('.skeleton')))));
       records.forEach((r) => r.addedNodes.forEach((node) => {
-        if (node.nodeType === 1 && node.matches(CARD_REVEAL_SELECTOR)) watchCard(node);
+        if (node.nodeType !== 1 || !node.matches(CARD_REVEAL_SELECTOR)) return;
+        if (!seen) { watchCard(node); return; }
+        if (replacingPlaceholder && typeof node.animate === 'function') {
+          try { node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: motionToken('--motion-base', 520), easing: easeOutToken() }); } catch (e) { /* appears as before */ }
+        }
       }));
     }).observe(box, { childList: true });
   });

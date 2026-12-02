@@ -1394,6 +1394,52 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   .input-box input { flex: 1 1 100%; }
 }
 
+/* ---------- Loading placeholders (MOTION.md sections 3 and 7; batch 6f) ----------
+   Calm grey bars in place of "Loading..." text. They breathe on the live
+   dot's 1.6s rhythm (the only loop rhythm MOTION.md allows for loading) and
+   stand still under reduced motion. Each keeps its original words, visually
+   hidden, in a role="status" region, so screen readers hear exactly what
+   they did before. When the content arrives, loading-states.js cross-fades
+   the placeholder out over --motion-fast while the content fades in. */
+.skeleton { display: grid; gap: 0.55rem; align-content: start; padding: 0.3rem 0; }
+.skeleton-bar {
+  display: block; height: 0.7rem; width: 100%; border-radius: 999px;
+  background: var(--rule);
+  animation: skeleton-pulse 1.6s var(--ease-in-out) infinite;
+}
+/* Second and third bar shorter. Sibling selectors count bars only - the
+   hidden screen-reader text is a span too, so nth-of-type would miscount. */
+.skeleton > .skeleton-bar ~ .skeleton-bar { width: 78%; }
+.skeleton > .skeleton-bar ~ .skeleton-bar ~ .skeleton-bar { width: 56%; }
+.skeleton-row { display: grid; gap: 0.5rem; padding: 0.5rem 0.3rem; }
+.skeleton-row > .skeleton-bar:first-child { width: 92%; }
+.skeleton-row > .skeleton-bar:nth-child(2) { width: 58%; }
+.skeleton-row:nth-child(4) > .skeleton-bar:first-child { width: 64%; }
+.skeleton-topics > .skeleton-bar { height: 0.55rem; }
+/* "Recently asked" holds the height of the three rows the server always
+   returns (its archive fills them), so nothing below - the conversation,
+   the question box - jumps when the list arrives. Measured with the
+   self-hosted Doto font the questions use, so it is the same on every
+   computer: 170px above 640px wide; on phones the questions wrap more, and
+   this follows the width while staying at or under the real height, so the
+   page never jumps upward either. Before: the question box dropped 91px on
+   desktop and 296px on a phone when the list arrived. */
+.skeleton-recent { min-height: 170px; }
+@media (max-width: 640px) { .skeleton-recent { min-height: 231px; } }
+@media (max-width: 480px) { .skeleton-recent { min-height: calc(355px - 19.375vw); } }
+/* "Most asked topics" resets when the service restarts, so it is usually the
+   one line "No live topic ranking yet." The placeholder is one bar inside a
+   line of that same text style, so it is exactly that line's height - as
+   the old "Loading topic ranking…" line was. */
+.skeleton-topics { display: flex; align-items: center; padding: 0; font-size: 0.85rem; font-family: 'Courier New', monospace; }
+.skeleton-topics::before { content: '\200b'; } /* an invisible character: gives the line its text height */
+.skeleton-topics > .skeleton-bar { width: 56%; }
+/* The live dot's own breath (livepulse), so the two share one rhythm. */
+@keyframes skeleton-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .skeleton-bar { animation: none; } }
+/* The departing placeholder, drawn at page level for its fade-out only. */
+.skeleton-ghost { position: absolute; margin: 0; pointer-events: none; z-index: 5; }
+
 /* ---------- Press feedback (MOTION.md decision G) ----------
    Every pressable control dips to 97% the moment it is pressed, not on
    release, on every device. It sits at the end of the stylesheet so it wins
@@ -1427,6 +1473,7 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
 <link rel="preload" as="script" href="/static/js/unhcr-midyear-2026.js">
 <link rel="preload" as="script" href="/static/js/chat-sources.js">
 <link rel="preload" as="script" href="/static/js/chat-motion.js">
+<link rel="preload" as="script" href="/static/js/loading-states.js">
 <link rel="preload" as="script" href="/static/js/about.js">
 <link rel="preload" as="script" href="/static/js/sources.js">
 <link rel="preload" as="script" href="/static/js/page-reveal.js">
@@ -1496,12 +1543,12 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
     <div class="chat-boards-row">
       <div class="board board-recent" id="recentBoard">
         <div class="board-label">Recently Asked and Worth Asking</div>
-        <div id="recentList"><div class="board-empty">Loading recent questions…</div></div>
+        <div id="recentList"><div class="skeleton skeleton-recent" role="status"><span class="sr-only">Loading recent questions…</span><div class="skeleton-row" aria-hidden="true"><span class="skeleton-bar"></span><span class="skeleton-bar"></span></div><div class="skeleton-row" aria-hidden="true"><span class="skeleton-bar"></span><span class="skeleton-bar"></span></div><div class="skeleton-row" aria-hidden="true"><span class="skeleton-bar"></span></div></div></div>
       </div>
 
       <div class="board board-topics" id="topicsBoard">
         <div class="board-label">Most Asked Topics</div>
-        <div id="topicsList"><div class="board-empty">Loading topic ranking…</div></div>
+        <div id="topicsList"><div class="skeleton skeleton-topics" role="status"><span class="sr-only">Loading topic ranking…</span><span class="skeleton-bar" aria-hidden="true"></span></div></div>
         <p class="board-scope-note">Based on recent successful anonymous questions available to this prototype. The ranking can reset when the service restarts.</p>
       </div>
     </div>
@@ -1678,8 +1725,8 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
       <p class="section-sub">Refugees, asylum seekers and stateless people are reported separately below because these categories can overlap and are never added together into one figure. Amber circles always show UNOPS project delivery records, a different kind of record entirely.</p>
 
       <div class="connector-panel" id="connectorPanel">
-        <div class="connector-card"><h4>UNHCR connector</h4><div class="connector-row">Loading…</div></div>
-        <div class="connector-card"><h4>UNOPS connector</h4><div class="connector-row">Loading…</div></div>
+        <div class="connector-card"><h4>UNHCR connector</h4><div class="skeleton" role="status"><span class="sr-only">Loading…</span><span class="skeleton-bar" aria-hidden="true"></span><span class="skeleton-bar" aria-hidden="true"></span></div></div>
+        <div class="connector-card"><h4>UNOPS connector</h4><div class="skeleton" role="status"><span class="sr-only">Loading…</span><span class="skeleton-bar" aria-hidden="true"></span><span class="skeleton-bar" aria-hidden="true"></span></div></div>
       </div>
 
       <div class="map-category-select" role="radiogroup" aria-label="UNHCR population category shown on the map">
@@ -1813,7 +1860,7 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
       <button type="button" class="source-lib-close" id="sourceLibClose" aria-label="Close source library">&times;</button>
     </div>
     <p class="source-lib-sub">Cached and catalogued UNHCR and UNOPS reports, plus the same live connector status shown on the dashboard. Every entry here links to a real document or a real API - nothing on this list is a placeholder.</p>
-    <div class="source-lib-status" id="sourceLibStatus" aria-live="polite">Loading source library…</div>
+    <div class="source-lib-status" id="sourceLibStatus" aria-live="polite"><div class="skeleton"><span class="sr-only">Loading source library…</span><span class="skeleton-bar" aria-hidden="true"></span><span class="skeleton-bar" aria-hidden="true"></span><span class="skeleton-bar" aria-hidden="true"></span></div></div>
     <div class="source-lib-groups" id="sourceLibGroups"></div>
     <div class="source-lib-unavailable" id="sourceLibUnavailable"></div>
   </div>
@@ -1860,6 +1907,10 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
      watching when the first "Recently asked" list is fetched; it reads the
      inline script's motionMs() and TW_STAGGER_MS only later, in callbacks. -->
 <script src="/static/js/chat-motion.js"></script>
+<!-- Loading placeholders' cross-fade (batch 6f). Before the inline script,
+     which starts the first fetches, so it is watching before anything is
+     replaced. -->
+<script src="/static/js/loading-states.js"></script>
 <script>
 // Declared before anything else runs - switchTab's very first invocation
 // (below) can reach into gaze-tracking code that reads this.
