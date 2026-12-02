@@ -421,6 +421,8 @@ async function loadMap() {
         .bindPopup(buildPopup(p)).addTo(mapUnhcrLayer);
     });
     mapUnhcrLayer.addTo(leafletMapInstance);
+    // Batch 6e: the markers fade in when the map is seen (dashboard-motion.js).
+    if (typeof revealMapLayers === 'function') revealMapLayers([mapUnopsLayer, mapUnhcrLayer]);
   } catch (err) {
     // Reset so a later retry (e.g. switching category again) rebuilds the
     // map fresh instead of operating on a Leaflet instance whose container

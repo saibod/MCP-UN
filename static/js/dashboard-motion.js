@@ -238,19 +238,25 @@ function initCountupEnhancement() {
   discoverAndRegisterCountupTargets(document);
 }
 
-// ============ Card reveal (Tesla-inspired: calm, restrained, data-first) ============
-// Purely decorative progressive enhancement - cards are already fully
-// visible in the DOM with no default opacity:0/visibility:hidden/display:
-// none of any kind (see the "never invisible by default" rule below), so a
-// blocked or failing Web Animations API call simply leaves them exactly as
-// visible as if this function never ran. Animates only transform/opacity,
-// nothing that can leave content invisible, no scroll hijacking, no
-// scroll-snapping, no parallax, no long pinned sections.
+// ============ Card reveal ============
+// Cards fade up --rise-lg and from scale(0.985) over --motion-base as they
+// come into view, 0/70/140ms apart, once (MOTION.md section 3).
+//
+// They now wait invisibly (data-card-pending, hidden by CSS) instead of
+// sitting visible until 20% of a card was on screen and then snapping to
+// transparent to fade back in - which made every card pop as it arrived,
+// whether by scrolling or by opening the panel it sits in. The UNHCR story
+// already worked this way; cards now match it.
+//
+// Safety, as before: the mark is only added once the watcher exists, and
+// never under reduced motion, so if anything here fails nothing is hidden
+// (MOTION.md rule 5). Cards that came in with the first screen
+// (page-reveal.js) are never marked.
+//
 // The UNHCR story sections (#summaryCards, #unhcrKeyIndicators,
-// #additionalIndicators, #unhcrVizGrid) used to be listed here, but since the
-// story redesign they hold .us-block articles, not these card classes, so
-// those four entries matched nothing. The story reveals its own blocks
-// (unhcr-story.js).
+// #additionalIndicators, #unhcrVizGrid) used to be listed here, but since
+// the story redesign they hold .us-block articles, which the story reveals
+// itself (unhcr-story.js).
 const CARD_REVEAL_SELECTOR = [
   '#unopsKeyIndicators > .stat-tile',
   '#topOriginGrid > .country-card',
@@ -260,50 +266,131 @@ const CARD_REVEAL_SELECTOR = [
   '#returnedVideoGrid > .video-card',
   '#connectorPanel > .connector-card',
 ].join(', ');
-const CARD_REVEAL_STATES = new WeakSet();
+const CARD_REVEAL_CONTAINERS = ['#unopsKeyIndicators', '#topOriginGrid', '#topHostingGrid',
+  '#unopsVizGrid', '#returnedVideoGrid', '#connectorPanel'];
+const CARD_REVEAL_STATES = new WeakSet();   // cards already revealed
+const CARD_SEEN_CONTAINERS = new WeakSet(); // sections a visitor has already seen
 let cardRevealObserver = null;
 
 function revealCard(el, index) {
   if (CARD_REVEAL_STATES.has(el)) return;
-  if (el.closest('[data-page-revealed]')) return; // already brought in with the first screen (page-reveal.js)
   CARD_REVEAL_STATES.add(el);
-  if (typeof el.animate !== 'function') return; // Web Animations API unavailable - card is already visible, nothing else to do
+  if (el.parentElement) CARD_SEEN_CONTAINERS.add(el.parentElement);
+  el.removeAttribute('data-card-pending');
+  if (typeof el.animate !== 'function') return; // no Web Animations API - the card simply appears
   const delay = (index % 3) * motionToken('--motion-stagger', 70); // 0, 70, 140ms, restarting every 3rd card
   try {
     el.animate(
       [
-        { opacity: 0.001, transform: `translateY(${riseLargePx()}px) scale(0.985)` },
+        { opacity: 0, transform: `translateY(${riseLargePx()}px) scale(0.985)` },
         { opacity: 1, transform: 'translateY(0) scale(1)' },
       ],
       { duration: motionToken('--motion-base', 520), delay, easing: easeOutToken(), fill: 'backwards' },
     );
   } catch (e) {
-    // Leave the card exactly as the browser already painted it - fully visible.
+    // The mark is already gone, so the card is visible.
   }
+}
+
+function watchCard(el) {
+  if (!cardRevealObserver || CARD_REVEAL_STATES.has(el) || el.hasAttribute('data-card-pending')) return;
+  if (el.closest('[data-page-revealed]')) return; // came in with the first screen (page-reveal.js)
+  el.setAttribute('data-card-pending', '');
+  cardRevealObserver.observe(el);
 }
 
 function initCardRevealEnhancement() {
   if (PREFERS_REDUCED_MOTION) return; // final state only, no motion at all
-  let cards;
-  try {
-    cards = Array.from(document.querySelectorAll(CARD_REVEAL_SELECTOR));
-  } catch (e) {
-    return;
-  }
-  if (!cards.length) return;
   try {
     cardRevealObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry, i) => {
+      let n = 0;
+      entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         cardRevealObserver.unobserve(entry.target);
-        revealCard(entry.target, i);
+        revealCard(entry.target, n++);
       });
-    }, { threshold: 0.2, rootMargin: '0px 0px -10% 0px' });
-    cards.forEach(c => cardRevealObserver.observe(c));
+    }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
   } catch (e) {
     console.warn('Dashboard motion: card reveal observer unavailable, cards stay statically visible:', e);
     cardRevealObserver = null;
+    return;
   }
+  document.querySelectorAll(CARD_REVEAL_SELECTOR).forEach(watchCard);
+
+  // Cards that arrive later join the reveal if their section hasn't been
+  // seen yet - the connector cards start as "Loading..." placeholders and
+  // are replaced when the live status loads. In a section already seen,
+  // new cards simply appear: a refresh never replays an entrance.
+  CARD_REVEAL_CONTAINERS.forEach((sel) => {
+    const box = document.querySelector(sel);
+    if (!box || typeof MutationObserver !== 'function') return;
+    new MutationObserver((records) => {
+      if (CARD_SEEN_CONTAINERS.has(box)) return;
+      records.forEach((r) => r.addedNodes.forEach((node) => {
+        if (node.nodeType === 1 && node.matches(CARD_REVEAL_SELECTOR)) watchCard(node);
+      }));
+    }).observe(box, { childList: true });
+  });
+}
+
+// ============ Map layers fade in when the map is seen ============
+// Called by dashboard.js each time it adds the map's layers (on load, and
+// when the visitor picks another category). The markers fade in -
+// opacity only, since moving them would misplace geography for a moment -
+// UNOPS first, UNHCR one --motion-stagger later, over --motion-base. If the
+// map is not on screen yet, the markers wait invisibly until it is, so the
+// fade is actually seen. Without an IntersectionObserver they are simply
+// shown. Under reduced motion: one plain fade over --motion-fast.
+let mapRevealObserver = null;
+function revealMapLayers(layers) {
+  try {
+    const groups = (layers || []).filter(Boolean).map((layer) => {
+      const els = [];
+      layer.eachLayer((m) => { const el = m.getElement && m.getElement(); if (el) els.push(el); });
+      return els;
+    });
+    const duration = PREFERS_REDUCED_MOTION ? motionToken('--motion-fast', 160) : motionToken('--motion-base', 520);
+    const step = PREFERS_REDUCED_MOTION ? 0 : motionToken('--motion-stagger', 70);
+    const run = () => groups.forEach((els, i) => els.forEach((el) => {
+      el.style.opacity = '';
+      if (typeof el.animate !== 'function') return;
+      try { el.animate([{ opacity: 0 }, { opacity: 1 }], { duration, delay: i * step, easing: easeOutToken(), fill: 'backwards' }); } catch (e) { /* stays visible */ }
+    }));
+    if (mapRevealObserver) { mapRevealObserver.disconnect(); mapRevealObserver = null; }
+    const map = document.getElementById('leafletMap');
+    if (!map || typeof IntersectionObserver !== 'function') { run(); return; }
+    groups.forEach((els) => els.forEach((el) => { el.style.opacity = '0'; }));
+    mapRevealObserver = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      mapRevealObserver.disconnect(); mapRevealObserver = null;
+      run();
+    }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
+    mapRevealObserver.observe(map);
+  } catch (e) {
+    console.warn('Dashboard motion: map fade skipped, markers shown as drawn:', e);
+    (layers || []).filter(Boolean).forEach((layer) => layer.eachLayer((m) => { const el = m.getElement && m.getElement(); if (el) el.style.opacity = ''; }));
+  }
+}
+
+// ============ "Show the numbers" tables open gently ============
+// The Dashboard's <details> value tables open instantly by default; their
+// contents now fade up --rise-sm over --motion-base as they open. Closing
+// stays instant - delaying a close would only get in the way. None of these
+// starts open, so this never fires on its own at load.
+function initDisclosureFade() {
+  document.addEventListener('toggle', (e) => {
+    const d = e.target;
+    if (!(d instanceof HTMLDetailsElement) || !d.open || !d.closest('#tab-dashboard')) return;
+    const rise = PREFERS_REDUCED_MOTION ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rise-sm')) || 6;
+    const frames = rise
+      ? [{ opacity: 0, transform: `translateY(${rise}px)` }, { opacity: 1, transform: 'translateY(0)' }]
+      : [{ opacity: 0 }, { opacity: 1 }];
+    const duration = PREFERS_REDUCED_MOTION ? motionToken('--motion-fast', 160) : motionToken('--motion-base', 520);
+    Array.from(d.children).filter((c) => c.tagName !== 'SUMMARY').forEach((c) => {
+      if (typeof c.animate !== 'function') return;
+      try { c.animate(frames, { duration, easing: easeOutToken() }); } catch (err) { /* opens as before */ }
+    });
+  }, true); // toggle does not bubble, so listen on the way down
 }
 
 // ============ Entry point ============
@@ -312,6 +399,7 @@ function initCardRevealEnhancement() {
 function initDashboardMotion() {
   try { initCountupEnhancement(); } catch (e) { console.warn('Dashboard motion: count-up enhancement failed to initialize, values stay static:', e); }
   try { initCardRevealEnhancement(); } catch (e) { console.warn('Dashboard motion: card reveal enhancement failed to initialize, cards stay statically visible:', e); }
+  try { initDisclosureFade(); } catch (e) { console.warn('Dashboard motion: table fade unavailable, tables open as before:', e); }
 }
 
 // dashboard.js sets window.__dashboardRendered AND dispatches

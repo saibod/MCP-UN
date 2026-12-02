@@ -713,6 +713,9 @@ html[data-initial-tab="about"] #tab-about { display: block; }
 @media (prefers-reduced-motion: no-preference) {
   .us-block { transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out); }
   .us-block[data-reveal-pending] { opacity: 0; transform: translateY(var(--rise-lg)); }
+  /* Dashboard cards waiting to reveal (dashboard-motion.js): the same
+     starting point the reveal animates from, so they arrive without a pop. */
+  [data-card-pending] { opacity: 0; transform: translateY(var(--rise-lg)) scale(0.985); }
 }
 @media (prefers-reduced-motion: reduce) {
   .us-block { transition: none !important; animation: none !important; }
@@ -3262,8 +3265,49 @@ async function ask() {
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
-// MOTION.md section 8: under reduced motion, charts appear already drawn.
-if (window.Chart && PREFERS_REDUCED_MOTION) Chart.defaults.animation = false;
+// ---------- Charts on the site's timing (MOTION.md sections 3, 4 and 8) ----------
+// Charts draw in over --motion-slow on the shared ease-out curve: Chart.js
+// can't read a cubic-bezier, and 'easeOutQuint' is the same curve under its
+// own name. Hover and tooltips respond over --motion-fast. Under reduced
+// motion, charts appear already drawn.
+//
+// "drawWhenSeen": a chart created off screen - further down the page, in a
+// collapsed panel, or in a tab not open yet - used to play its draw-in
+// unseen. It now replays its draw-in the first time it comes into view. A
+// chart visible when created just draws in as it appears. Nothing is ever
+// hidden: an off-screen chart is fully drawn until it is seen.
+(function () {
+  if (!window.Chart) return;
+  if (PREFERS_REDUCED_MOTION) { Chart.defaults.animation = false; return; }
+  try {
+    const slow = motionMs('--motion-slow', 900), fast = motionMs('--motion-fast', 160);
+    Chart.defaults.animation.duration = slow;
+    Chart.defaults.animation.easing = 'easeOutQuint';
+    if (Chart.defaults.transitions && Chart.defaults.transitions.active) Chart.defaults.transitions.active.animation.duration = fast;
+    const tip = Chart.defaults.plugins && Chart.defaults.plugins.tooltip;
+    if (tip && tip.animation) { tip.animation.duration = fast; tip.animation.easing = 'easeOutQuint'; }
+    if (tip && tip.animations && tip.animations.opacity) { tip.animations.opacity.duration = fast; tip.animations.opacity.easing = 'easeOutQuint'; }
+    Chart.register({
+      id: 'drawWhenSeen',
+      afterInit(chart) {
+        if (!chart.canvas || typeof IntersectionObserver !== 'function') return;
+        let firstReport = true;
+        const io = new IntersectionObserver((entries) => {
+          const seen = entries.some(e => e.isIntersecting);
+          if (firstReport) { firstReport = false; if (seen) { io.disconnect(); return; } } // on screen when created: it draws in as it appears
+          if (!seen) return;
+          io.disconnect(); chart.$drawWhenSeen = null;
+          try { chart.reset(); chart.update(); } catch (e) { /* the chart stays as drawn */ }
+        }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
+        io.observe(chart.canvas);
+        chart.$drawWhenSeen = io;
+      },
+      afterDestroy(chart) { if (chart.$drawWhenSeen) chart.$drawWhenSeen.disconnect(); },
+    });
+  } catch (e) {
+    console.warn('Chart timing: left on Chart.js defaults:', e);
+  }
+})();
 </script>
 <!-- Loaded here (after Chart.js, before every other script that creates a
      chart or renders Dashboard/Chat content) so the legend-click hook it
