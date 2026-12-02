@@ -1423,6 +1423,7 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
 <link rel="preload" as="script" href="/static/js/overlooked-facts.js">
 <link rel="preload" as="script" href="/static/js/unhcr-midyear-2026.js">
 <link rel="preload" as="script" href="/static/js/chat-sources.js">
+<link rel="preload" as="script" href="/static/js/chat-motion.js">
 <link rel="preload" as="script" href="/static/js/about.js">
 <link rel="preload" as="script" href="/static/js/sources.js">
 <link rel="preload" as="script" href="/static/js/page-reveal.js">
@@ -1852,6 +1853,10 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
 <script src="/static/js/overlooked-facts.js"></script>
 <script src="/static/js/unhcr-midyear-2026.js"></script>
 <script src="/static/js/chat-sources.js"></script>
+<!-- Chat entrances (batch 6d). Before the inline script so it is already
+     watching when the first "Recently asked" list is fetched; it reads the
+     inline script's motionMs() and TW_STAGGER_MS only later, in callbacks. -->
+<script src="/static/js/chat-motion.js"></script>
 <script>
 // Declared before anything else runs - switchTab's very first invocation
 // (below) can reach into gaze-tracking code that reads this.
@@ -3123,7 +3128,8 @@ function renderErrorStatus(statusEl) {
 async function settleStatusToIdle(statusEl) {
   if (PREFERS_REDUCED_MOTION) { statusEl.innerHTML = ''; return; }
   statusEl.classList.add('idle-fade');
-  await new Promise(resolve => setTimeout(resolve, 300));
+  // Wait exactly as long as the fade itself (.turn-status: --motion-fast).
+  await new Promise(resolve => setTimeout(resolve, motionMs('--motion-fast', 160)));
   statusEl.innerHTML = '';
   statusEl.classList.remove('idle-fade');
 }
