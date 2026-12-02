@@ -388,7 +388,16 @@ async function loadMap() {
 
   try {
     if (!leafletMapInstance) {
-      leafletMapInstance = L.map('leafletMap', { worldCopyJump: true }).setView([15, 10], 2);
+      // MOTION.md section 8: under reduced motion the map zooms and fades
+      // instantly. Otherwise Leaflet keeps its own 250ms zoom - its code
+      // waits exactly that long for the zoom to finish, so it is not retimed.
+      const reduceMapMotion = typeof PREFERS_REDUCED_MOTION !== 'undefined' && PREFERS_REDUCED_MOTION;
+      leafletMapInstance = L.map('leafletMap', {
+        worldCopyJump: true,
+        zoomAnimation: !reduceMapMotion,
+        fadeAnimation: !reduceMapMotion,
+        markerZoomAnimation: !reduceMapMotion,
+      }).setView([15, 10], 2);
       L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 18,
       }).addTo(leafletMapInstance);

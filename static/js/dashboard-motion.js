@@ -16,10 +16,10 @@
 // A number animates from zero up to its real value the moment ITS OWN
 // element enters the viewport - never on page load, script init, tab
 // switch, an unrelated accordion opening, or because some other number
-// happened to cross into view. A quick approach, a small (~2%) overshoot,
-// then a slow ease back down lands exactly on the value dashboard.js
-// already rendered. Runs once per page visit - re-entering the viewport
-// never restarts it.
+// happened to cross into view. It rises quickly, settles gently and lands
+// exactly on the value dashboard.js already rendered - never above it, not
+// even for one frame (MOTION.md rule 4). Runs once per page visit -
+// re-entering the viewport never restarts it.
 //
 // dashboard.js never bakes a data-countup attribute into its markup (see
 // the previous architecture's coupling problem) - this file discovers
@@ -29,6 +29,24 @@
 // visible text so it can never drift out of sync, and only then sets
 // data-countup/data-countup-stagger itself.
 const COUNTUP_STATES = new WeakMap();
+
+// Motion tokens from MOTION.md, read from the stylesheet so this file never
+// retypes them. motionMs is defined in index.html's inline script; the
+// fallbacks only apply if it is somehow missing.
+function motionToken(token, fallback) {
+  return (typeof motionMs === 'function') ? motionMs(token, fallback) : fallback;
+}
+function easeOutToken() {
+  try {
+    return getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim() || 'cubic-bezier(0.22, 1, 0.36, 1)';
+  } catch (e) { return 'cubic-bezier(0.22, 1, 0.36, 1)'; }
+}
+function riseLargePx() {
+  try {
+    const n = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rise-lg'));
+    return isFinite(n) ? n : 18;
+  } catch (e) { return 18; }
+}
 
 // Selectors are scoped to the exact containers/classes that hold a genuine
 // quantitative headline value - mirrors the class names dashboard.js
@@ -89,7 +107,7 @@ function runCountup(el, onComplete) {
   // figure would pass through ~70.1M on its way back down), which on a page
   // whose whole premise is source integrity is not a flourish worth having.
   // The value only ever rises toward its official figure and stops there.
-  const duration = 900;
+  const duration = motionToken('--motion-slow', 900);
   const start = performance.now();
   let rafId = null;
   const safetyTimeout = window.setTimeout(() => {
@@ -99,7 +117,10 @@ function runCountup(el, onComplete) {
   }, 2000);
   function frame(now) {
     const t = Math.min(1, (now - start) / duration);
-    const value = finalValue * (1 - Math.pow(1 - t, 3)); // quick start, gentle settle, never above the final value
+    // Quintic ease-out: the same curve as --ease-out, cubic-bezier(0.22, 1,
+    // 0.36, 1), which is the CSS version of easeOutQuint. Quick start,
+    // gentle settle, never above the final value.
+    const value = finalValue * (1 - Math.pow(1 - t, 5));
     el.textContent = formatCountupFrame(value, shape);
     if (t < 1) {
       rafId = requestAnimationFrame(frame);
@@ -184,7 +205,7 @@ function discoverAndRegisterCountupTargets(root) {
     if (value === null) return; // not a parseable quantitative value - never animate, never invent one
 
     el.dataset.countup = value;
-    el.dataset.countupStagger = String((idx % 3) * 80); // subtle 0/80/160ms cascade within a visible group, restarting every 3rd item
+    el.dataset.countupStagger = String((idx % 3) * motionToken('--motion-stagger', 70)); // 0/70/140ms within a visible group, restarting every 3rd item
     el.dataset.countupFinalText = el.textContent;
     el.setAttribute('aria-label', el.textContent);
     el.setAttribute('aria-live', 'off');
@@ -245,14 +266,14 @@ function revealCard(el, index) {
   if (CARD_REVEAL_STATES.has(el)) return;
   CARD_REVEAL_STATES.add(el);
   if (typeof el.animate !== 'function') return; // Web Animations API unavailable - card is already visible, nothing else to do
-  const delay = Math.min(90, Math.max(0, (index % 3) * 70));
+  const delay = (index % 3) * motionToken('--motion-stagger', 70); // 0, 70, 140ms, restarting every 3rd card
   try {
     el.animate(
       [
-        { opacity: 0.001, transform: 'translateY(18px) scale(0.985)' },
+        { opacity: 0.001, transform: `translateY(${riseLargePx()}px) scale(0.985)` },
         { opacity: 1, transform: 'translateY(0) scale(1)' },
       ],
-      { duration: 520, delay, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' },
+      { duration: motionToken('--motion-base', 520), delay, easing: easeOutToken(), fill: 'backwards' },
     );
   } catch (e) {
     // Leave the card exactly as the browser already painted it - fully visible.

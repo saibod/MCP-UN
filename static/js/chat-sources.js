@@ -341,10 +341,14 @@
     select(current);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init, { once: true });
-  } else {
+  // This script sits below the Chat containers in the page, so they already
+  // exist: draw now, before the browser's first paint. Waiting for
+  // DOMContentLoaded let the browser paint the empty selector first, and the
+  // Chat tab jumped when it filled in (MOTION.md section 7).
+  if (document.getElementById('chatSourceSelector') || document.readyState !== 'loading') {
     init();
+  } else {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
   }
 
   window.__chatSources = {

@@ -262,8 +262,11 @@ Everything appears **in its final state**:
 - Leaflet uses `zoomAnimation: false`, `fadeAnimation: false` and
   `markerZoomAnimation: false`
 - smooth scrolling becomes an instant jump
-- the portrait does not blink or follow the pointer, and the cursor glow
-  does not follow the pointer
+- the portrait does not blink or tilt, and the cursor glow does not follow
+  the pointer. The portrait's eyes still follow the pointer by switching
+  instantly to the matching still image: nothing slides or turns. (An
+  earlier deliberate decision, protected by `tests/browser/test_gaze.py`;
+  amended into this file on 2 December 2026.)
 
 **Plain opacity fades are still allowed**, over `--motion-fast` at most
 (decision E). A fade doesn't move anything. A reduced-motion entrance is a

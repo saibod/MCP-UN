@@ -70,6 +70,25 @@
   --rule: #262933;             /* hairline rules between story blocks */
   --quiet-surface: #0e1016;    /* quiet inset surface, no shadow */
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
+
+  /* ---------- Motion tokens - the only values motion may use ----------
+     Defined in MOTION.md (sections 3 and 4); every value below is one the
+     site already used before the tokens existed. Read MOTION.md before
+     adding motion anywhere, and do not add a fourth duration or a third
+     curve here. */
+  --motion-fast: 160ms;      /* hover, press, anything leaving */
+  --motion-base: 520ms;      /* anything entering */
+  --motion-slow: 900ms;      /* numbers counting up, charts drawing in */
+  --motion-stagger: 70ms;    /* between items in a group of 3 */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);  /* arriving and responding; no overshoot */
+  --ease-in-out: ease-in-out;                   /* leaving, and status loops */
+  --lift: 2px;               /* hover lift on cards */
+  --rise-sm: 6px;            /* text lines, toasts, small elements entering */
+  --rise-lg: 18px;           /* cards and blocks entering */
+
+  /* Page background tint, moved out of the body rule so it can fade with
+     the theme like every other colour (MOTION.md decision B). */
+  --bg-tint: #1b1420;
 }
 :root[data-theme="light"] {
   --bg: #f4f5f7;
@@ -102,6 +121,49 @@
   --data-5: #d6dae1;
   --rule: #e2e6ec;
   --quiet-surface: #f8f9fb;
+  --bg-tint: #e8f6fd;
+}
+
+/* ---------- Theme fade (MOTION.md decision B) ----------
+   The theme colours are registered as real colours so the browser can
+   blend them. During a switch, togglePortraitTheme() adds .theme-fading to
+   <html> for one --motion-base; every surface, text, border and glow that
+   uses these variables then glides between themes together, instead of the
+   page fading while the cards flip instantly.
+   Not a View Transition on purpose: that captures taps while it plays, and
+   the lights-out easter egg needs several quick taps on the portrait
+   (measured: 1 of 5 taps landed during a view transition). */
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #08090d; }
+@property --bg-tint { syntax: '<color>'; inherits: true; initial-value: #1b1420; }
+@property --panel { syntax: '<color>'; inherits: true; initial-value: #12141c; }
+@property --border { syntax: '<color>'; inherits: true; initial-value: #22242f; }
+@property --text { syntax: '<color>'; inherits: true; initial-value: #e7e9ee; }
+@property --muted { syntax: '<color>'; inherits: true; initial-value: #7a7f8f; }
+@property --text-secondary { syntax: '<color>'; inherits: true; initial-value: #c3c7d1; }
+@property --accent-dynamic { syntax: '<color>'; inherits: true; initial-value: #f59e0b; }
+@property --accent-text { syntax: '<color>'; inherits: true; initial-value: #f59e0b; }
+@property --danger-text { syntax: '<color>'; inherits: true; initial-value: #ef4444; }
+@property --good-text { syntax: '<color>'; inherits: true; initial-value: #34d399; }
+@property --glow-color { syntax: '<color>'; inherits: true; initial-value: rgba(245,158,11,0.10); }
+@property --un-blue { syntax: '<color>'; inherits: true; initial-value: #4aa8e0; }
+@property --un-blue-soft { syntax: '<color>'; inherits: true; initial-value: #2b6d92; }
+@property --data-1 { syntax: '<color>'; inherits: true; initial-value: #cfd4de; }
+@property --data-2 { syntax: '<color>'; inherits: true; initial-value: #99a0ad; }
+@property --data-3 { syntax: '<color>'; inherits: true; initial-value: #6d7480; }
+@property --data-4 { syntax: '<color>'; inherits: true; initial-value: #4a505b; }
+@property --data-5 { syntax: '<color>'; inherits: true; initial-value: #343942; }
+@property --rule { syntax: '<color>'; inherits: true; initial-value: #262933; }
+@property --quiet-surface { syntax: '<color>'; inherits: true; initial-value: #0e1016; }
+:root.theme-fading {
+  transition-property: --bg, --bg-tint, --panel, --border, --text, --muted, --text-secondary,
+    --accent-dynamic, --accent-text, --danger-text, --good-text, --glow-color, --un-blue,
+    --un-blue-soft, --data-1, --data-2, --data-3, --data-4, --data-5, --rule, --quiet-surface;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--ease-in-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Decision E: a plain fade is still allowed, no longer than --motion-fast. */
+  :root.theme-fading { transition-duration: var(--motion-fast); }
 }
 
 /* ---------- Shared heading system ---------- */
@@ -130,23 +192,22 @@ h1, h2, h3, h4,
 }
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: radial-gradient(circle at 20% -10%, #1b1420 0%, var(--bg) 45%);
+  background: radial-gradient(circle at 20% -10%, var(--bg-tint) 0%, var(--bg) 45%);
   color: var(--text);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  transition: background 0.25s ease, color 0.25s ease;
 }
-:root[data-theme="light"] body { background: radial-gradient(circle at 20% -10%, #e8f6fd 0%, var(--bg) 45%); }
 .cursor-glow {
   position: fixed;
   width: 420px; height: 420px;
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(circle, var(--glow-color), transparent 70%);
-  transform: translate(-50%, -50%);
+  left: 0; top: 0;
+  transform: translate(-50%, -50%); /* JS adds the pointer position in front, once per frame */
   z-index: 0;
-  transition: opacity 0.3s, background 0.25s ease;
+  transition: opacity var(--motion-fast) var(--ease-out);
 }
 a { color: var(--accent-text); }
 :focus-visible { outline: 2px solid var(--accent-dynamic); outline-offset: 2px; }
@@ -159,7 +220,7 @@ a { color: var(--accent-text); }
 .tab-btn {
   background: transparent; border: 1px solid var(--border); color: var(--muted);
   padding: 0.65rem 1.25rem; border-radius: 999px; font-size: 0.88rem; font-weight: 600;
-  cursor: pointer; transition: all 0.2s;
+  cursor: pointer; transition: transform var(--motion-fast) var(--ease-out);
 }
 .tab-btn:hover { color: var(--text); border-color: var(--accent-text); }
 .tab-btn.active {
@@ -168,6 +229,11 @@ a { color: var(--accent-text); }
 }
 .tab-panel { display: none; flex: 1; }
 .tab-panel.active { display: block; }
+/* Until switchTab() first runs, show the tab named in the address (set by
+   the small script in <head>), so the first paint is already the right tab. */
+html[data-initial-tab] .tab-panel.active { display: none; }
+html[data-initial-tab="chat"] #tab-chat,
+html[data-initial-tab="about"] #tab-about { display: block; }
 
 /* ---------- Shared header: portrait + animated multilingual greeting + title ---------- */
 /* Reused identically on Chat, Dashboard and About. One shared JS module (a
@@ -187,7 +253,7 @@ a { color: var(--accent-text); }
 .site-header .avatar {
   position: relative;
   width: 96px; height: 96px; border-radius: 50%; overflow: hidden;
-  transform-style: preserve-3d; transition: transform 0.15s ease-out, box-shadow 0.25s ease;
+  transform-style: preserve-3d; transition: transform var(--motion-fast) var(--ease-out);
   box-shadow: 0 20px 60px -20px var(--glow-color);
   border: 2px solid var(--accent-dynamic);
 }
@@ -197,11 +263,14 @@ a { color: var(--accent-text); }
    distorted or swapped mid-blink. */
 .site-header .avatar::before, .site-header .avatar::after {
   content: ''; position: absolute; left: 0; right: 0; background: var(--panel);
-  height: 0%; z-index: 2; pointer-events: none; transition: height 0.12s ease;
+  /* Each lid is always 52% tall and blinks by scaling, not by changing its
+     height (MOTION.md rule 2: no layout properties). */
+  height: 52%; transform: scaleY(0); z-index: 2; pointer-events: none;
+  transition: transform var(--motion-fast) var(--ease-out);
 }
-.site-header .avatar::before { top: 0; }
-.site-header .avatar::after { bottom: 0; }
-.site-header .avatar.blinking::before, .site-header .avatar.blinking::after { height: 52%; }
+.site-header .avatar::before { top: 0; transform-origin: top center; }
+.site-header .avatar::after { bottom: 0; transform-origin: bottom center; }
+.site-header .avatar.blinking::before, .site-header .avatar.blinking::after { transform: scaleY(1); }
 @media (prefers-reduced-motion: reduce) {
   .site-header .avatar::before, .site-header .avatar::after { transition: none; }
 }
@@ -217,19 +286,22 @@ a { color: var(--accent-text); }
 .lights-out-spotlight {
   position: fixed; border-radius: 50%; pointer-events: none; z-index: 9998;
   opacity: 0; box-shadow: 0 0 0 9999px rgba(2,2,4,0.94);
-  transition: opacity 200ms ease;
+  transition: opacity var(--motion-fast) var(--ease-in-out); /* leaving */
 }
-.lights-out-spotlight.lights-out-visible { opacity: 1; transition: opacity 200ms ease; }
+.lights-out-spotlight.lights-out-visible { opacity: 1; transition: opacity var(--motion-base) var(--ease-out); /* arriving */ }
 .lights-out-spotlight.lights-out-instant { opacity: 1; transition: none; }
 
 .lights-out-bubble {
   position: fixed; z-index: 9999; max-width: 300px; pointer-events: none;
   background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
   padding: 0.9rem 1.1rem; box-shadow: 0 12px 32px rgba(0,0,0,0.45);
-  opacity: 0; transform: translateY(6px);
-  transition: opacity 220ms ease, transform 220ms ease;
+  opacity: 0; transform: translateY(var(--rise-sm));
+  transition: opacity var(--motion-fast) var(--ease-in-out), transform var(--motion-fast) var(--ease-in-out); /* leaving */
 }
-.lights-out-bubble.lights-out-visible { opacity: 1; transform: translateY(0); }
+.lights-out-bubble.lights-out-visible {
+  opacity: 1; transform: translateY(0);
+  transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out); /* arriving */
+}
 .lights-out-bubble.lights-out-instant { opacity: 1; transform: none; transition: none; }
 .lights-out-bubble-text {
   /* Readable interface font, not Doto - this is an interaction aside, not a heading or a question. */
@@ -254,10 +326,13 @@ a { color: var(--accent-text); }
   position: fixed; z-index: 9985; max-width: 300px; pointer-events: none;
   background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
   padding: 0.75rem 0.9rem; box-shadow: 0 10px 28px rgba(0,0,0,0.35);
-  opacity: 0; transform: translateY(6px);
-  transition: opacity 200ms ease, transform 200ms ease;
+  opacity: 0; transform: translateY(var(--rise-sm));
+  transition: opacity var(--motion-fast) var(--ease-in-out), transform var(--motion-fast) var(--ease-in-out); /* leaving */
 }
-.egg-toast.egg-toast-visible { opacity: 1; transform: translateY(0); }
+.egg-toast.egg-toast-visible {
+  opacity: 1; transform: translateY(0);
+  transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out); /* arriving */
+}
 .egg-toast.egg-toast-instant { opacity: 1; transform: none; transition: none; }
 .egg-toast-text {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -270,7 +345,7 @@ a { color: var(--accent-text); }
 .egg-toast-dismiss {
   pointer-events: none; opacity: 0; background: transparent; border: 1px solid var(--border); color: var(--muted);
   border-radius: 999px; font-size: 0.72rem; padding: 0.15rem 0.6rem; cursor: pointer; flex-shrink: 0;
-  transition: opacity 150ms ease;
+  transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-fast) var(--ease-out);
 }
 .egg-toast-dismiss.egg-toast-dismiss-ready { pointer-events: auto; opacity: 1; }
 .egg-toast-dismiss:hover { color: var(--text); border-color: var(--accent-text); }
@@ -286,7 +361,7 @@ a { color: var(--accent-text); }
   75% { transform: translateX(-2px); }
   100% { transform: translateX(0); }
 }
-.chart-legend-shake { animation: chartLegendShake 220ms ease-in-out; }
+.chart-legend-shake { animation: chartLegendShake var(--motion-fast) var(--ease-in-out); }
 @media (prefers-reduced-motion: reduce) { .chart-legend-shake { animation: none !important; } }
 
 .long-wait-note {
@@ -610,22 +685,22 @@ a { color: var(--accent-text); }
    only softens their first appearance. */
 .us-block { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  .us-block { transition: opacity 420ms ease, transform 420ms ease; }
+  .us-block { transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .us-block, .us-mult-fill { transition: none !important; animation: none !important; }
+  .us-block { transition: none !important; animation: none !important; }
 }
 
 .header-text { flex: 1; min-width: 0; }
 .intro-rotator { min-height: 2.7em; display: flex; align-items: center; overflow: hidden; }
 .intro-text {
   color: var(--accent-text); font-weight: 700; font-size: 0.98rem; letter-spacing: 0.01em;
-  transition: opacity 0.5s ease, filter 0.5s ease, transform 0.5s ease;
-  opacity: 1; filter: blur(0); transform: translateY(0);
+  transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out);
+  opacity: 1; transform: translateY(0);
 }
-.intro-text.entering { opacity: 0; filter: blur(4px); transform: translateY(6px); }
+.intro-text.entering { opacity: 0; transform: translateY(var(--rise-sm)); }
 @media (prefers-reduced-motion: reduce) {
-  .intro-text, .bar-fill, .donut-arc, .ring-arc { transition: none !important; animation: none !important; }
+  .intro-text { transition: none !important; animation: none !important; }
 }
 .header-text h1 {
   font-size: 1.85rem; color: var(--text); margin-top: 0.15rem;
@@ -644,7 +719,8 @@ a { color: var(--accent-text); }
   background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.25);
   padding: 0.35rem 0.75rem; border-radius: 999px; cursor: help;
 }
-.active-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good); animation: livepulse 1.6s infinite; flex-shrink: 0; }
+.active-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good); animation: livepulse 1.6s var(--ease-in-out) infinite; flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) { .active-dot { animation: none; } }
 @keyframes livepulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
 
 /* ---------- Chat: Recently Asked and Worth Asking / Most Asked Topics ---------- */
@@ -785,7 +861,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 /* Thinking / success indicator - real preloaded SVG images with onerror
    fallback to pure text, so a missing/broken asset can never show a broken
    image box. */
-.turn-status { transition: opacity 0.3s ease; }
+.turn-status { transition: opacity var(--motion-fast) var(--ease-in-out); } /* only ever fades out, to idle */
 .turn-status.idle-fade { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .turn-status { transition: none; } }
 .thinking-status { display: flex; align-items: center; gap: 1rem; padding: 1rem 0.5rem; }
@@ -794,10 +870,13 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .thinking-dots span {
   display: inline-block; width: 7px; height: 7px; border-radius: 50%;
   background: var(--accent1); margin-right: 4px;
-  animation: pulse 1.1s infinite ease-in-out;
+  animation: pulse 1.1s infinite var(--ease-in-out);
 }
 .thinking-dots span:nth-child(2) { animation-delay: 0.15s; }
 .thinking-dots span:nth-child(3) { animation-delay: 0.3s; }
+@media (prefers-reduced-motion: reduce) {
+  .thinking-dots span { animation: none; opacity: 1; transform: none; }
+}
 @keyframes pulse { 0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
 .thinking-status .thinking-label { color: var(--accent-text); font-size: 0.95rem; }
 .thinking-status.ready .thinking-label { color: var(--good-text); }
@@ -854,9 +933,9 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .summary-card {
   background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
   padding: clamp(1.1rem, 2vw, 1.5rem);
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--motion-fast) var(--ease-out);
 }
-.summary-card:hover { transform: translateY(-2px); }
+.summary-card:hover { transform: translateY(calc(-1 * var(--lift))); }
 @media (prefers-reduced-motion: reduce) {
   .summary-card, .stat-tile, .country-card, .connector-card { transition: none; }
   .summary-card:hover, .stat-tile:hover, .country-card:hover, .connector-card:hover { transform: none; }
@@ -956,8 +1035,6 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .mini-legend { font-size: 0.76rem; color: var(--muted); display: flex; flex-direction: column; gap: 0.25rem; }
 .mini-legend .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 0.4rem; }
 .ring-label { font-size: 1.3rem; font-weight: 800; fill: var(--accent-text); }
-.donut-arc { transition: stroke-dashoffset 1s cubic-bezier(0.16,1,0.3,1); }
-.ring-arc { transition: stroke-dashoffset 1s cubic-bezier(0.16,1,0.3,1); }
 
 .split-bar { display: flex; height: 28px; border-radius: 8px; overflow: hidden; margin: 0.5rem 0; }
 .split-bar span { display: flex; align-items: center; justify-content: center; font-size: 0.74rem; font-weight: 700; color: #0a0a0a; }
@@ -966,7 +1043,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .column-chart { display: flex; align-items: flex-end; gap: 1.25rem; height: 130px; margin: 0.75rem 0 0.25rem; }
 .column-chart .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; flex: 1; height: 100%; }
-.column-chart .col .bar { width: 100%; max-width: 56px; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, var(--accent1), var(--accent2)); transition: height 1s cubic-bezier(0.16,1,0.3,1); }
+.column-chart .col .bar { width: 100%; max-width: 56px; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, var(--accent1), var(--accent2)); }
 .column-chart .col .col-value { font-size: 0.82rem; font-weight: 700; margin-bottom: 0.3rem; }
 .column-chart .col .col-label { font-size: 0.72rem; color: var(--muted); margin-top: 0.4rem; text-align: center; }
 
@@ -976,7 +1053,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .nested-bar-wrap { margin: 0.6rem 0; }
 .nested-bar-track { height: 30px; background: #1c1e28; border-radius: 8px; overflow: hidden; position: relative; }
-.nested-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent1), var(--accent2)); display: flex; align-items: center; padding-left: 0.6rem; font-size: 0.76rem; font-weight: 700; color: #0a0a0a; border-radius: 8px; transition: width 1s cubic-bezier(0.16,1,0.3,1); white-space: nowrap; }
+.nested-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent1), var(--accent2)); display: flex; align-items: center; padding-left: 0.6rem; font-size: 0.76rem; font-weight: 700; color: #0a0a0a; border-radius: 8px; white-space: nowrap; }
 .nested-bar-caption { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); margin-top: 0.3rem; }
 
 .dashboard-stats {
@@ -985,9 +1062,9 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 }
 .stat-tile {
   background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--motion-fast) var(--ease-out);
 }
-.stat-tile:hover { transform: translateY(-2px); }
+.stat-tile:hover { transform: translateY(calc(-1 * var(--lift))); }
 .stat-tile .stat-label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem; }
 .stat-tile .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--text); }
 .stat-tile .stat-value.unavailable { font-size: 0.95rem; font-weight: 600; color: var(--muted); }
@@ -1012,8 +1089,8 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* Country cards (top origin / top hosting) */
 .country-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
-.country-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 1.1rem 1.3rem; transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
-.country-card:hover { transform: translateY(-2px); }
+.country-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 1.1rem 1.3rem; transition: transform var(--motion-fast) var(--ease-out); }
+.country-card:hover { transform: translateY(calc(-1 * var(--lift))); }
 .country-card .country-top { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.5rem; }
 .country-flag { width: 30px; height: 20px; border-radius: 3px; overflow: hidden; flex-shrink: 0; border: 1px solid var(--border); }
 .country-flag img { width: 100%; height: 100%; display: block; object-fit: cover; }
@@ -1032,8 +1109,8 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* Connector status panel */
 .connector-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
-.connector-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.2rem; transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
-.connector-card:hover { transform: translateY(-2px); }
+.connector-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.2rem; transition: transform var(--motion-fast) var(--ease-out); }
+.connector-card:hover { transform: translateY(calc(-1 * var(--lift))); }
 .connector-card h4 { font-size: 0.9rem; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.5rem; }
 .connector-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
 .connector-dot.ok { background: var(--good); }
@@ -1113,10 +1190,11 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .xsection-head:hover { color: var(--accent-dynamic); }
 .xsection-icon {
   display: inline-flex; align-items: center; justify-content: center; width: 1.1em; height: 1.1em; flex-shrink: 0;
-  color: var(--accent-text); font-size: 1.1rem; transition: transform 0.2s ease;
+  color: var(--accent-text); font-size: 1.1rem; transition: transform var(--motion-base) var(--ease-out); /* turns in step with the panel */
 }
 .xsection-head[aria-expanded="true"] .xsection-icon { transform: rotate(45deg); }
-.xsection-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; }
+/* The one approved layout-property animation (MOTION.md decision A). */
+.xsection-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--motion-base) var(--ease-out); }
 .xsection-body.open { grid-template-rows: 1fr; }
 .xsection-body-inner { overflow: hidden; min-height: 0; }
 .xsection-body .expandable-body-pad { padding: 0.2rem 0.15rem 1.1rem 2rem; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.7; }
@@ -1215,7 +1293,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .resource-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.9rem 0 1.1rem; }
 .resource-filter-btn {
   background: transparent; border: 1px solid var(--border); color: var(--muted);
-  padding: 0.4rem 0.9rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  padding: 0.4rem 0.9rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: transform var(--motion-fast) var(--ease-out);
 }
 .resource-filter-btn:hover { color: var(--text); border-color: var(--accent-text); }
 .resource-filter-btn.active { background: var(--accent-dynamic); color: #0a0a0a; border-color: transparent; }
@@ -1225,9 +1303,10 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 }
 .project-card {
   background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem;
-  text-decoration: none; color: inherit; display: block; transition: all 0.2s;
+  text-decoration: none; color: inherit; display: block; transition: transform var(--motion-fast) var(--ease-out);
 }
-.project-card:hover { border-color: var(--accent-text); transform: translateY(-3px); }
+.project-card:hover { border-color: var(--accent-text); transform: translateY(calc(-1 * var(--lift))); }
+@media (prefers-reduced-motion: reduce) { .project-card { transition: none; } .project-card:hover { transform: none; } }
 .project-card .proj-kind {
   display: inline-block; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em;
   color: var(--accent-text); background: rgba(245,158,11,0.12); padding: 0.15rem 0.5rem; border-radius: 999px; margin-bottom: 0.5rem;
@@ -1238,7 +1317,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 /* Creative / music cards - a distinct visual treatment within the same
    resource grid for the 3 Creative Side Projects entries specifically. */
 .music-card { position: relative; overflow: hidden; }
-.music-card .waveform { display: flex; align-items: flex-end; gap: 2px; height: 22px; margin: 0.6rem 0; opacity: 0.6; transition: opacity 0.2s, transform 0.2s; }
+.music-card .waveform { display: flex; align-items: flex-end; gap: 2px; height: 22px; margin: 0.6rem 0; opacity: 0.6; transition: opacity var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out); }
 .music-card .waveform span { width: 3px; background: var(--accent1); border-radius: 2px; flex-shrink: 0; }
 .music-card:hover .waveform { opacity: 1; transform: scaleY(1.05); }
 @media (prefers-reduced-motion: reduce) { .music-card .waveform { transition: none; } .music-card:hover .waveform { transform: none; } }
@@ -1257,7 +1336,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 }
 .site-footer a {
   color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 600;
-  display: inline-flex; align-items: center; gap: 0.4rem; transition: color 0.2s;
+  display: inline-flex; align-items: center; gap: 0.4rem;
 }
 .site-footer a:hover { color: var(--accent-text); }
 .new-pill {
@@ -1284,7 +1363,50 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   .input-box { flex-wrap: wrap; }
   .input-box input { flex: 1 1 100%; }
 }
+
+/* ---------- Press feedback (MOTION.md decision G) ----------
+   Every pressable control dips to 97% the moment it is pressed, not on
+   release, on every device. It sits at the end of the stylesheet so it wins
+   over any hover lift while a finger or button is down.
+   Excluded: links set inside sentences (.about-link-*), which would look
+   like a glitch if they shrank mid-line, and the portrait, whose 3D tilt is
+   set from JavaScript. Nothing listed here uses transform for its layout. */
+:where(button:not(:disabled), .project-card) { transition: transform var(--motion-fast) var(--ease-out); }
+button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
+.project-card:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
+  .project-card:active { transform: none; }
+}
 </style>
+<!-- ======== First paint, without the page jumping (MOTION.md section 7) ========
+     a) The scripts that draw the first screen start downloading now, in
+        parallel, instead of one by one as the page reaches them.
+     b) Hold the first paint until the page has reached #first-screen-ready,
+        which sits right after those scripts and BEFORE the external
+        libraries, so it never waits on another server. Without this the
+        browser paints while it waits for any script, shows empty
+        containers, and the page jumps when they fill. Browsers that don't
+        support it simply ignore it and behave as before.
+     c) Show the tab named in the address from the first paint, rather than
+        painting the Dashboard and swapping a moment later. Mirrors
+        getTabFromHash(); switchTab() removes the attribute once it runs. -->
+<link rel="preload" as="script" href="/static/js/unhcr-data.js">
+<link rel="preload" as="script" href="/static/js/unhcr-story.js">
+<link rel="preload" as="script" href="/static/js/overlooked-facts.js">
+<link rel="preload" as="script" href="/static/js/unhcr-midyear-2026.js">
+<link rel="preload" as="script" href="/static/js/chat-sources.js">
+<link rel="preload" as="script" href="/static/js/about.js">
+<link rel="preload" as="script" href="/static/js/sources.js">
+<link rel="expect" href="#first-screen-ready" blocking="render">
+<script>
+(function () {
+  try {
+    var h = decodeURIComponent((location.hash || '').replace('#', '')).toLowerCase();
+    if (h === 'chat' || h === 'about') document.documentElement.setAttribute('data-initial-tab', h);
+  } catch (e) { /* a malformed hash just means the default tab, as in getTabFromHash() */ }
+})();
+</script>
 </head>
 <body>
 <div class="cursor-glow" id="glow"></div>
@@ -1665,23 +1787,64 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   </div>
 </div>
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<!-- Loaded here (after Chart.js, before every other script that creates a
-     chart or renders Dashboard/Chat content) so the legend-click hook it
-     installs on Chart.defaults is in place before the FIRST `new Chart(...)`
-     call anywhere in the app - Chart.js copies the default legend onClick
-     into each chart's own options at construction time, so patching it any
-     later would silently miss every chart already built by dashboard.js.
-     Deliberately self-contained (its own escapeHtml/reduced-motion checks)
-     rather than relying on globals from the inline script below, since it
-     runs before that script has executed. -->
-<script src="/static/js/easter-eggs.js"></script>
+<!-- ======================= Script order =======================
+     The order below is deliberate (MOTION.md section 7: "nothing will jump
+     or reflow later").
+
+     1. Everything that draws this page's first screen from local data runs
+        FIRST, before the two external libraries. Those libraries come from
+        other servers and block the page while they download - and the
+        browser paints whatever it has while it waits. When they came first,
+        it painted empty containers that filled a moment later, and the page
+        visibly jumped (layout shift of up to 0.55 on phones).
+     2. The external libraries, Leaflet and Chart.js, then everything that
+        needs them.
+
+     Dependencies this order relies on (checked when it was set):
+     - unhcr-story.js, chat-sources.js and the data files use nothing from
+       later scripts; unhcr-story.js alone writes to its containers.
+     - about.js needs escapeHtml and other helpers from the inline script,
+       so it follows it. sources.js reads one dashboard.js helper, but only
+       inside a DOMContentLoaded handler, which runs after every script.
+     - The inline script uses Chart.js only inside functions called later,
+       when a chat answer draws a chart; initMapOnce is guarded.
+     - easter-eggs.js patches Chart.defaults as it loads, so it must come
+       after Chart.js and before dashboard.js creates the first chart.
+     ============================================================== -->
+
+<!-- 1. First screen, from local data -->
+<!-- The UNHCR data story: unhcr-data.js is the verified dataset (a plain
+     synchronous assignment); unhcr-story.js renders sections A-F from it. -->
+<script src="/static/js/unhcr-data.js"></script>
+<script src="/static/js/unhcr-story.js"></script>
+<!-- The Chat source selector and the curated working set. The official
+     tier loads its chart components lazily, only when selected. The
+     Mid-Year Trends 2026 snapshot must load before chat-sources.js, which
+     reads it as it draws. -->
+<script src="/static/js/overlooked-facts.js"></script>
+<script src="/static/js/unhcr-midyear-2026.js"></script>
+<script src="/static/js/chat-sources.js"></script>
 <script>
 // Declared before anything else runs - switchTab's very first invocation
 // (below) can reach into gaze-tracking code that reads this.
 const PREFERS_REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Reads a duration token (e.g. '--motion-base') from the stylesheet, in
+// milliseconds, so JavaScript motion uses the same values as CSS instead of
+// retyping them. The fallback is the MOTION.md value, used only if the
+// stylesheet hasn't loaded.
+function motionMs(token, fallback) {
+  try {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+    const n = parseFloat(v);
+    if (!isFinite(n)) return fallback;
+    return /ms$/.test(v) ? n : (/s$/.test(v) ? n * 1000 : n);
+  } catch (e) { return fallback; }
+}
+
+// iOS Safari only applies :active (the press feedback) once a page has a
+// touch listener; an empty passive one is enough and blocks nothing.
+document.addEventListener('touchstart', () => {}, { passive: true });
 
 // Also declared this early for the same reason: switchTab's first call
 // (still further below) resets gaze/tilt state via resetGazeToNeutral,
@@ -1738,6 +1901,8 @@ function switchTab(name, opts) {
   activeBtn.classList.add('active');
   activeBtn.setAttribute('aria-selected', 'true');
   activeBtn.tabIndex = 0;
+  // The <head> hint has done its job once real tab state exists.
+  document.documentElement.removeAttribute('data-initial-tab');
   // dashboard.js (which defines initMapOnce) loads as a separate script
   // tag AFTER this one - it isn't defined yet the first time switchTab
   // runs (the initial-hash resolution call below fires during this
@@ -1994,13 +2159,25 @@ function triggerBlink() {
   avatars.forEach(el => el.classList.add('blinking'));
   setTimeout(() => avatars.forEach(el => el.classList.remove('blinking')), 140);
 }
+let themeFadeTimer = null;
+function fadeToTheme(theme) {
+  const root = document.documentElement;
+  root.classList.add('theme-fading');
+  applyTheme(theme);
+  // Keep the class until the fade has finished - removing it early would
+  // cut the fade short. The duration comes from the stylesheet, so reduced
+  // motion's shorter fade is respected automatically.
+  const ms = (parseFloat(getComputedStyle(root).transitionDuration) || 0) * 1000;
+  clearTimeout(themeFadeTimer);
+  themeFadeTimer = setTimeout(() => root.classList.remove('theme-fading'), ms + 50);
+}
 function togglePortraitTheme() {
   // Every genuine activation still ignored entirely while the lights-out
   // recovery is active - no blink, no theme flip, nothing queued.
   if (lightsOutActive) return;
   triggerBlink();
   currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-  applyTheme(currentTheme);
+  fadeToTheme(currentTheme);
   try { localStorage.setItem(THEME_STORAGE_KEY, currentTheme); } catch (e) { /* storage unavailable - theme just won't persist across visits */ }
   window.dispatchEvent(new CustomEvent('saber-theme-change', { detail: { theme: currentTheme } }));
   registerPortraitActivationForEasterEgg();
@@ -2307,7 +2484,8 @@ function applyGazeCoordinates(px, py) {
   // live 3D tilt visually consistent with whichever image frame is shown.
   const tiltY = (px / GAZE_MAX) * TILT_MAX_DEG;
   const tiltX = (py / GAZE_MAX) * TILT_MAX_DEG;
-  tiltTargets.forEach(el => { el.style.transform = `rotateY(${tiltY}deg) rotateX(${tiltX}deg)`; });
+  // The 3D tilt is real movement, so it is off under reduced motion (MOTION.md section 8).
+  tiltTargets.forEach(el => { el.style.transform = PREFERS_REDUCED_MOTION ? '' : `rotateY(${tiltY}deg) rotateX(${tiltX}deg)`; });
 
   gazeRequestVersion++;
   const version = gazeRequestVersion;
@@ -2359,10 +2537,16 @@ function resetGazeToNeutral() {
 
 function handlePointerMove(e) {
   lastPointer = { x: e.clientX, y: e.clientY };
-  if (glow) { glow.style.left = e.clientX + 'px'; glow.style.top = e.clientY + 'px'; }
   if (pendingGazeFrame !== null) return; // a frame is already scheduled - it will pick up this position when it runs
   pendingGazeFrame = requestAnimationFrame(() => {
     pendingGazeFrame = null;
+    // Moved with transform, once per frame - not left/top on every event,
+    // which made the browser recalculate layout on each pointer move.
+    // Under reduced motion the glow stays where it is. The portrait's eyes
+    // still follow, by switching instantly to the matching still image -
+    // nothing slides or turns (a deliberate earlier decision, kept and
+    // protected by tests/browser/test_gaze.py).
+    if (glow && lastPointer && !PREFERS_REDUCED_MOTION) glow.style.transform = `translate3d(${lastPointer.x}px, ${lastPointer.y}px, 0) translate(-50%, -50%)`;
     recomputeActivePortraitGaze();
   });
 }
@@ -2865,7 +3049,7 @@ async function ask() {
   // 1. Submission immediately displays the thinking image.
   renderThinkingStatus(statusEl);
   thread.appendChild(answerTurn);
-  answerTurn.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  answerTurn.scrollIntoView({ behavior: PREFERS_REDUCED_MOTION ? 'auto' : 'smooth', block: 'end' });
 
   // Long response check-in: if THIS SAME request is still genuinely pending
   // 8s after it was actually submitted, update the existing loading area
@@ -2946,33 +3130,40 @@ async function ask() {
   } finally {
     clearTimeout(longWaitTimer);
     btn.disabled = false;
-    answerTurn.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    answerTurn.scrollIntoView({ behavior: PREFERS_REDUCED_MOTION ? 'auto' : 'smooth', block: 'end' });
   }
 }
 </script>
+<script src="/static/js/about.js"></script>
+<script src="/static/js/sources.js"></script>
+<!-- The first paint waits for this marker (see <link rel="expect"> in the
+     head): everything above it draws the first screen from local data. -->
+<span id="first-screen-ready" hidden></span>
+
+<!-- 2. External libraries, and everything that needs them -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+// MOTION.md section 8: under reduced motion, charts appear already drawn.
+if (window.Chart && PREFERS_REDUCED_MOTION) Chart.defaults.animation = false;
+</script>
+<!-- Loaded here (after Chart.js, before every other script that creates a
+     chart or renders Dashboard/Chat content) so the legend-click hook it
+     installs on Chart.defaults is in place before the FIRST `new Chart(...)`
+     call anywhere in the app - Chart.js copies the default legend onClick
+     into each chart's own options at construction time, so patching it any
+     later would silently miss every chart already built by dashboard.js.
+     Deliberately self-contained (its own escapeHtml/reduced-motion checks)
+     rather than relying on globals from the inline script, which now runs
+     earlier (see "Script order" above) but is still not needed here. -->
+<script src="/static/js/easter-eggs.js"></script>
 <script src="/static/js/dashboard.js"></script>
-<!-- The UNHCR data story. unhcr-data.js is the verified dataset (a plain
-     synchronous assignment, so the official values are in the DOM from
-     first paint with no fetch and no loading state); unhcr-story.js renders
-     sections A-F from it. Both load before dashboard-motion.js so the
-     optional motion layer sees the finished, already-readable markup. -->
-<script src="/static/js/unhcr-data.js"></script>
-<!-- The Chat source selector and the curated working set. The official
-     tier loads its chart components lazily, only when selected. -->
-<script src="/static/js/overlooked-facts.js"></script>
-<!-- The Mid-Year Trends 2026 snapshot. Must load before chat-sources.js,
-     which reads it at init; if it is missing the snapshot is simply left
-     out and the rest of the working set renders unaffected. -->
-<script src="/static/js/unhcr-midyear-2026.js"></script>
-<script src="/static/js/chat-sources.js"></script>
-<script src="/static/js/unhcr-story.js"></script>
 <!-- Optional progressive enhancement only - loaded strictly after
      dashboard.js so every Dashboard section has already rendered with
      plain, final text by the time this runs. If this 404s, is blocked, or
      throws, the Dashboard remains fully visible; see the file's own header
      comment and dashboard.js's window.__dashboardRendered handoff. -->
 <script src="/static/js/dashboard-motion.js"></script>
-<script src="/static/js/about.js"></script>
-<script src="/static/js/sources.js"></script>
 </body>
 </html>
