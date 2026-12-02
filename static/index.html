@@ -227,6 +227,29 @@ a { color: var(--accent-text); }
   background: var(--accent-dynamic);
   color: #0a0a0a; border-color: transparent;
 }
+/* ---------- Sliding tab pill (MOTION.md section 4; batch 6c) ----------
+   At rest each tab keeps its own fill exactly as before, so nothing about
+   the resting tab bar changes. Only while a switch is under way does
+   .tab-sliding hand the fill to this one pill, which slides from the old
+   tab to the new one with transform alone, then hands it back - at the
+   same size and place, so the swap is invisible. The tabs differ in width,
+   so the pill is resized to the new tab instantly (it sits out of the page
+   flow, so nothing else moves) and a scaleX takes it from the old width to
+   the new one: a slight stretch in the first fast frames, exact on arrival. */
+.tab-btn { position: relative; z-index: 1; }
+.tab-indicator {
+  position: absolute; left: 0; top: 0; width: 0; height: 0;
+  border-radius: 999px; background: var(--accent-dynamic);
+  pointer-events: none; z-index: 0; opacity: 0;
+  transform-origin: left center;
+}
+.tabbar.tab-sliding .tab-indicator { opacity: 1; }
+/* While the pill travels, the selected tab's own fill is handed to it - so
+   its label can't be the dark "on orange" colour yet, or it would vanish
+   against the background until the pill arrives (caught on the filmstrip,
+   0ms frame). It uses the normal bright text colour, readable both on the
+   page and on the passing pill, and returns to dark-on-fill as it lands. */
+.tabbar.tab-sliding .tab-btn.active { background: transparent; color: var(--text); }
 .tab-panel { display: none; flex: 1; }
 .tab-panel.active { display: block; }
 /* Until switchTab() first runs, show the tab named in the address (set by
@@ -1893,8 +1916,81 @@ function getTabFromHash() {
   const h = decodeURIComponent((location.hash || '').replace('#', '')).toLowerCase();
   return VALID_TABS.includes(h) ? h : 'dashboard';
 }
+// ---------- Tab change motion (MOTION.md sections 3-4; batch 6c) ----------
+// The new tab appears at once - no waiting for the old one to fade - and
+// its content fades up --rise-sm over --motion-base. The header stays
+// perfectly still: it repeats in every tab, so it must not look as if it
+// reloaded. The question box and the chat thread never animate. The pill
+// slides over --motion-fast, so the control itself answers immediately.
+// Both are interruptible: a second click mid-way starts from wherever
+// things are on screen at that instant, never from a jump.
+let tabMotionReady = false;  // the very first switchTab (on load) never animates - page-reveal.js handles load
+let tabEntranceAnims = [];
+let tabPillAnim = null;
+
+function tabContentBlocks(panel) {
+  const blocks = [];
+  const walk = (el) => {
+    if (el.matches('.site-header, .input-box, #chatThread, [hidden]')) return;
+    if (el.querySelector('.input-box, #question, #chatThread')) { [...el.children].forEach(walk); return; }
+    blocks.push(el);
+  };
+  [...panel.children].forEach(walk);
+  return blocks;
+}
+
+function animateTabContent(panel) {
+  tabEntranceAnims.forEach(a => { try { a.cancel(); } catch (e) {} });
+  tabEntranceAnims = [];
+  const ease = getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim() || 'cubic-bezier(0.22, 1, 0.36, 1)';
+  const rise = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rise-sm')) || 6;
+  // Reduced motion: a plain fade over --motion-fast, nothing moves (decision E).
+  const frames = PREFERS_REDUCED_MOTION
+    ? [{ opacity: 0 }, { opacity: 1 }]
+    : [{ opacity: 0, transform: `translateY(${rise}px)` }, { opacity: 1, transform: 'translateY(0)' }];
+  const duration = PREFERS_REDUCED_MOTION ? motionMs('--motion-fast', 160) : motionMs('--motion-base', 520);
+  tabContentBlocks(panel).forEach(el => {
+    if (typeof el.animate !== 'function') return;
+    try { tabEntranceAnims.push(el.animate(frames, { duration, easing: ease })); } catch (e) { /* stays visible */ }
+  });
+}
+
+function slideTabPill(fromBtn, toBtn) {
+  const bar = toBtn && toBtn.parentElement;
+  if (!bar || !fromBtn || fromBtn === toBtn || PREFERS_REDUCED_MOTION || typeof Element.prototype.animate !== 'function') return;
+  let pill = bar.querySelector('.tab-indicator');
+  if (!pill) {
+    pill = document.createElement('span');
+    pill.className = 'tab-indicator';
+    pill.setAttribute('aria-hidden', 'true');
+    bar.insertBefore(pill, bar.firstChild);
+  }
+  // Where the pill is on screen right now: mid-slide if a slide is running,
+  // otherwise the tab that was active. Interrupting starts from here.
+  const from = (tabPillAnim && bar.classList.contains('tab-sliding'))
+    ? pill.getBoundingClientRect() : fromBtn.getBoundingClientRect();
+  if (tabPillAnim) { tabPillAnim.onfinish = null; tabPillAnim.cancel(); }
+  pill.style.left = toBtn.offsetLeft + 'px';
+  pill.style.top = toBtn.offsetTop + 'px';
+  pill.style.width = toBtn.offsetWidth + 'px';
+  pill.style.height = toBtn.offsetHeight + 'px';
+  const to = toBtn.getBoundingClientRect();
+  if (!to.width) return;
+  bar.classList.add('tab-sliding');
+  const ease = getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim() || 'cubic-bezier(0.22, 1, 0.36, 1)';
+  const anim = pill.animate(
+    [{ transform: `translateX(${from.left - to.left}px) scaleX(${from.width / to.width})` }, { transform: 'none' }],
+    { duration: motionMs('--motion-fast', 160), easing: ease });
+  tabPillAnim = anim;
+  const done = () => { if (tabPillAnim === anim) { bar.classList.remove('tab-sliding'); tabPillAnim = null; } };
+  anim.onfinish = done;
+  anim.oncancel = done;
+}
+
 function switchTab(name, opts) {
   if (!VALID_TABS.includes(name)) name = 'dashboard';
+  const previousBtn = document.querySelector('.tab-btn.active');
+  const previousPanel = document.querySelector('.tab-panel.active');
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => {
     b.classList.remove('active');
@@ -1908,6 +2004,11 @@ function switchTab(name, opts) {
   activeBtn.tabIndex = 0;
   // The <head> hint has done its job once real tab state exists.
   document.documentElement.removeAttribute('data-initial-tab');
+  const panel = document.getElementById('tab-' + name);
+  if (tabMotionReady && panel !== previousPanel) {
+    try { slideTabPill(previousBtn, activeBtn); } catch (e) { /* the tab's own fill still shows */ }
+    try { animateTabContent(panel); } catch (e) { /* the content is simply shown */ }
+  }
   // dashboard.js (which defines initMapOnce) loads as a separate script
   // tag AFTER this one - it isn't defined yet the first time switchTab
   // runs (the initial-hash resolution call below fires during this
@@ -1939,6 +2040,7 @@ window.addEventListener('popstate', () => switchTab(getTabFromHash(), { updateHa
 // and invalid-hash cases never flash Chat or anything else first - this
 // call only has visible effect when the hash names Chat or About.
 switchTab(getTabFromHash(), { updateHash: false });
+tabMotionReady = true; // from here on, tab changes animate
 
 // Standard ARIA tablist keyboard pattern: Left/Right (and Home/End) move
 // focus AND activate the newly focused tab; the mouse/click path above is
