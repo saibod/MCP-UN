@@ -1,0 +1,299 @@
+# MOTION.md — motion rules for saber-mejaat-mcp-ai-un
+
+Read this whole file before you design or animate anything on this site.
+Every duration, easing, distance, stagger and colour you use comes from here.
+If something is not covered, do not invent a value: ask Saber.
+
+**The feel, in one line:** calm and editorial. Things glide in, settle gently
+and stay still. Nothing bounces. Controls still react the instant they are
+pressed. The site's character comes from its type and its small living
+details, not from big movement.
+
+Sources for every value below: the site's own code (`static/index.html`,
+`static/js/*.js`) and Saber's answers on 2 December 2026:
+
+| Question | Answer |
+|---|---|
+| Overall feel | Calm and editorial |
+| Dot-matrix in motion | Numbers only: keep the count-up and the "Recently asked" typewriter; headings and the hero appear at once |
+| Easter eggs | Keep every one, retimed onto this scale |
+| First impression | Dashboard (it is the default tab) |
+
+Seven further decisions (A–G) were approved by Saber on 2 December 2026.
+They are written into the sections below and listed in section 9.
+
+---
+
+## 1. Colour
+
+Motion never introduces a new colour. It only moves things that already
+have one. There are two themes; tapping the portrait switches between them.
+
+| Variable | Dark theme | Light theme | What it is for |
+|---|---|---|---|
+| `--bg` | `#08090d` | `#f4f5f7` | Page background |
+| *(background tint)* | `#1b1420` | `#e8f6fd` | Radial glow at the top left of the page |
+| `--panel` | `#12141c` | `#ffffff` | Cards and panels |
+| `--border` | `#22242f` | `#dde1e6` | Card and control borders |
+| `--rule` | `#262933` | `#e2e6ec` | Hairlines between story blocks |
+| `--quiet-surface` | `#0e1016` | `#f8f9fb` | Quiet inset boxes, no shadow |
+| `--text` | `#e7e9ee` | `#14161c` | Main text |
+| `--text-secondary` | `#c3c7d1` | `#33394a` | Definitions, board text, secondary copy |
+| `--muted` | `#7a7f8f` | `#5b6472` | Labels, captions, timestamps |
+| `--accent1` | `#f59e0b` | `#f59e0b` | Saber's personal orange: decorative use |
+| `--accent-text` | `#f59e0b` | `#92400e` | Orange used as readable text: links, labels |
+| `--accent-dynamic` | `#f59e0b` | `#009EDB` | Theme accent: cursor, portrait ring, active tab, focus ring |
+| `--glow-color` | `rgba(245,158,11,0.10)` | `rgba(0,158,219,0.12)` | Portrait glow and cursor glow |
+| `--accent2` | `#ef4444` | `#ef4444` | Red |
+| `--danger-text` | `#ef4444` | `#b91c1c` | Red used as readable text |
+| `--good` | `#34d399` | `#34d399` | Green: the live dot |
+| `--good-text` | `#34d399` | `#0a6e40` | Green used as readable text |
+| `--un-blue` | `#4aa8e0` | `#0b5f87` | Focused year and active data marks |
+| `--un-blue-soft` | `#2b6d92` | `#6aa3c2` | Secondary data mark |
+| `--data-1` | `#cfd4de` | `#3d434e` | Data ladder, most emphasis |
+| `--data-2` | `#99a0ad` | `#666d7a` | Data ladder |
+| `--data-3` | `#6d7480` | `#8c93a0` | Data ladder |
+| `--data-4` | `#4a505b` | `#b4bac5` | Data ladder |
+| `--data-5` | `#343942` | `#d6dae1` | Data ladder, least emphasis |
+| *(active tab text)* | `#0a0a0a` | `#0a0a0a` | Text on the filled active tab |
+
+Rules for colour in motion:
+
+- **Orange never marks UNHCR data**, in any state, at any point of an animation.
+  Data marks use `--un-blue` and the `--data-*` ladder. Orange is Saber's
+  personal identity colour only.
+- Always use the variable, never the hex code, so both themes work.
+- An animation's start and end states use the same colours. Only opacity
+  and position change along the way.
+
+## 2. Type
+
+| Role | Font | Size | Notes |
+|---|---|---|---|
+| Headings, card titles, board labels | **Doto** (dot-matrix, self-hosted), via `--font-heading` | per element | Weight 800, line-height 1.2, letter-spacing 0.01em |
+| Hero name (`.header-text h1`) | Doto | 1.85rem; 1.3rem at ≤640px | |
+| Headline figures (`.us-big`) | system sans | 2.3rem | Weight 800, line-height 1.05, letter-spacing −0.02em |
+| Section headings (`h2`) | Doto | 1.3rem on Dashboard, 1.15rem on About | |
+| Card values (`.fact-value`, `.my-value`) | system sans | 1.35rem | Weight 800 |
+| Rotating intro line (`.intro-text`) | system sans | 0.98rem; 0.82rem on mobile | Multilingual: never in Doto, which has no Arabic or CJK letters |
+| Tabs | system sans | 0.88rem | Weight 600 |
+| Body and prose | system sans | mostly 0.82–0.95rem | |
+| Source lines, small labels, list figures | monospace, via `--font-mono` | 0.64–0.72rem | |
+
+- **Body text is the system sans-serif stack** (`-apple-system,
+  BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`), **not monospace**.
+  Monospace is used only for small labels, source lines and figures in lists.
+- Base size is the browser default, 16px. The stylesheet uses 42 different
+  font sizes (36 in rem, 6 in em or px). That is outside the scope of motion: leave it alone.
+- **Motion never animates font size, weight or letter-spacing.**
+
+## 3. Timing
+
+### The three durations
+
+| Token | Value | Use it for | Where the value comes from |
+|---|---|---|---|
+| `--motion-fast` | **160ms** | Hover, press, anything leaving the screen | The existing card hover |
+| `--motion-base` | **520ms** | Anything entering the screen | The existing Dashboard card reveal |
+| `--motion-slow` | **900ms** | Numbers counting up, charts drawing in | The existing count-up |
+
+There are no other durations. If 160, 520 or 900 does not fit, the design is wrong, not the scale.
+
+### Distances
+
+| Token | Value | Use it for | Where the value comes from |
+|---|---|---|---|
+| `--lift` | **2px** | Hover lift on cards | Existing card hover |
+| `--rise-sm` | **6px** | Text lines, toasts, small elements entering | Existing intro line, toast and bubble |
+| `--rise-lg` | **18px** | Cards and blocks entering | Existing Dashboard card reveal |
+
+Cards may also enter from `scale(0.985)`, as the existing card reveal does.
+Nothing else scales.
+
+### The life of an element
+
+1. **Enter**: opacity 0 → 1 while rising `--rise-sm` or `--rise-lg`,
+   over `--motion-base`, on `--ease-out`.
+2. **Hold**: content stays put. It never drifts, floats or re-animates.
+   Timed holds that already exist stay exactly as they are:
+   - the chat status "ready" image: 1500ms
+   - the lights-out easter egg: 6000ms
+   - the rotating intro line: a new line every 15s
+   - each toast: whatever its easter egg already sets
+3. **Leave**: the exact reverse of the way it came in — the same path, back
+   down the same distance — over `--motion-fast`, on `--ease-in-out`.
+   Leaving is always quicker than arriving.
+
+### Stagger
+
+| Token | Value |
+|---|---|
+| `--motion-stagger` | **70ms** between items |
+
+- Items in a group arrive **0, 70 and 140ms** apart, in groups of 3. The 4th
+  item starts again at 0, alongside the 1st. This is the existing Dashboard
+  logic (`index % 3`), but with the current 90ms cap removed, because it
+  makes the third step uneven (0 / 70 / 90).
+- A page load uses at most **two staggered groups**, so everything on screen
+  has settled within 520 + 5 × 70 = **870ms**.
+- The "Recently asked" typewriter keeps its own rhythm: 16ms per letter,
+  220ms between entries (decision F).
+
+### Rhythms (status loops only)
+
+Loops are allowed only where they say "something is live or working". They
+keep their existing rhythm:
+
+| Loop | Period | Easing |
+|---|---|---|
+| Live dot (`.active-dot`) | 1.6s | `--ease-in-out` |
+| AI thinking dots | 1.1s; dots offset 0 / 150 / 300ms | `--ease-in-out` |
+| Loading skeleton (new, Step 6f) | 1.6s, the live-dot rhythm | `--ease-in-out` |
+
+## 4. Movement
+
+### The two easing curves
+
+| Token | Value | Use it for |
+|---|---|---|
+| `--ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | Everything that arrives or responds: entrances, hover, press, count-up, charts, tab indicator |
+| `--ease-in-out` | `ease-in-out` (= `cubic-bezier(0.42, 0, 0.58, 1)`) | Everything that leaves, and the status loops |
+
+- `--ease-out` starts quickly and settles slowly with **no overshoot**. It is
+  the curve this site already uses on cards.
+- Chart.js cannot read a `cubic-bezier`. Use its built-in **`'easeOutQuint'`**:
+  `cubic-bezier(0.22, 1, 0.36, 1)` is the standard CSS version of that same curve.
+- The chart bars' `cubic-bezier(0.16, 1, 0.3, 1)` and every plain `ease` /
+  `ease-out` are retired in favour of these two.
+- Two exceptions, because they show time rather than movement (decision D):
+  the lights-out countdown bar uses `linear`, and the typing cursor blink
+  uses `step-end`. Nothing else may use them.
+
+### What may be animated
+
+- **Only `transform` (translate, scale) and `opacity`.**
+- Two approved exceptions, and no others:
+  - the expanding panels open and close by animating `grid-template-rows`,
+    over `--motion-base` on `--ease-out` (decision A)
+  - when the theme switches, the page background, text colour and glows
+    fade over `--motion-base` instead of flashing (decision B)
+- The rotating intro line enters with opacity and `--rise-sm` only. Its old
+  4px blur (`filter`) is removed (decision C).
+- Name every property: `transition: transform var(--motion-fast) var(--ease-out), opacity …`.
+- **Leaflet's map zoom stays at 250ms.** Leaflet's own JavaScript waits
+  exactly 250ms for its zoom to finish (`leaflet-src.js`, line 4827, version 1.9.4).
+  Retiming the CSS would desynchronise the map. Its popup fade may move to
+  `--motion-fast`.
+
+### What makes it feel alive
+
+Life lives at the edges, never in the content. The data enters once and
+then holds still. These small continuous details stay, retimed to this
+file:
+
+- the portrait blinks and follows the pointer (6° tilt, desktop only)
+- the cursor glow
+- the live dot breathing
+- headline numbers counting up once, when they scroll into view
+- the "Recently asked" typewriter
+
+Delight is the result of getting the rest right, not an extra layer on top.
+
+## 5. Texture and finish
+
+- **Dot-matrix**: Doto on headings only. Motion never animates Doto text
+  letter by letter. Headings appear whole, at once.
+- **Glow**: one soft glow in the theme accent (`--glow-color`). It appears
+  as the portrait's shadow (`0 20px 60px -20px`) and as a 420px radial glow
+  that follows the cursor. Motion never adds a new glow, and never animates
+  a glow's size or blur.
+- **Borders**: 1px hairlines in `--border` or `--rule`. Borders never animate
+  their width.
+- **Shape**: pills `999px`, portrait `50%`, cards mostly `14px` or `16px`.
+  Radii never animate.
+- **Depth**: the existing shadows only. No new shadows, no translucent
+  frosted layers.
+
+## 6. Never
+
+1. **Never use `transition: all`.** Name every property you animate.
+2. **Never animate layout properties**: width, height, top, left, margin,
+   padding, font-size or grid tracks. Only `transform` and `opacity` — apart
+   from the two approved exceptions in section 4.
+3. **Never ignore `prefers-reduced-motion`.** Every new motion ships with
+   its reduced-motion version in the same change.
+4. **Never overshoot or bounce, and never show a number above its published
+   value** — not even for one frame of a count-up.
+5. **Never hide content behind motion.** If the animation never runs —
+   script blocked, slow device, reduced motion — every figure and word is
+   already fully visible in its final state. Motion only softens how things
+   arrive. The input box and buttons work from the very first frame.
+
+## 7. Example: the Chat page loading, done right
+
+A visitor opens `/#chat`. Times are from first paint.
+
+| Time | What happens |
+|---|---|
+| **0ms** | The final layout is painted. Nothing will jump or reflow later. The question box and **Ask the data** button are visible and usable **now**, and never animate. |
+| **0–520ms** | **Group 1, the header**, on `--ease-out`. The portrait fades in, opacity only. At **70ms** the "Hello world, it's Saber" line fades in and rises `--rise-sm`. At **140ms** the live badge does the same. |
+| **140ms** | The two taglines appear as **one block**, fading and rising `--rise-sm`. |
+| **210–800ms** | **Group 2, the content.** At **210ms** the source option "Saber's working set" fades and rises `--rise-lg`; at **280ms** "UN System Data Commons" follows. At **350ms** everything below them arrives as one block: the two collapsed disclosures and the two boards. |
+| **350ms onward** | The boards show a **calm skeleton** — grey bars on the 1.6s live-dot rhythm — instead of "Loading recent questions…". |
+| **When the data arrives** | The skeleton fades out over `--motion-fast`. The "Recently asked" entries then type in with the existing typewriter. The topics list fades in over `--motion-base`. |
+| **~870ms** | Everything on screen has settled. From here on, the page holds still. The only movement left is the live dot breathing and the portrait blinking. |
+| **Later: a question is asked** | The thinking dots pulse until the answer arrives. The answer block then fades in, rising `--rise-lg` over `--motion-base`, and scrolls into view smoothly. The status image holds 1500ms, then fades over `--motion-fast`. |
+
+What this example avoids: typing out headings, sliding whole panels,
+making the visitor wait for anything before they can type, and any bounce.
+
+## 8. Reduced motion and mobile
+
+### Reduced motion (`prefers-reduced-motion: reduce`)
+
+Everything appears **in its final state**:
+
+- no rising, scaling, sliding or tilting
+- the count-up shows the final number at once
+- the typewriter shows the full text at once
+- loops stop: the live dot and the thinking dots stay still at full
+  opacity, and the skeleton is a still grey bar
+- Chart.js uses `animation: false`
+- Leaflet uses `zoomAnimation: false`, `fadeAnimation: false` and
+  `markerZoomAnimation: false`
+- smooth scrolling becomes an instant jump
+- the portrait does not blink or follow the pointer, and the cursor glow
+  does not follow the pointer
+
+**Plain opacity fades are still allowed**, over `--motion-fast` at most
+(decision E). A fade doesn't move anything. A reduced-motion entrance is a
+fade from 0 to 1 with no rise; a reduced-motion exit is a fade out with no
+fall.
+
+### Mobile and touch
+
+Breakpoints in use: **900px**, **760px** and **640px** in CSS; **901px** in `dashboard.js`.
+
+- Same three durations on every screen size. Mobile is not slower.
+- **Touch devices have no hover**, so every hover effect needs a press
+  (`:active`) equivalent. **Every pressable control shrinks to `scale(0.97)`
+  over `--motion-fast` while it is pressed**, on every device (decision G).
+  Feedback starts on press, not on release. Under reduced motion the press
+  shows no scale.
+- Pointer-following effects — portrait tilt and cursor glow — stay off on
+  touch devices, as today.
+- On one-column layouts, the stagger runs card by card, still in groups of 3.
+- Below-the-fold content reveals once when it scrolls into view, at the
+  existing 20% visibility threshold. It never replays.
+
+## 9. Decisions (approved by Saber, 2 December 2026)
+
+| | Question | Decision |
+|---|---|---|
+| **A** | Keep the expanding panels' `grid-template-rows` animation as an exception to rule 2? You said you like it. | **Yes**, retimed to `--motion-base` on `--ease-out` |
+| **B** | Allow a colour fade when the theme switches (page background, text, glows) as an exception? Without it, the switch is an abrupt flash of brightness. | **Yes**, over `--motion-base` |
+| **C** | The rotating intro line enters with a 4px **blur** (`filter`), which is not transform or opacity. Keep the blur? | **Drop the blur**; keep the fade and the 6px rise |
+| **D** | Allow `linear` for the lights-out countdown bar and `step-end` for the typing cursor, as non-motion exceptions to the two-curve rule? | **Yes**: both show time, not movement |
+| **E** | Under reduced motion, allow plain opacity fades of `--motion-fast`, or show everything instantly? Fading doesn't move anything. | **Allow the fades** |
+| **F** | Keep the typewriter's 220ms gap between entries, or align it to the 70ms stagger? | **Keep 220ms**: it is the typewriter's own rhythm |
+| **G** | How much should a control move when pressed? There is no press feedback in the code today. | `scale(0.97)` over `--motion-fast` — the value in the `apple-design` skill |
