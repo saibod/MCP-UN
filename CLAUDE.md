@@ -1,0 +1,1 @@
+Before designing or animating anything, read MOTION.md in full. Every duration, easing, colour and stagger value comes from that file. If something is not covered there, ask me. When you finish, check your changes against MOTION.md, fix what fails, then show me.
