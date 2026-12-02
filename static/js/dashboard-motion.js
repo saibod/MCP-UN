@@ -246,14 +246,15 @@ function initCountupEnhancement() {
 // visible as if this function never ran. Animates only transform/opacity,
 // nothing that can leave content invisible, no scroll hijacking, no
 // scroll-snapping, no parallax, no long pinned sections.
+// The UNHCR story sections (#summaryCards, #unhcrKeyIndicators,
+// #additionalIndicators, #unhcrVizGrid) used to be listed here, but since the
+// story redesign they hold .us-block articles, not these card classes, so
+// those four entries matched nothing. The story reveals its own blocks
+// (unhcr-story.js).
 const CARD_REVEAL_SELECTOR = [
-  '#summaryCards > .summary-card',
-  '#unhcrKeyIndicators > .stat-tile',
-  '#additionalIndicators > .stat-tile',
   '#unopsKeyIndicators > .stat-tile',
   '#topOriginGrid > .country-card',
   '#topHostingGrid > .country-card',
-  '#unhcrVizGrid > .viz-card',
   '#unopsVizGrid > .viz-card',
   '#returnedVideoGrid > .returned-card',
   '#returnedVideoGrid > .video-card',
@@ -264,6 +265,7 @@ let cardRevealObserver = null;
 
 function revealCard(el, index) {
   if (CARD_REVEAL_STATES.has(el)) return;
+  if (el.closest('[data-page-revealed]')) return; // already brought in with the first screen (page-reveal.js)
   CARD_REVEAL_STATES.add(el);
   if (typeof el.animate !== 'function') return; // Web Animations API unavailable - card is already visible, nothing else to do
   const delay = (index % 3) * motionToken('--motion-stagger', 70); // 0, 70, 140ms, restarting every 3rd card

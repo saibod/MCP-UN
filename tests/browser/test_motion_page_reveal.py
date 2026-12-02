@@ -1,0 +1,200 @@
+# Batch 6b: the page-load reveal and the UNHCR story's scroll reveal,
+# checked against MOTION.md sections 3, 7 and 8 and rule 5.
+#
+# Every Element.animate() call is recorded from the very start of the page,
+# so the choreography is read from what the page actually asked for - not
+# from timing guesses. The first frame is checked too: content must start at
+# its starting point, never appear finished and then vanish.
+#
+# Run with the dev server on 127.0.0.1:8099. Set MOTION_TEST_LIBS (see
+# test_motion_foundation.py) to load Leaflet and Chart.js with a realistic delay.
+import asyncio
+import os
+import sys
+from playwright.async_api import async_playwright
+
+BASE = "http://127.0.0.1:8099"
+results = []
+LIBS = os.environ.get("MOTION_TEST_LIBS", "")
+LIB_FILES = {
+    "leaflet.js": f"{LIBS}/leaflet-1.9.4/package/dist/leaflet.js",
+    "leaflet.css": f"{LIBS}/leaflet-1.9.4/package/dist/leaflet.css",
+    "chart.umd.min.js": f"{LIBS}/chart.js-4.4.4/package/dist/chart.umd.js",
+}
+HAVE_LIBS = bool(LIBS) and all(os.path.exists(p) for p in LIB_FILES.values())
+EASE = "cubic-bezier(0.22, 1, 0.36, 1)"
+
+# Records every animate() call, and what the first frame looked like.
+RECORDER = """
+(() => {
+  window.__anims = [];
+  const orig = Element.prototype.animate;
+  Element.prototype.animate = function (frames, opts) {
+    const label = this.id ? '#' + this.id : (this.className && this.className.toString ? '.' + this.className.toString().trim().split(/\\s+/)[0] : this.nodeName);
+    window.__anims.push({ label, frames: JSON.stringify(frames), delay: opts && opts.delay, duration: opts && opts.duration, easing: opts && opts.easing });
+    return orig.apply(this, arguments);
+  };
+  requestAnimationFrame(() => {
+    const op = s => { const e = document.querySelector(s); return e ? +getComputedStyle(e).opacity : null; };
+    window.__firstFrame = {
+      title: op('.tab-panel.active .header-text h1'),
+      intro: op('.tab-panel.active .intro-rotator'),
+      question: op('#question'),
+      askBtn: op('#askBtn'),
+    };
+  });
+})();
+"""
+
+
+def record(name, ok, detail=""):
+    results.append((name, ok, detail))
+    print(("PASS " if ok else "FAIL ") + name + (f" - {detail}" if detail and not ok else ""))
+
+
+async def route_lib(route):
+    name = route.request.url.rsplit("/", 1)[-1]
+    await asyncio.sleep(0.3)
+    path = LIB_FILES.get(name)
+    if path:
+        await route.fulfill(path=path, content_type="text/css" if name.endswith(".css") else "application/javascript")
+    else:
+        await route.abort()
+
+
+async def open_page(browser, path, block=None, **kw):
+    ctx = await browser.new_context(**kw)
+    if HAVE_LIBS:
+        await ctx.route("https://unpkg.com/**", route_lib)
+        await ctx.route("https://cdn.jsdelivr.net/**", route_lib)
+    if block:
+        await ctx.route(f"**/{block}", lambda r: r.abort())
+    await ctx.add_init_script(RECORDER)
+    page = await ctx.new_page()
+    await page.goto(BASE + path)
+    await page.wait_for_timeout(1600)
+    return ctx, page
+
+
+def by_label(anims, prefix):
+    return [a for a in anims if a["label"].startswith(prefix)]
+
+
+async def main():
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(executable_path="/opt/pw-browsers/chromium")
+
+        # ---------------- Dashboard, the first impression ----------------
+        ctx, page = await open_page(browser, "/", viewport={"width": 1440, "height": 900})
+        anims = await page.evaluate("window.__anims")
+        first = await page.evaluate("window.__firstFrame")
+        portrait = by_label(anims, ".avatar-wrap")
+        intro = by_label(anims, ".intro-rotator")
+        title = [a for a in anims if a["label"] == "H1"]
+        record("header: portrait at 0ms, fading only (its tilt owns its transform)",
+               len(portrait) == 1 and portrait[0]["delay"] == 0 and "transform" not in portrait[0]["frames"], portrait)
+        record("header: 'Hello world' line at 70ms, rising 6px",
+               len(intro) == 1 and intro[0]["delay"] == 70 and "translateY(6px)" in intro[0]["frames"], intro)
+        record("header: title at 140ms", len(title) == 1 and title[0]["delay"] == 140, title)
+        content = [a for a in anims if a["delay"] in (210, 280, 350)]
+        record("content: first-screen blocks arrive at 210, 280, then 350ms",
+               {a["delay"] for a in content} >= {210, 280} and all("translateY(18px)" in a["frames"] for a in content),
+               [(a["label"], a["delay"]) for a in content])
+        page_load = portrait + intro + title + content
+        record("every load animation lasts --motion-base on --ease-out",
+               all(a["duration"] == 520 and a["easing"] == EASE for a in page_load),
+               {(a["duration"], a["easing"]) for a in page_load})
+        record("nothing on the first screen starts later than 350ms (settled by 870ms)",
+               max(a["delay"] for a in page_load) <= 350, max(a["delay"] for a in page_load))
+        record("first frame: the title starts at its starting point, not finished",
+               first["title"] is not None and first["title"] < 0.05, first)
+        settled = await page.evaluate("""() => ({ running: document.querySelectorAll('[data-page-revealed]').length &&
+            [...document.querySelectorAll('[data-page-revealed]')].flatMap(e => e.getAnimations()).length,
+            opacities: [...document.querySelectorAll('[data-page-revealed]')].map(e => +getComputedStyle(e).opacity) })""")
+        record("after the reveal, everything holds still at full opacity",
+               settled["running"] == 0 and all(o == 1 for o in settled["opacities"]), settled)
+
+        # ---------------- the UNHCR story: scroll reveal (audit item 5) ----------------
+        story = await page.evaluate("""() => { const b = [...document.querySelectorAll('#tab-dashboard .us-block')];
+            const below = b.filter(x => x.getBoundingClientRect().top > innerHeight);
+            return { total: b.length, pendingBelow: below.filter(x => x.hasAttribute('data-reveal-pending')).length,
+                     hiddenBelow: below.filter(x => getComputedStyle(x).opacity === '0').length, below: below.length,
+                     pendingOnScreen: b.filter(x => x.getBoundingClientRect().top < innerHeight && x.hasAttribute('data-reveal-pending')).length }; }""")
+        record("item 5: story blocks below the fold wait to reveal",
+               story["below"] > 0 and story["pendingBelow"] == story["below"] and story["hiddenBelow"] == story["below"], story)
+        record("item 5: no story block on the first screen is left waiting", story["pendingOnScreen"] == 0, story)
+        await page.evaluate("document.getElementById('summaryCards').scrollIntoView({block: 'start'})")
+        await page.wait_for_timeout(900)
+        revealed = await page.evaluate("""() => { const b = [...document.querySelectorAll('#summaryCards .us-block')]
+            .filter(x => { const r = x.getBoundingClientRect(); return r.top < innerHeight * 0.85 && r.bottom > 0; });
+            return { onScreen: b.length, stillPending: b.filter(x => x.hasAttribute('data-reveal-pending')).length,
+                     opacities: b.map(x => +getComputedStyle(x).opacity), delays: b.map(x => x.style.transitionDelay) }; }""")
+        record("item 5: blocks reveal as they scroll into view - the reveal now actually plays",
+               revealed["onScreen"] > 0 and revealed["stillPending"] == 0 and all(o == 1 for o in revealed["opacities"]), revealed)
+        record("item 5: blocks revealed together are staggered 0, 70, 140ms",
+               set(revealed["delays"]) <= {"0ms", "70ms", "140ms"} and "0ms" in revealed["delays"], revealed["delays"])
+
+        # Switching year redraws the summary blocks. The redrawn blocks must
+        # be visible at once - never left waiting for a reveal (rule 5).
+        await page.evaluate("window.scrollTo(0, 0)"); await page.wait_for_timeout(200)
+        await page.evaluate("document.querySelector('#summaryCards .us-year[data-year=\"2024\"]').click()")
+        await page.wait_for_timeout(100)
+        redrawn = await page.evaluate("""() => { const b = [...document.querySelectorAll('#summaryCards .us-block')];
+            return { n: b.length, pending: b.filter(x => x.hasAttribute('data-reveal-pending')).length,
+                     hidden: b.filter(x => getComputedStyle(x).opacity !== '1').length }; }""")
+        record("rule 5: blocks redrawn by a year switch are visible at once, even off-screen",
+               redrawn["n"] > 0 and redrawn["pending"] == 0 and redrawn["hidden"] == 0, redrawn)
+        await ctx.close()
+
+        # ---------------- Chat: MOTION.md section 7, shot by shot ----------------
+        ctx, page = await open_page(browser, "/#chat", viewport={"width": 1440, "height": 900})
+        anims = await page.evaluate("window.__anims")
+        first = await page.evaluate("window.__firstFrame")
+        delay_of = lambda prefix: sorted(a["delay"] for a in by_label(anims, prefix))
+        record("chat: taglines at 140ms", delay_of(".tagline") == [140, 140], delay_of(".tagline"))
+        record("chat: the two source options at 210 and 280ms", delay_of(".src-opt") == [210, 280], delay_of(".src-opt"))
+        below = delay_of("#workingSetFacts") + delay_of("#workingSetMidYear") + delay_of(".chat-boards-row")
+        record("chat: everything below them arrives together at 350ms", below and set(below) == {350}, below)
+        record("chat: the question box and thread are never animated",
+               not [a for a in anims if a["label"] in ("#question", "#askBtn", "#chatThread", ".input-box")], [a["label"] for a in anims])
+        record("chat: the question box is fully visible and usable in the first frame",
+               first["question"] == 1 and first["askBtn"] == 1, first)
+        await ctx.close()
+
+        # ---------------- About ----------------
+        ctx, page = await open_page(browser, "/#about", viewport={"width": 390, "height": 844})
+        anims = await page.evaluate("window.__anims")
+        delays = sorted(a["delay"] for a in anims if a["delay"] in (210, 280, 350))
+        record("about (phone): content arrives in the same steps", delays[:1] == [210] and set(delays) <= {210, 280, 350}, delays)
+        await ctx.close()
+
+        # ---------------- reduced motion: a plain fade, no rise, no stagger (decision E) ----------------
+        ctx, page = await open_page(browser, "/", viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        anims = await page.evaluate("window.__anims")
+        record("reduced motion: the first screen only fades - no rise, no stagger, --motion-fast",
+               anims and all("transform" not in a["frames"] and a["delay"] == 0 and a["duration"] == 160 for a in anims),
+               [(a["label"], a["delay"], a["duration"]) for a in anims][:5])
+        pending = await page.evaluate("document.querySelectorAll('[data-reveal-pending]').length")
+        record("reduced motion: no story block is ever held back", pending == 0, pending)
+        await ctx.close()
+
+        # ---------------- rule 5: if the reveal script fails, nothing is hidden ----------------
+        ctx, page = await open_page(browser, "/", block="page-reveal.js", viewport={"width": 1440, "height": 900})
+        first = await page.evaluate("window.__firstFrame")
+        record("rule 5: without page-reveal.js, the title is visible from the first frame",
+               first["title"] == 1, first)
+        after = await page.evaluate("""() => [...document.querySelectorAll('#tab-dashboard .us-block')]
+            .filter(x => { const r = x.getBoundingClientRect(); return r.top < innerHeight * 0.85 && r.bottom > 0; })
+            .map(x => +getComputedStyle(x).opacity)""")
+        record("rule 5: without page-reveal.js, first-screen story blocks still appear",
+               all(o == 1 for o in after), after)
+        await ctx.close()
+
+        await browser.close()
+
+    failed = [r for r in results if not r[1]]
+    print(f"\n{len(results) - len(failed)}/{len(results)} passed")
+    sys.exit(1 if failed else 0)
+
+
+asyncio.run(main())

@@ -441,24 +441,43 @@
   }
 
   // ---------- one-time reveal ----------
-  // Marks are revealed once when the section first enters view and never
-  // again - opening an accordion or switching year does not replay it.
-  var revealed = new WeakSet();
+  // Each block fades in and rises --rise-lg over --motion-base as it scrolls
+  // into view, 70ms apart within a batch, once (MOTION.md section 3).
+  //
+  // Only the blocks that exist right now are marked data-reveal-pending -
+  // the CSS hides exactly those until they arrive. Anything drawn later
+  // (switching year redraws the summary blocks) has no mark and is simply
+  // visible. The marks are added only after the watcher exists, so if it
+  // fails, nothing is ever hidden (MOTION.md rule 5). Blocks on the first
+  // screen are settled at once by page-reveal.js, which brings them in with
+  // the rest of the first screen.
+  //
+  // This used to add a us-revealed class that no CSS rule used, so the
+  // reveal never played (Step 5 audit, item 5).
   var revealObserver = null;
   function initReveal() {
     if (reducedMotion() || typeof IntersectionObserver !== 'function') return;
     try {
+      var batch = 0;
       revealObserver = new IntersectionObserver(function (entries) {
+        batch = 0;
         entries.forEach(function (en) {
-          if (!en.isIntersecting || revealed.has(en.target)) return;
-          revealed.add(en.target);
-          en.target.classList.add('us-revealed');
-          revealObserver.unobserve(en.target);
+          if (!en.isIntersecting) return;
+          var b = en.target;
+          revealObserver.unobserve(b);
+          if (!b.hasAttribute('data-reveal-pending')) return; // already shown with the first screen
+          var step = (typeof motionMs === 'function') ? motionMs('--motion-stagger', 70) : 70;
+          b.style.transitionDelay = ((batch++ % 3) * step) + 'ms';
+          b.removeAttribute('data-reveal-pending');
         });
-      }, { threshold: 0.2 });
-      document.querySelectorAll('#tab-dashboard .us-block').forEach(function (b) { revealObserver.observe(b); });
+      }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
+      document.querySelectorAll('#tab-dashboard .us-block').forEach(function (b) {
+        b.setAttribute('data-reveal-pending', '');
+        revealObserver.observe(b);
+      });
     } catch (e) {
       console.warn('UNHCR story: reveal observer unavailable, blocks stay visible:', e);
+      document.querySelectorAll('.us-block[data-reveal-pending]').forEach(function (b) { b.removeAttribute('data-reveal-pending'); });
     }
   }
 

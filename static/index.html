@@ -682,10 +682,14 @@ html[data-initial-tab="about"] #tab-about { display: block; }
 .us-table-wrap .chart-value-table { margin-top: 0.4rem; }
 
 /* One-time reveal. Blocks are fully visible and readable without it; this
-   only softens their first appearance. */
+   only softens their first appearance. unhcr-story.js marks the blocks
+   present at load with data-reveal-pending once its watcher is running,
+   and clears the mark as each one scrolls into view; nothing else is ever
+   hidden. */
 .us-block { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .us-block { transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out); }
+  .us-block[data-reveal-pending] { opacity: 0; transform: translateY(var(--rise-lg)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .us-block { transition: none !important; animation: none !important; }
@@ -1398,6 +1402,7 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
 <link rel="preload" as="script" href="/static/js/chat-sources.js">
 <link rel="preload" as="script" href="/static/js/about.js">
 <link rel="preload" as="script" href="/static/js/sources.js">
+<link rel="preload" as="script" href="/static/js/page-reveal.js">
 <link rel="expect" href="#first-screen-ready" blocking="render">
 <script>
 (function () {
@@ -3136,6 +3141,10 @@ async function ask() {
 </script>
 <script src="/static/js/about.js"></script>
 <script src="/static/js/sources.js"></script>
+<!-- The page-load reveal: last of the first-screen scripts, so everything it
+     brings in has already been drawn, and before the marker, so it starts
+     before the first paint. -->
+<script src="/static/js/page-reveal.js"></script>
 <!-- The first paint waits for this marker (see <link rel="expect"> in the
      head): everything above it draws the first screen from local data. -->
 <span id="first-screen-ready" hidden></span>
