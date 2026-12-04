@@ -68,7 +68,8 @@ CONTRAST_JS = """
     ['.map-validation-note', 4.5],
     // The Chat blocks (in the DOM while the Dashboard is shown).
     ['.src-opt-blurb', 4.5],
-    ['.cb-question', 4.5],
+    ['.cb-lead', 4.5],
+    ['.src-opt-kind', 4.5],
     ['.board-text', 4.5],
     ['.map-unavailable-note', 4.5],
     ['.cost-note', 4.5],

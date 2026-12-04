@@ -57,7 +57,6 @@ const COUNTUP_TARGET_SELECTORS = [
   // DOM before this file runs, so a missing match here only means "not
   // animated", never "not shown".
   '#dashStory .ds-count',
-  '#workingSetMidYear .ds-count', // the Chat's Mid-Year Trends block
 ];
 
 function parseCountupFormat(displayText) {

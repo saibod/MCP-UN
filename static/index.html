@@ -1255,6 +1255,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 /* Chat blocks. */
 .cb-intro { padding: 1.5rem 0 2.5rem; }
 .cb-title { font-size: clamp(2rem, 7vw, 3.6rem); margin-bottom: 1rem; }
+.cb-lead { font-size: 1.05rem; line-height: 1.65; color: var(--text); max-width: 68ch; margin: 0.9rem 0 0; }
 .cb-sources { border-top: 1px solid var(--rule); padding-top: 2.5rem; }
 .cb-cols.src-switch { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
 @media (min-width: 720px) { .cb-cols.src-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.5rem; } }
@@ -1265,15 +1266,11 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 }
 .cb-cols .src-opt[aria-checked="true"] { border-top-color: var(--accent-dynamic); }
 .cb-cols .src-opt-name { font-size: 1.6rem; font-weight: 800; }
-.cb-cols .src-opt-blurb { font-size: 1rem; line-height: 1.45; color: var(--text-secondary); max-width: 40ch; }
+.cb-cols .src-opt-kind { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-secondary); }
+.cb-cols .src-opt-blurb { font-size: 0.98rem; line-height: 1.55; color: var(--text-secondary); max-width: 46ch; }
 .cb-cols .src-opt-status { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.04em; color: var(--muted); }
 .cb-cols .src-opt[aria-checked="true"] .src-opt-status { color: var(--good-text); }
-.cb-under { color: var(--text-secondary); margin-bottom: 1rem; }
-.cb-newest { border-top: 1px solid var(--rule); padding: 2.75rem 0 2rem; margin-top: 1.5rem; }
-.cb-label { margin: -1rem 0 2rem; }
-.cb-q-head { font-size: 1rem; margin: 2.25rem 0 0.6rem; }
-.cb-questions { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
-.cb-question { color: var(--accent-text); font-size: 1.02rem; text-decoration: underline; text-underline-offset: 3px; }
+.cb-under { color: var(--text-secondary); font-size: 1rem; max-width: 68ch; margin-bottom: 2rem; }
 /* Waiting to scroll into view (set by dashboard-story.js and chat-sources.js
    only once their watcher is running, never under reduced motion). */
 @media (prefers-reduced-motion: no-preference) {
@@ -1315,7 +1312,6 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
 <link rel="preload" as="script" href="/static/js/unhcr-data.js">
 <link rel="preload" as="script" href="/static/js/dashboard-story.js">
 <link rel="preload" as="script" href="/static/js/overlooked-facts.js">
-<link rel="preload" as="script" href="/static/js/unhcr-midyear-2026.js">
 <link rel="preload" as="script" href="/static/js/chat-sources.js">
 <link rel="preload" as="script" href="/static/js/chat-motion.js">
 <link rel="preload" as="script" href="/static/js/loading-states.js">
@@ -1367,24 +1363,19 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
     <!-- Block 1: intro -->
     <section class="cb-intro" aria-labelledby="cbIntro-h">
       <h2 class="ds-head cb-title" id="cbIntro-h">Ask the UN&rsquo;s data.</h2>
-      <p class="ds-line">Official UN indicators, live. Plus years of reports, read for you.</p>
-      <p class="ds-line">Every answer names its source, year and what it leaves out.</p>
+      <p class="cb-lead">Ask a question in everyday language about refugees, asylum, displacement or UNOPS projects, and get an answer built from official UN sources. Behind the chat, an AI model does the searching and reading for you: it queries the live UNHCR and UNOPS data, searches the reports kept on this site, and only when those are not enough does it read pages from a short list of official UN websites.</p>
+      <p class="cb-lead">Every answer names where its figures come from, which year they describe and what they leave out, so you can always check them yourself. Follow-up questions keep the context of the conversation, so you can narrow down by country, year or population as you go.</p>
     </section>
 
-    <!-- Block 2: where the answers come from. The two columns are the switch
-         that chooses which source answers: Live (the UN's own Data Commons,
-         client-side only, so no server cost) or Archive. See
-         static/js/chat-sources.js. -->
+    <!-- Where the answers come from. The two columns are the switch that
+         chooses which source answers: Saber MCP Chat (the default, the chat
+         right below) or Official UN System (the UN's own Data Commons,
+         client-side only, so no server cost). See static/js/chat-sources.js. -->
     <div id="chatSourceSelector" class="cb-sources"></div>
 
     <div id="officialPanel" hidden></div>
 
     <div id="workingSetPanel">
-    <!-- Block 3: newest in the archive, Mid-Year Trends 2026. Only what
-         changed in the half-year - the Dashboard holds the annual series and
-         every figure appears once on the site. Rendered by chat-sources.js
-         from static/js/unhcr-midyear-2026.js, with the suggested questions. -->
-    <div id="workingSetMidYear"></div>
 
     <div class="chat-boards-row">
       <div class="board board-recent" id="recentBoard">
@@ -1570,7 +1561,6 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
 <script src="/static/js/overlooked-facts.js"></script>
 <!-- The Dashboard story: reads unhcr-data.js and overlooked-facts.js above. -->
 <script src="/static/js/dashboard-story.js"></script>
-<script src="/static/js/unhcr-midyear-2026.js"></script>
 <script src="/static/js/chat-sources.js"></script>
 <!-- Chat entrances (batch 6d). Before the inline script so it is already
      watching when the first "Recently asked" list is fetched; it reads the

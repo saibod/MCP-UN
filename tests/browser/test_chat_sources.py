@@ -1,3 +1,4 @@
+import re
 # Browser tests for the Chat source selector: two named sources, what each
 # one claims, keyboard operation, and the guarantee that the official tier
 # degrades honestly when the UN's chart library cannot be reached - which is
@@ -34,58 +35,45 @@ async def main():
 
         opts = await page.eval_on_selector_all(
             ".src-opt", "els => els.map(e => ({src: e.dataset.source, checked: e.getAttribute('aria-checked')}))")
-        record("both sources are offered, Live then Archive", [o["src"] for o in opts] == ["official", "working"], opts)
-        record("the Archive (which holds the chat) is the default",
+        record("both sources are offered: Official UN System, then Saber MCP Chat", [o["src"] for o in opts] == ["official", "working"], opts)
+        record("Saber MCP Chat (which holds the chat) is the default",
                any(o["src"] == "working" and o["checked"] == "true" for o in opts), opts)
 
         group_role = await page.eval_on_selector(".src-switch", "el => el.getAttribute('role')")
         record("the two columns are a radiogroup for assistive technology", group_role == "radiogroup", group_role)
 
-        # ---------------- Block 1 and Block 2 copy ----------------
+        # ---------------- the explanation ----------------
         intro = await page.eval_on_selector(".cb-intro", "el => el.textContent.replace(/\\s+/g, ' ').trim()")
-        record("Block 1 reads as briefed",
-               "Ask the UN’s data." in intro and "Official UN indicators, live. Plus years of reports, read for you." in intro
-               and "Every answer names its source, year and what it leaves out." in intro, intro)
+        sentences = len(re.findall(r"[.!?](?:\s|$)", intro))
+        record("the intro explains how it works, what it is based on and how to use it",
+               "AI model" in intro and "UNHCR and UNOPS" in intro and "official UN websites" in intro
+               and "Follow-up questions" in intro, intro[:160])
+        record("...in more than two sentences, but not too long", 3 <= sentences <= 7 and len(intro.split()) <= 140,
+               (sentences, len(intro.split())))
         names = await page.eval_on_selector_all(".src-opt-name", "els => els.map(e => e.textContent)")
-        record("the columns are named Live and Archive", names == ["Live", "Archive"], names)
+        record("the columns are named Official UN System and Saber MCP Chat", names == ["Official UN System", "Saber MCP Chat"], names)
         blurbs = " ".join(await page.eval_on_selector_all(".src-opt-blurb", "els => els.map(e => e.textContent)"))
-        record("Live names the UN System Data Commons and custodian agencies",
-               "UN System Data Commons" in blurbs and "custodian agency" in blurbs, blurbs)
-        record("Archive says honestly which reports are read in full",
-               "UNHCR and UNOPS reports, read in full" in blurbs, blurbs)
+        record("Official UN System names the Data Commons role: live, official, no AI",
+               "UN’s own data platform" in blurbs and "no AI" in blurbs, blurbs)
+        record("Saber MCP Chat says what it is built on: APIs, cached reports, official websites",
+               "live UNHCR and UNOPS data APIs" in blurbs and "Global Trends 2025" in blurbs and "official UN websites" in blurbs, blurbs)
         status = await page.evaluate("""() => [document.getElementById('cbLiveStatus').textContent,
             document.getElementById('cbArchiveStatus').textContent]""")
-        record("Live shows its connection status, with no invented date", status[0] == "Live · connects when you choose it", status)
-        record("Archive shows a live count from the cache", "reports read in full" in status[1] and "sources on record" in status[1], status)
-        under = await page.eval_on_selector(".cb-under", "el => el.textContent")
-        record("one line under both columns", under == "Live data for what changes. Reports for what’s been checked.", under)
+        record("Official UN System shows its connection status, with no invented date", status[0] == "Live · connects when you choose it", status)
+        record("Saber MCP Chat shows its live resources", "Live UNHCR and UNOPS APIs" in status[1] and "reports on file" in status[1], status)
 
-        # ---------------- removed from the Chat ----------------
-        gone = await page.evaluate("""() => ({ facts: !!document.getElementById('workingSetFacts'),
+        # ---------------- the chatbot comes straight after ----------------
+        gone = await page.evaluate("""() => ({ midYear: !!document.getElementById('workingSetMidYear'),
+            nums: document.querySelectorAll('#tab-chat .ds-num').length,
             details: document.querySelectorAll('#tab-chat details').length,
+            order: (() => { const all = [...document.querySelectorAll('#tab-chat *')];
+                return [all.indexOf(document.getElementById('chatSourceSelector')), all.indexOf(document.querySelector('.chat-boards-row')), all.indexOf(document.getElementById('question'))]; })(),
             text: document.getElementById('tab-chat').textContent })""")
-        record("the 29-data-point list is gone", not gone["facts"] and "29 checked" not in gone["text"], gone["facts"])
+        record("no data blocks sit between the sources and the chat", not gone["midYear"] and gone["nums"] == 0, gone["nums"])
+        record("the chat follows the source columns directly", gone["order"][0] < gone["order"][1] < gone["order"][2], gone["order"])
         record("nothing in the Chat is hidden behind a toggle", gone["details"] == 0, gone["details"])
-        for fig in ("65%", "70%", "71%", "117.8"):
-            record(f"the Chat does not repeat {fig}", fig not in gone["text"])
-
-        # ---------------- Block 3: Mid-Year Trends 2026 ----------------
-        my = await page.evaluate("""() => {
-            const w = document.getElementById('workingSetMidYear');
-            return { nums: [...w.querySelectorAll('.ds-num')].map(e => e.dataset.countupFinalText || e.textContent),
-                     text: w.textContent.replace(/\\s+/g, ' '),
-                     link: (w.querySelector('.ds-meta a') || {}).href || '',
-                     qs: [...w.querySelectorAll('.cb-question')].map(a => a.textContent) };
-        }""")
-        record("the five half-year figures show, in order",
-               my["nums"] == ["118.2M", "4.5M", "1.4M", "29,100", "Sudan 12.6M"], my["nums"])
-        record("it is labelled provisional and not comparable with the Dashboard",
-               "Provisional. 1 January to 30 June 2026. Not comparable with the annual series on the Dashboard." in my["text"])
-        record("the 121.7M caveat is one line, never a figure",
-               "UNHCR also reports 121.7M people it protects or assists." in my["text"] and "121.7M" not in my["nums"])
-        record("it links to the cached report with its date",
-               "mid-year-trends" in my["link"] and "20 October 2026" in my["text"], my["link"])
-        record("the three suggested questions are plain links", len(my["qs"]) == 3, my["qs"])
+        for fig in ("117.8", "118.2M", "29 checked"):
+            record(f"the Chat shows no figure block ({fig})", fig not in gone["text"])
 
         # ---------------- switching ----------------
         await page.click(".src-opt[data-source='official']")
@@ -163,10 +151,10 @@ async def main():
             overflow = await page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
             record(f"[{label}] no horizontal overflow on the Chat tab", overflow <= 0, f"{overflow}px")
             within = await page.evaluate("""(vw) => {
-                const els = document.querySelectorAll('.src-switch, .src-opt, #workingSetMidYear .ds-fig');
+                const els = document.querySelectorAll('.src-switch, .src-opt, .input-box');
                 return Array.from(els).every(e => e.getBoundingClientRect().right <= vw + 1);
             }""", w)
-            record(f"[{label}] the columns and figures stay inside the viewport", within)
+            record(f"[{label}] the columns and the chat box stay inside the viewport", within)
             await page.close()
 
         await browser.close()

@@ -99,7 +99,7 @@
       var taglines = Array.prototype.slice.call(panel.querySelectorAll('.container > .cb-intro'));
       taglines.forEach(function (el) { reveal(el, 2 * STEP, RISE_SM); });
       var options = Array.prototype.slice.call(panel.querySelectorAll('#chatSourceSelector .src-opt'));
-      var below = ['#workingSetMidYear', '.chat-boards-row']
+      var below = ['.chat-boards-row']
         .map(function (s) { return panel.querySelector(s); }).filter(Boolean);
       return options.concat([below]);
     }

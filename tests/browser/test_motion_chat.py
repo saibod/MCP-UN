@@ -149,7 +149,7 @@ async def main():
         shown = [a["label"] for a in anims]
         record("switching source: the official panel fades up", "#officialPanel" in shown, shown)
         record("switching back: the working set's parts fade up, the question box does not",
-               {"#workingSetMidYear", ".chat-boards-row"} <= set(shown)
+               {".chat-boards-row"} <= set(shown)
                and not [l for l in shown if l in ("#workingSetPanel", ".input-box", "#question", "#chatThread")], shown)
         await ctx.close()
 

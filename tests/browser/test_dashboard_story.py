@@ -218,22 +218,10 @@ async def main():
                     smallest: Math.min(...[...document.querySelectorAll('.tab-panel.active .ds-num')].map(e => parseFloat(getComputedStyle(e).fontSize))),
                     pending: document.querySelectorAll('.tab-panel.active [data-ds-pending]').length })""")
                 tab = "Dashboard" if path == "/" else "Chat"
-                want = 96 if w >= 1440 else 56
+                want = 96 if w >= 1440 else 56  # the Chat has no big numbers now: the check is vacuous there
                 record(f"{w}px {tab}: no sideways scroll, numbers ≥ {want}px, all revealed after scrolling",
                        info["over"] <= 0 and info["smallest"] >= want and info["pending"] == 0, info)
                 await ctx.close()
-
-        # ---------------- the Chat's suggested questions send ----------------
-        ctx, page = await open_page(browser, "/#chat")
-        sent = []
-        async def ask_route(route):
-            sent.append(route.request.post_data or "")
-            await route.fulfill(status=200, content_type="application/json", body='{"answer":"ok","sources":[]}')
-        await ctx.route("**/api/ask*", ask_route)
-        await page.click(".cb-question >> nth=1")
-        await page.wait_for_timeout(800)
-        record("a suggested question is sent to the chat", sent and "Where does UNOPS work?" in sent[0], sent[:1])
-        await ctx.close()
 
         await browser.close()
 

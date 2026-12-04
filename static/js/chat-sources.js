@@ -1,14 +1,11 @@
 // ===================== Chat: where the answers come from =====================
-// Blocks 2 and 3 of the Chat. Two sources, named plainly, as two columns
+// The Chat's source switch. Two sources, named plainly, as two columns
 // that are also the switch choosing which one answers:
 //
-//   Live     UN System Data Commons, live from the UN's own platform.
-//            Broad, machine-readable, not curated by Saber.
-//   Archive  The reports this site has read: UNHCR and UNOPS in full, plus
-//            checked figures from other agencies. Holds the chat itself.
-//
-// Block 3 shows the newest report in the archive, Mid-Year Trends 2026 -
-// only what changed in the half-year, so no figure repeats the Dashboard.
+//   Official UN System  UN System Data Commons, live from the UN's own
+//                       platform. Broad, machine-readable, no AI.
+//   Saber MCP Chat      The chatbot (the default): live UNHCR and UNOPS
+//                       APIs, cached reports and allowlisted UN websites.
 //
 // The official tier renders Data Commons web components, which fetch
 // straight from unsd-datacommons.gcp.un-icc.cloud. That means no backend
@@ -41,19 +38,22 @@
     }
   ];
 
-  // Block 2 of the Chat: "Where the answers come from". The two columns ARE
-  // the switch that chooses which source answers - Live (the UN's own Data
-  // Commons) or Archive (the reports this site has read).
+  // "Where the answers come from": two columns that are also the switch
+  // choosing which source answers. Saber MCP Chat (the chatbot, built on the
+  // UN's own data APIs and reports) is the default; Official UN System shows
+  // the UN's Data Commons charts as published, with no AI in between.
   var SOURCES = {
     official: {
       id: 'official',
-      name: 'Live',
-      blurb: 'UN System Data Commons. Official indicators, served live, each with its custodian agency.'
+      name: 'Official UN System',
+      kind: 'UN System Data Commons, live',
+      blurb: 'Official indicators served live from the UN’s own data platform, each naming the agency responsible for it. There is no AI and no curation here: you see the charts exactly as the UN publishes them, and you can search the full portal.'
     },
     working: {
       id: 'working',
-      name: 'Archive',
-      blurb: 'UNHCR and UNOPS reports, read in full. Checked figures from UNICEF, WFP, WHO and OCHA.'
+      name: 'Saber MCP Chat',
+      kind: 'Resources and APIs',
+      blurb: 'The chatbot below. It answers from the live UNHCR and UNOPS data APIs, the reports kept on this site (UNHCR Global Trends 2025, UNHCR Mid-Year Trends 2026, the UNOPS Annual Report 2025 and more) and, when those are not enough, a short list of official UN websites.'
     }
   };
 
@@ -78,12 +78,13 @@
           ' aria-checked="' + (k === current ? 'true' : 'false') + '"' +
           ' tabindex="' + (k === current ? '0' : '-1') + '">' +
           '<span class="src-opt-name">' + esc(s.name) + '</span>' +
+          '<span class="src-opt-kind">' + esc(s.kind) + '</span>' +
           '<span class="src-opt-blurb">' + esc(s.blurb) + '</span>' +
           '<span class="src-opt-status" id="' + (k === 'official' ? 'cbLiveStatus' : 'cbArchiveStatus') + '"></span>' +
           '</button>';
       }).join('') +
       '</div>' +
-      '<p class="ds-line cb-under" data-ds-reveal>Live data for what changes. Reports for what’s been checked.</p>';
+      '<p class="ds-line cb-under" data-ds-reveal>Saber MCP Chat is selected to start with, and the chat is right below. Switch to Official UN System at any time to browse the UN’s own charts instead.</p>';
     wireSelector(host);
     showLiveStatus();
     showArchiveStatus();
@@ -105,7 +106,7 @@
     fetch('/api/sources').then(function (r) { return r.json(); }).then(function (d) {
       var docs = (d && d.documents) || [];
       var cached = docs.filter(function (x) { return x.cached; }).length;
-      el.textContent = cached + ' reports read in full · ' + records + ' sources on record';
+      el.textContent = 'Live UNHCR and UNOPS APIs · ' + cached + ' reports on file · ' + records + ' sources on record';
     }).catch(function () {
       el.textContent = records ? records + ' sources on record' : '';
     });
@@ -243,69 +244,6 @@
     });
   }
 
-  // ---------- Block 3: newest in the archive, Mid-Year Trends 2026 ----------
-  // Only what changed in the half-year: none of these figures is on the
-  // Dashboard, which holds the annual series. Each number must be found in
-  // its own record in unhcr-midyear-2026.js, or the row is left out.
-  var QUESTIONS = [
-    'What’s the difference between a refugee and an asylum-seeker?',
-    'Where does UNOPS work?',
-    'Which countries host the most refugees per person?'
-  ];
-  function numbers(s) { return (String(s).replace(/,/g, '').match(/\d+(?:\.\d+)?/g) || []); }
-  function found(num, records) {
-    var have = numbers(records.filter(Boolean).map(function (r) {
-      return [r.display, r.insight, r.quote, r.note, r.label].filter(Boolean).join(' ');
-    }).join(' '));
-    return numbers(num).every(function (n) { return have.indexOf(n) >= 0; });
-  }
-  function newestMarkup() {
-    var d = window.UNHCR_MIDYEAR_2026;
-    if (!d || !d.entries) return '';
-    var E = {};
-    d.entries.forEach(function (e) { E[e.id] = e; });
-    var sudan = (d.origins.countries || []).filter(function (c) { return c.name === 'Sudan'; })[0];
-    var rows = [
-      { recs: [E.forcibly_displaced, E.change_since_end_2025], num: '118.2M', line: 'Forcibly displaced at mid-2026. Up 344,000 in six months.' },
-      { recs: [E.newly_displaced_internally], num: '4.5M', line: 'Newly displaced inside their own country. Up 55%.' },
-      { recs: [E.new_international_protection], num: '1.4M', line: 'Newly sought or granted protection abroad. Down 34%.' },
-      { recs: [E.resettlement], num: '29,100', line: 'Resettled in six months.' },
-      { recs: [sudan], num: 'Sudan 12.6M', line: 'Still the world’s largest displacement crisis.', count: false }
-    ].map(function (r) {
-      if (!found(r.num, r.recs)) { console.warn('Chat: "' + r.num + '" not found in Mid-Year Trends 2026; left out.'); return ''; }
-      return '<div class="ds-fig" data-ds-reveal><p class="ds-num cb-num' + (r.count === false ? '' : ' ds-count') + '">' + esc(r.num) + '</p>' +
-        '<p class="ds-line">' + esc(r.line) + '</p></div>';
-    }).join('');
-    var pa = E.protected_or_assisted;
-    var caveat = pa && found('121.7M', [pa])
-      ? '<p class="ds-caveat" data-ds-reveal>UNHCR also reports 121.7M people it protects or assists. That is a different, larger count. Never use it as the displacement figure.</p>'
-      : '';
-    return '<section class="cb-newest" aria-labelledby="cbNewest-h">' +
-      '<h2 class="ds-head" id="cbNewest-h" data-ds-reveal>Newest in the archive: Mid-Year Trends 2026</h2>' +
-      '<p class="ds-caveat cb-label" data-ds-reveal>Provisional. 1 January to 30 June 2026. Not comparable with the annual series on the Dashboard.</p>' +
-      rows + caveat +
-      '<p class="ds-meta" data-ds-reveal><span class="ds-tag">Reported</span> · 1 January to 30 June 2026 · ' +
-      '<a href="' + esc(d.report.url) + '" target="_blank" rel="noopener">' + esc(d.report.title) + '</a> · ' + esc(d.report.as_of) + '</p>' +
-      '<h3 class="cb-q-head" data-ds-reveal>Try asking</h3>' +
-      '<ul class="cb-questions" data-ds-reveal>' + QUESTIONS.map(function (q) {
-        return '<li><a href="#question" class="cb-question" data-question="' + esc(q) + '">' + esc(q) + '</a></li>';
-      }).join('') + '</ul>' +
-      '</section>';
-  }
-  // A suggested question goes straight into the chat, as if typed and sent.
-  function wireQuestions(scope) {
-    Array.prototype.forEach.call(scope.querySelectorAll('.cb-question'), function (a) {
-      a.addEventListener('click', function (e) {
-        e.preventDefault();
-        var input = byId('question');
-        if (!input) return;
-        input.value = a.dataset.question;
-        if (typeof window.ask === 'function') window.ask();
-        else input.focus();
-      });
-    });
-  }
-
   // ---------- init ----------
   function init() {
     var host = byId('chatSourceSelector');
@@ -314,19 +252,6 @@
 
     var o = byId('officialPanel');
     if (o) { o.innerHTML = officialMarkup(); wireSearch(); }
-
-    // Rendered in its own try/catch: a problem in the snapshot must not take
-    // the selector down with it.
-    var my = byId('workingSetMidYear');
-    if (my) {
-      try {
-        my.innerHTML = newestMarkup();
-        wireQuestions(my);
-      } catch (e) {
-        console.warn('Chat sources: the Mid-Year Trends block could not be rendered:', e);
-        my.innerHTML = '';
-      }
-    }
 
     select(current);
     if (window.__storyReveal) window.__storyReveal('tab-chat');

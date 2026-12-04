@@ -140,8 +140,11 @@ async def main():
         delay_of = lambda prefix: sorted(a["delay"] for a in by_label(anims, prefix))
         record("chat: the intro at 140ms, with the title", delay_of(".cb-intro") == [140], delay_of(".cb-intro"))
         record("chat: the two source options at 210 and 280ms", delay_of(".src-opt") == [210, 280], delay_of(".src-opt"))
-        below = delay_of("#workingSetMidYear") + delay_of(".chat-boards-row")
-        record("chat: everything below them arrives together at 350ms", below and set(below) == {350}, below)
+        below = delay_of(".chat-boards-row")
+        # The boards arrive with the page only if they are on the first screen
+        # (with the longer intro they are below it on desktop); either way,
+        # whatever arrives below the columns arrives together at 350ms.
+        record("chat: anything below the columns on the first screen arrives together at 350ms", set(below) <= {350}, below)
         record("chat: the question box and thread are never animated",
                not [a for a in anims if a["label"] in ("#question", "#askBtn", "#chatThread", ".input-box")], [a["label"] for a in anims])
         record("chat: the question box is fully visible and usable in the first frame",
