@@ -126,24 +126,6 @@ async def main():
         record("keyboard tab switch actually shows the about panel", about_panel_visible)
         await page.close()
 
-        # ---------------- Flags: all load, decorative ----------------
-        page = await browser.new_page(viewport={"width": 1440, "height": 900})
-        await page.goto(BASE + "/")
-        await page.click("#tabbtn-dashboard")
-        await page.wait_for_selector(".country-flag img", timeout=3000)
-        await page.eval_on_selector(".country-flag img", "el => el.scrollIntoView()")
-        await page.wait_for_function(
-            "Array.from(document.querySelectorAll('.country-flag img')).every(img => img.complete)", timeout=5000
-        )
-        flags = await page.eval_on_selector_all(".country-flag img", """els => els.map(e => ({
-            complete: e.complete, naturalWidth: e.naturalWidth, alt: e.alt, ariaHidden: e.getAttribute('aria-hidden')
-        }))""")
-        all_loaded = all(f["complete"] and f["naturalWidth"] > 0 for f in flags)
-        all_decorative = all(f["alt"] == "" and f["ariaHidden"] == "true" for f in flags)
-        record("all country flags load successfully", all_loaded, str(flags)[:300])
-        record("all country flags are marked decorative (empty alt, aria-hidden)", all_decorative)
-        await page.close()
-
         # ---------------- Map category selector wiring (mocked data, no live egress needed) ----------------
         # Routes must be registered BEFORE goto: Dashboard is now the default
         # landing tab and initializes the map (and its first live data fetch)
@@ -233,143 +215,84 @@ async def main():
         record("dashboard surface is tracked independently server-side", surface_json.get("surface") == "dashboard", surface_json)
         await page.close()
 
-        # ---------------- Dashboard section order matches the required sequence ----------------
+        # ---------------- Dashboard: the story's chapters follow the brief's order ----------------
         page = await browser.new_page(viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/")
-        await page.click("#tabbtn-dashboard")
         await page.wait_for_timeout(1000)
-        order = await page.evaluate("""() => {
-            const container = document.querySelector('#tab-dashboard .container');
-            const marks = ['dashActiveBadgeText', 'summaryCards', 'unhcrKeyIndicators', 'unhcrBehindNumbers', 'returnedVideoGrid', 'unopsKeyIndicators', 'unopsBehindNumbers', 'leafletMap'];
-            const positions = {};
-            marks.forEach(id => {
-                const el = document.getElementById(id);
-                if (!el) { positions[id] = -1; return; }
-                let node = el, depth = 0;
-                const all = Array.from(container.querySelectorAll('*'));
-                positions[id] = all.indexOf(el);
-            });
-            return positions;
-        }""")
-        seq = ['dashActiveBadgeText', 'summaryCards', 'unhcrKeyIndicators', 'unhcrBehindNumbers', 'returnedVideoGrid', 'unopsKeyIndicators', 'unopsBehindNumbers', 'leafletMap']
-        is_ordered = all(order[seq[i]] < order[seq[i+1]] for i in range(len(seq) - 1))
-        record("Dashboard sections follow the required order", is_ordered, str(order))
+        seq = ['dashActiveBadgeText', 'dsHero', 'dsMostNeverLeave', 'dsPoorestCarry', 'dsWhereFrom', 'dsHomeNotSafe',
+               'returnedVideoGrid', 'dsDelivers', 'dsCosts', 'leafletMap', 'dashSources']
+        order = await page.evaluate("""(ids) => { const all = Array.from(document.querySelectorAll('#tab-dashboard *'));
+            return Object.fromEntries(ids.map(id => [id, all.indexOf(document.getElementById(id))])); }""", seq)
+        is_ordered = all(order[seq[i]] >= 0 and order[seq[i]] < order[seq[i+1]] for i in range(len(seq) - 1))
+        record("Dashboard chapters follow the required order", is_ordered, str(order))
         await page.close()
 
         # ---------------- Number count-up animation ----------------
+        HERO = '#dsHero .ds-count'
+        FAR = '#dsDelivers .ds-count'      # chapter 5, well below the fold
+        FARTHER = '#dsCosts .ds-count'     # chapter 6
         page = await browser.new_page(viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/")
-        await page.click("#tabbtn-dashboard")
         await page.wait_for_timeout(300)
-        aria_before_scroll = await page.eval_on_selector('#summaryCards .us-big[data-countup]', "el => el.getAttribute('aria-label')")
-        record("count-up element has its final value in aria-label before animating", aria_before_scroll == "117.8M", aria_before_scroll)
-        await page.eval_on_selector('#summaryCards .us-big[data-countup]', "el => el.scrollIntoView({block: 'center'})")
+        aria_before_scroll = await page.eval_on_selector(FAR, "el => el.getAttribute('aria-label')")
+        record("count-up element has its final value in aria-label before animating", aria_before_scroll == "3.2 billion", aria_before_scroll)
         await page.wait_for_timeout(1500)
-        settled = await page.eval_on_selector('#summaryCards .us-big[data-countup]', "el => el.textContent")
-        record("count-up settles on the exact official value", settled == "117.8M", settled)
+        settled = await page.eval_on_selector(HERO, "el => el.textContent")
+        record("count-up settles on the exact official value", settled == "117.8 million", settled)
         await page.close()
 
         # ---------------- Reduced motion: count-up shows final value immediately ----------------
         page = await browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
         await page.goto(BASE + "/")
-        await page.click("#tabbtn-dashboard")
         await page.wait_for_timeout(300)
-        immediate = await page.eval_on_selector('#summaryCards .us-big[data-countup]', "el => el.textContent")
-        record("reduced motion shows the final count-up value immediately, no animation", immediate == "117.8M", immediate)
+        immediate = await page.eval_on_selector(FAR, "el => el.textContent")
+        record("reduced motion shows the final count-up value immediately, no animation", immediate == "3.2 billion", immediate)
         await page.close()
 
-        # ---------------- Count-up: independent scroll-triggered activation (not "one number in a row triggers all") ----------------
-        # Offscreen waiting test: load at the top, don't scroll - only the
-        # figures actually near the top should have started; everything
-        # further down (UNOPS indicators, and anything inside the still-
-        # collapsed UNOPS "Behind the numbers" accordion) must still be
-        # waiting, proving registration alone never starts an animation.
+        # ---------------- Count-up: independent scroll-triggered activation ----------------
         page = await browser.new_page(viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/")
         await page.wait_for_timeout(600)
-        # The first headline figure now sits below the fold, because the
-        # UNHCR story opens with its "Start here" section (reporting period,
-        # as-of date and the prototype disclaimer) before any number. So the
-        # guarantee to check here is the same one as for every other
-        # below-the-fold figure: registration alone must never start it.
-        top_state = await page.eval_on_selector('#summaryCards .us-big[data-countup]', "el => el.dataset.countupState")
-        record("offscreen waiting: the first headline figure stays waiting until scrolled to", top_state == "waiting", top_state)
-        await page.eval_on_selector('#summaryCards .us-big[data-countup]', "el => el.scrollIntoView({block: 'center'})")
-        await page.wait_for_timeout(900)
-        top_state_after = await page.eval_on_selector('#summaryCards .us-big[data-countup]', "el => el.dataset.countupState")
-        record("scroll activation: the first headline figure animates once scrolled into view", top_state_after in ("running", "done"), top_state_after)
-        await page.evaluate("window.scrollTo(0, 0)")
-        await page.wait_for_timeout(200)
-        unops_states = await page.eval_on_selector_all("#unopsKeyIndicators [data-countup]", "els => els.map(e => e.dataset.countupState)")
-        record("offscreen waiting: UNOPS key indicators (below the fold) remain waiting", unops_states and all(s == "waiting" for s in unops_states), unops_states)
-        collapsed_states = await page.eval_on_selector_all("#featuredProjectContent [data-countup]", "els => els.map(e => e.dataset.countupState)")
-        record("offscreen waiting: project figures inside the collapsed UNOPS panel remain waiting", collapsed_states and all(s == "waiting" for s in collapsed_states), collapsed_states)
-
-        # Scroll activation test: scroll the UNOPS indicators into view and
-        # confirm THEY move from waiting -> running -> done independently.
-        await page.eval_on_selector("#unopsKeyIndicators", "el => el.scrollIntoView({block: 'center'})")
+        far_states = await page.eval_on_selector_all(FAR, "els => els.map(e => e.dataset.countupState)")
+        record("offscreen waiting: chapter 5's figures stay waiting until scrolled to", far_states and all(s == "waiting" for s in far_states), far_states)
+        await page.eval_on_selector("#dsDelivers", "el => el.scrollIntoView({block: 'start'})")
         await page.wait_for_timeout(150)
-        mid_states = await page.eval_on_selector_all("#unopsKeyIndicators [data-countup]", "els => els.map(e => e.dataset.countupState)")
-        record("scroll activation: UNOPS indicators move off 'waiting' once scrolled into view", any(s in ("scheduled", "running", "done") for s in mid_states), mid_states)
-
-        # No global start test: while UNOPS indicators are animating, figures
-        # further down and inside a still-closed accordion must still wait,
-        # and opening that accordion must not start anything still offscreen.
-        collapsed_states_2 = await page.eval_on_selector_all("#featuredProjectContent [data-countup]", "els => els.map(e => e.dataset.countupState)")
-        record("no global start: collapsed UNOPS panel figures still waiting while UNOPS indicators animate", collapsed_states_2 and all(s == "waiting" for s in collapsed_states_2), collapsed_states_2)
-        origin_states = await page.eval_on_selector_all("#topOriginGrid [data-countup]", "els => els.map(e => e.dataset.countupState)")
-        record("no global start: top-origin country figures inside the closed UNHCR accordion are still waiting", origin_states and all(s == "waiting" for s in origin_states), origin_states)
-        # Scroll the accordion header itself to the TOP of the viewport before
-        # clicking, so its expanding content lands below the fold - proving
-        # "opening a panel" alone (with the panel's numbers still offscreen)
-        # never starts them.
-        await page.eval_on_selector("#unopsBehindNumbers-head", "el => el.scrollIntoView({block: 'start'})")
-        await page.click("#unopsBehindNumbers-head")
-        await page.wait_for_timeout(400)
-        still_far_states = await page.eval_on_selector_all("#featuredProjectContent [data-countup]", "els => els.map(e => e.dataset.countupState)")
-        record("no global start: opening an accordion does not start values still below the viewport", still_far_states and all(s == "waiting" for s in still_far_states), still_far_states)
-
-        await page.wait_for_timeout(1500)  # let the UNOPS indicators finish
-        unops_final = await page.eval_on_selector_all("#unopsKeyIndicators [data-countup]", "els => els.map(e => ({state: e.dataset.countupState, text: e.textContent, final: e.dataset.countupFinalText}))")
-        record("scroll activation: every animated UNOPS figure ends on its exact original display text", all(u["state"] == "done" and u["text"] == u["final"] for u in unops_final), unops_final)
+        mid_states = await page.eval_on_selector_all(FAR, "els => els.map(e => e.dataset.countupState)")
+        record("scroll activation: chapter 5's figures move off 'waiting' once scrolled into view", any(s in ("scheduled", "running", "done") for s in mid_states), mid_states)
+        farther = await page.eval_on_selector_all(FARTHER, "els => els.map(e => e.dataset.countupState)")
+        record("no global start: chapter 6's figures still wait while chapter 5 animates", farther and all(s == "waiting" for s in farther), farther)
+        await page.wait_for_timeout(1500)
+        final = await page.eval_on_selector_all(FAR, "els => els.slice(0, 4).map(e => ({state: e.dataset.countupState, text: e.textContent, final: e.dataset.countupFinalText}))")
+        record("scroll activation: every animated figure ends on its exact original display text", all(u["state"] == "done" and u["text"] == u["final"] for u in final), final)
         await page.close()
 
         # ---------------- Count-up: subtle stagger within a visible row ----------------
         page = await browser.new_page(viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/")
-        await page.eval_on_selector('#summaryCards .us-big[data-countup]', "el => el.scrollIntoView({block: 'center'})")
-        await page.wait_for_timeout(1400)  # let the first three-year row fully settle
-        # The three-year comparison is a two-column grid, so the number of
-        # blocks actually on screen depends on the viewport rather than being
-        # a fixed three. What matters is that the ones that did start are
-        # ordered and closely spaced, not how many fitted.
-        started_at = await page.eval_on_selector_all(
-            "#summaryCards .us-big[data-countup]",
-            "els => els.map(e => Number(e.dataset.countupStartedAt)).filter(t => t > 0)")
-        record("stagger: the visible headline figures recorded start timestamps", len(started_at) >= 2, started_at)
+        await page.eval_on_selector("#dsDelivers", "el => el.scrollIntoView({block: 'start'})")
+        await page.wait_for_timeout(1400)
+        started_at = await page.eval_on_selector_all(FAR, "els => els.map(e => Number(e.dataset.countupStartedAt)).filter(t => t > 0)")
+        record("stagger: the visible figures recorded start timestamps", len(started_at) >= 2, started_at)
         if len(started_at) >= 2:
-            ordered = all(started_at[i] >= started_at[i - 1] for i in range(1, len(started_at)))
-            record("stagger: each figure starts no earlier than the one before it", ordered, started_at)
-            spread = started_at[-1] - started_at[0]
-            record("stagger: total spread across the visible row stays subtle (under ~300ms)", 0 <= spread < 300, spread)
+            spread = max(started_at) - min(started_at)
+            record("stagger: total spread across the visible figures stays subtle (under ~300ms)", 0 <= spread < 300, spread)
         await page.close()
 
         # ---------------- Count-up: runs once, never restarts on re-entering the viewport ----------------
         page = await browser.new_page(viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/")
         await page.wait_for_timeout(600)
-        await page.eval_on_selector('#summaryCards .us-big[data-countup]', "el => el.scrollIntoView({block: 'center'})")
+        await page.eval_on_selector("#dsDelivers", "el => el.scrollIntoView({block: 'start'})")
         await page.wait_for_timeout(1400)
-        done_state = await page.eval_on_selector('#summaryCards .us-big[data-countup]', "el => el.dataset.countupState")
-        record("run once: the first headline figure finishes animating after being scrolled to", done_state == "done", done_state)
-        first_started_at = await page.eval_on_selector('#summaryCards .us-big[data-countup]', "el => el.dataset.countupStartedAt")
-        # Scroll far away (out of view) then back - re-entering the viewport must not restart it.
+        done_state = await page.eval_on_selector(FAR, "el => el.dataset.countupState")
+        record("run once: a figure finishes animating after being scrolled to", done_state == "done", done_state)
+        first_started_at = await page.eval_on_selector(FAR, "el => el.dataset.countupStartedAt")
         await page.eval_on_selector("#liveMapSection", "el => el.scrollIntoView({block: 'start'})")
         await page.wait_for_timeout(300)
-        await page.eval_on_selector('#summaryCards .us-big[data-countup]', "el => el.scrollIntoView({block: 'center'})")
+        await page.eval_on_selector("#dsDelivers", "el => el.scrollIntoView({block: 'start'})")
         await page.wait_for_timeout(300)
-        state_after_reentry = await page.eval_on_selector('#summaryCards .us-big[data-countup]', "el => el.dataset.countupState")
-        started_at_after_reentry = await page.eval_on_selector('#summaryCards .us-big[data-countup]', "el => el.dataset.countupStartedAt")
+        state_after_reentry = await page.eval_on_selector(FAR, "el => el.dataset.countupState")
+        started_at_after_reentry = await page.eval_on_selector(FAR, "el => el.dataset.countupStartedAt")
         record("run once: state remains 'done' after scrolling away and back", state_after_reentry == "done", state_after_reentry)
         record("run once: start timestamp is unchanged after re-entering the viewport", started_at_after_reentry == first_started_at, (first_started_at, started_at_after_reentry))
         await page.close()
@@ -378,18 +301,12 @@ async def main():
         page = await browser.new_page(viewport={"width": 390, "height": 844})
         await page.goto(BASE + "/")
         await page.wait_for_timeout(600)
-        mobile_top_state = await page.eval_on_selector('#summaryCards .us-big[data-countup]', "el => el.dataset.countupState")
-        record("mobile: the below-the-fold headline figure stays waiting until scrolled to", mobile_top_state == "waiting", mobile_top_state)
-        await page.eval_on_selector('#summaryCards .us-big[data-countup]', "el => el.scrollIntoView({block: 'center'})")
-        await page.wait_for_timeout(900)
-        mobile_after = await page.eval_on_selector('#summaryCards .us-big[data-countup]', "el => el.dataset.countupState")
-        record("mobile: it animates once scrolled into view", mobile_after in ("running", "done"), mobile_after)
-        mobile_unops_states = await page.eval_on_selector_all("#unopsKeyIndicators [data-countup]", "els => els.map(e => e.dataset.countupState)")
-        record("mobile: offscreen UNOPS values remain waiting", mobile_unops_states and all(s == "waiting" for s in mobile_unops_states), mobile_unops_states)
-        await page.eval_on_selector("#unopsKeyIndicators", "el => el.scrollIntoView({block: 'center'})")
+        m_states = await page.eval_on_selector_all(FAR, "els => els.map(e => e.dataset.countupState)")
+        record("mobile: below-the-fold figures stay waiting until scrolled to", m_states and all(s == "waiting" for s in m_states), m_states)
+        await page.eval_on_selector(FAR, "el => el.scrollIntoView({block: 'center'})")
         await page.wait_for_timeout(1200)
-        mobile_unops_after = await page.eval_on_selector_all("#unopsKeyIndicators [data-countup]", "els => els.map(e => e.dataset.countupState)")
-        record("mobile: scrolling to a new section animates it independently", any(s in ("running", "done") for s in mobile_unops_after), mobile_unops_after)
+        m_after = await page.eval_on_selector(FAR, "el => el.dataset.countupState")
+        record("mobile: scrolling to a new section animates it independently", m_after in ("running", "done"), m_after)
         overflow = await page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
         record("mobile: no horizontal overflow introduced by count-up layout", not overflow)
         await page.close()
@@ -413,22 +330,20 @@ async def main():
         record("reduced motion: every number shows its exact final text", rm_summary["textMatchesFinal"], rm_summary)
         await page.close()
 
-        # ---------------- People returned + UNHCR video row (twelve column adaptive grid) ----------------
+        # ---------------- Chapter 4: the UNHCR video, one full-width element ----------------
         page = await browser.new_page(viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/")
-        await page.click("#tabbtn-dashboard")
         await page.wait_for_timeout(500)
         widths = await page.evaluate("""() => {
-            const a = document.querySelector('#returnedVideoGrid .returned-card');
-            const b = document.querySelector('#returnedVideoGrid .video-card');
-            if (!a || !b) return null;
-            return { a: a.getBoundingClientRect().width, b: b.getBoundingClientRect().width,
-                     aTop: a.getBoundingClientRect().top, bTop: b.getBoundingClientRect().top };
+            const v = document.querySelector('#returnedVideoGrid .video-card');
+            const ch = document.getElementById('dsHomeNotSafe');
+            return v && ch ? { v: v.getBoundingClientRect().width, ch: ch.getBoundingClientRect().width } : null;
         }""")
-        record("desktop: return card 4/12, video 8/12, same row", widths is not None and abs(widths["b"] / widths["a"] - 2) < 0.15 and abs(widths["aTop"] - widths["bTop"]) < 2, widths)
+        record("desktop: the video spans the chapter's full width", widths is not None and abs(widths["v"] - widths["ch"]) < 2, widths)
+        chapter = await page.eval_on_selector("#dsHomeNotSafe", "el => el.textContent")
+        record("one line above the video: 'Behind every number is a person.'", "Behind every number is a person." in chapter)
+        record("the return figure sits in the chapter, above the video", "4.4M" in chapter)
         caption = await page.eval_on_selector("#returnedVideoGrid", "el => el.textContent")
-        record("required sentence about a person present", "cannot be reduced to a dashboard card" in caption)
-        record("return figure visible", "14.7M" in caption)
         record("official UNHCR video label present", "Official UNHCR video" in caption)
         record("Watch on YouTube link present before iframe loads", "Watch on YouTube" in caption)
         watch_link_href = await page.eval_on_selector(".watch-youtube-link", "el => el.getAttribute('href')")
@@ -441,113 +356,31 @@ async def main():
         record("video keeps a stable 16:9 aspect ratio", no_shift)
         title_and_link_survive_after_load = await page.eval_on_selector(".video-card", "el => el.textContent.includes('Wenyen Gabriel') && !!el.querySelector('.watch-youtube-link')")
         record("title and Watch on YouTube link stay visible after the iframe loads", title_and_link_survive_after_load)
-        # Detail button opens the "Behind the return figures" panel and focuses it
-        await page.click(".returned-detail-btn")
-        await page.wait_for_timeout(400)
-        detail_open = await page.eval_on_selector("#returnedDetail-head", "el => el.getAttribute('aria-expanded')")
-        record("'See the full breakdown' button opens the Behind the return figures panel", detail_open == "true", detail_open)
-        detail_text = await page.eval_on_selector("#returnedDetailContent", "el => el.textContent")
-        record("expanded panel explains IDP vs refugee returns are different outcomes", "different outcomes" in detail_text or "distinct outcomes" in detail_text, detail_text[:200])
-        record("expanded panel includes resettlement and naturalisation figures", "81,766" in detail_text and "93,296" in detail_text)
-        record("expanded panel warns about fragile/adverse return circumstances", "adverse" in detail_text or "fragile" in detail_text)
         await page.close()
 
-        # Mobile: return card stacks above video, play-button fallback present (no forced autoplay)
+        # Mobile: play-button fallback (no forced autoplay)
         page = await browser.new_page(viewport={"width": 390, "height": 844})
         await page.goto(BASE + "/")
-        await page.click("#tabbtn-dashboard")
         await page.wait_for_timeout(500)
-        mobile_stack = await page.evaluate("""() => {
-            const a = document.querySelector('#returnedVideoGrid .returned-card');
-            const b = document.querySelector('#returnedVideoGrid .video-card');
-            if (!a || !b) return null;
-            const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-            return { sameWidth: Math.abs(ra.width - rb.width) < 2, stacked: rb.top >= ra.bottom - 2 };
-        }""")
-        record("mobile: return card and video stack (single column, full width each)", mobile_stack is not None and mobile_stack["sameWidth"] and mobile_stack["stacked"], mobile_stack)
         await page.eval_on_selector("#returnVideoAspect", "el => el.scrollIntoView({block: 'center'})")
         await page.wait_for_timeout(800)
         has_play_fallback = await page.eval_on_selector("#returnVideoAspect", "el => !!el.querySelector('.video-play-fallback')")
         record("mobile: play button fallback shown instead of forced autoplay", has_play_fallback)
-        # Wait out the count-up animation (~900ms) before checking the final
-        # text - checking mid-flight would catch an intermediate frame, not
-        # a real "figure hidden" bug.
-        await page.wait_for_timeout(700)
-        figure_still_visible = await page.eval_on_selector("#returnedVideoGrid", "el => el.textContent.includes('14.7M')")
-        record("mobile: return figure never hidden", figure_still_visible)
-        await page.close()
-
-        # ---------------- Video component absent: returned card expands to span-12 ----------------
-        page = await browser.new_page(viewport={"width": 1440, "height": 900})
-        await page.goto(BASE + "/")
-        await page.click("#tabbtn-dashboard")
-        await page.wait_for_timeout(500)
-        fallback = await page.evaluate("""() => {
-            // Simulate the video component genuinely failing to build, the
-            // same way renderPeopleReturnedVideo's own try/catch would see
-            // it, then re-render - never leaving 8 empty columns behind.
-            const original = window.videoCardInnerHtml;
-            window.videoCardInnerHtml = () => { throw new Error('simulated video build failure'); };
-            renderPeopleReturnedVideo();
-            window.videoCardInnerHtml = original;
-            const el = document.getElementById('returnedVideoGrid');
-            const card = el.querySelector('.returned-card.full-width');
-            const videoCard = el.querySelector('.video-card');
-            const r = card ? card.getBoundingClientRect() : null;
-            const gridR = el.getBoundingClientRect();
-            return {
-                hasFullWidthCard: !!card, hasVideoCard: !!videoCard,
-                spansFullRow: r ? Math.abs(r.width - gridR.width) < 2 : false,
-                hasThreeAreas: !!(card && card.querySelector('.rf-headline') && card.querySelector('.rf-chart') && card.querySelector('.rf-pathways')),
-                text: el.textContent,
-            };
-        }""")
-        record("video component absent: no leftover .video-card, returned card takes its place", fallback["hasFullWidthCard"] and not fallback["hasVideoCard"], fallback)
-        record("video component absent: returned card spans the full row width (no empty columns)", fallback["spansFullRow"], fallback)
-        record("video component absent: returned card reorganizes into three areas", fallback["hasThreeAreas"], fallback)
-        record("video component absent: return figure still visible, nothing fabricated", "14.7M" in fallback["text"])
-        # Restore normal state for anything running after this in the same page
-        await page.evaluate("renderPeopleReturnedVideo()")
         await page.close()
 
         # ---------------- Chart.js blocked resilience (dashboard still renders) ----------------
         page = await browser.new_page(viewport={"width": 1440, "height": 900})
         await page.route("**/chart.umd.min.js", lambda route: asyncio.ensure_future(route.abort()))
         await page.goto(BASE + "/")
-        await page.click("#tabbtn-dashboard")
         await page.wait_for_timeout(1500)
-        sections_present = await page.evaluate("""() => {
-            const ids = ['summaryCards','unhcrKeyIndicators','unhcrVizGrid','topOriginGrid','topHostingGrid',
-                         'additionalIndicators','returnedVideoGrid','unopsKeyIndicators','unopsVizGrid','globalLocalContent','featuredProjectContent'];
-            return ids.map(id => ({id, len: (document.getElementById(id)?.innerHTML || '').length}));
-        }""")
-        all_rendered = all(s["len"] > 0 for s in sections_present)
-        record("Chart.js blocked: every dashboard section still renders", all_rendered, str(sections_present))
-        # The guarantee is that no chart slot is left without a readable
-        # table of the same figures - asserted per grid against how many
-        # charts each one actually contains, rather than against a fixed
-        # total that has to be re-tuned whenever a chart is added or removed.
-        table_fallback = await page.evaluate("""() => {
-            const unhcr = document.getElementById('unhcrVizGrid');
-            const unops = document.getElementById('unopsVizGrid');
-            return {
-                unhcrTables: unhcr.querySelectorAll('.chart-value-table').length,
-                unopsTables: unops.querySelectorAll('.chart-value-table').length,
-                unopsCards: unops.querySelectorAll('.viz-card').length,
-            };
-        }""")
-        record("Chart.js blocked: every UNOPS chart falls back to a value table",
-               table_fallback["unopsTables"] >= table_fallback["unopsCards"] > 0, table_fallback)
-        record("Chart.js blocked: the UNHCR story still provides value tables",
-               table_fallback["unhcrTables"] > 0, table_fallback)
+        story = await page.evaluate("""() => ({ nums: document.querySelectorAll('#dashStory .ds-num').length,
+            video: (document.getElementById('returnedVideoGrid') || {}).innerHTML.length,
+            sources: (document.getElementById('dashSources') || {}).innerHTML.length })""")
+        record("Chart.js blocked: the whole story, video and sources still render", story["nums"] == 23 and story["video"] > 0 and story["sources"] > 0, story)
         await page.close()
 
         # ---------------- Dashboard recovery: data/animation separation ----------------
-        DASHBOARD_SYNC_CONTAINERS = [
-            'summaryCards', 'unhcrKeyIndicators', 'unhcrVizGrid', 'topOriginGrid', 'topHostingGrid',
-            'additionalIndicators', 'returnedVideoGrid', 'unopsKeyIndicators', 'unopsVizGrid',
-            'globalLocalContent', 'featuredProjectContent',
-        ]
+        DASHBOARD_SYNC_CONTAINERS = ['dashStory', 'returnedVideoGrid', 'dashSources']
 
         node_check_dashboard = subprocess.run(["node", "--check", "static/js/dashboard.js"], capture_output=True, text=True)
         record("node --check static/js/dashboard.js passes", node_check_dashboard.returncode == 0, node_check_dashboard.stderr)
@@ -563,62 +396,16 @@ async def main():
         })""", DASHBOARD_SYNC_CONTAINERS)
         record("every required Dashboard container has meaningful content after load", all(c["len"] > 0 for c in content), content)
 
-        # The top summary area is now the UNHCR three-year comparison: one
-        # borderless block per metric sharing a single grid, rather than the
-        # retired primary/support card trio. What still matters is that it is
-        # a real multi-metric group, that it does not duplicate the People
-        # Who Returned headline, and that it lays out correctly at every
-        # required width - so those are what is asserted, against the new
-        # structure.
-        summary_block_count = await page.eval_on_selector_all("#summaryCards .us-block", "els => els.length")
-        record("top summary area groups several metrics in one grid", summary_block_count >= 3, summary_block_count)
-        summary_headings = await page.eval_on_selector_all("#summaryCards .us-block-title", "els => els.map(e => e.textContent)")
-        record("no duplicated return figure among the three-year headline metrics", not any("returned" in h.lower() for h in summary_headings), summary_headings)
-        return_card_titles = await page.eval_on_selector_all("#returnedVideoGrid .stat-label", "els => els.map(e => e.textContent)")
-        record("there is only one 'People who returned' headline card on the Dashboard", return_card_titles.count("People who returned in 2025") == 1, return_card_titles)
-
-        # 1440px: the story blocks form an even two-column grid, with the
-        # first two sharing a row at equal width.
-        wide_widths = await page.evaluate("""() => {
-            const b = Array.from(document.querySelectorAll('#summaryCards .us-block'));
-            if (b.length < 2) return null;
-            const r0 = b[0].getBoundingClientRect(), r1 = b[1].getBoundingClientRect();
-            return { w0: r0.width, w1: r1.width, sameTop: Math.abs(r0.top - r1.top) < 2 };
-        }""")
-        wide_ok = (wide_widths is not None and wide_widths["sameTop"]
-                   and abs(wide_widths["w0"] - wide_widths["w1"]) < 2)
-        record("1440px: three-year blocks share a row at equal width", wide_ok, wide_widths)
+        record("each big number appears once on the Dashboard",
+               await page.evaluate("(() => { const n = [...document.querySelectorAll('#dashStory .ds-num')].map(e => e.dataset.countupFinalText || e.textContent); return n.length === new Set(n).size; })()"))
         await page.close()
 
-        # ~1024px: still two columns, still even.
-        page = await browser.new_page(viewport={"width": 1024, "height": 900})
-        await page.goto(BASE + "/")
-        await page.wait_for_timeout(700)
-        medium_widths = await page.evaluate("""() => {
-            const b = Array.from(document.querySelectorAll('#summaryCards .us-block'));
-            if (b.length < 2) return null;
-            const r0 = b[0].getBoundingClientRect(), r1 = b[1].getBoundingClientRect();
-            const gridWidth = document.getElementById('summaryCards').getBoundingClientRect().width;
-            return { even: Math.abs(r0.width - r1.width) < 2, sameTop: Math.abs(r0.top - r1.top) < 2,
-                     narrowerThanGrid: r0.width < gridWidth - 10 };
-        }""")
-        record("1024px: three-year blocks stay in an even two-column grid",
-               medium_widths is not None and medium_widths["even"] and medium_widths["sameTop"] and medium_widths["narrowerThanGrid"],
-               medium_widths)
-        await page.close()
-
-        # 390x844 and 360x800: single column, full width, no overflow.
+        # 390x844 and 360x800: no overflow. (Story layout: tests/browser/test_dashboard_story.py.)
         for w, h in [(390, 844), (360, 800)]:
             page = await browser.new_page(viewport={"width": w, "height": h})
             await page.goto(BASE + "/")
             await page.wait_for_timeout(700)
-            stacked = await page.evaluate("""() => {
-                const b = Array.from(document.querySelectorAll('#summaryCards .us-block'));
-                const gridWidth = document.getElementById('summaryCards').getBoundingClientRect().width;
-                return b.length > 0 && b.every(c => Math.abs(c.getBoundingClientRect().width - gridWidth) < 4);
-            }""")
             overflow = await page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
-            record(f"{w}x{h}: three-year blocks stack full width", stacked, f"{w}x{h}")
             record(f"{w}x{h}: no horizontal overflow", not overflow, f"{w}x{h}")
             await page.close()
 
@@ -634,10 +421,10 @@ async def main():
             return { id, len: el ? el.textContent.trim().length : -1 };
         })""", DASHBOARD_SYNC_CONTAINERS)
         record("motion file blocked: every Dashboard container still has content", all(c["len"] > 0 for c in blocked_content), blocked_content)
-        blocked_source_links = await page.eval_on_selector_all("#summaryCards a[href*='unhcr.org']", "els => els.length")
+        blocked_source_links = await page.eval_on_selector_all("#dashStory .ds-meta a[href*='unhcr.org']", "els => els.length")
         record("motion file blocked: source links still present", blocked_source_links > 0, blocked_source_links)
-        blocked_charts = await page.eval_on_selector_all("#unhcrVizGrid canvas, #unhcrVizGrid .chart-value-table", "els => els.length")
-        record("motion file blocked: charts or their value-table fallback still present", blocked_charts > 0, blocked_charts)
+        blocked_values = await page.eval_on_selector_all("#dashStory .ds-num", "els => els.map(e => e.textContent)")
+        record("motion file blocked: every figure shows its final value", "3.2 billion" in blocked_values and len(blocked_values) == 23, blocked_values[:3])
         record("motion file blocked: no uncaught page errors", errors == [], errors)
         await page.close()
 
@@ -651,8 +438,10 @@ async def main():
             return { id, len: el ? el.textContent.trim().length : -1 };
         })""", DASHBOARD_SYNC_CONTAINERS)
         record("IntersectionObserver unavailable: every Dashboard container still has content", all(c["len"] > 0 for c in no_observer_content), no_observer_content)
-        no_observer_value = await page.eval_on_selector("#summaryCards .us-big", "el => el.textContent")
-        record("IntersectionObserver unavailable: headline number already shows its exact final value", no_observer_value == "117.8M", no_observer_value)
+        no_observer_value = await page.eval_on_selector("#dsHero .ds-num", "el => el.textContent")
+        record("IntersectionObserver unavailable: headline number already shows its exact final value", no_observer_value == "117.8 million", no_observer_value)
+        no_observer_hidden = await page.eval_on_selector_all("[data-ds-pending]", "els => els.length")
+        record("IntersectionObserver unavailable: nothing is left waiting, invisible", no_observer_hidden == 0, no_observer_hidden)
         await page.close()
 
         # The IntersectionObserver constructor itself throwing must not remove content.
@@ -688,8 +477,8 @@ async def main():
             return { threw: false };
         }""")
         record("forcing an exception inside the motion initializer does not itself throw uncaught", forced_failure.get("threw") is False, forced_failure)
-        after_failure_value = await page.eval_on_selector("#summaryCards .us-big", "el => el.textContent")
-        record("motion initializer exception: headline value remains the exact final text", after_failure_value == "117.8M", after_failure_value)
+        after_failure_value = await page.eval_on_selector("#dsHero .ds-num", "el => el.textContent")
+        record("motion initializer exception: headline value remains the exact final text", after_failure_value == "117.8 million", after_failure_value)
         after_failure_content = await page.evaluate("""(ids) => ids.map(id => {
             const el = document.getElementById(id);
             return { id, len: el ? el.textContent.trim().length : -1 };
@@ -706,8 +495,8 @@ async def main():
             const section = document.getElementById('liveMapSection');
             const mapEl = document.getElementById('leafletMap');
             return {
-                hasHeading: !!section && /live api map/i.test(section.querySelector('h2')?.textContent || ''),
-                hasExplanation: !!section && section.textContent.includes('visibility layer'),
+                hasHeading: !!section && (section.querySelector('h2')?.textContent || '').includes('Live data. Not the official total.'),
+                hasExplanation: !!section && section.textContent.includes('Explore patterns, not totals.'),
                 hasControls: !!document.querySelector('input[name="mapCategory"]'),
                 mapAreaNonEmpty: !!mapEl && mapEl.textContent.trim().length > 0,
             };

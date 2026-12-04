@@ -1,5 +1,5 @@
 // ===================== Overlooked UN facts =====================
-// Saber's curated set: 29 data points across the UN system, each checked
+// Saber's curated set: 32 data points across the UN system, each checked
 // against the agency's own latest report or data portal. This is the
 // "working set" tier of the Chat source selector - live connectors plus
 // material gathered inside the UN, including pages that are easy to lose.
@@ -18,7 +18,7 @@ window.OVERLOOKED_UN_FACTS = {
   "schema": "overlooked-un-facts/1",
   "compiled": "2026-11-30",
   "compiled_by": "Saber Mejaat",
-  "about": "29 data points chosen on two tests: most people would be surprised by it, and it matters for millions of lives. Every number was checked against the agency's own latest report or data portal.",
+  "about": "32 data points chosen on two tests: most people would be surprised by it, and it matters for millions of lives. Every number was checked against the agency's own latest report or data portal.",
   "reporting_note": "UNHCR figures are end of 2025 (Global Trends 2025, published June 2026) unless marked otherwise. Agency results are for calendar year 2025.",
   "provisional_note": "UNHCR's Mid-Year Trends 2026 reports 118.2 million forcibly displaced at the end of June 2026 and Sudan at 12.6 million. End-2025 figures are used throughout Part 1 so every row shares one reporting period and matches the dashboard.",
   "parts": [
@@ -70,6 +70,21 @@ window.OVERLOOKED_UN_FACTS = {
       ]
     },
     {
+      "id": "one-in-70",
+      "part": "displacement",
+      "agency": "UNHCR",
+      "label": "Share of humanity forced from home",
+      "value": "1 in 70",
+      "period": "End of 2025",
+      "derivation": "reported",
+      "visual": "proportion",
+      "insight": "One person in every 70 on Earth was forcibly displaced at the end of 2025.",
+      "caveat": "Taken from UNHCR's Global Trends 2025 web page, which is not cached here. The cached Mid-Year Trends 2026 report gives the same 1 in 70 for the end of June 2026.",
+      "sources": [
+        "unhcr-global-trends-2025-web"
+      ]
+    },
+    {
       "id": "europe-sea",
       "part": "displacement",
       "agency": "UNHCR",
@@ -97,6 +112,21 @@ window.OVERLOOKED_UN_FACTS = {
       "derivation": "reported",
       "visual": "ranked-bar",
       "insight": "The world's largest host is Colombia; Germany is the only EU country in the top five.",
+      "sources": [
+        "unhcr-global-trends-2025-report"
+      ]
+    },
+    {
+      "id": "ldc-share",
+      "part": "displacement",
+      "agency": "UNHCR",
+      "label": "Refugees hosted by the Least Developed Countries",
+      "value": "26%",
+      "detail": "9.4M people; 1.4% of world GDP",
+      "period": "End of 2025",
+      "derivation": "reported",
+      "visual": "proportion",
+      "insight": "The 44 Least Developed Countries account for 1.4% of global GDP, yet host nearly 26% of all refugees.",
       "sources": [
         "unhcr-global-trends-2025-report"
       ]
@@ -324,6 +354,22 @@ window.OVERLOOKED_UN_FACTS = {
       "derivation": "reported",
       "visual": "counter",
       "insight": "10 million of those days went to women; two-thirds of UNOPS work was in special or fragile situations.",
+      "sources": [
+        "unops-annual-report-2025"
+      ]
+    },
+    {
+      "id": "unops-delivery",
+      "part": "delivers",
+      "agency": "UNOPS",
+      "label": "UNOPS delivery",
+      "value": "US$2.7B",
+      "detail": "in 130+ countries and territories",
+      "period": "2025",
+      "derivation": "reported",
+      "visual": "number",
+      "insight": "Two-thirds of UNOPS work in 2025 took place in special and fragile situations.",
+      "source_note": "The UNOPS partner survey adds that 87% of partners trust UNOPS, 84% value its service quality and 82% see it driving progress on the SDGs. These are perceptions, not delivery, so they are not shown as results.",
       "sources": [
         "unops-annual-report-2025"
       ]

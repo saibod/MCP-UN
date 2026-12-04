@@ -94,12 +94,12 @@
   // an element or a list of elements that arrive together.
   function contentSteps(panel) {
     if (panel.id === 'tab-chat') {
-      // MOTION.md section 7, exactly: taglines with the title; the two
-      // source options one step apart; everything below them as one block.
-      var taglines = Array.prototype.slice.call(panel.querySelectorAll('.container > .tagline'));
+      // MOTION.md section 7, exactly: the intro with the title; the two
+      // source columns one step apart; everything below them as one block.
+      var taglines = Array.prototype.slice.call(panel.querySelectorAll('.container > .cb-intro'));
       taglines.forEach(function (el) { reveal(el, 2 * STEP, RISE_SM); });
       var options = Array.prototype.slice.call(panel.querySelectorAll('#chatSourceSelector .src-opt'));
-      var below = ['#workingSetFacts', '#workingSetMidYear', '.chat-boards-row']
+      var below = ['#workingSetMidYear', '.chat-boards-row']
         .map(function (s) { return panel.querySelector(s); }).filter(Boolean);
       return options.concat([below]);
     }
@@ -119,25 +119,11 @@
     });
   }
 
-  // UNHCR story blocks inside anything revealed above arrive with it, so
-  // their own scroll reveal (unhcr-story.js) is settled straight away,
-  // without a transition, rather than fading a second time.
-  function settleStoryBlocks(panel) {
-    var blocks = Array.prototype.slice.call(
-      panel.querySelectorAll('[data-page-revealed] .us-block[data-reveal-pending], .us-block[data-page-revealed][data-reveal-pending]'));
-    blocks.forEach(function (b) { b.style.transition = 'none'; b.removeAttribute('data-reveal-pending'); });
-    if (blocks.length) {
-      void panel.offsetWidth; // commit the settled state before restoring the transition
-      blocks.forEach(function (b) { b.style.transition = ''; });
-    }
-  }
-
   try {
     var panel = document.querySelector('.tab-panel.active');
     if (!panel) return;
     revealHeader(panel);
     revealContent(panel);
-    settleStoryBlocks(panel);
   } catch (e) {
     console.warn('Page reveal: skipped, the page is shown as is:', e);
   }

@@ -196,14 +196,11 @@ async def main():
         ctx = await new_context(browser, viewport={"width": 1440, "height": 900})
         page = await ctx.new_page()
         await page.goto(BASE + "/"); await page.wait_for_timeout(1500)
-        # The UNOPS indicators are drawn before the reveal starts watching, so
-        # they reliably get it. (Grids drawn later, from live data, currently
-        # don't - recorded for batch 6e.)
-        await page.evaluate("document.getElementById('unopsKeyIndicators').scrollIntoView({block: 'center'})")
+        await page.evaluate("document.getElementById('dsDelivers').scrollIntoView({block: 'start'})")
         await page.wait_for_timeout(150)
-        delays = await page.evaluate("""() => [...document.querySelectorAll('#unopsKeyIndicators > .stat-tile')]
+        delays = await page.evaluate("""() => [...document.querySelectorAll('#dsDelivers .ds-step')]
             .flatMap(c => c.getAnimations()).map(a => a.effect.getTiming().delay)""")
-        record("section 3: cards reveal 0, 70, 140ms apart (no 90ms cap)",
+        record("section 3: the story's figures reveal 0, 70, 140ms apart (no 90ms cap)",
                len(delays) > 0 and set(delays) <= {0, 70, 140} and (len(delays) < 3 or 140 in delays), delays)
         await ctx.close()
 

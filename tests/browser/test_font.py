@@ -31,7 +31,7 @@ async def main():
 
         h1_font = await page.eval_on_selector(".header-text h1", "el => getComputedStyle(el).fontFamily")
         record("h1 uses Doto in its font stack", "Doto" in h1_font, h1_font)
-        h2_font = await page.eval_on_selector(".dash-section h2", "el => getComputedStyle(el).fontFamily")
+        h2_font = await page.eval_on_selector("#dashStory .ds-chapter h2", "el => getComputedStyle(el).fontFamily")
         record("dashboard h2 uses Doto", "Doto" in h2_font, h2_font)
         board_label_font = await page.eval_on_selector(".board-label", "el => getComputedStyle(el).fontFamily")
         record("'Recently asked' label uses Doto", "Doto" in board_label_font, board_label_font)
@@ -39,10 +39,10 @@ async def main():
         # Body text must NOT use Doto
         await page.click("#tabbtn-dashboard")
         await page.wait_for_timeout(500)
-        definition_font = await page.eval_on_selector(".us-note", "el => getComputedStyle(el).fontFamily")
-        record("definitions do NOT use Doto", "Doto" not in definition_font, definition_font)
-        chart_table_font = await page.eval_on_selector(".chart-value-table td", "el => el ? getComputedStyle(el).fontFamily : 'n/a'")
-        record("chart value table cells do NOT use Doto", "Doto" not in chart_table_font, chart_table_font)
+        definition_font = await page.eval_on_selector("#dashStory .ds-line", "el => getComputedStyle(el).fontFamily")
+        record("story lines do NOT use Doto", "Doto" not in definition_font, definition_font)
+        number_font = await page.eval_on_selector("#dashStory .ds-num", "el => getComputedStyle(el).fontFamily")
+        record("big numbers do NOT use Doto (readable figures)", "Doto" not in number_font, number_font)
 
         # Multilingual intro rotator must not use Doto (no Arabic/CJK glyphs in Doto)
         intro_font = await page.eval_on_selector(".intro-text", "el => getComputedStyle(el).fontFamily")

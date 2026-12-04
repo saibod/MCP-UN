@@ -34,91 +34,58 @@ async def main():
 
         opts = await page.eval_on_selector_all(
             ".src-opt", "els => els.map(e => ({src: e.dataset.source, checked: e.getAttribute('aria-checked')}))")
-        record("both sources are offered", len(opts) == 2, opts)
-        record("the working set is the default", opts and opts[0]["src"] == "working" and opts[0]["checked"] == "true", opts)
+        record("both sources are offered, Live then Archive", [o["src"] for o in opts] == ["official", "working"], opts)
+        record("the Archive (which holds the chat) is the default",
+               any(o["src"] == "working" and o["checked"] == "true" for o in opts), opts)
 
         group_role = await page.eval_on_selector(".src-switch", "el => el.getAttribute('role')")
-        record("the selector is a radiogroup for assistive technology", group_role == "radiogroup", group_role)
+        record("the two columns are a radiogroup for assistive technology", group_role == "radiogroup", group_role)
 
+        # ---------------- Block 1 and Block 2 copy ----------------
+        intro = await page.eval_on_selector(".cb-intro", "el => el.textContent.replace(/\\s+/g, ' ').trim()")
+        record("Block 1 reads as briefed",
+               "Ask the UN’s data." in intro and "Official UN indicators, live. Plus years of reports, read for you." in intro
+               and "Every answer names its source, year and what it leaves out." in intro, intro)
         names = await page.eval_on_selector_all(".src-opt-name", "els => els.map(e => e.textContent)")
-        record("the official source is named as UN System Data Commons",
-               any("Data Commons" in n for n in names), names)
-        record("the other source is named as Saber's working set",
-               any("working set" in n for n in names), names)
+        record("the columns are named Live and Archive", names == ["Live", "Archive"], names)
+        blurbs = " ".join(await page.eval_on_selector_all(".src-opt-blurb", "els => els.map(e => e.textContent)"))
+        record("Live names the UN System Data Commons and custodian agencies",
+               "UN System Data Commons" in blurbs and "custodian agency" in blurbs, blurbs)
+        record("Archive says honestly which reports are read in full",
+               "UNHCR and UNOPS reports, read in full" in blurbs, blurbs)
+        status = await page.evaluate("""() => [document.getElementById('cbLiveStatus').textContent,
+            document.getElementById('cbArchiveStatus').textContent]""")
+        record("Live shows its connection status, with no invented date", status[0] == "Live · connects when you choose it", status)
+        record("Archive shows a live count from the cache", "reports read in full" in status[1] and "sources on record" in status[1], status)
+        under = await page.eval_on_selector(".cb-under", "el => el.textContent")
+        record("one line under both columns", under == "Live data for what changes. Reports for what’s been checked.", under)
 
-        blurbs = await page.eval_on_selector_all(".src-opt-blurb", "els => els.map(e => e.textContent)")
-        joined = " ".join(blurbs)
-        record("the official source says it is live and not curated here",
-               "live" in joined.lower() and "no curation by me" in joined.lower())
-        record("the working set says it mixes live data with saved sources",
-               "often get lost" in joined)
-        record("the working set states its provenance discipline",
-               "reporting year" in joined and "visible gap" in joined)
+        # ---------------- removed from the Chat ----------------
+        gone = await page.evaluate("""() => ({ facts: !!document.getElementById('workingSetFacts'),
+            details: document.querySelectorAll('#tab-chat details').length,
+            text: document.getElementById('tab-chat').textContent })""")
+        record("the 29-data-point list is gone", not gone["facts"] and "29 checked" not in gone["text"], gone["facts"])
+        record("nothing in the Chat is hidden behind a toggle", gone["details"] == 0, gone["details"])
+        for fig in ("65%", "70%", "71%", "117.8"):
+            record(f"the Chat does not repeat {fig}", fig not in gone["text"])
 
-        # ---------------- the curated set ----------------
-        facts = await page.eval_on_selector_all("#workingSetFacts .fact", "els => els.length")
-        record("all 29 curated data points render", facts == 29, facts)
-        parts = await page.eval_on_selector_all("#workingSetFacts .facts-part", "els => els.length")
-        record("they are grouped into the three parts", parts == 3, parts)
-        tagged = await page.eval_on_selector_all("#workingSetFacts .fact-tag", "els => els.map(e => e.textContent)")
-        record("every data point is labelled Reported or Calculated",
-               len(tagged) == 29 and set(tagged) <= {"Reported", "Calculated"}, set(tagged))
-        calc_titles = await page.eval_on_selector_all(
-            "#workingSetFacts .fact-tag-calc", "els => els.map(e => e.getAttribute('title'))")
-        record("a calculated figure exposes its arithmetic",
-               len(calc_titles) >= 1 and all(t for t in calc_titles), calc_titles)
-        srcs = await page.eval_on_selector_all("#workingSetFacts .fact-src a", "els => els.length")
-        record("every data point carries at least one source link", srcs >= 29, srcs)
-        offsite = await page.eval_on_selector_all(
-            "#workingSetFacts .fact-src a",
-            # Mirrors ALLOWED_HOST_SUFFIXES in tests/test_overlooked_facts.py: an
-            # apex domain counts (unhcr.org, not only www.unhcr.org), and the
-            # leading (^|\.) stops a lookalike such as "notunicef.org" passing.
-            "els => els.filter(a => !/(^|\\.)(un\\.org|unhcr\\.org|unicef\\.org|who\\.int|wfp\\.org|unops\\.org|upu\\.int|itu\\.int|unep\\.org|unocha\\.org|reliefweb\\.int|humanitarianaction\\.info|unitingaviation\\.com)$/.test(new URL(a.href).hostname)).length")
-        record("every source link points at an official UN-system host", offsite == 0, offsite)
-
-        # ---------------- the Mid-Year Trends 2026 snapshot ----------------
+        # ---------------- Block 3: Mid-Year Trends 2026 ----------------
         my = await page.evaluate("""() => {
             const w = document.getElementById('workingSetMidYear');
-            const det = w && w.querySelector('details');
-            return {
-              present: !!w,
-              collapsed: det ? !det.open : null,
-              summary: det ? det.querySelector('summary').textContent : '',
-              items: w ? w.querySelectorAll('.my-item').length : 0,
-              subs: w ? w.querySelectorAll('.my-item-sub').length : 0,
-              quotes: w ? w.querySelectorAll('.my-quote').length : 0,
-              origins: w ? w.querySelectorAll('.my-origins > li').length : 0,
-              text: w ? w.textContent : ''
-            };
+            return { nums: [...w.querySelectorAll('.ds-num')].map(e => e.dataset.countupFinalText || e.textContent),
+                     text: w.textContent.replace(/\\s+/g, ' '),
+                     link: (w.querySelector('.ds-meta a') || {}).href || '',
+                     qs: [...w.querySelectorAll('.cb-question')].map(a => a.textContent) };
         }""")
-        record("the mid-year snapshot renders in the working set", my["present"] and my["items"] == 20, my["items"])
-        record("it is collapsed by default so it does not bury the chat", my["collapsed"], my["collapsed"])
-        record("it names itself as a provisional half-year snapshot",
-               "provisional half-year snapshot" in my["summary"], my["summary"])
-        record("every figure shows the sentence it came from", my["quotes"] >= 20, my["quotes"])
-        record("the five largest countries of origin are listed", my["origins"] == 5, my["origins"])
-
-        record("both global totals are shown, not just the headline",
-               "118.2M" in my["text"] and "121.7M" in my["text"])
-        record("the broader total is labelled as protection, not displacement",
-               "protects and/or assists" in my["text"])
-        record("the three refugee sub-categories are marked as a breakdown",
-               my["subs"] == 3, my["subs"])
-        record("the composition is stated as not additive",
-               "not additive" in my["text"])
-        record("it says it must never stand in for an annual figure",
-               "never stand in" in my["text"])
-        record("the Gaza single-count is disclosed",
-               "counted once" in my["text"])
-
-        # The annual series and the half-year snapshot must stay apart: 117.8M
-        # belongs to the Dashboard's end-2025 figure, 118.2M to mid-2026.
-        leak = await page.evaluate("""() => {
-            const w = document.getElementById('workingSetMidYear');
-            return w ? /117\\.8/.test(w.textContent) : false;
-        }""")
-        record("the end-2025 annual figure does not leak into the snapshot", not leak)
+        record("the five half-year figures show, in order",
+               my["nums"] == ["118.2M", "4.5M", "1.4M", "29,100", "Sudan 12.6M"], my["nums"])
+        record("it is labelled provisional and not comparable with the Dashboard",
+               "Provisional. 1 January to 30 June 2026. Not comparable with the annual series on the Dashboard." in my["text"])
+        record("the 121.7M caveat is one line, never a figure",
+               "UNHCR also reports 121.7M people it protects or assists." in my["text"] and "121.7M" not in my["nums"])
+        record("it links to the cached report with its date",
+               "mid-year-trends" in my["link"] and "20 October 2026" in my["text"], my["link"])
+        record("the three suggested questions are plain links", len(my["qs"]) == 3, my["qs"])
 
         # ---------------- switching ----------------
         await page.click(".src-opt[data-source='official']")
@@ -179,12 +146,12 @@ async def main():
         await page.keyboard.press("ArrowRight")
         await page.wait_for_timeout(400)
         focused = await page.evaluate("document.activeElement.dataset.source")
-        record("ArrowRight moves to the next source", focused == "official", focused)
+        record("ArrowRight wraps to the first column", focused == "official", focused)
         checked = await page.eval_on_selector_all(".src-opt", "els => els.map(e => e.getAttribute('aria-checked'))")
-        record("aria-checked follows the keyboard selection", checked == ["false", "true"], checked)
-        await page.keyboard.press("Home")
+        record("aria-checked follows the keyboard selection", checked == ["true", "false"], checked)
+        await page.keyboard.press("End")
         await page.wait_for_timeout(300)
-        record("Home returns to the first source",
+        record("End moves to the last column",
                await page.evaluate("document.activeElement.dataset.source") == "working")
         await page.close()
 
@@ -196,10 +163,10 @@ async def main():
             overflow = await page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
             record(f"[{label}] no horizontal overflow on the Chat tab", overflow <= 0, f"{overflow}px")
             within = await page.evaluate("""(vw) => {
-                const els = document.querySelectorAll('.src-switch, .src-opt, #workingSetFacts .fact');
+                const els = document.querySelectorAll('.src-switch, .src-opt, #workingSetMidYear .ds-fig');
                 return Array.from(els).every(e => e.getBoundingClientRect().right <= vw + 1);
             }""", w)
-            record(f"[{label}] the selector and facts stay inside the viewport", within)
+            record(f"[{label}] the columns and figures stay inside the viewport", within)
             await page.close()
 
         await browser.close()

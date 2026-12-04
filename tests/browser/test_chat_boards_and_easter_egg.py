@@ -234,7 +234,7 @@ async def main():
         await page.wait_for_timeout(400)
         dash_active = await page.eval_on_selector("#tab-dashboard", "el => el.classList.contains('active')")
         record("switching to Dashboard still works after recovery", dash_active)
-        dash_summary_text = await page.eval_on_selector("#summaryCards", "el => el.textContent.trim().length")
+        dash_summary_text = await page.eval_on_selector("#dashStory", "el => el.textContent.trim().length")
         record("Dashboard data is still present after recovery", dash_summary_text > 0, dash_summary_text)
         map_present = await page.eval_on_selector("#leafletMap", "el => el.textContent.trim().length >= 0")
         record("Dashboard map section is still present after recovery", map_present is True)

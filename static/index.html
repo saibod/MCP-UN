@@ -451,274 +451,11 @@ html[data-initial-tab="about"] #tab-about { display: block; }
 .dc-card-note { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6; margin: 0.4rem 0 0.8rem; max-width: 70ch; }
 .dc-embed { min-height: 60px; }
 
-/* The curated working set, collapsed by default so the chat stays the
-   first thing in view. */
-.facts-wrap { margin: 1.25rem 0 1.5rem; }
-.facts-wrap > summary {
-  font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--muted); cursor: pointer; padding: 0.3rem 0; list-style: none;
-}
-.facts-wrap > summary::-webkit-details-marker { display: none; }
-.facts-wrap > summary::before { content: '+ '; }
-.facts-wrap[open] > summary::before { content: '\2212 '; }
-.facts-wrap > summary:hover { color: var(--text); }
-.facts-part { margin-top: 1.75rem; }
-.facts-part > h4 { font-family: var(--font-heading); font-weight: var(--heading-weight); font-size: 1rem; }
-.facts-lede { font-size: 0.86rem; line-height: 1.65; color: var(--text-secondary); max-width: 72ch; margin: 0.35rem 0 1rem; }
-.facts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem 2rem; }
-.fact { border-top: 1px solid var(--rule); padding-top: 0.85rem; min-width: 0; }
-.fact-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; }
-.fact-agency {
-  font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--un-blue);
-}
-.fact-tag {
-  font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--muted); border: 1px solid var(--rule); border-radius: 3px; padding: 0.1rem 0.4rem;
-  white-space: nowrap; cursor: help;
-}
-.fact-tag-calc { border-style: dashed; }
-.fact-label { font-size: 0.9rem; color: var(--text); margin: 0.35rem 0 0.3rem; font-weight: 600; }
-.fact-value { font-size: 1.35rem; font-weight: 800; color: var(--text); line-height: 1.2; letter-spacing: -0.01em; }
-.fact-detail { font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); margin-top: 0.15rem; }
-.fact-insight { font-size: 0.82rem; line-height: 1.6; color: var(--text-secondary); margin-top: 0.45rem; }
-.fact-caveat { font-size: 0.78rem; line-height: 1.55; color: var(--muted); margin-top: 0.4rem; }
-.fact-src {
-  font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.05em;
-  color: var(--muted); margin-top: 0.5rem; line-height: 1.6;
-}
-.fact-src a { color: var(--un-blue); }
-
-/* ---- Mid-Year Trends 2026 snapshot (inside the working set) ----
-   Reuses .facts-wrap for the disclosure so it reads as a sibling of the
-   curated facts rather than a different kind of thing. */
-.my-group { margin-top: 1.75rem; }
-.my-group > h5 {
-  font-family: var(--font-heading); font-weight: var(--heading-weight);
-  font-size: 1rem; margin: 0;
-}
-.my-lede {
-  font-size: 0.86rem; line-height: 1.65; color: var(--text-secondary);
-  max-width: 72ch; margin: 0.35rem 0 1rem;
-}
-.my-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 1.5rem 2rem; }
-.my-item { border-top: 1px solid var(--rule); padding-top: 0.85rem; min-width: 0; }
-/* A sub-category is a breakdown of the figure above it, not a sibling. The
-   inset rule says so visually; the markup says so for a screen reader. */
-.my-item-sub {
-  border-top-style: dashed; padding-left: 0.85rem;
-  border-left: 2px solid var(--rule);
-}
-.my-value {
-  font-size: 1.35rem; font-weight: 800; color: var(--text);
-  line-height: 1.2; letter-spacing: -0.01em;
-}
-.my-item-sub .my-value { font-size: 1.1rem; font-weight: 700; color: var(--text-secondary); }
-.my-label { font-size: 0.9rem; color: var(--text); margin: 0.3rem 0; font-weight: 600; }
-.my-def { font-size: 0.78rem; line-height: 1.55; color: var(--muted); margin-top: 0.3rem; }
-.my-insight { font-size: 0.82rem; line-height: 1.6; color: var(--text-secondary); margin-top: 0.45rem; }
-/* The quoted sentence from the report. Quiet by design: it is there to be
-   checked, not read first. */
-.my-quote {
-  font-size: 0.72rem; line-height: 1.55; color: var(--muted);
-  margin-top: 0.5rem; padding-left: 0.6rem;
-  border-left: 2px solid var(--rule); font-style: italic;
-}
-.my-note { font-size: 0.8rem; line-height: 1.6; color: var(--text-secondary); max-width: 72ch; margin: 0.8rem 0; }
-.my-note-warn {
-  border-left: 3px solid var(--un-blue); padding: 0.55rem 0 0.55rem 0.8rem;
-  background: var(--quiet-surface);
-}
-.my-note .my-quote { display: block; border-left: 0; padding-left: 0; margin-top: 0.4rem; }
-.my-origins { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
-.my-origins > li {
-  display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 1rem;
-  align-items: baseline; border-top: 1px solid var(--rule); padding-top: 0.5rem;
-}
-.my-origin-name { font-size: 0.88rem; color: var(--text); font-weight: 600; }
-.my-origin-val { font-family: var(--font-mono); font-size: 0.88rem; color: var(--text); }
-.my-origin-note { grid-column: 1 / -1; font-size: 0.76rem; line-height: 1.5; color: var(--muted); }
-@media (max-width: 760px) {
-  .my-grid { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* ============ UNHCR data story ============
-   Editorial rhythm: blocks are separated by whitespace and a single
-   hairline rule instead of being boxed individually, which is what removes
-   the "card soup" without losing grouping. No shadows, no gradients, no
-   glass. Large type is reserved for figures that genuinely carry the page;
-   metadata sits small and monospaced so it reads as apparatus, not prose. */
-.us-section { margin-top: 3.25rem; }
-.us-section > h2 { margin-bottom: 0.35rem; }
-.us-section > .section-sub { max-width: 72ch; margin-bottom: 1.5rem; }
-
-.us-lede { color: var(--text-secondary); line-height: 1.7; max-width: 72ch; font-size: 0.95rem; }
-
-.us-meta-row {
-  display: flex; flex-wrap: wrap; gap: 2rem;
-  margin: 1.25rem 0; padding: 0.9rem 0;
-  border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
-}
-.us-meta { display: flex; flex-direction: column; gap: 0.2rem; }
-.us-meta-k {
-  font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.09em;
-  text-transform: uppercase; color: var(--muted);
-}
-.us-meta-v { font-size: 0.92rem; color: var(--text); font-weight: 600; }
-
-.us-warn, .us-disclaimer {
-  font-size: 0.85rem; line-height: 1.65; color: var(--text-secondary);
-  border-left: 2px solid var(--rule); padding: 0.1rem 0 0.1rem 0.9rem;
-  margin-top: 1rem; max-width: 74ch;
-}
-.us-warn { border-left-color: var(--un-blue-soft); }
-.us-disclaimer { border-left-color: var(--accent-text); }
-
-/* Year focus control. Highlighting a year never hides the others. */
-.us-yearbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1.75rem; }
-.us-year {
-  font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600;
-  background: transparent; color: var(--muted);
-  border: 1px solid var(--rule); border-radius: 999px;
-  padding: 0.3rem 0.95rem; cursor: pointer;
-  display: inline-flex; align-items: baseline; gap: 0.4rem;
-}
-.us-year:hover { color: var(--text); border-color: var(--data-3); }
-.us-year.is-focus { color: var(--un-blue); border-color: var(--un-blue); }
-.us-year-gap { font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.us-yearbar-note { flex-basis: 100%; font-size: 0.76rem; color: var(--muted); margin-top: 0.15rem; }
-
-.us-block-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 2.75rem; }
-@media (max-width: 900px) { .us-block-grid { grid-template-columns: 1fr; } }
-
-.us-block { border-top: 1px solid var(--rule); padding-top: 1.1rem; min-width: 0; }
-.us-block-title {
-  font-family: var(--font-heading); font-weight: var(--heading-weight);
-  line-height: var(--heading-line-height); letter-spacing: var(--heading-letter-spacing);
-  font-size: 1rem; color: var(--text); margin-bottom: 0.3rem;
-}
-.us-block-sub {
-  font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.05em;
-  color: var(--muted); line-height: 1.5; margin-bottom: 0.9rem;
-}
-
-.us-figure-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1.5rem; margin-bottom: 0.75rem; }
-.us-figure { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; }
-.us-big { font-size: 2.3rem; font-weight: 800; color: var(--text); line-height: 1.05; letter-spacing: -0.02em; }
-.us-big-year, .us-change-k {
-  font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.05em;
-  text-transform: uppercase; color: var(--muted);
-}
-.us-change { display: flex; flex-direction: column; gap: 0.15rem; }
-.us-change-v { font-size: 1rem; font-weight: 700; color: var(--un-blue); }
-
-.us-tag {
-  font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.08em;
-  text-transform: uppercase; padding: 0.12rem 0.45rem; border-radius: 3px;
-  border: 1px solid var(--rule); color: var(--muted); cursor: help; white-space: nowrap;
-}
-.us-tag-calc { border-style: dashed; }
-
-.us-svg { width: 100%; height: auto; display: block; margin: 0.5rem 0 0.9rem; }
-.us-svg-field { max-width: 320px; }
-.us-axis { stroke: var(--rule); stroke-width: 1; }
-.us-bar { fill: var(--data-4); }
-.us-bar-focus { fill: var(--un-blue); }
-.us-bar-step-0 { fill: var(--data-4); }
-.us-bar-step-1 { fill: var(--data-3); }
-.us-bar-step-2 { fill: var(--data-2); }
-.us-bar-step-3 { fill: var(--un-blue); }
-.us-bar-missing { stroke: var(--data-5); stroke-width: 2; stroke-dasharray: 3 3; }
-.us-bar-val { fill: var(--text); font-size: 11px; font-weight: 700; font-family: var(--font-mono); }
-.us-bar-year { fill: var(--muted); font-size: 10px; font-family: var(--font-mono); }
-.us-bar-na { fill: var(--muted); font-size: 9px; font-family: var(--font-mono); }
-
-.us-unit { fill: var(--data-5); }
-.us-unit-0 { fill: var(--un-blue); }
-.us-unit-1 { fill: var(--un-blue-soft); }
-.us-unit-2 { fill: var(--data-3); }
-.us-unit-3 { fill: var(--data-4); }
-.us-unit-4 { fill: var(--data-5); }
-.us-key { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; margin: 0.25rem 0 0.9rem; }
-.us-key li { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--text-secondary); }
-.us-key-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
-.us-key-val { font-family: var(--font-mono); color: var(--muted); font-size: 0.74rem; }
-
-/* Small multiples: one row per population group, one shared scale, no
-   stacking - because these groups are not additive. */
-/* Capped so the bars read as a chart with a comparable baseline rather
-   than as full-bleed rules running the whole page width. */
-.us-mults { display: flex; flex-direction: column; gap: 1.1rem; margin: 1.1rem 0; max-width: 680px; }
-.us-mults-tight { gap: 0.7rem; }
-.us-mult-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.3rem; }
-.us-mult-label { font-size: 0.88rem; color: var(--text); font-weight: 600; }
-.us-mult-val { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700; color: var(--text); white-space: nowrap; }
-.us-mult-track { height: 10px; background: var(--quiet-surface); border-radius: 2px; overflow: hidden; }
-.us-mult-fill { height: 100%; background: var(--un-blue); border-radius: 2px; }
-/* Ladder rungs step from quiet to emphasised as each one adds a further
-   population group, so lightness carries the cumulative relationship. */
-.us-fill-step-0 { background: var(--data-4); }
-.us-fill-step-1 { background: var(--data-3); }
-.us-fill-step-2 { background: var(--data-2); }
-.us-fill-step-3 { background: var(--un-blue); }
-.us-mult-def { font-size: 0.8rem; color: var(--muted); line-height: 1.55; margin-top: 0.35rem; max-width: 70ch; }
-
-.us-outside { margin-top: 1.5rem; padding-top: 1.1rem; border-top: 1px solid var(--rule); }
-.us-outside-title { font-size: 0.9rem; color: var(--text); margin-bottom: 0.3rem; }
-
-.us-note { font-size: 0.83rem; line-height: 1.65; color: var(--text-secondary); margin-top: 0.55rem; max-width: 72ch; }
-.us-note-lead { font-size: 0.92rem; color: var(--text-secondary); }
-.us-note-excl, .us-note-warn { color: var(--muted); }
-.us-src {
-  font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.06em;
-  color: var(--muted); margin-top: 0.9rem; line-height: 1.6;
-}
-.us-src a { color: var(--un-blue); }
-
-.us-ledger { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-.us-ledger caption { text-align: left; }
-.us-ledger th, .us-ledger td { text-align: left; padding: 0.5rem 0.7rem 0.5rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
-.us-ledger thead th {
-  font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.07em;
-  text-transform: uppercase; color: var(--muted); font-weight: 600;
-}
-.us-ledger tbody th { font-weight: 600; color: var(--text); }
-.us-ledger td { color: var(--text-secondary); }
-.us-ledger a { color: var(--un-blue); }
-.us-ledger-warnings { margin-top: 1rem; }
-/* The ledger is genuinely tabular, so it scrolls inside its own container
-   rather than reflowing into an unreadable stack - and the container is
-   what scrolls, so the page itself never gains horizontal overflow. */
-.us-ledger-scroll { overflow-x: auto; max-width: 100%; }
-@media (max-width: 760px) { .us-ledger { min-width: 620px; } }
-
-.us-table-wrap { margin-top: 0.9rem; }
-.us-table-wrap > summary {
-  font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.07em;
-  text-transform: uppercase; color: var(--muted); cursor: pointer;
-  padding: 0.25rem 0; list-style: none;
-}
-.us-table-wrap > summary::-webkit-details-marker { display: none; }
-.us-table-wrap > summary::before { content: '+ '; }
-.us-table-wrap[open] > summary::before { content: '\2212 '; }
-.us-table-wrap > summary:hover { color: var(--text); }
-.us-table-wrap .chart-value-table { margin-top: 0.4rem; }
-
-/* One-time reveal. Blocks are fully visible and readable without it; this
-   only softens their first appearance. unhcr-story.js marks the blocks
-   present at load with data-reveal-pending once its watcher is running,
-   and clears the mark as each one scrolls into view; nothing else is ever
-   hidden. */
-.us-block { opacity: 1; }
+/* Dashboard elements waiting to reveal (dashboard-motion.js: the video and
+   connector status): the same starting point the reveal animates from, so
+   they arrive without a pop. */
 @media (prefers-reduced-motion: no-preference) {
-  .us-block { transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out); }
-  .us-block[data-reveal-pending] { opacity: 0; transform: translateY(var(--rise-lg)); }
-  /* Dashboard cards waiting to reveal (dashboard-motion.js): the same
-     starting point the reveal animates from, so they arrive without a pop. */
   [data-card-pending] { opacity: 0; transform: translateY(var(--rise-lg)) scale(0.985); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .us-block { transition: none !important; animation: none !important; }
 }
 
 .header-text { flex: 1; min-width: 0; }
@@ -923,7 +660,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
    narrow via its own .about-header override further down) - wide enough
    for a content-weighted grid to breathe without Chat/About being affected. */
 .dash-header { max-width: 1240px; }
-.dash-header p { color: var(--muted); margin-bottom: 0.5rem; font-size: 0.95rem; max-width: 78ch; }
+.dash-header > p { color: var(--muted); margin-bottom: 0.5rem; font-size: 0.95rem; max-width: 78ch; }
 
 .dash-section { margin-bottom: 2.25rem; }
 .dash-section h2 { font-size: 1.3rem; margin-bottom: 0.3rem; }
@@ -1444,6 +1181,110 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 /* The departing placeholder, drawn at page level for its fade-out only. */
 .skeleton-ghost { position: absolute; margin: 0; pointer-events: none; z-index: 5; }
 
+/* ---------- Dashboard story and Chat blocks: big numbers, short lines ----------
+   Few boxes: numbers sit on the plain page background, separated by thin
+   rules. At most one framed element per chapter (the video, the map).
+   Numbers are at least 56px on phones and 96px or more on desktop. */
+.ds-topline { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 0.5rem; }
+.ds-hero { padding: 3rem 0 3.5rem; }
+.ds-chapter { padding: 3.5rem 0 1.5rem; border-top: 1px solid var(--rule); }
+.ds-head { font-size: clamp(1.5rem, 4.2vw, 2.3rem); line-height: 1.15; margin: 0 0 2rem; }
+.ds-n { color: var(--muted); }
+.ds-num {
+  font-size: clamp(56px, 11vw, 104px); font-weight: 800; line-height: 0.98;
+  letter-spacing: -0.03em; color: var(--text); margin: 0; font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+.ds-hero-num { font-size: clamp(56px, 13vw, 144px); }
+.ds-hero-head { margin: 1rem 0 0; }
+.ds-line { font-size: 1.15rem; line-height: 1.45; color: var(--text); max-width: 38ch; margin: 0.7rem 0 0; }
+.ds-small { color: var(--text-secondary); margin: 0.6rem 0 0; }
+.ds-meta { font-size: 0.76rem; line-height: 1.5; color: var(--muted); margin: 0.7rem 0 0; }
+.ds-meta a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.ds-meta a:hover { color: var(--accent-text); }
+.ds-tag { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
+.ds-tag-calc::after { content: ' †'; }
+.ds-dagger { color: var(--muted); margin-left: 0.1em; }
+.ds-caveat { font-size: 0.86rem; line-height: 1.5; color: var(--muted); font-style: italic; max-width: 62ch; margin: 1.75rem 0 0; }
+.ds-caveat a { color: var(--accent-text); }
+.ds-disclaimer { font-size: 0.8rem; color: var(--muted); max-width: 62ch; margin: 1.5rem 0 0; }
+.ds-fig { margin: 0; padding: 0 0 2.75rem; }
+.ds-fig + .ds-fig { padding-top: 2.75rem; border-top: 1px solid var(--rule); }
+.ds-fig + .ds-caveat { margin-top: -1rem; }
+.ds-person { font-size: 1.35rem; font-weight: 700; margin-top: 2.75rem; }
+.ds-video { margin-top: 1.25rem; }
+.ds-video .video-card { width: 100%; }
+/* Visuals: decorative (the number and line say it in words). */
+.ds-dots { display: grid; gap: 6px; margin-top: 1.25rem; }
+.ds-dots-row { display: flex; gap: 6px; }
+.ds-dot { position: relative; flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; background: var(--rule); }
+.ds-dot-on { position: absolute; inset: 0; border-radius: 50%; background: var(--accent-dynamic); }
+.ds-dot-on.ds-off { display: none; }
+.ds-bar { max-width: 560px; margin-top: 1rem; }
+.ds-bar-label { display: block; font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 0.35rem; }
+.ds-bar-sub { color: var(--muted); }
+.ds-track { display: block; height: 10px; border-radius: 999px; background: var(--rule); overflow: hidden; }
+.ds-fill { display: block; height: 100%; border-radius: 999px; background: var(--accent-dynamic); transform-origin: left center; }
+.ds-ranked { list-style: none; margin: 0; padding: 0; max-width: 560px; display: grid; gap: 1rem; }
+.ds-ranked li { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 0.75rem; align-items: baseline; }
+.ds-rank-name { font-size: 1.15rem; font-weight: 700; }
+.ds-rank-val { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ds-ranked .ds-track { grid-column: 1 / -1; }
+.ds-origins { list-style: none; margin: 0; padding: 0; }
+.ds-origin { display: grid; gap: 0.35rem; padding: 1.4rem 0; border-top: 1px solid var(--rule); }
+.ds-origin:first-child { border-top: 0; padding-top: 0; }
+.ds-origin-name { font-size: clamp(1.7rem, 5vw, 2.7rem); font-weight: 800; line-height: 1.1; }
+.ds-origin-val { color: var(--accent-text); white-space: nowrap; }
+.ds-origin-line { font-size: 1.05rem; color: var(--text-secondary); }
+.ds-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem 3rem; }
+@media (min-width: 900px) { .ds-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ds-who { color: var(--muted); }
+/* The live map chapter: connector status as plain lines, not cards. */
+#liveMapSection .connector-panel { margin: 1.5rem 0 1rem; }
+#liveMapSection .connector-card { background: transparent; border: 0; border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; padding: 0.9rem 0 0.4rem; }
+/* Sources: one compact list. */
+.ds-sources { border-top: 1px solid var(--rule); padding: 3rem 0 1rem; margin-top: 2rem; }
+.ds-sources .ds-head { margin-bottom: 1.25rem; }
+.ds-src-list, .ds-src-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; font-size: 0.84rem; line-height: 1.5; }
+.ds-src-list a { color: var(--text-secondary); }
+.ds-src-list a:hover { color: var(--accent-text); }
+.ds-src-org { font-weight: 700; color: var(--text); }
+.ds-src-date { color: var(--muted); }
+.ds-src-notes { color: var(--text-secondary); }
+.ds-src-h { font-size: 0.95rem; margin: 1.75rem 0 0.6rem; }
+/* Chat blocks. */
+.cb-intro { padding: 1.5rem 0 2.5rem; }
+.cb-title { font-size: clamp(2rem, 7vw, 3.6rem); margin-bottom: 1rem; }
+.cb-sources { border-top: 1px solid var(--rule); padding-top: 2.5rem; }
+.cb-cols.src-switch { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+@media (min-width: 720px) { .cb-cols.src-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.5rem; } }
+.cb-cols .src-opt {
+  display: grid; gap: 0.45rem; text-align: left; background: transparent; border: 0;
+  border-top: 2px solid var(--rule); border-radius: 0; padding: 1.1rem 0 1.4rem; color: var(--text);
+  box-shadow: none; cursor: pointer; font: inherit;
+}
+.cb-cols .src-opt[aria-checked="true"] { border-top-color: var(--accent-dynamic); }
+.cb-cols .src-opt-name { font-size: 1.6rem; font-weight: 800; }
+.cb-cols .src-opt-blurb { font-size: 1rem; line-height: 1.45; color: var(--text-secondary); max-width: 40ch; }
+.cb-cols .src-opt-status { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.04em; color: var(--muted); }
+.cb-cols .src-opt[aria-checked="true"] .src-opt-status { color: var(--good-text); }
+.cb-under { color: var(--text-secondary); margin-bottom: 1rem; }
+.cb-newest { border-top: 1px solid var(--rule); padding: 2.75rem 0 2rem; margin-top: 1.5rem; }
+.cb-label { margin: -1rem 0 2rem; }
+.cb-q-head { font-size: 1rem; margin: 2.25rem 0 0.6rem; }
+.cb-questions { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+.cb-question { color: var(--accent-text); font-size: 1.02rem; text-decoration: underline; text-underline-offset: 3px; }
+/* Waiting to scroll into view (set by dashboard-story.js and chat-sources.js
+   only once their watcher is running, never under reduced motion). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-ds-pending] { opacity: 0; transform: translateY(var(--rise-lg)); }
+}
+@media (max-width: 640px) {
+  .ds-hero { padding: 2rem 0 2.5rem; }
+  .ds-chapter { padding-top: 2.75rem; }
+  .ds-line { font-size: 1.05rem; }
+}
+
 /* ---------- Press feedback (MOTION.md decision G) ----------
    Every pressable control dips to 97% the moment it is pressed, not on
    release, on every device. It sits at the end of the stylesheet so it wins
@@ -1472,7 +1313,7 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
         painting the Dashboard and swapping a moment later. Mirrors
         getTabFromHash(); switchTab() removes the attribute once it runs. -->
 <link rel="preload" as="script" href="/static/js/unhcr-data.js">
-<link rel="preload" as="script" href="/static/js/unhcr-story.js">
+<link rel="preload" as="script" href="/static/js/dashboard-story.js">
 <link rel="preload" as="script" href="/static/js/overlooked-facts.js">
 <link rel="preload" as="script" href="/static/js/unhcr-midyear-2026.js">
 <link rel="preload" as="script" href="/static/js/chat-sources.js">
@@ -1523,25 +1364,26 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
   </div>
 
   <div class="container">
-    <p class="tagline">Explore public data and reports from UNHCR and UNOPS, including forced displacement, asylum trends, infrastructure projects, budgets and sectors. Ask in everyday language, then follow the sources when you want the full detail.</p>
-    <p class="tagline dim">The work is complex. Finding it doesn't have to be.</p>
+    <!-- Block 1: intro -->
+    <section class="cb-intro" aria-labelledby="cbIntro-h">
+      <h2 class="ds-head cb-title" id="cbIntro-h">Ask the UN&rsquo;s data.</h2>
+      <p class="ds-line">Official UN indicators, live. Plus years of reports, read for you.</p>
+      <p class="ds-line">Every answer names its source, year and what it leaves out.</p>
+    </section>
 
-    <!-- Which data source answers: the UN's own live platform, or Saber's
-         working set. The official tier is client-side only, so it adds no
-         server cost; see static/js/chat-sources.js. -->
-    <div id="chatSourceSelector"></div>
+    <!-- Block 2: where the answers come from. The two columns are the switch
+         that chooses which source answers: Live (the UN's own Data Commons,
+         client-side only, so no server cost) or Archive. See
+         static/js/chat-sources.js. -->
+    <div id="chatSourceSelector" class="cb-sources"></div>
 
     <div id="officialPanel" hidden></div>
 
     <div id="workingSetPanel">
-    <div id="workingSetFacts"></div>
-
-    <!-- The Mid-Year Trends 2026 snapshot. It lives here rather than on the
-         Dashboard for two reasons: the Dashboard carries the annual Global
-         Trends series and a half-year report must never sit inside it, and
-         this is exactly what the working set is for - a report whose figures
-         otherwise get lost. Rendered from static/js/unhcr-midyear-2026.js,
-         every figure quoting the cached report. -->
+    <!-- Block 3: newest in the archive, Mid-Year Trends 2026. Only what
+         changed in the half-year - the Dashboard holds the annual series and
+         every figure appears once on the site. Rendered by chat-sources.js
+         from static/js/unhcr-midyear-2026.js, with the suggested questions. -->
     <div id="workingSetMidYear"></div>
 
     <div class="chat-boards-row">
@@ -1589,144 +1431,26 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
   </div>
 
   <div class="container dash-header">
-    <p>Explore verified figures from UNHCR and UNOPS reports, then use the live map to explore the public data behind them. The reports provide the official big picture. The APIs add a more experimental and regularly updated layer.</p>
-    <p class="section-note">Report figures appear first because they have been reviewed, defined and published with clear reporting periods. Live connectors appear later because coverage, categories and availability can change.</p>
-    <button type="button" class="browse-sources-btn" id="dashBrowseSourcesBtn" onclick="openSourceLibrary(this)">Browse sources</button>
-
-    <!-- 2. Estimated people reading now -->
-    <div class="dash-section" style="margin-top:1.25rem;margin-bottom:1.5rem;">
+    <div class="ds-topline">
+      <button type="button" class="browse-sources-btn" id="dashBrowseSourcesBtn" onclick="openSourceLibrary(this)">Browse sources</button>
       <span class="active-badge" id="dashActiveBadge" title="Estimated from anonymous activity during the past minute or two. Not a stored identity, not a random number.">
         <span class="active-dot"></span>
         <span id="dashActiveBadgeText">Estimated people reading now: &mdash;</span>
       </span>
     </div>
 
-    <!-- ============ UNHCR data story ============
-         One narrative in six parts (A-F) rather than a grid of unrelated
-         statistic cards. Every figure is rendered by unhcr-story.js from
-         the provenance-carrying dataset in unhcr-data.js. Container ids are
-         the ones the Dashboard already used, so the existing resilience and
-         motion tests keep anchoring to the same elements. -->
+    <!-- ============ The Dashboard story ============
+         Seven chapters, then the live map, then the sources: one long
+         scroll, no clicking to reveal. Every figure is rendered by
+         dashboard-story.js from the source-carrying records in
+         overlooked-facts.js and unhcr-data.js, and appears once on the
+         whole site. -->
+    <div id="dashStory" class="ds-story"></div>
 
-    <!-- A. Start here -->
-    <div class="dash-section us-section" id="unhcrStartHereSection">
-      <h2>Three years of UNHCR Global Trends</h2>
-      <div id="unhcrStartHere"></div>
-    </div>
-
-    <!-- B. Three years at a glance -->
-    <div class="dash-section us-section" id="summaryCardsSection">
-      <h2>Three years at a glance</h2>
-      <p class="section-sub">The headline populations UNHCR reports, shown for every year at once. Each figure states whether UNHCR published it directly or this project calculated it from a change the report describes.</p>
-      <div id="summaryCards"></div>
-    </div>
-
-    <!-- C. What the headline number contains -->
-    <div class="dash-section us-section" id="keyIndicatorsSection">
-      <h2>What the headline number contains</h2>
-      <p class="section-sub">&ldquo;Forcibly displaced&rdquo; is not one population. It is five, with different legal meanings and different rights, and they cannot simply be added together.</p>
-      <div id="unhcrKeyIndicators"></div>
-    </div>
-
-    <!-- D. Context people often miss -->
-    <div class="dash-section us-section" id="unhcrFindingsSection">
-      <h2>Context people often miss</h2>
-      <p class="section-sub">Findings that are visible in the official reports but rarely make it onto a dashboard. Each one states what it does not tell you.</p>
-      <div id="unhcrVizGrid"></div>
-    </div>
-
-    <!-- E. Movement and solutions -->
-    <div class="dash-section us-section" id="unhcrSolutionsSection">
-      <h2>Movement and solutions</h2>
-      <p class="section-sub">Return, resettlement and naturalisation are different outcomes with different legal meanings. They are not stages of one process.</p>
-      <div id="additionalIndicators"></div>
-    </div>
-
-    <!-- Country detail, unchanged and still accurate - kept behind a panel
-         so the story above stays readable at a glance. -->
-    <div class="dash-section" id="unhcrBehindSection">
-      <div class="xsection" id="unhcrBehindNumbers">
-        <button class="xsection-head" id="unhcrBehindNumbers-head" aria-expanded="false" aria-controls="unhcrBehindNumbers-body" type="button">
-          <span class="xsection-icon" aria-hidden="true">+</span>
-          <span class="career-title">Country detail behind the UNHCR figures</span>
-        </button>
-        <div class="xsection-body" id="unhcrBehindNumbers-body" role="region" aria-labelledby="unhcrBehindNumbers-head">
-          <div class="xsection-body-inner"><div class="expandable-body-pad" style="padding-left:0.15rem;">
-            <p class="section-sub">Country level figures from UNHCR Global Trends 2025. The figures above are the official numbers whether or not this panel is open.</p>
-            <h3 style="margin-top:1.5rem;font-size:1rem;">Top origin countries <span class="as-of">Data at the end of 2025</span></h3>
-            <div class="country-grid" id="topOriginGrid"></div>
-            <h3 style="margin-top:1.5rem;font-size:1rem;">Top hosting countries <span class="as-of">Data at the end of 2025</span></h3>
-            <div class="country-grid" id="topHostingGrid"></div>
-          </div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- F. Sources and methods ledger -->
-    <div class="dash-section us-section" id="unhcrLedgerSection">
-      <div class="xsection" id="unhcrSourceLedger">
-        <button class="xsection-head" id="unhcrSourceLedger-head" aria-expanded="false" aria-controls="unhcrSourceLedger-body" type="button">
-          <span class="xsection-icon" aria-hidden="true">+</span>
-          <span class="career-title">Sources and methods for the UNHCR figures</span>
-        </button>
-        <div class="xsection-body" id="unhcrSourceLedger-body" role="region" aria-labelledby="unhcrSourceLedger-head">
-          <div class="xsection-body-inner"><div class="expandable-body-pad" style="padding-left:0.15rem;">
-            <div id="unhcrLedger"></div>
-          </div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 5. People who returned and the UNHCR video -->
-    <div class="dash-section" id="peopleReturnedVideoSection">
-      <h2>Behind every return figure is a person</h2>
-      <div class="dash-grid" id="returnedVideoGrid"></div>
-      <div class="xsection" id="returnedDetail">
-        <button class="xsection-head" id="returnedDetail-head" aria-expanded="false" aria-controls="returnedDetail-body" type="button">
-          <span class="xsection-icon" aria-hidden="true">+</span>
-          <span class="career-title">Behind the return figures</span>
-        </button>
-        <div class="xsection-body" id="returnedDetail-body" role="region" aria-labelledby="returnedDetail-head">
-          <div class="xsection-body-inner"><div class="expandable-body-pad" id="returnedDetailContent" style="padding-left:0.15rem;"></div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 6. UNOPS Key Indicators -->
-    <div class="dash-section" id="unopsIndicatorsSection">
-      <h2>UNOPS Key Indicators 2025</h2>
-      <p class="section-sub">UNOPS combines international technical, procurement and project management expertise with delivery through national institutions, businesses, workers and communities. Source: <a href="https://www.unops.org/news-and-stories/news/practical-solutions-to-address-immense-needs-unops-annual-report-2025" target="_blank" rel="noopener">UNOPS Annual Report 2025</a></p>
-      <div class="dashboard-stats" id="unopsKeyIndicators"></div>
-    </div>
-
-    <!-- 7. Expandable Behind the Numbers: UNOPS -->
-    <div class="dash-section" id="unopsBehindSection">
-      <div class="xsection" id="unopsBehindNumbers">
-        <button class="xsection-head" id="unopsBehindNumbers-head" aria-expanded="false" aria-controls="unopsBehindNumbers-body" type="button">
-          <span class="xsection-icon" aria-hidden="true">+</span>
-          <span class="career-title">Behind the UNOPS numbers</span>
-        </button>
-        <div class="xsection-body" id="unopsBehindNumbers-body" role="region" aria-labelledby="unopsBehindNumbers-head">
-          <div class="xsection-body-inner"><div class="expandable-body-pad" style="padding-left:0.15rem;">
-            <p class="section-sub">Every chart below uses figures directly from the UNOPS 2025 Annual Report and Purchase for Impact 2025 report - see each chart's own source line.</p>
-            <div class="viz-grid" id="unopsVizGrid"></div>
-            <h3 style="margin-top:1.5rem;font-size:1rem;">Global expertise, local delivery</h3>
-            <p class="section-sub">UNOPS brings international standards, specialist knowledge and global procurement capacity. Much of the actual delivery and investment still happens through suppliers, workers and institutions in the countries where projects operate.</p>
-            <div id="globalLocalContent"></div>
-            <h3 style="margin-top:1.5rem;font-size:1rem;">Featured project at scale</h3>
-            <div id="featuredProjectContent"></div>
-          </div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 8. Live API map -->
-    <div class="dash-section" id="liveMapSection">
-      <h2>Live API Map</h2>
-      <p class="section-sub" style="font-weight:600;color:var(--text);">A visibility layer, not the official global total</p>
-      <p class="section-sub">The report sections above use reviewed annual publications. This map is different. It requests public machine readable records from UNHCR and UNOPS connectors, groups them by country and places the totals at country centres.</p>
-      <p class="section-sub">Use the map to explore patterns and available records. Do not use it as a replacement for the official headline figures above. API coverage can change because of reporting schedules, category definitions, missing coordinates, pagination, publication gaps or temporary connector failures.</p>
-      <p class="section-sub">Refugees, asylum seekers and stateless people are reported separately below because these categories can overlap and are never added together into one figure. Amber circles always show UNOPS project delivery records, a different kind of record entirely.</p>
+    <!-- 7. Live map: the current component, unchanged underneath -->
+    <section class="ds-chapter" id="liveMapSection" aria-labelledby="liveMapSection-h">
+      <h2 class="ds-head" id="liveMapSection-h" data-ds-reveal><span class="ds-n">7 · </span>Live data. Not the official total.</h2>
+      <p class="ds-line" data-ds-reveal>Public UNHCR and UNOPS records, updated as agencies publish. Explore patterns, not totals.</p>
 
       <div class="connector-panel" id="connectorPanel">
         <div class="connector-card"><h4>UNHCR connector</h4><div class="skeleton" role="status"><span class="sr-only">Loading…</span><span class="skeleton-bar" aria-hidden="true"></span><span class="skeleton-bar" aria-hidden="true"></span></div></div>
@@ -1746,71 +1470,11 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
         <span><i class="legend-dot" style="background:#ef4444"></i> UNHCR hosting records - <span id="mapLegendCategory">Refugees</span></span>
       </div>
       <p class="map-validation-note" id="mapValidationNote"></p>
-    </div>
+      <p class="ds-caveat">Where every record on this page comes from: <a href="#dashSources">see Sources</a>.</p>
+    </section>
 
-    <!-- 12. How the data and APIs work -->
-    <div class="dash-section" id="howItWorksSection">
-      <h2>How the data and APIs work</h2>
-      <div class="xsection" id="howMapWorks">
-        <button class="xsection-head" id="howMapWorks-head" aria-expanded="false" aria-controls="howMapWorks-body" type="button">
-          <span class="xsection-icon" aria-hidden="true">+</span>
-          <span class="career-title">How this map works</span>
-        </button>
-        <div class="xsection-body" id="howMapWorks-body" role="region" aria-labelledby="howMapWorks-head">
-          <div class="xsection-body-inner"><div class="expandable-body-pad">
-            <p>An API is a structured doorway into a data system. The dashboard sends a request containing fields such as the year, country and population category. The connector returns machine readable records. The website then groups those records, calculates the selected totals and turns them into circles, cards or charts.</p>
-            <p>APIs are useful because they make public data easier to explore. They are not automatically more authoritative than a published report. A connector can return only one page of results, omit records without coordinates, mix reporting periods or become temporarily unavailable.</p>
-            <p>This is why the dashboard uses annual reports for official headline figures and APIs for exploration and visibility.</p>
-            <div class="process-diagram">
-              <span class="process-step">Request</span><span class="process-arrow">&rarr;</span>
-              <span class="process-step">Official UN connector</span><span class="process-arrow">&rarr;</span>
-              <span class="process-step">Returned records</span><span class="process-arrow">&rarr;</span>
-              <span class="process-step">Validation and pagination</span><span class="process-arrow">&rarr;</span>
-              <span class="process-step">Country aggregation</span><span class="process-arrow">&rarr;</span>
-              <span class="process-step">Map display</span>
-            </div>
-          </div></div>
-        </div>
-      </div>
-      <div class="xsection" id="howRegistrationWorks">
-        <button class="xsection-head" id="howRegistrationWorks-head" aria-expanded="false" aria-controls="howRegistrationWorks-body" type="button">
-          <span class="xsection-icon" aria-hidden="true">+</span>
-          <span class="career-title">How does UNHCR register refugees?</span>
-        </button>
-        <div class="xsection-body" id="howRegistrationWorks-body" role="region" aria-labelledby="howRegistrationWorks-head">
-          <div class="xsection-body-inner"><div class="expandable-body-pad">
-            <p>Registration and refugee recognition are related, but they are not the same process.</p>
-            <p>In many countries, national authorities receive and register asylum applications. In some contexts, UNHCR carries out registration directly or works jointly with the government.</p>
-            <p>Registration records identity information and protection needs. Depending on the operation and its legal safeguards, this may include biographical information, a photograph and biometric data. UNHCR uses identity systems to help prevent duplicate registrations and protect the continuity of a person's identity record.</p>
-            <p>Refugee Status Determination is the separate legal or administrative process used to decide whether a person qualifies as a refugee under international, regional or national law. Governments normally have primary responsibility. UNHCR may conduct the process where a national system is unavailable or where its mandate requires it.</p>
-            <p>Registration does not automatically guarantee refugee recognition, assistance or resettlement. Resettlement is available only to a very small fraction of the global refugee population.</p>
-            <p>Published UNHCR statistics combine information collected through UNHCR operations, national governments, UNRWA and the Internal Displacement Monitoring Centre. Reporting periods, legal categories and operational coverage can therefore differ.</p>
-            <p>
-              <a href="https://www.unhcr.org/registration-guidance/chapter5/registration/" target="_blank" rel="noopener">UNHCR Registration Guidance</a><br>
-              <a href="https://www.unhcr.org/what-we-do/protect-human-rights/protection/refugee-status-determination" target="_blank" rel="noopener">UNHCR Refugee Status Determination</a><br>
-              <a href="https://help.unhcr.org/global/registration/" target="_blank" rel="noopener">UNHCR Registration Frequently Asked Questions</a>
-            </p>
-          </div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 13. Sources and methodology -->
-    <div class="dash-section" id="sourcesSection">
-      <h2>Sources and methodology</h2>
-      <p class="section-sub">Every factual figure on this dashboard traces back to one of these official publications. Official documents cached by this application preserve their original source URL, title, publication date and organisation.</p>
-      <div class="source-manifest">
-        <a href="https://www.unhcr.org/global-trends" target="_blank" rel="noopener">UNHCR Global Trends 2025<span>Primary source for displacement totals and returns</span></a>
-        <a href="https://www.unhcr.org/refugee-statistics" target="_blank" rel="noopener">UNHCR Refugee Data Finder<span>Interactive statistics explorer</span></a>
-        <a href="https://www.unhcr.org/about-unhcr/overview/figures-glance" target="_blank" rel="noopener">UNHCR Figures at a Glance<span>Hosting and income group breakdowns</span></a>
-        <a href="https://www.unhcr.org/registration-guidance/chapter5/registration/" target="_blank" rel="noopener">UNHCR Registration Guidance<span>How registration works</span></a>
-        <a href="https://www.unhcr.org/what-we-do/protect-human-rights/protection/refugee-status-determination" target="_blank" rel="noopener">UNHCR Refugee Status Determination<span>Legal recognition process</span></a>
-        <a href="https://help.unhcr.org/global/registration/" target="_blank" rel="noopener">UNHCR Registration FAQ<span>Common questions on registration</span></a>
-        <a href="https://www.unops.org/news-and-stories/news/practical-solutions-to-address-immense-needs-unops-annual-report-2025" target="_blank" rel="noopener">UNOPS Annual Report 2025<span>Delivery, procurement and partner survey figures</span></a>
-        <a href="https://content.unops.org/publications/Purchase-for-impact-2025_EN.pdf" target="_blank" rel="noopener">UNOPS Purchase for Impact 2025<span>Local procurement figures</span></a>
-        <a href="https://www.unops.org/news-and-stories/news/for-more-jobs-services-and-climate-resilience-across-afghanistan" target="_blank" rel="noopener">UNOPS Afghanistan Community Resilience and Livelihoods Project<span>Featured project source, 13 February 2026</span></a>
-      </div>
-    </div>
+    <!-- Sources: one compact list, rendered by dashboard-story.js -->
+    <footer class="ds-sources" id="dashSources"></footer>
   </div>
 </section>
 
@@ -1884,8 +1548,8 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
         needs them.
 
      Dependencies this order relies on (checked when it was set):
-     - unhcr-story.js, chat-sources.js and the data files use nothing from
-       later scripts; unhcr-story.js alone writes to its containers.
+     - dashboard-story.js, chat-sources.js and the data files use nothing from
+       later scripts; dashboard-story.js alone writes to its containers.
      - about.js needs escapeHtml and other helpers from the inline script,
        so it follows it. sources.js reads one dashboard.js helper, but only
        inside a DOMContentLoaded handler, which runs after every script.
@@ -1897,14 +1561,15 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
 
 <!-- 1. First screen, from local data -->
 <!-- The UNHCR data story: unhcr-data.js is the verified dataset (a plain
-     synchronous assignment); unhcr-story.js renders sections A-F from it. -->
+     synchronous assignment); dashboard-story.js renders the chapters from it. -->
 <script src="/static/js/unhcr-data.js"></script>
-<script src="/static/js/unhcr-story.js"></script>
 <!-- The Chat source selector and the curated working set. The official
      tier loads its chart components lazily, only when selected. The
      Mid-Year Trends 2026 snapshot must load before chat-sources.js, which
      reads it as it draws. -->
 <script src="/static/js/overlooked-facts.js"></script>
+<!-- The Dashboard story: reads unhcr-data.js and overlooked-facts.js above. -->
+<script src="/static/js/dashboard-story.js"></script>
 <script src="/static/js/unhcr-midyear-2026.js"></script>
 <script src="/static/js/chat-sources.js"></script>
 <!-- Chat entrances (batch 6d). Before the inline script so it is already

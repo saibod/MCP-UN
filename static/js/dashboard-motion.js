@@ -52,23 +52,12 @@ function riseLargePx() {
 // quantitative headline value - mirrors the class names dashboard.js
 // actually renders for each section.
 const COUNTUP_TARGET_SELECTORS = [
-  // The UNHCR story renders its headline figures as .us-big; the exact
-  // final text is already in the DOM before this file runs, so a missing
-  // match here only means "not animated", never "not shown".
-  '#summaryCards .us-big',
-  '#additionalIndicators .us-big',
-  '#summaryCards .big-number',
-  '#unhcrKeyIndicators .stat-value',
-  '#additionalIndicators .stat-value',
-  '#unopsKeyIndicators .stat-value',
-  '#globalLocalContent .stat-value',
-  '#globalLocalContent .counter-pill strong',
-  '#featuredProjectContent .pv',
-  '#topOriginGrid .country-value',
-  '#topHostingGrid .country-value',
-  '#returnedVideoGrid .big-number',
-  '#returnedVideoGrid .returned-split-compact strong',
-  '#returnedDetailContent .counter-pill strong',
+  // The Dashboard story (dashboard-story.js) marks each big number that
+  // should count up with .ds-count; the exact final text is already in the
+  // DOM before this file runs, so a missing match here only means "not
+  // animated", never "not shown".
+  '#dashStory .ds-count',
+  '#workingSetMidYear .ds-count', // the Chat's Mid-Year Trends block
 ];
 
 function parseCountupFormat(displayText) {
@@ -253,21 +242,14 @@ function initCountupEnhancement() {
 // (MOTION.md rule 5). Cards that came in with the first screen
 // (page-reveal.js) are never marked.
 //
-// The UNHCR story sections (#summaryCards, #unhcrKeyIndicators,
-// #additionalIndicators, #unhcrVizGrid) used to be listed here, but since
-// the story redesign they hold .us-block articles, which the story reveals
-// itself (unhcr-story.js).
+// The Dashboard's figures are revealed by the story itself
+// (dashboard-story.js); only the video and the live connector status are
+// cards here.
 const CARD_REVEAL_SELECTOR = [
-  '#unopsKeyIndicators > .stat-tile',
-  '#topOriginGrid > .country-card',
-  '#topHostingGrid > .country-card',
-  '#unopsVizGrid > .viz-card',
-  '#returnedVideoGrid > .returned-card',
   '#returnedVideoGrid > .video-card',
   '#connectorPanel > .connector-card',
 ].join(', ');
-const CARD_REVEAL_CONTAINERS = ['#unopsKeyIndicators', '#topOriginGrid', '#topHostingGrid',
-  '#unopsVizGrid', '#returnedVideoGrid', '#connectorPanel'];
+const CARD_REVEAL_CONTAINERS = ['#returnedVideoGrid', '#connectorPanel'];
 const CARD_REVEAL_STATES = new WeakSet();   // cards already revealed
 const CARD_SEEN_CONTAINERS = new WeakSet(); // sections a visitor has already seen
 let cardRevealObserver = null;

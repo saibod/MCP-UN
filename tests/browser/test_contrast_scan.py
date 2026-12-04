@@ -50,22 +50,25 @@ CONTRAST_JS = """
     return (hi + 0.05) / (lo + 0.05);
   }
   const selectors = [
-    // UNHCR story body text, in place of the retired summary-card classes.
-    ['.us-note', 4.5],
-    ['.us-lede', 4.5],
-    ['.us-mult-def', 4.5],
-    ['.us-warn', 4.5],
-    ['.us-disclaimer', 4.5],
-    ['.us-mult-label', 4.5],
-    ['.us-meta-v', 4.5],
-    ['.country-card .behind', 4.5],
-    ['.stat-tile .behind-mini', 4.5],
-    ['.methodology-note', 4.5],
-    ['.chart-value-table td.num', 4.5],
+    // The Dashboard story's small text: meta lines, tags, caveats, the
+    // disclaimer, bar labels and the sources list.
+    ['.ds-line', 4.5],
+    ['.ds-small', 4.5],
+    ['.ds-meta', 4.5],
+    ['.ds-meta a', 4.5],
+    ['.ds-tag', 4.5],
+    ['.ds-caveat', 4.5],
+    ['.ds-disclaimer', 4.5],
+    ['.ds-bar-label', 4.5],
+    ['.ds-origin-line', 4.5],
+    ['.ds-who', 4.5],
+    ['.ds-src-date', 4.5],
+    ['.ds-src-notes', 4.5],
     ['.connector-row .cv', 4.5],
-    ['.dash-section .section-sub', 4.5],
     ['.map-validation-note', 4.5],
-    ['.country-card .country-name', 4.5],
+    // The Chat blocks (in the DOM while the Dashboard is shown).
+    ['.src-opt-blurb', 4.5],
+    ['.cb-question', 4.5],
     ['.board-text', 4.5],
     ['.map-unavailable-note', 4.5],
     ['.cost-note', 4.5],

@@ -1,278 +1,9 @@
-// ===================== Dashboard: flags, data, charts, sections =====================
+// ===================== Dashboard: video, live connectors and the map =====================
 // Kept in its own file since static/index.html's inline script was already
 // large before this dashboard rework. Everything here only runs on the
 // Dashboard tab's elements; escapeHtml/fmtCompact are defined in index.html
 // and used here since this file loads after that inline script.
 
-// ---------- Locally bundled SVG flag assets (no emoji, no inline JS blobs) ----------
-// Hand authored simplified flags (correct colours/proportions; emblem detail
-// simplified for legibility at icon size, e.g. Iran's and Afghanistan's
-// central emblems are omitted, Türkiye/Sudan/Syria/Venezuela keep a
-// simplified crescent/triangle/stars). Not official flag asset files - see
-// the project README for that caveat. Files live under /static/flags/ and
-// all share the same viewBox (0 0 3 2), so they render at consistent
-// proportions regardless of which one loads. The country name is already
-// printed right next to every flag, so the image itself is purely
-// decorative - empty alt text, never an announced "Flag".
-const FLAG_COUNTRIES = new Set([
-  'venezuela', 'ukraine', 'syria', 'afghanistan', 'sudan',
-  'colombia', 'germany', 'turkiye', 'uganda', 'iran',
-]);
-function flagSvg(key) {
-  if (!FLAG_COUNTRIES.has(key)) return '';
-  return `<span class="country-flag"><img src="/static/flags/${key}.svg" alt="" aria-hidden="true"></span>`;
-}
-
-// ---------- Mini SVG visualisations (no chart library needed for these compact ones) ----------
-function columnChartHtml(cols) {
-  const max = Math.max(...cols.map(c => c.value));
-  return `<div class="column-chart">${cols.map(c => `
-    <div class="col">
-      <div class="col-value">${c.display}</div>
-      <div class="bar" style="height:${Math.max(6, (c.value / max) * 100)}%"></div>
-      <div class="col-label">${escapeHtml(c.label)}</div>
-    </div>`).join('')}</div>`;
-}
-function nestedBarHtml(totalDisplay, partPct, partLabel, totalLabel) {
-  return `<div class="nested-bar-wrap">
-    <div class="nested-bar-track"><div class="nested-bar-fill" style="width:${partPct}%">${partPct}%</div></div>
-    <div class="nested-bar-caption"><span>${escapeHtml(partLabel)}</span><span>${escapeHtml(totalLabel)} total: ${totalDisplay}</span></div>
-  </div>`;
-}
-
-// ---------- Country tooltip removed in favour of always-visible cards (Section 7/8) ----------
-
-
-// ============ SECTION 8/10: UNOPS Key Indicators ============
-function renderUnopsKeyIndicators() {
-  const el = document.getElementById('unopsKeyIndicators');
-  const items = [
-    { label: 'Projects delivered', value: '1,100+', behind: 'Two thirds of UNOPS work in 2025 took place in special and fragile situations, where implementation conditions are often most difficult.' },
-    { label: 'Countries and territories', value: '130+', behind: 'UNOPS delivery ranged from emergency response and health systems to infrastructure, climate resilience and procurement.' },
-    { label: 'Delivery value', value: '$2.7B', behind: 'Procurement projects represented almost 40 per cent of the value of UNOPS delivery in 2025.' },
-    { label: 'Paid local work created', value: '26M days', behind: 'Projects created paid work inside local communities rather than treating local participation as an afterthought.' },
-    { label: 'Paid work created for women', value: '10M days', behind: 'This represented approximately 38.5 per cent of all paid local work days created through UNOPS projects.' },
-    { label: 'Portfolio involving UN collaboration', value: '70%', behind: 'UNOPS often works as an implementation partner, helping other United Nations organisations turn mandates, funding and technical plans into delivery.' },
-    { label: 'Partners surveyed who trust UNOPS', value: '87%', behind: 'This is a partner perception measure from the UNOPS global survey (survey feedback, not an independent impact evaluation).' },
-    { label: 'Partners who value service quality', value: '84%', behind: 'This reflects the share of surveyed partners who valued the quality of UNOPS services.' },
-    { label: 'Partners who see UNOPS driving SDG impact', value: '82%', behind: 'This is the share of surveyed partners who associated UNOPS delivery with progress toward the Sustainable Development Goals.' },
-  ];
-  el.innerHTML = items.map((i, idx) => `
-    <div class="stat-tile">
-      <div class="stat-label">${escapeHtml(i.label)}</div>
-      <div class="stat-value">${i.value}</div>
-      <div class="behind-mini"><strong>Behind the number</strong>${escapeHtml(i.behind)}</div>
-    </div>`).join('');
-}
-
-// ============ SECTION 9(11): Global expertise, local delivery ============
-function renderGlobalLocal() {
-  const el = document.getElementById('globalLocalContent');
-  el.innerHTML = `
-    <div class="dashboard-stats" style="margin-top:1rem;">
-      <div class="stat-tile"><div class="stat-label">Total UNOPS procurement 2025</div><div class="stat-value">$1.4B</div></div>
-      <div class="stat-tile"><div class="stat-label">Sourced from local suppliers</div><div class="stat-value">$742M</div></div>
-      <div class="stat-tile"><div class="stat-label">Share sourced locally</div><div class="stat-value">52.8%</div><div class="stat-sub">Up from 46.2% in 2024</div></div>
-    </div>
-    <div style="margin:1rem 0;">${nestedBarHtml('$1.4B', 52.8, 'Sourced from local suppliers: $742M', 'Total procurement')}</div>
-    <div class="counter-row">
-      <div class="counter-pill"><strong>89.5%</strong>infrastructure procurement sourced locally</div>
-      <div class="counter-pill"><strong>50.9%</strong>equipment and materials sourced locally</div>
-      <div class="counter-pill"><strong>27%</strong>suppliers in capacity development</div>
-      <div class="counter-pill"><strong>$30M</strong>contracts to verified women owned businesses</div>
-      <div class="counter-pill"><strong>26M days</strong>paid local work created</div>
-      <div class="counter-pill"><strong>10M days</strong>paid local work created for women</div>
-    </div>
-    <div class="behind" style="margin-top:1rem;"><strong>Behind the number</strong>Local procurement grew from 46.2 per cent in 2024 to 52.8 per cent in 2025. UNOPS reports that developing a local supply base can support national economic activity and reduce emissions linked to transportation.</div>
-    <div class="methodology-note">A supplier registered locally may still be part of an international company, and some goods may be manufactured elsewhere. Present local procurement as the UNOPS registration based measure, not as a guarantee that every part of the supply chain is domestic.</div>
-    <div class="card-source">Source: <a href="https://content.unops.org/publications/Purchase-for-impact-2025_EN.pdf" target="_blank" rel="noopener">UNOPS Purchase for Impact 2025</a></div>
-  `;
-}
-
-// ============ SECTION 10(12): Featured UNOPS project ============
-const FEATURED_PROJECT_STATS = [
-  { pv: '$562M', pl: 'Total project funding' },
-  { pv: '$143M', pl: 'Latest additional financing' },
-  { pv: 'All 34', pl: 'Provinces covered' },
-  { pv: '3M+', pl: 'Expected additional reach' },
-  { pv: '~32M', pl: 'Paid work days since April 2022' },
-  { pv: '1.3M+', pl: 'Vulnerable families supported' },
-  { pv: '80,000', pl: 'Women directly employed' },
-  { pv: '11,000+', pl: 'Local assets built or rehabilitated' },
-  { pv: '15M+', pl: 'People with improved service access' },
-  { pv: '182,500', pl: 'Households receiving social grants' },
-  { pv: '57%', pl: 'Of those households headed by women' },
-  { pv: '18,000', pl: 'Women trained for home based livelihoods' },
-];
-function renderFeaturedProject() {
-  const el = document.getElementById('featuredProjectContent');
-  el.innerHTML = `
-    <p class="section-sub">The Afghanistan Community Resilience and Livelihoods Project shows how international financing and technical expertise can be delivered through community institutions, local workers and Afghan businesses.</p>
-    <div class="project-feature">
-      ${FEATURED_PROJECT_STATS.map((s, idx) => `
-      <div class="project-stat"><div class="pv">${s.pv}</div><div class="pl">${escapeHtml(s.pl)}</div></div>`).join('')}
-    </div>
-    <div class="behind"><strong>Behind the number</strong>The project works through community institutions and prioritises local procurement and Afghan private sector construction companies. Its infrastructure includes roads connecting villages to clinics and markets, irrigation channels, water reservoirs and flood protection.</div>
-    <div class="card-source">Source: UNOPS, 13 February 2026 (<a href="https://www.unops.org/news-and-stories/news/for-more-jobs-services-and-climate-resilience-across-afghanistan" target="_blank" rel="noopener">Read the full story</a>)</div>
-  `;
-}
-
-// ============ SECTION 6/7: Top origin / hosting country cards ============
-const TOP_ORIGIN = [
-  { key: 'venezuela', name: 'Venezuela', value: '6.5M', behind: "Most people stayed within the region. At the end of 2025, 97 per cent of Venezuelans counted by UNHCR as refugees or other people in need of international protection were hosted in Latin America and the Caribbean.", sources: [['UNHCR Global Trends 2025', 'https://www.unhcr.org/global-trends']] },
-  { key: 'ukraine', name: 'Ukraine', value: '5.2M', behind: "A fact many people do not see in the headline figure is that UNHCR surveys estimated around 74 per cent of refugees from Ukraine were women and children. Protection across Europe increasingly includes education, employment and longer term inclusion alongside emergency support.", sources: [['UNHCR Global Trends 2025', 'https://www.unhcr.org/global-trends']] },
-  { key: 'syria', name: 'Syrian Arab Republic', value: '4.9M', behind: "More than 1.3 million Syrians returned from abroad during 2025. UNHCR also reported damaged infrastructure, limited public services, explosive ordnance and few livelihood opportunities, showing why a return figure needs context.", sources: [['UNHCR Global Trends 2025', 'https://www.unhcr.org/global-trends']] },
-  { key: 'afghanistan', name: 'Afghanistan', value: '3.7M', behind: "Four in five Afghan refugees and other people in need of international protection were hosted by Iran and Pakistan. Around 2.9 million Afghans returned during 2025, with most returns described by UNHCR as involuntary in nature.", sources: [['UNHCR Global Trends 2025', 'https://www.unhcr.org/global-trends']] },
-  { key: 'sudan', name: 'Sudan', value: '2.8M', behind: "The refugee population originating from Sudan increased by 35 per cent during 2025. Another 9.1 million people remained displaced inside Sudan, making it the world's largest internal displacement crisis.", sources: [['UNHCR Global Trends 2025', 'https://www.unhcr.org/global-trends']] },
-];
-const TOP_HOSTING = [
-  { key: 'colombia', name: 'Colombia', value: '2.8M', behind: "Nearly all were Venezuelans. Since 2021, Colombia has granted temporary protection to more than 1.9 million Venezuelans, supporting access to documentation, services and longer term integration.", sources: [['UNHCR Global Trends 2025', 'https://www.unhcr.org/global-trends']] },
-  { key: 'germany', name: 'Germany', value: '2.7M', behind: "Germany's total includes people displaced by several different crises and admitted through different protection pathways. People from Ukraine represent a major part of the population, but not the complete total.", sources: [['UNHCR Global Trends 2025', 'https://www.unhcr.org/global-trends']] },
-  { key: 'turkiye', name: 'Türkiye', value: '2.4M', behind: "Türkiye's response has been shaped largely by displacement from Syria, including Syrians living under temporary protection. This is a distinct legal category, showing why definitions matter when comparing host country totals.", sources: [['UNHCR Global Trends 2025', 'https://www.unhcr.org/global-trends']] },
-  { key: 'uganda', name: 'Uganda', value: '1.9M', behind: "Uganda's legal framework gives refugees freedom of movement, access to land and the right to work. By August 2025, more than 1 million of the country's 1.93 million refugees were children, while the refugee response was only 25 per cent funded.", sources: [['UNHCR Global Trends 2025', 'https://www.unhcr.org/global-trends']] },
-  { key: 'iran', name: 'Islamic Republic of Iran', value: '1.7M', behind: "Iran has hosted refugees, mainly from Afghanistan and Iraq, for more than four decades. Its national operational figures include several documentation categories, which is why they can differ from the comparable population used in the global host country ranking. UNHCR reported that 96 per cent of the broader forcibly displaced population recorded in Iran lived in urban areas rather than government run settlements.", sources: [['UNHCR Global Trends 2025', 'https://www.unhcr.org/global-trends']] },
-];
-
-function renderCountryCards(containerId, list) {
-  const el = document.getElementById(containerId);
-  el.innerHTML = list.map((c, i) => `
-    <div class="country-card">
-      <div class="country-top">
-        ${flagSvg(c.key)}
-        <span class="country-name">${escapeHtml(c.name)}</span>
-        <span class="rank-tag">#${i + 1}</span>
-      </div>
-      <div class="country-value">${c.value}</div>
-      <div class="behind"><strong>Behind the number</strong>${escapeHtml(c.behind)}</div>
-      <div class="country-sources">${c.sources.map(([title, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(title)}</a>`).join('')}</div>
-    </div>`).join('');
-}
-
-// ============ SECTION 6: Behind the Numbers - Chart.js gallery ============
-const CHART_PALETTE = ['#f59e0b', '#ef4444', '#38bdf8', '#a78bfa', '#34d399', '#fb923c', '#818cf8'];
-function baseChartOptions(extra) {
-  return Object.assign({
-    responsive: true,
-    plugins: {
-      legend: { labels: { color: '#e7e9ee' } },
-      tooltip: { enabled: true },
-    },
-    scales: undefined,
-  }, extra || {});
-}
-
-function renderVizCard(id, title, period, sourceTitle, sourceUrl, summary) {
-  return `<div class="viz-card">
-    <h4>${escapeHtml(title)}</h4>
-    <div class="viz-period">${escapeHtml(period)}</div>
-    <canvas id="${id}"></canvas>
-    <div class="viz-summary">${escapeHtml(summary)}</div>
-    <div class="viz-source">Source: <a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(sourceTitle)}</a></div>
-  </div>`;
-}
-
-// Chart.js loads from a CDN - if that request fails for any reason (network
-// hiccup, ad blocker, corporate firewall, CDN outage), `Chart` is undefined
-// and calling `new Chart(...)` throws. An uncaught throw here used to abort
-// the whole script, silently preventing every dashboard section rendered
-// after this one from ever appearing - country cards, UNOPS indicators, the
-// featured project, all gone with no visible error. Each chart now falls
-// back to a readable value table with the same figures instead, and never
-// takes the rest of the page down with it.
-//
-// Every chart also gets a visible value table alongside it even when it DID
-// render - a screen reader (or a sighted user who doesn't want to hover)
-// gets every category and its exact value up front, not just "which
-// category was largest".
-function applyThemeColorsToConfig(config, c) {
-  config.options = config.options || {};
-  if (config.options.plugins && config.options.plugins.legend && config.options.plugins.legend.labels) {
-    config.options.plugins.legend.labels.color = c.text;
-  }
-  if (config.options.plugins && config.options.plugins.title) {
-    config.options.plugins.title.color = c.text;
-  }
-  if (config.options.scales) {
-    Object.values(config.options.scales).forEach(scale => {
-      if (scale && scale.ticks) scale.ticks.color = c.muted;
-      if (scale && scale.grid) scale.grid.color = c.border;
-    });
-  }
-}
-function safeChart(canvasId, config) {
-  const canvas = document.getElementById(canvasId);
-  const labels = (config.data && config.data.labels) || [];
-  const datasets = ((config.data && config.data.datasets) || []).map(ds => ({ label: ds.label || 'Value', data: ds.data }));
-  const tableHtml = labels.length ? renderValueTable(labels, datasets, '') : '';
-
-  if (typeof Chart === 'undefined') {
-    if (canvas) {
-      const fallback = document.createElement('div');
-      fallback.innerHTML = '<p style="color:var(--muted);font-size:0.8rem;padding:0.25rem 0 0.5rem;">Chart library unavailable right now. The table below has the same figures.</p>' + tableHtml;
-      canvas.replaceWith(fallback);
-    }
-    return null;
-  }
-  try {
-    applyThemeColorsToConfig(config, themeColors());
-    const chart = new Chart(canvas, config);
-    registerThemeAwareChart(chart);
-    if (canvas && tableHtml) canvas.insertAdjacentHTML('afterend', tableHtml);
-    return chart;
-  } catch (e) {
-    console.warn(`Chart "${canvasId}" failed to render:`, e);
-    if (canvas) {
-      const fallback = document.createElement('div');
-      fallback.innerHTML = '<p style="color:var(--muted);font-size:0.8rem;padding:0.25rem 0 0.5rem;">Chart failed to render. The table below has the same figures.</p>' + tableHtml;
-      canvas.replaceWith(fallback);
-    }
-    return null;
-  }
-}
-
-
-function renderUnopsBehindNumbers() {
-  const grid = document.getElementById('unopsVizGrid');
-  grid.innerHTML = [
-    renderVizCard('chart7', 'UNOPS global expertise, local delivery', '2025', 'UNOPS Purchase for Impact 2025', 'https://content.unops.org/publications/Purchase-for-impact-2025_EN.pdf', '$742M of $1.4B total procurement (52.8%) was sourced from local suppliers (a subset, not a separate total).'),
-    renderVizCard('chart8', 'Paid work created for local communities', '2025', 'UNOPS Annual Report 2025', 'https://www.unops.org/news-and-stories/news/practical-solutions-to-address-immense-needs-unops-annual-report-2025', '38.5% of the 26M paid local work days were created for women (10M of 26M).'),
-    renderVizCard('chart9', 'What UNOPS procured in 2025', '2025', 'UNOPS Purchase for Impact 2025', 'https://content.unops.org/publications/Purchase-for-impact-2025_EN.pdf', 'Infrastructure and health led UNOPS procurement spending in millions of United States dollars.'),
-  ].join('');
-
-  // Chart 7: funnel is not a native Chart.js type and only makes sense here
-  // because local procurement is a strict subset of total procurement - a
-  // nested nested-bar visual (already rendered in the Global expertise
-  // section above) represents that subset relationship more honestly than
-  // forcing an unrelated chart type, so chart7 mirrors it as a horizontal bar.
-  safeChart('chart7', {
-    type: 'bar',
-    data: {
-      labels: ['Total procurement', 'Local procurement'],
-      datasets: [{ label: 'US$ millions', data: [1400, 742], backgroundColor: ['#3a3d4a', '#f59e0b'] }],
-    },
-    options: baseChartOptions({ indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { color: '#7a7f8f' }, grid: { color: '#22242f' } }, y: { ticks: { color: '#7a7f8f' }, grid: { display: false } } } }),
-  });
-
-  safeChart('chart8', {
-    type: 'doughnut',
-    data: { labels: ['Paid work days for women', 'Other paid local work days'], datasets: [{ data: [10000000, 16000000], backgroundColor: ['#a78bfa', '#3a3d4a'] }] },
-    options: baseChartOptions({ plugins: { legend: { position: 'bottom', labels: { color: '#e7e9ee' } } } }),
-  });
-
-  safeChart('chart9', {
-    type: 'bar',
-    data: {
-      labels: ['Infrastructure', 'Health', 'Operations & admin', 'Equipment & materials', 'ICT', 'Vehicles', 'Other goods & services'],
-      datasets: [{ label: 'US$ millions', data: [426.4, 314.3, 179.6, 154.3, 117.8, 115.6, 96.5], backgroundColor: '#f59e0b' }],
-    },
-    options: baseChartOptions({ plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { color: '#7a7f8f' }, grid: { color: '#22242f' } }, x: { ticks: { color: '#7a7f8f', font: { size: 9 } }, grid: { display: false } } } }),
-  });
-}
-
-// ============ SECTION 13: Live API Map + connector status ============
-// "Reporting period" / "reporting year" is never shown as a real year when
-// the underlying query isn't scoped to one (UNOPS's country facet query) -
-// this exact wording (no hyphen) replaces the previous "Not year-scoped".
 function reportingPeriodLabel(period) {
   return period != null ? String(period) : 'Not scoped by year';
 }
@@ -511,24 +242,7 @@ async function loadMap() {
 const YT_VIDEO_ID = '_7UFe9XAdHo';
 const YT_VIDEO_TITLE = 'The Refugee Convention saved my life, Wenyen Gabriel';
 const YT_WATCH_URL = `https://www.youtube.com/watch?v=${YT_VIDEO_ID}`;
-const YT_RELEVANCE_TEXT = "Behind every return, registration or displacement total is a person whose life cannot be reduced to a dashboard card.";
-const RETURN_SPLIT_COLS = [
-  { label: 'IDP returns', value: 10308567, display: '10.3M' },
-  { label: 'Refugee returns', value: 4362272, display: '4.36M' },
-];
 
-function returnedSummaryInnerHtml() {
-  return `
-    <div class="stat-label">People who returned in 2025</div>
-    <div class="big-number" data-countup="14.7" data-countup-stagger="0">14.7M</div>
-    <div class="definition">Refugees and internally displaced people who returned to their countries or areas of origin during 2025.</div>
-    <div class="returned-split-compact">
-      <div><strong>10.3M</strong>IDP returns</div>
-      <div><strong>4.36M</strong>Refugee returns</div>
-    </div>
-    <button type="button" class="returned-detail-btn" onclick="openExpandableAndFocus('returnedDetail')">See the full breakdown</button>
-  `;
-}
 function videoPreviewButtonHtml() {
   return `<button class="video-play-fallback" id="returnVideoPlayBtn" type="button" aria-label="Play video: ${escapeHtml(YT_VIDEO_TITLE)}">
     <span class="play-icon" aria-hidden="true">&#9654;</span> Play video
@@ -542,61 +256,17 @@ function videoCardInnerHtml() {
   return `
     <span class="video-badge">Official UNHCR video</span>
     <h3>${escapeHtml(YT_VIDEO_TITLE)}</h3>
-    <p class="video-relevance">${escapeHtml(YT_RELEVANCE_TEXT)}</p>
     <div class="video-aspect" id="returnVideoAspect">${videoPreviewButtonHtml()}</div>
     <a class="watch-youtube-link" href="${YT_WATCH_URL}" target="_blank" rel="noopener">Watch on YouTube &#8599;</a>
   `;
 }
-function returnedFullWidthFallbackHtml() {
-  return `<div class="returned-full-grid">
-    <div class="rf-headline">
-      <div class="stat-label">People who returned in 2025</div>
-      <div class="big-number" data-countup="14.7" data-countup-stagger="0">14.7M</div>
-      <div class="definition">Refugees and internally displaced people who returned to their countries or areas of origin during 2025.</div>
-    </div>
-    <div class="rf-chart">${columnChartHtml(RETURN_SPLIT_COLS)}</div>
-    <div class="rf-pathways">
-      <div class="counter-row">
-        <div class="counter-pill"><strong>81,766</strong>resettled or sponsored</div>
-        <div class="counter-pill"><strong>93,296</strong>naturalised or permanent residency</div>
-      </div>
-      <button type="button" class="returned-detail-btn" onclick="openExpandableAndFocus('returnedDetail')">See sources and methodology</button>
-    </div>
-  </div>`;
-}
-function returnedDetailPanelHtml() {
-  return `
-    <p class="section-sub">Returns increased by 49 per cent from 2024. UNHCR cautions that many returns took place under adverse circumstances or in extremely fragile contexts, with limited services, damaged infrastructure and restricted livelihood opportunities.</p>
-    <div class="card-viz">${columnChartHtml(RETURN_SPLIT_COLS)}</div>
-    <h3 style="margin-top:1.25rem;font-size:1rem;">Other 2025 durable-solution pathways</h3>
-    <p class="section-sub">Return, resettlement and naturalisation are different outcomes and are never added into the 14.7 million return figure above.</p>
-    <div class="counter-row">
-      <div class="counter-pill"><strong>81,766</strong>resettled or sponsored</div>
-      <div class="counter-pill"><strong>93,296</strong>naturalised or permanent residency</div>
-    </div>
-    <div class="methodology-note">Nearly 4.4 million refugees returned to their countries of origin in 2025 - the second highest figure recorded since UNHCR began reporting return statistics in 1965. Separately, 81,766 people were resettled or admitted through sponsorship pathways, and 93,296 were naturalised or granted permanent residency. Return, resettlement and naturalisation are four distinct outcomes, not different names for the same thing - and not all 14.7 million people who returned were refugees: 10.3 million were internally displaced people returning within their own country, and 4.36 million were refugees returning across a border.</div>
-    <div class="card-source">Source: UNHCR Global Trends 2025, reporting period 2025 (<a href="https://www.unhcr.org/global-trends" target="_blank" rel="noopener">unhcr.org/global-trends</a>)</div>
-  `;
-}
 
 function renderPeopleReturnedVideo() {
+  // One full-width element in chapter 4, under the line "Behind every
+  // number is a person." The return figures themselves are in the chapter.
   const el = document.getElementById('returnedVideoGrid');
-  const detailEl = document.getElementById('returnedDetailContent');
-  if (detailEl) detailEl.innerHTML = returnedDetailPanelHtml();
-
-  let videoHtml = null;
-  try {
-    videoHtml = videoCardInnerHtml();
-  } catch (e) {
-    console.warn('Video card failed to build, returned card expands to full width:', e);
-  }
-
-  el.innerHTML = videoHtml
-    ? `<div class="returned-card span-4">${returnedSummaryInnerHtml()}</div>
-       <div class="video-card span-8">${videoHtml}</div>`
-    : `<div class="returned-card full-width span-12">${returnedFullWidthFallbackHtml()}</div>`;
-
-  if (videoHtml) initReturnVideo();
+  el.innerHTML = `<div class="video-card">${videoCardInnerHtml()}</div>`;
+  initReturnVideo();
 }
 function buildYoutubeIframe(autoplay) {
   const params = new URLSearchParams({ rel: '0' });
@@ -666,7 +336,7 @@ async function loadDashboardActiveEstimate() {
 // ============ Init ============
 // Each section renders independently - one section throwing (a bad value, a
 // missing element, a third-party library that didn't load) no longer takes
-// every section after it down with it. See safeChart() above for the
+// every section after it down with it. See safeChart() in index.html for the
 // specific Chart.js case this was built to catch.
 //
 // safeRenderInto goes one step further than a bare try/catch: after a
@@ -698,13 +368,9 @@ function safeRenderInto(containerId, fn, label) {
     el.innerHTML = dashboardSectionFallbackHtml(label);
   }
 }
-safeRenderInto('topOriginGrid', () => renderCountryCards('topOriginGrid', TOP_ORIGIN), 'top countries of origin');
-safeRenderInto('topHostingGrid', () => renderCountryCards('topHostingGrid', TOP_HOSTING), 'top hosting countries');
-safeRenderInto('returnedVideoGrid', renderPeopleReturnedVideo, 'people returned and the UNHCR video');
-safeRenderInto('unopsKeyIndicators', renderUnopsKeyIndicators, 'UNOPS key indicators');
-safeRenderInto('unopsVizGrid', renderUnopsBehindNumbers, 'UNOPS Behind the Numbers charts');
-safeRenderInto('globalLocalContent', renderGlobalLocal, 'global expertise, local delivery information');
-safeRenderInto('featuredProjectContent', renderFeaturedProject, 'featured UNOPS project information');
+// The figures themselves are drawn by dashboard-story.js (the seven
+// chapters); this file adds the video, the live connectors and the map.
+safeRenderInto('returnedVideoGrid', renderPeopleReturnedVideo, 'UNHCR video');
 loadDashboardActiveEstimate();
 setInterval(loadDashboardActiveEstimate, 60000);
 

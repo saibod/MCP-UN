@@ -1,10 +1,14 @@
-// ===================== Chat source selector =====================
-// Two sources, named plainly, with what each one is and is not.
+// ===================== Chat: where the answers come from =====================
+// Blocks 2 and 3 of the Chat. Two sources, named plainly, as two columns
+// that are also the switch choosing which one answers:
 //
-//   Official    UN System Data Commons, live from the UN's own platform.
-//               Broad, machine-readable, not curated by Saber.
-//   Working set Live connectors plus material gathered inside the UN -
-//               reports, live pages, and things that often get lost.
+//   Live     UN System Data Commons, live from the UN's own platform.
+//            Broad, machine-readable, not curated by Saber.
+//   Archive  The reports this site has read: UNHCR and UNOPS in full, plus
+//            checked figures from other agencies. Holds the chat itself.
+//
+// Block 3 shows the newest report in the archive, Mid-Year Trends 2026 -
+// only what changed in the half-year, so no figure repeats the Dashboard.
 //
 // The official tier renders Data Commons web components, which fetch
 // straight from unsd-datacommons.gcp.un-icc.cloud. That means no backend
@@ -37,18 +41,19 @@
     }
   ];
 
+  // Block 2 of the Chat: "Where the answers come from". The two columns ARE
+  // the switch that chooses which source answers - Live (the UN's own Data
+  // Commons) or Archive (the reports this site has read).
   var SOURCES = {
-    working: {
-      id: 'working',
-      name: "Saber's working set",
-      kind: 'Live data and saved sources',
-      blurb: 'Live connectors plus material I worked with inside the UN — reports, live pages, and things that often get lost. Every figure carries its reporting year, what it excludes, and a visible gap where I could not verify it.'
-    },
     official: {
       id: 'official',
-      name: 'UN System Data Commons',
-      kind: 'Live, official',
-      blurb: 'Official UN indicators served live from the UN’s own platform, each naming its source database and custodian agency. Broad coverage, no narrative and no curation by me.'
+      name: 'Live',
+      blurb: 'UN System Data Commons. Official indicators, served live, each with its custodian agency.'
+    },
+    working: {
+      id: 'working',
+      name: 'Archive',
+      blurb: 'UNHCR and UNOPS reports, read in full. Checked figures from UNICEF, WFP, WHO and OCHA.'
     }
   };
 
@@ -62,22 +67,48 @@
   }
   function byId(id) { return document.getElementById(id); }
 
-  // ---------- selector ----------
+  // ---------- selector: the two columns ----------
   function renderSelector(host) {
     host.innerHTML =
-      '<div class="src-switch" role="radiogroup" aria-label="Choose which data source to use">' +
-      ['working', 'official'].map(function (k) {
+      '<h2 class="ds-head cb-head" data-ds-reveal>Where the answers come from</h2>' +
+      '<div class="src-switch cb-cols" role="radiogroup" aria-label="Choose which data source answers" data-ds-reveal>' +
+      ['official', 'working'].map(function (k) {
         var s = SOURCES[k];
         return '<button type="button" class="src-opt" role="radio" data-source="' + s.id + '"' +
           ' aria-checked="' + (k === current ? 'true' : 'false') + '"' +
           ' tabindex="' + (k === current ? '0' : '-1') + '">' +
           '<span class="src-opt-name">' + esc(s.name) + '</span>' +
-          '<span class="src-opt-kind">' + esc(s.kind) + '</span>' +
           '<span class="src-opt-blurb">' + esc(s.blurb) + '</span>' +
+          '<span class="src-opt-status" id="' + (k === 'official' ? 'cbLiveStatus' : 'cbArchiveStatus') + '"></span>' +
           '</button>';
       }).join('') +
-      '</div>';
+      '</div>' +
+      '<p class="ds-line cb-under" data-ds-reveal>Live data for what changes. Reports for what’s been checked.</p>';
     wireSelector(host);
+    showLiveStatus();
+    showArchiveStatus();
+  }
+
+  // Data Commons is loaded only when Live is chosen, and publishes no
+  // "updated on" date, so the status says what is true and no more.
+  var LIVE_STATUS = { idle: 'Live · connects when you choose it', loading: 'Connecting…', ready: 'Connected', failed: 'Unavailable right now' };
+  function showLiveStatus() {
+    var el = byId('cbLiveStatus');
+    if (el) el.textContent = LIVE_STATUS[dcState] || '';
+  }
+  // The live count of the archive: reports cached in full on the server,
+  // plus the source records behind the Dashboard's checked figures.
+  function showArchiveStatus() {
+    var el = byId('cbArchiveStatus');
+    if (!el || typeof fetch !== 'function') return;
+    var records = window.OVERLOOKED_UN_FACTS ? Object.keys(window.OVERLOOKED_UN_FACTS.sources).length : 0;
+    fetch('/api/sources').then(function (r) { return r.json(); }).then(function (d) {
+      var docs = (d && d.documents) || [];
+      var cached = docs.filter(function (x) { return x.cached; }).length;
+      el.textContent = cached + ' reports read in full · ' + records + ' sources on record';
+    }).catch(function () {
+      el.textContent = records ? records + ' sources on record' : '';
+    });
   }
 
   function wireSelector(host) {
@@ -163,12 +194,14 @@
   function ensureDataCommons() {
     if (dcState === 'loading' || dcState === 'ready') return;
     dcState = 'loading';
+    showLiveStatus();
     var done = false;
     var timer = setTimeout(function () {
       if (done) return;
       done = true;
       dcState = 'failed';
       dcUnavailable('in time');
+      showLiveStatus();
     }, DC_LOAD_TIMEOUT_MS);
 
     var s = document.createElement('script');
@@ -186,6 +219,7 @@
         dcState = 'failed';
         dcUnavailable('(the chart components did not register)');
       }
+      showLiveStatus();
     };
     s.onerror = function () {
       if (done) return;
@@ -193,6 +227,7 @@
       clearTimeout(timer);
       dcState = 'failed';
       dcUnavailable('(the chart library could not be reached)');
+      showLiveStatus();
     };
     document.head.appendChild(s);
   }
@@ -208,103 +243,67 @@
     });
   }
 
-  // ---------- working set: the curated facts ----------
-  function factsMarkup() {
-    var data = window.OVERLOOKED_UN_FACTS;
-    if (!data || !data.facts) return '';
-    var parts = data.parts.map(function (p) {
-      var rows = data.facts.filter(function (f) { return f.part === p.id; }).map(factRow(data)).join('');
-      return '<section class="facts-part"><h4>' + esc(p.title) + '</h4>' +
-        '<p class="facts-lede">' + esc(p.lede) + '</p>' +
-        '<div class="facts-grid">' + rows + '</div></section>';
-    }).join('');
-    return '<details class="facts-wrap"><summary>What is in the working set — ' +
-      data.facts.length + ' checked data points</summary>' +
-      '<p class="src-panel-note">' + esc(data.reporting_note) + '</p>' +
-      '<p class="src-panel-note">' + esc(data.provisional_note) + '</p>' +
-      parts + '</details>';
+  // ---------- Block 3: newest in the archive, Mid-Year Trends 2026 ----------
+  // Only what changed in the half-year: none of these figures is on the
+  // Dashboard, which holds the annual series. Each number must be found in
+  // its own record in unhcr-midyear-2026.js, or the row is left out.
+  var QUESTIONS = [
+    'What’s the difference between a refugee and an asylum-seeker?',
+    'Where does UNOPS work?',
+    'Which countries host the most refugees per person?'
+  ];
+  function numbers(s) { return (String(s).replace(/,/g, '').match(/\d+(?:\.\d+)?/g) || []); }
+  function found(num, records) {
+    var have = numbers(records.filter(Boolean).map(function (r) {
+      return [r.display, r.insight, r.quote, r.note, r.label].filter(Boolean).join(' ');
+    }).join(' '));
+    return numbers(num).every(function (n) { return have.indexOf(n) >= 0; });
   }
-
-  function factRow(data) {
-    return function (f) {
-      var links = f.sources.map(function (sid) {
-        var s = data.sources[sid];
-        if (!s) return '';
-        return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.org) + '</a>';
-      }).filter(Boolean).join(' · ');
-      return '<article class="fact">' +
-        '<div class="fact-head"><span class="fact-agency">' + esc(f.agency) + '</span>' +
-        '<span class="fact-tag' + (f.derivation === 'calculated' ? ' fact-tag-calc' : '') + '"' +
-        (f.formula ? ' title="' + esc(f.formula) + '"' : '') + '>' +
-        (f.derivation === 'calculated' ? 'Calculated' : 'Reported') + '</span></div>' +
-        '<h5 class="fact-label">' + esc(f.label) + '</h5>' +
-        '<p class="fact-value">' + esc(f.value) + '</p>' +
-        (f.detail ? '<p class="fact-detail">' + esc(f.detail) + '</p>' : '') +
-        '<p class="fact-insight">' + esc(f.insight) + '</p>' +
-        (f.caveat ? '<p class="fact-caveat"><strong>Note:</strong> ' + esc(f.caveat) + '</p>' : '') +
-        '<p class="fact-src">' + esc(f.period) + ' · ' + links + '</p>' +
-        '</article>';
-    };
-  }
-
-  // ---------- working set: the Mid-Year Trends 2026 snapshot ----------
-  // Collapsed by default. It sits beside the 29 curated facts rather than on
-  // the Dashboard, because the Dashboard holds the annual Global Trends
-  // series and a half-year report must never appear inside it.
-  function midYearMarkup() {
+  function newestMarkup() {
     var d = window.UNHCR_MIDYEAR_2026;
     if (!d || !d.entries) return '';
-
-    var groups = d.groups.map(function (g) {
-      var rows = d.entries
-        .filter(function (e) { return e.group === g.id; })
-        .sort(function (a, b) { return (a.order || 0) - (b.order || 0); })
-        .map(midYearRow).join('');
-      return '<section class="my-group"><h5>' + esc(g.title) + '</h5>' +
-        '<p class="my-lede">' + esc(g.lede) + '</p>' +
-        '<div class="my-grid">' + rows + '</div>' +
-        (g.id === 'composition'
-          ? '<p class="my-note my-note-warn">' + esc(d.non_additive_note.text) +
-            '<span class="my-quote">“' + esc(d.non_additive_note.quote) + '”</span></p>'
-          : '') +
-        '</section>';
+    var E = {};
+    d.entries.forEach(function (e) { E[e.id] = e; });
+    var sudan = (d.origins.countries || []).filter(function (c) { return c.name === 'Sudan'; })[0];
+    var rows = [
+      { recs: [E.forcibly_displaced, E.change_since_end_2025], num: '118.2M', line: 'Forcibly displaced at mid-2026. Up 344,000 in six months.' },
+      { recs: [E.newly_displaced_internally], num: '4.5M', line: 'Newly displaced inside their own country. Up 55%.' },
+      { recs: [E.new_international_protection], num: '1.4M', line: 'Newly sought or granted protection abroad. Down 34%.' },
+      { recs: [E.resettlement], num: '29,100', line: 'Resettled in six months.' },
+      { recs: [sudan], num: 'Sudan 12.6M', line: 'Still the world’s largest displacement crisis.', count: false }
+    ].map(function (r) {
+      if (!found(r.num, r.recs)) { console.warn('Chat: "' + r.num + '" not found in Mid-Year Trends 2026; left out.'); return ''; }
+      return '<div class="ds-fig" data-ds-reveal><p class="ds-num cb-num' + (r.count === false ? '' : ' ds-count') + '">' + esc(r.num) + '</p>' +
+        '<p class="ds-line">' + esc(r.line) + '</p></div>';
     }).join('');
-
-    var origins = '<section class="my-group"><h5>' + esc(d.origins.label) + '</h5>' +
-      '<p class="my-lede">' + esc(d.origins.insight) + '</p>' +
-      '<ol class="my-origins">' + d.origins.countries.map(function (c) {
-        return '<li><span class="my-origin-name">' + esc(c.name) + '</span>' +
-          '<span class="my-origin-val">' + esc(c.display) + '</span>' +
-          (c.note ? '<span class="my-origin-note">' + esc(c.note) + '</span>' : '') +
-          '</li>';
-      }).join('') + '</ol></section>';
-
-    return '<details class="facts-wrap my-wrap"><summary>' +
-      esc(d.report.title) + ' — provisional half-year snapshot</summary>' +
-      '<p class="src-panel-note"><strong>' + esc(d.report.reporting_period) + '.</strong> ' +
-      esc(d.report.as_of) + '.</p>' +
-      '<p class="my-note my-note-warn">' + esc(d.provisional_note.text) + '</p>' +
-      '<p class="src-panel-note">' + esc(d.coverage_note.text) + '</p>' +
-      groups + origins +
-      '<p class="fact-src"><a href="' + esc(d.report.url) +
-      '" target="_blank" rel="noopener">' + esc(d.report.title) + ' · ' +
-      esc(d.report.org) + '</a></p>' +
-      '</details>';
+    var pa = E.protected_or_assisted;
+    var caveat = pa && found('121.7M', [pa])
+      ? '<p class="ds-caveat" data-ds-reveal>UNHCR also reports 121.7M people it protects or assists. That is a different, larger count. Never use it as the displacement figure.</p>'
+      : '';
+    return '<section class="cb-newest" aria-labelledby="cbNewest-h">' +
+      '<h2 class="ds-head" id="cbNewest-h" data-ds-reveal>Newest in the archive: Mid-Year Trends 2026</h2>' +
+      '<p class="ds-caveat cb-label" data-ds-reveal>Provisional. 1 January to 30 June 2026. Not comparable with the annual series on the Dashboard.</p>' +
+      rows + caveat +
+      '<p class="ds-meta" data-ds-reveal><span class="ds-tag">Reported</span> · 1 January to 30 June 2026 · ' +
+      '<a href="' + esc(d.report.url) + '" target="_blank" rel="noopener">' + esc(d.report.title) + '</a> · ' + esc(d.report.as_of) + '</p>' +
+      '<h3 class="cb-q-head" data-ds-reveal>Try asking</h3>' +
+      '<ul class="cb-questions" data-ds-reveal>' + QUESTIONS.map(function (q) {
+        return '<li><a href="#question" class="cb-question" data-question="' + esc(q) + '">' + esc(q) + '</a></li>';
+      }).join('') + '</ul>' +
+      '</section>';
   }
-
-  function midYearRow(e) {
-    // Sub-categories are marked in the markup as well as indented, so the
-    // relationship survives for a screen reader that gets no visual indent.
-    var isSub = e.level === 'sub';
-    return '<article class="my-item' + (isSub ? ' my-item-sub' : '') + '">' +
-      '<p class="my-value">' + esc(e.display) + '</p>' +
-      '<h6 class="my-label">' + (isSub ? '<span class="sr-only">Part of the previous figure: </span>' : '') +
-      esc(e.label) + '</h6>' +
-      (e.definition ? '<p class="my-def">' + esc(e.definition) + '</p>' : '') +
-      '<p class="my-insight">' + esc(e.insight) + '</p>' +
-      (e.caveat ? '<p class="fact-caveat"><strong>Note:</strong> ' + esc(e.caveat) + '</p>' : '') +
-      '<p class="my-quote">“' + esc(e.quote) + '”</p>' +
-      '</article>';
+  // A suggested question goes straight into the chat, as if typed and sent.
+  function wireQuestions(scope) {
+    Array.prototype.forEach.call(scope.querySelectorAll('.cb-question'), function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        var input = byId('question');
+        if (!input) return;
+        input.value = a.dataset.question;
+        if (typeof window.ask === 'function') window.ask();
+        else input.focus();
+      });
+    });
   }
 
   // ---------- init ----------
@@ -316,29 +315,21 @@
     var o = byId('officialPanel');
     if (o) { o.innerHTML = officialMarkup(); wireSearch(); }
 
-    var f = byId('workingSetFacts');
-    if (f) {
-      try {
-        f.innerHTML = factsMarkup();
-      } catch (e) {
-        console.warn('Chat sources: the curated set could not be rendered:', e);
-        f.innerHTML = '';
-      }
-    }
-
     // Rendered in its own try/catch: a problem in the snapshot must not take
-    // the 29 facts or the selector down with it.
+    // the selector down with it.
     var my = byId('workingSetMidYear');
     if (my) {
       try {
-        my.innerHTML = midYearMarkup();
+        my.innerHTML = newestMarkup();
+        wireQuestions(my);
       } catch (e) {
-        console.warn('Chat sources: the mid-year snapshot could not be rendered:', e);
+        console.warn('Chat sources: the Mid-Year Trends block could not be rendered:', e);
         my.innerHTML = '';
       }
     }
 
     select(current);
+    if (window.__storyReveal) window.__storyReveal('tab-chat');
   }
 
   // This script sits below the Chat containers in the page, so they already

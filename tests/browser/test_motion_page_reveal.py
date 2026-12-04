@@ -114,36 +114,23 @@ async def main():
         record("after the reveal, everything holds still at full opacity",
                settled["running"] == 0 and all(o == 1 for o in settled["opacities"]), settled)
 
-        # ---------------- the UNHCR story: scroll reveal (audit item 5) ----------------
-        story = await page.evaluate("""() => { const b = [...document.querySelectorAll('#tab-dashboard .us-block')];
+        # ---------------- the Dashboard story: scroll reveal (audit item 5) ----------------
+        story = await page.evaluate("""() => { const b = [...document.querySelectorAll('#tab-dashboard [data-ds-reveal]')];
             const below = b.filter(x => x.getBoundingClientRect().top > innerHeight);
-            return { total: b.length, pendingBelow: below.filter(x => x.hasAttribute('data-reveal-pending')).length,
+            return { total: b.length, pendingBelow: below.filter(x => x.hasAttribute('data-ds-pending')).length,
                      hiddenBelow: below.filter(x => getComputedStyle(x).opacity === '0').length, below: below.length,
-                     pendingOnScreen: b.filter(x => x.getBoundingClientRect().top < innerHeight && x.hasAttribute('data-reveal-pending')).length }; }""")
+                     pendingOnScreen: b.filter(x => x.getBoundingClientRect().top < innerHeight && x.hasAttribute('data-ds-pending')).length }; }""")
         record("item 5: story blocks below the fold wait to reveal",
                story["below"] > 0 and story["pendingBelow"] == story["below"] and story["hiddenBelow"] == story["below"], story)
         record("item 5: no story block on the first screen is left waiting", story["pendingOnScreen"] == 0, story)
-        await page.evaluate("document.getElementById('summaryCards').scrollIntoView({block: 'start'})")
+        await page.evaluate("document.getElementById('dsDelivers').scrollIntoView({block: 'start'})")
         await page.wait_for_timeout(900)
-        revealed = await page.evaluate("""() => { const b = [...document.querySelectorAll('#summaryCards .us-block')]
+        revealed = await page.evaluate("""() => { const b = [...document.querySelectorAll('#dsDelivers [data-ds-reveal]')]
             .filter(x => { const r = x.getBoundingClientRect(); return r.top < innerHeight * 0.85 && r.bottom > 0; });
-            return { onScreen: b.length, stillPending: b.filter(x => x.hasAttribute('data-reveal-pending')).length,
-                     opacities: b.map(x => +getComputedStyle(x).opacity), delays: b.map(x => x.style.transitionDelay) }; }""")
-        record("item 5: blocks reveal as they scroll into view - the reveal now actually plays",
+            return { onScreen: b.length, stillPending: b.filter(x => x.hasAttribute('data-ds-pending')).length,
+                     opacities: b.map(x => +getComputedStyle(x).opacity) }; }""")
+        record("item 5: blocks reveal as they scroll into view",
                revealed["onScreen"] > 0 and revealed["stillPending"] == 0 and all(o == 1 for o in revealed["opacities"]), revealed)
-        record("item 5: blocks revealed together are staggered 0, 70, 140ms",
-               set(revealed["delays"]) <= {"0ms", "70ms", "140ms"} and "0ms" in revealed["delays"], revealed["delays"])
-
-        # Switching year redraws the summary blocks. The redrawn blocks must
-        # be visible at once - never left waiting for a reveal (rule 5).
-        await page.evaluate("window.scrollTo(0, 0)"); await page.wait_for_timeout(200)
-        await page.evaluate("document.querySelector('#summaryCards .us-year[data-year=\"2024\"]').click()")
-        await page.wait_for_timeout(100)
-        redrawn = await page.evaluate("""() => { const b = [...document.querySelectorAll('#summaryCards .us-block')];
-            return { n: b.length, pending: b.filter(x => x.hasAttribute('data-reveal-pending')).length,
-                     hidden: b.filter(x => getComputedStyle(x).opacity !== '1').length }; }""")
-        record("rule 5: blocks redrawn by a year switch are visible at once, even off-screen",
-               redrawn["n"] > 0 and redrawn["pending"] == 0 and redrawn["hidden"] == 0, redrawn)
         await ctx.close()
 
         # ---------------- Chat: MOTION.md section 7, shot by shot ----------------
@@ -151,9 +138,9 @@ async def main():
         anims = await page.evaluate("window.__anims")
         first = await page.evaluate("window.__firstFrame")
         delay_of = lambda prefix: sorted(a["delay"] for a in by_label(anims, prefix))
-        record("chat: taglines at 140ms", delay_of(".tagline") == [140, 140], delay_of(".tagline"))
+        record("chat: the intro at 140ms, with the title", delay_of(".cb-intro") == [140], delay_of(".cb-intro"))
         record("chat: the two source options at 210 and 280ms", delay_of(".src-opt") == [210, 280], delay_of(".src-opt"))
-        below = delay_of("#workingSetFacts") + delay_of("#workingSetMidYear") + delay_of(".chat-boards-row")
+        below = delay_of("#workingSetMidYear") + delay_of(".chat-boards-row")
         record("chat: everything below them arrives together at 350ms", below and set(below) == {350}, below)
         record("chat: the question box and thread are never animated",
                not [a for a in anims if a["label"] in ("#question", "#askBtn", "#chatThread", ".input-box")], [a["label"] for a in anims])
@@ -174,7 +161,7 @@ async def main():
         record("reduced motion: the first screen only fades - no rise, no stagger, --motion-fast",
                anims and all("transform" not in a["frames"] and a["delay"] == 0 and a["duration"] == 160 for a in anims),
                [(a["label"], a["delay"], a["duration"]) for a in anims][:5])
-        pending = await page.evaluate("document.querySelectorAll('[data-reveal-pending]').length")
+        pending = await page.evaluate("document.querySelectorAll('[data-ds-pending]').length")
         record("reduced motion: no story block is ever held back", pending == 0, pending)
         await ctx.close()
 
@@ -183,7 +170,7 @@ async def main():
         first = await page.evaluate("window.__firstFrame")
         record("rule 5: without page-reveal.js, the title is visible from the first frame",
                first["title"] == 1, first)
-        after = await page.evaluate("""() => [...document.querySelectorAll('#tab-dashboard .us-block')]
+        after = await page.evaluate("""() => [...document.querySelectorAll('#tab-dashboard [data-ds-reveal]')]
             .filter(x => { const r = x.getBoundingClientRect(); return r.top < innerHeight * 0.85 && r.bottom > 0; })
             .map(x => +getComputedStyle(x).opacity)""")
         record("rule 5: without page-reveal.js, first-screen story blocks still appear",

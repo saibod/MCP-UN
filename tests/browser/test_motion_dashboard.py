@@ -82,46 +82,31 @@ async def main():
 
         ctx, page = await open_dashboard(browser, viewport={"width": 1440, "height": 900})
 
-        # ---------------- cards arrive without a pop ----------------
-        before = await page.evaluate("""() => { const c = [...document.querySelectorAll('#unopsKeyIndicators > .stat-tile')];
-            return { n: c.length, pending: c.filter(x => x.hasAttribute('data-card-pending')).length,
+        # ---------------- the story's figures arrive without a pop ----------------
+        before = await page.evaluate("""() => { const c = [...document.querySelectorAll('#dsDelivers .ds-step')];
+            return { n: c.length, pending: c.filter(x => x.hasAttribute('data-ds-pending')).length,
                      hidden: c.filter(x => getComputedStyle(x).opacity === '0').length }; }""")
-        record("cards below the fold wait invisibly, rather than sitting visible until they pop",
+        record("figures below the fold wait invisibly, rather than sitting visible until they pop",
                before["n"] > 0 and before["pending"] == before["n"] and before["hidden"] == before["n"], before)
-        # Scroll so the tiles are only just entering: under the old rule they
-        # were already visible here, then snapped transparent to fade back.
-        await page.evaluate("""() => { const g = document.getElementById('unopsKeyIndicators');
+        await page.evaluate("""() => { const g = document.getElementById('dsDelivers');
             window.scrollTo(0, g.getBoundingClientRect().top + scrollY - innerHeight * 0.95); }""")
         await page.wait_for_timeout(60)
-        edge = await page.evaluate("""() => [...document.querySelectorAll('#unopsKeyIndicators > .stat-tile')]
+        edge = await page.evaluate("""() => [...document.querySelectorAll('#dsDelivers [data-ds-reveal]')]
             .filter(x => { const r = x.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; })
             .map(x => +getComputedStyle(x).opacity)""")
-        record("a card peeking in at the very bottom edge is not shown early (no pop)",
+        record("a figure peeking in at the very bottom edge is not shown early (no pop)",
                all(o < 0.05 for o in edge), edge)
-        await page.evaluate("document.getElementById('unopsKeyIndicators').scrollIntoView({block: 'center'})")
-        await page.wait_for_timeout(900)
-        after = await page.evaluate("""() => [...document.querySelectorAll('#unopsKeyIndicators > .stat-tile')]
+        await page.evaluate("document.getElementById('dsDelivers').scrollIntoView({block: 'start'})")
+        await page.wait_for_timeout(1000)
+        after = await page.evaluate("""() => [...document.querySelectorAll('#dsDelivers .ds-step')]
             .filter(x => { const r = x.getBoundingClientRect(); return r.top < innerHeight * 0.85 && r.bottom > 0; })
-            .map(x => ({ o: +getComputedStyle(x).opacity, pending: x.hasAttribute('data-card-pending') }))""")
-        record("once in view, they fade up and stay fully visible",
+            .map(x => ({ o: +getComputedStyle(x).opacity, pending: x.hasAttribute('data-ds-pending') }))""")
+        record("once in view, they rise in and stay fully visible",
                after and all(a["o"] == 1 and not a["pending"] for a in after), after)
-        tiles = [a for a in await page.evaluate("window.__anims") if a["label"] == ".stat-tile"]
-        record("cards reveal over --motion-base on --ease-out, 0/70/140ms apart",
-               tiles and all(a["duration"] == 520 and a["easing"] == EASE for a in tiles)
-               and {a["delay"] for a in tiles} <= {0, 70, 140}, {(a["duration"], a["delay"]) for a in tiles})
-
-        # Cards inside a collapsed panel: hidden while it's shut, fade in as it opens.
-        closed = await page.evaluate("""() => { const c = [...document.querySelectorAll('#topOriginGrid > .country-card')];
-            return { n: c.length, pending: c.filter(x => x.hasAttribute('data-card-pending')).length,
-                     panelOpen: document.getElementById('topOriginGrid').closest('.xsection-body').classList.contains('open') }; }""")
-        record("cards in a collapsed panel wait until it is opened", closed["n"] > 0 and closed["pending"] == closed["n"] and not closed["panelOpen"], closed)
-        await page.evaluate("""() => { const b = document.getElementById('topOriginGrid').closest('.xsection-body');
-            b.previousElementSibling.scrollIntoView({block: 'start'}); b.previousElementSibling.click(); }""")
-        await page.wait_for_timeout(1300)
-        opened = await page.evaluate("""() => [...document.querySelectorAll('#topOriginGrid > .country-card')]
-            .filter(x => { const r = x.getBoundingClientRect(); return r.top < innerHeight * 0.85 && r.bottom > 0; })
-            .map(x => +getComputedStyle(x).opacity)""")
-        record("opening the panel brings its cards in", opened and all(o == 1 for o in opened), opened)
+        steps = [a for a in await page.evaluate("window.__anims") if a["label"] == ".ds-step"]
+        record("figures reveal over --motion-base on --ease-out, 0/70/140ms apart in groups of 3",
+               steps and all(a["duration"] == 520 and a["easing"] == EASE for a in steps)
+               and {a["delay"] for a in steps} <= {0, 70, 140}, {(a["duration"], a["delay"]) for a in steps})
 
         # ---------------- map markers fade in when the map is seen ----------------
         await page.evaluate("window.__anims = []")
@@ -143,48 +128,13 @@ async def main():
                defaults["d"] == 900 and defaults["e"] == "easeOutQuint", defaults)
         record("chart hover and tooltips respond over --motion-fast, on the same curve",
                defaults["hover"] == 160 and defaults["tip"] == 160 and defaults["tipFade"] == "easeOutQuint", defaults)
-        await page.evaluate("window.scrollTo(0, 0)"); await page.wait_for_timeout(200)
-        replay = await page.evaluate("""() => new Promise(res => {
-            // Every Dashboard chart sits in a collapsed panel, so it is drawn
-            // while nobody can see it. Open the panel the way a visitor would.
-            const chart = Object.values(Chart.instances).find(c => c.canvas.closest('.xsection-body:not(.open)'));
-            if (!chart) return res({ found: false });
-            let resetCalls = 0;
-            const reset = chart.reset.bind(chart);
-            chart.reset = () => { resetCalls++; return reset(); };
-            const head = chart.canvas.closest('.xsection-body').previousElementSibling;
-            head.scrollIntoView({ block: 'start' });
-            head.click();
-            setTimeout(() => { chart.canvas.scrollIntoView({ block: 'center' });
-              setTimeout(() => {
-                try {
-                  const el = chart.getDatasetMeta(0).data[0];
-                  const keys = ['x', 'y', 'base', 'width', 'height', 'outerRadius', 'endAngle', 'circumference'];
-                  // Current values are read straight off the element; getProps(keys, true)
-                  // gives where they are animating to (and the element itself if nothing is).
-                  const pick = o => JSON.stringify(keys.filter(k => typeof o[k] === 'number').map(k => [k, Math.round(o[k] * 10) / 10]));
-                  const now = pick(el), end = pick(el.getProps(keys, true));
-                  res({ found: true, type: chart.config.type, resetCalls, midDrawIn: now !== end });
-                } catch (e) { res({ found: true, resetCalls, error: String(e) }); }
-              }, 120); }, 600);
-        })""")
-        record("a chart drawn inside a closed panel draws in when the panel is opened and it is seen",
-               replay.get("found") and replay.get("resetCalls") == 1 and replay.get("midDrawIn"), replay)
-        # ---------------- the value tables open gently ----------------
-        await page.evaluate("window.__anims = []")
-        await page.evaluate("""() => { const d = document.querySelector('#tab-dashboard details.us-table-wrap');
-            d.scrollIntoView({block: 'center'}); d.querySelector('summary').click(); }""")
-        await page.wait_for_timeout(200)
-        opened = [a for a in await page.evaluate("window.__anims") if a["label"] != "path"]
-        record("a 'show the numbers' table fades up as it opens",
-               opened and all("translateY(6px)" in a["frames"] and a["duration"] == 520 for a in opened), [(a["label"], a["duration"]) for a in opened])
         await ctx.close()
 
         # ---------------- reduced motion ----------------
         ctx, page = await open_dashboard(browser, viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
-        rm = await page.evaluate("""() => ({ pending: document.querySelectorAll('[data-card-pending], [data-reveal-pending]').length,
+        rm = await page.evaluate("""() => ({ pending: document.querySelectorAll('[data-card-pending], [data-ds-pending]').length,
             chartAnimation: Chart.defaults.animation })""")
-        record("reduced motion: no card is ever held back, and charts appear already drawn",
+        record("reduced motion: nothing is ever held back, and charts appear already drawn",
                rm["pending"] == 0 and rm["chartAnimation"] is False, rm)
         await page.evaluate("document.getElementById('leafletMap').scrollIntoView({block: 'center'})")
         await page.wait_for_timeout(600)
