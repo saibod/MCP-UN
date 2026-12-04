@@ -315,6 +315,67 @@ let mapInitialized = false;
 let leafletMapInstance = null;
 let mapUnhcrLayer = null;
 let mapUnopsLayer = null;
+
+// ---------- Basemap: follows the theme ----------
+// Dark theme: CARTO Dark Matter. Light theme: CARTO Voyager. With the CARTO
+// key (a Fly secret, served by /api/map-config) the tiles use CARTO's keyed
+// addresses; without it - locally, in tests, or if the request fails - the
+// keyless ones.
+let mapTileLayer = null;
+let mapCartoKey = '';
+const MAP_TILE_OPTIONS = { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 18 };
+function mapStyleForTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'light' ? 'voyager' : 'dark_all';
+}
+function cartoTileUrl(style) {
+  if (mapCartoKey) return `https://basemaps.cartocdn.com/rastertiles/${style}/{z}/{x}/{y}.png?key=${encodeURIComponent(mapCartoKey)}`;
+  return style === 'dark_all'
+    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' // the original address
+    : `https://basemaps.cartocdn.com/rastertiles/${style}/{z}/{x}/{y}.png`;
+}
+
+// On a theme switch the other style loads invisibly underneath the page's
+// colour fade, then fades in over the theme fade's own duration and easing
+// (MOTION.md decision B; --motion-fast under reduced motion, decision E),
+// and the old style is removed. Opacity only. If the map is not on screen
+// (another tab), it swaps straight away - nobody is watching.
+function swapBasemapForTheme() {
+  const map = leafletMapInstance;
+  if (!map || !mapTileLayer) return; // not built yet: it picks the theme when it is
+  const style = mapStyleForTheme();
+  if (mapTileLayer.__style === style) return;
+  // A quick double switch: drop any style still fading in or out.
+  map.eachLayer(l => { if (l instanceof L.TileLayer && l !== mapTileLayer) map.removeLayer(l); });
+  const old = mapTileLayer;
+  const next = L.tileLayer(cartoTileUrl(style), MAP_TILE_OPTIONS);
+  next.__style = style;
+  mapTileLayer = next;
+  const box = document.getElementById('leafletMap');
+  if (!box || !box.offsetParent) { // hidden: swap instantly
+    next.addTo(map); map.removeLayer(old); return;
+  }
+  next.addTo(map);
+  const pane = next.getContainer();
+  pane.style.opacity = '0';
+  let started = false;
+  const reveal = () => {
+    if (started || mapTileLayer !== next) return;
+    started = true;
+    const reduce = typeof PREFERS_REDUCED_MOTION !== 'undefined' && PREFERS_REDUCED_MOTION;
+    const ms = typeof motionMs === 'function'
+      ? (reduce ? motionMs('--motion-fast', 160) : motionMs('--motion-base', 520))
+      : (reduce ? 160 : 520);
+    const ease = getComputedStyle(document.documentElement).getPropertyValue('--ease-in-out').trim() || 'ease-in-out';
+    const done = () => { pane.style.opacity = ''; if (map.hasLayer(old)) map.removeLayer(old); };
+    try {
+      const a = pane.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: ease });
+      a.onfinish = done; a.oncancel = done;
+    } catch (e) { done(); }
+  };
+  next.once('load', reveal);
+  setTimeout(reveal, 1500); // slow tiles: fade in what has arrived rather than wait forever
+}
+window.addEventListener('saber-theme-change', swapBasemapForTheme);
 let selectedMapCategory = 'refugees';
 const CATEGORY_LABELS_FRONTEND = { refugees: 'Refugees', asylum_seekers: 'Asylum seekers', stateless: 'Stateless people' };
 
@@ -398,16 +459,14 @@ async function loadMap() {
         fadeAnimation: !reduceMapMotion,
         markerZoomAnimation: !reduceMapMotion,
       }).setView([15, 10], 2);
-      // Dark Matter tiles. With the CARTO key (a Fly secret, served by
-      // /api/map-config) they use CARTO's keyed address; without it - locally,
-      // in tests, or if the request fails - the original keyless address.
+      // The basemap for the current theme (see mapStyleForTheme above).
       const map = leafletMapInstance;
       fetch('/api/map-config').then(r => r.json()).catch(() => ({})).then(cfg => {
-        const key = cfg && cfg.carto_key;
-        const url = key
-          ? 'https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=' + encodeURIComponent(key)
-          : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-        L.tileLayer(url, { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 18 }).addTo(map);
+        if (leafletMapInstance !== map) return; // rebuilt meanwhile
+        mapCartoKey = (cfg && cfg.carto_key) || '';
+        const style = mapStyleForTheme();
+        mapTileLayer = L.tileLayer(cartoTileUrl(style), MAP_TILE_OPTIONS).addTo(map);
+        mapTileLayer.__style = style;
       });
       setTimeout(() => leafletMapInstance.invalidateSize(), 50);
     }
@@ -435,7 +494,7 @@ async function loadMap() {
     // Reset so a later retry (e.g. switching category again) rebuilds the
     // map fresh instead of operating on a Leaflet instance whose container
     // was just replaced below. The textual summary above is unaffected.
-    leafletMapInstance = null; mapUnhcrLayer = null; mapUnopsLayer = null;
+    leafletMapInstance = null; mapUnhcrLayer = null; mapUnopsLayer = null; mapTileLayer = null;
     document.getElementById('leafletMap').innerHTML = `<p class="map-unavailable-note">The interactive map is unavailable right now (the mapping library did not load). The figures above are unaffected.</p>`;
   }
 }

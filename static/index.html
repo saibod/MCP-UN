@@ -1163,6 +1163,10 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
    Scoped with the #leafletMap ID (not just the class) so it reliably beats
    ".dash-header p"'s var(--muted), which otherwise wins on specificity. */
 #leafletMap .map-unavailable-note { padding: 1rem; color: #a8adba; }
+/* The light theme has a light map (CARTO Voyager), so its background - seen
+   only before the tiles arrive - and that note follow the theme instead. */
+:root[data-theme="light"] #leafletMap { background: var(--panel); }
+:root[data-theme="light"] #leafletMap .map-unavailable-note { color: var(--muted); }
 .map-legend { display: flex; gap: 1.25rem; margin-top: 0.75rem; font-size: 0.8rem; color: var(--muted); flex-wrap: wrap; }
 .map-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
 .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
