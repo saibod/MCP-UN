@@ -62,18 +62,27 @@ async def main():
         record("Official UN System shows its connection status, with no invented date", status[0] == "Live · connects when you choose it", status)
         record("Saber MCP Chat shows its live resources", "Live UNHCR and UNOPS APIs" in status[1] and "reports on file" in status[1], status)
 
-        # ---------------- the chatbot comes straight after ----------------
-        gone = await page.evaluate("""() => ({ midYear: !!document.getElementById('workingSetMidYear'),
-            nums: document.querySelectorAll('#tab-chat .ds-num').length,
-            details: document.querySelectorAll('#tab-chat details').length,
+        # ---------------- the newest report, between the sources and the chatbot ----------------
+        my = await page.evaluate("""() => ({
             order: (() => { const all = [...document.querySelectorAll('#tab-chat *')];
-                return [all.indexOf(document.getElementById('chatSourceSelector')), all.indexOf(document.querySelector('.chat-boards-row')), all.indexOf(document.getElementById('question'))]; })(),
-            text: document.getElementById('tab-chat').textContent })""")
-        record("no data blocks sit between the sources and the chat", not gone["midYear"] and gone["nums"] == 0, gone["nums"])
-        record("the chat follows the source columns directly", gone["order"][0] < gone["order"][1] < gone["order"][2], gone["order"])
-        record("nothing in the Chat is hidden behind a toggle", gone["details"] == 0, gone["details"])
-        for fig in ("117.8", "118.2M", "29 checked"):
-            record(f"the Chat shows no figure block ({fig})", fig not in gone["text"])
+                return [all.indexOf(document.getElementById('chatSourceSelector')), all.indexOf(document.getElementById('workingSetMidYear')),
+                        all.indexOf(document.querySelector('.chat-boards-row')), all.indexOf(document.getElementById('question'))]; })(),
+            nums: [...document.querySelectorAll('#workingSetMidYear .ds-num')].map(e => e.getAttribute('aria-label') || e.textContent),
+            chips: [...document.querySelectorAll('#workingSetMidYear .ds-chip')].map(e => ({ t: e.textContent, c: getComputedStyle(e).color, b: getComputedStyle(e).borderColor })),
+            details: document.querySelectorAll('#tab-chat details').length,
+            text: document.getElementById('workingSetMidYear').textContent })""")
+        record("the Mid-Year 2026 figures sit between the source columns and the chatbot",
+               my["order"][0] < my["order"][1] < my["order"][2] < my["order"][3], my["order"])
+        record("its five figures, in order", my["nums"] == ["118.2M", "4.5M", "1.4M", "29,100", "Sudan 12.6M"], my["nums"])
+        record("each change sits in a chip: +344,000, Up 55%, Down 34%",
+               [c["t"] for c in my["chips"]] == ["+344,000 in six months", "Up 55%", "Down 34%"], my["chips"])
+        record("the chips are neutral: one colour for every change, never red or green",
+               len({c["c"] for c in my["chips"]}) == 1, my["chips"][:1])
+        record("labelled provisional and not comparable with the Dashboard",
+               "Provisional. 1 January to 30 June 2026. Not comparable with the annual series on the Dashboard." in my["text"])
+        record("the 121.7M caveat is one line, never a figure", "UNHCR also reports 121.7M" in my["text"] and "121.7M" not in my["nums"])
+        record("nothing in the Chat is hidden behind a toggle", my["details"] == 0, my["details"])
+        record("the Chat repeats no Dashboard figure", "117.8" not in my["text"])
 
         # ---------------- switching ----------------
         await page.click(".src-opt[data-source='official']")
@@ -151,7 +160,7 @@ async def main():
             overflow = await page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
             record(f"[{label}] no horizontal overflow on the Chat tab", overflow <= 0, f"{overflow}px")
             within = await page.evaluate("""(vw) => {
-                const els = document.querySelectorAll('.src-switch, .src-opt, .input-box');
+                const els = document.querySelectorAll('.src-switch, .src-opt, .input-box, #workingSetMidYear .ds-fig');
                 return Array.from(els).every(e => e.getBoundingClientRect().right <= vw + 1);
             }""", w)
             record(f"[{label}] the columns and the chat box stay inside the viewport", within)

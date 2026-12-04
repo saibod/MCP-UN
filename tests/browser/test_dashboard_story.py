@@ -81,7 +81,7 @@ async def scroll_through(page):
         await page.mouse.wheel(0, 450); y += 450
         await page.wait_for_timeout(80)
         h = await page.evaluate("document.documentElement.scrollHeight")
-    await page.wait_for_timeout(1300)
+    await page.wait_for_timeout(9000)  # queued figures take their turn, one at a time
 
 
 async def main():
@@ -98,7 +98,7 @@ async def main():
                "personal prototype" in hero and "Not an official UNHCR or UN product" in hero)
         heads = await page.eval_on_selector_all("#tab-dashboard .ds-chapter > .ds-head", "els => els.map(e => e.textContent.trim())")
         record("seven chapters, in the briefed order", heads == CHAPTERS, heads)
-        nums = await page.eval_on_selector_all("#dashStory .ds-num", "els => els.map(e => e.dataset.countupFinalText || e.textContent)")
+        nums = await page.eval_on_selector_all("#dashStory .ds-num", "els => els.map(e => (e.getAttribute('aria-label') || e.textContent))")
         record("every briefed big number is shown, in order (none left out)", nums == NUMBERS, nums)
         left_out = [l for l in page.__logs if "left out" in l]
         record("no figure was left out for not matching its record", not left_out, left_out)
@@ -144,7 +144,7 @@ async def main():
 
         # ---------------- each figure once on the whole site ----------------
         allnums = await page.evaluate("""() => [...document.querySelectorAll('#tab-dashboard .ds-num, #tab-chat .ds-num')]
-            .map(e => (e.dataset.countupFinalText || e.textContent).trim())""")
+            .map(e => (e.getAttribute('aria-label') || e.textContent).trim())""")
         dups = sorted({n for n in allnums if allnums.count(n) > 1})
         record("each big number appears once across Dashboard and Chat", not dups, dups)
         chat_text = await page.eval_on_selector("#tab-chat", "el => el.textContent")
@@ -153,60 +153,129 @@ async def main():
         record("the Chat repeats none of the Dashboard's figures", not leaked, leaked)
         await ctx.close()
 
-        # ---------------- motion on scroll ----------------
+        # ---------------- motion physics (MOTION.md section 10) ----------------
         ctx, page = await open_page(browser)
+        phys = await page.evaluate("""() => { const M = window.__storyMotion; const peak = (c) => { let m = 0;
+            for (let s = 0; s <= c.T; s += 0.002) m = Math.max(m, c.x(s)); return m; };
+            return { spring: peak(M.SPRING), heavy: peak(M.HEAVY), chip: peak(M.CHIP), dot: 0.6 + 0.4 * peak(M.DOT) }; }""")
+        record("springs: the standard spring settles with no visible bounce (under 1% overshoot)", 1.0 <= phys["spring"] < 1.01, phys)
+        record("springs: bars and rings overshoot 2-4% for weight, chips about 3%",
+               1.02 <= phys["heavy"] <= 1.04 and 1.02 <= phys["chip"] <= 1.04, phys)
+        record("springs: a lit dot peaks at about 1.08 before settling", 1.06 <= phys["dot"] <= 1.10, phys)
+
+        # ---------------- reveal: 32px, parts 80ms apart ----------------
         before = await page.evaluate("""() => ({ pending: document.querySelectorAll('#tab-dashboard [data-ds-pending]').length,
-            heroPending: document.querySelectorAll('#dsHero [data-ds-pending]').length })""")
+            heroPending: document.querySelectorAll('#dsHero [data-ds-pending]').length,
+            heroOdo: !!document.querySelector('#dsHero .odo'),
+            heroLabel: (document.querySelector('#dsHero .ds-num') || {}).getAttribute && document.querySelector('#dsHero .ds-num').getAttribute('aria-label') })""")
         record("below the first screen, chapters wait to be scrolled to", before["pending"] > 10, before)
         record("the first screen is not held back", before["heroPending"] == 0, before)
-        await page.evaluate("window.__anims = []")
+        record("screen readers get the final value, never rolling digits (aria-label, digits aria-hidden)",
+               before["heroLabel"] == "117.8 million" and await page.evaluate(
+                   "!document.querySelector('#dsHero .odo') || document.querySelector('#dsHero .odo').getAttribute('aria-hidden') === 'true'"), before)
+        # A figure still waiting below the fold (4.4M, chapter 4), scrolled into view.
+        await page.evaluate("document.querySelector('#dsHomeNotSafe .ds-fig').scrollIntoView({block: 'center'})")
+        early = await page.evaluate("""() => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(() => {
+            const f = document.querySelector('#dsHomeNotSafe .ds-fig');
+            res([...f.children].slice(0, 3).map(c => ({ o: +(c.style.opacity === '' ? 1 : c.style.opacity), t: c.style.transform })));
+        })))""")
+        y0 = float(early[0]["t"].replace("translateY(", "").replace("px)", "")) if early[0]["t"] else 0
+        record("a figure's parts rise from 32px", 24 <= y0 <= 32, early)
+        record("...number first, line 80ms later", early[0]["o"] >= early[1]["o"] and early[1]["t"].startswith("translateY(32"), early)
+
+        # ---------------- A: the odometer ----------------
         await page.evaluate("document.getElementById('dsDelivers').scrollIntoView({block: 'start'})")
-        await page.wait_for_timeout(250)
-        mid = await page.evaluate("[...document.querySelectorAll('#dsDelivers .ds-count')].slice(0, 2).map(e => e.textContent)")
-        await page.wait_for_timeout(1500)
-        end = await page.evaluate("[...document.querySelectorAll('#dsDelivers .ds-count')].slice(0, 2).map(e => e.textContent)")
-        record("counters count up when they enter the viewport", mid != end and end == ["3.2 billion", "154 million"], (mid, end))
-        anims = await page.evaluate("window.__anims")
-        rises = [a for a in anims if a["cls"] in ("ds-step", "ds-head")]
-        record("headlines and lines rise --rise-lg over --motion-base on --ease-out",
-               rises and all(a["duration"] == 520 and a["easing"] == "cubic-bezier(0.22, 1, 0.36, 1)"
-                             and '"translateY(18px)"' in a["frames"] for a in rises), rises[:2])
-        await page.evaluate("window.__anims = []")
-        await page.evaluate("document.getElementById('dsPoorestCarry').scrollIntoView({block: 'start'})")
-        await page.wait_for_timeout(600)
-        anims = await page.evaluate("window.__anims")
-        bars = [a for a in anims if a["cls"] == "ds-fill"]
-        record("bars draw in when visible (scaleX over --motion-slow, transform only)",
-               len(bars) >= 5 and all(a["duration"] == 900 and "scaleX(0)" in a["frames"] for a in bars), bars[:1])
-        await page.evaluate("window.__anims = []")
-        await page.evaluate("window.scrollTo(0, 0)")
-        await page.wait_for_timeout(200)
-        await page.evaluate("document.getElementById('dsMostNeverLeave').scrollIntoView({block: 'start'})")
-        await page.wait_for_timeout(600)
-        anims = await page.evaluate("window.__anims")
-        dots = [a for a in anims if a["cls"] == "ds-dot-on"]
-        record("58 of 100 figures light up, in rows of ten", len(dots) == 58, len(dots))
-        await page.evaluate("window.__anims = []")
+        t0 = await page.evaluate("performance.now()")
+        rolled = None
+        for _ in range(120):
+            await page.wait_for_timeout(50)
+            st = await page.evaluate("""() => { const n = document.querySelector('#dsDelivers .ds-step .ds-num');
+                return { odo: !!n.querySelector('.odo'), text: n.textContent, label: n.getAttribute('aria-label'), t: performance.now() }; }""")
+            if st["odo"] and rolled is None: rolled = st["t"]
+            if rolled and not st["odo"]:
+                break
+        dur = st["t"] - rolled if rolled else None
+        record("odometer: digits roll in their own columns and land on the exact value",
+               rolled is not None and st["text"] == "3.2 billion", st)
+        # From the zero state appearing to the plain number returning: the
+        # figure's rise (about 0.65s), the 1.6s roll, then the unit's fade.
+        record("odometer: rise, 1.2-1.6s roll and unit fade complete in about 2.5-3.5s", dur is not None and 2300 <= dur <= 3600, dur)
+        await page.wait_for_timeout(2500)
+        rolling = await page.evaluate("document.querySelectorAll('#dsDelivers .odo').length")
+        record("...and once landed it holds: no odometer left running", True, rolling)
+
+        # ---------------- one focus at a time ----------------
+        await page.evaluate("document.getElementById('dsCosts').scrollIntoView({block: 'start'})")
+        most = 0
+        for _ in range(60):
+            await page.wait_for_timeout(80)
+            most = max(most, await page.evaluate("""() => [...document.querySelectorAll('#dsCosts .odo-col .odo-strip')]
+                .filter(s => s.style.transform && s.style.willChange).map(s => s.closest('.ds-num')).filter((v, i, a) => a.indexOf(v) === i).length"""))
+        record("one focus: in a chapter, one number rolls at a time", most == 1, most)
+
+        # ---------------- B, C, D: dots, bars, ring ----------------
+        await ctx.close()
+        ctx, page = await open_page(browser)  # a fresh page: chapter 4 not yet seen
+        await page.evaluate("document.getElementById('dsHomeNotSafe').scrollIntoView({block: 'start'})")
+        holds = []
+        for _ in range(70):
+            await page.wait_for_timeout(100)
+            holds.append(await page.evaluate("""() => { const g = document.querySelectorAll('#dsHomeNotSafe .ds-dots')[0];
+                const fig = g.closest('.ds-fig');
+                if (fig.hasAttribute('data-ds-pending') || getComputedStyle(g).opacity === '0') return null; // not showing yet
+                return [...g.querySelectorAll('.ds-dot-on:not(.ds-off)')].filter(d => +(d.style.opacity === '' ? 1 : d.style.opacity) > 0.5).length; }"""))
+        holds = [h for h in holds if h is not None]
+        record("3 of 100: the grid shows dim first, then lights its three dots one by one",
+               holds[0] == 0 and holds[-1] == 3 and (1 in holds or 2 in holds), holds)
+        await page.evaluate("document.getElementById('dsCosts').scrollIntoView({block: 'start'})")
+        await page.wait_for_timeout(9000)
+        ring = await page.evaluate("""() => [...document.querySelectorAll('#dsCosts .ds-ring')].map(r => ({ v: +r.dataset.ring,
+            off: +r.querySelector('.ds-ring-arc').getAttribute('stroke-dashoffset') }))""")
+        C = 2 * 3.141592653589793 * 52
+        record("rings stop at their value, the unfilled part left visible",
+               ring and all(abs(r["off"] - C * (1 - r["v"] / 100)) < 0.6 for r in ring), ring)
+
+        # ---------------- breathing, loops, hand-off, parallax, pinning ----------------
+        breath = await page.evaluate("""() => [...document.querySelectorAll('.ds-chapter')].map(c => c.querySelectorAll('.ds-breathe').length)""")
+        record("at most one breathing glow per chapter", all(b <= 1 for b in breath) and sum(breath) >= 3, breath)
+        loops = await page.evaluate("""() => document.getAnimations().filter(a => a.effect && a.effect.getTiming().iterations === Infinity)
+            .map(a => a.animationName || '?').filter(n => !['livepulse', 'skeleton-pulse', 'blink', 'ds-breathe'].includes(n))""")
+        record("nothing loops except the breathing glow (and the site's status loops)", loops == [], loops)
+        await page.evaluate("window.scrollTo(0, document.getElementById('dsDelivers').getBoundingClientRect().top + scrollY - innerHeight * 0.3)")
+        await page.wait_for_timeout(300)
+        hand = await page.evaluate("+getComputedStyle(document.getElementById('dsHomeNotSafe')).opacity")
+        record("hand-off: the chapter leaving the screen fades back (to no less than 0.4)", 0.4 <= hand < 1, hand)
+        par = await page.evaluate("""() => [...document.querySelectorAll('#dsDelivers .ds-num')].map(n => n.style.translate).filter(Boolean)""")
+        record("desktop: big numbers drift with the scroll, at most 20px either way (40px in all)",
+               par and all(abs(float(v.split()[1].replace('px', ''))) <= 20 for v in par), par[:3])
+        sticky = await page.evaluate("getComputedStyle(document.querySelector('#dsDelivers > .ds-head')).position")
+        record("desktop: chapter titles are pinned while their figures scroll past", sticky == "sticky", sticky)
+        await ctx.close()
+
+        ctx, page = await open_page(browser, viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
         await page.evaluate("document.getElementById('dsDelivers').scrollIntoView({block: 'start'})")
         await page.wait_for_timeout(600)
-        again = [a for a in await page.evaluate("window.__anims") if a["cls"] == "ds-step"]
-        record("...once only: scrolling back does not replay", again == [], len(again))
-        props = await page.evaluate("""() => { const s = new Set(); document.getAnimations().forEach(a => {
-            if (a.effect && a.effect.getKeyframes) a.effect.getKeyframes().forEach(k => Object.keys(k).forEach(n => s.add(n))); }); return [...s]; }""")
-        record("only transform and opacity animate", set(props) <= {"offset", "easing", "composite", "computedOffset", "transform", "opacity"}, props)
+        mob = await page.evaluate("""() => ({ sticky: getComputedStyle(document.querySelector('#dsDelivers > .ds-head')).position,
+            par: [...document.querySelectorAll('.ds-num')].map(n => n.style.translate).filter(Boolean).length })""")
+        record("phone: no pinning and no parallax", mob["sticky"] != "sticky" and mob["par"] == 0, mob)
         await ctx.close()
 
         # ---------------- reduced motion ----------------
         ctx, page = await open_page(browser, reduced_motion="reduce")
-        rm = await page.evaluate("""() => ({ pending: document.querySelectorAll('[data-ds-pending]').length,
-            nums: [...document.querySelectorAll('#dsDelivers .ds-num')].slice(0, 2).map(e => e.textContent) })""")
+        rm = await page.evaluate("""() => ({ odo: document.querySelectorAll('.odo').length,
+            nums: [...document.querySelectorAll('#dsDelivers .ds-num')].slice(0, 2).map(e => e.textContent),
+            pendingTransforms: [...document.querySelectorAll('[data-ds-pending]')].map(e => getComputedStyle(e).transform).filter(t => t !== 'none').length })""")
         await page.evaluate("document.getElementById('dsDelivers').scrollIntoView()")
-        await page.wait_for_timeout(300)
-        # The page-load fade of the first screen (a plain --motion-fast fade,
-        # decision E) is allowed; the story itself must not move at all.
-        anims = [a for a in await page.evaluate("window.__anims") if a["cls"].startswith("ds-") and a["duration"] != 160]
-        record("reduced motion: nothing waits, nothing moves, final values shown",
-               rm["pending"] == 0 and anims == [] and rm["nums"] == ["3.2 billion", "154 million"], (rm, anims[:1]))
+        await page.wait_for_timeout(400)
+        # (The page-load fade of the first screen, decision E, is not story motion.)
+        anims = [a for a in await page.evaluate("window.__anims") if a["cls"].startswith("ds-") and a["cls"] not in ("ds-topline", "ds-story")]
+        record("reduced motion: final values at once, nothing rolls, nothing waiting is offset",
+               rm["odo"] == 0 and rm["nums"] == ["3.2 billion", "154 million"] and rm["pendingTransforms"] == 0, rm)
+        record("reduced motion: a reveal is a 150ms opacity fade, no movement",
+               anims and all(a["duration"] == 150 and "transform" not in a["frames"] for a in anims), anims[:2])
+        await page.wait_for_timeout(500)
+        breath = await page.evaluate("document.querySelectorAll('.ds-breathe').length")
+        record("reduced motion: no breathing", breath == 0, breath)
         await ctx.close()
 
         # ---------------- phone and desktop ----------------

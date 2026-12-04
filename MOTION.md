@@ -300,3 +300,77 @@ Breakpoints in use: **900px**, **760px** and **640px** in CSS; **901px** in `das
 | **E** | Under reduced motion, allow plain opacity fades of `--motion-fast`, or show everything instantly? Fading doesn't move anything. | **Allow the fades** |
 | **F** | Keep the typewriter's 220ms gap between entries, or align it to the 70ms stagger? | **Keep 220ms**: it is the typewriter's own rhythm |
 | **G** | How much should a control move when pressed? There is no press feedback in the code today. | `scale(0.97)` over `--motion-fast` — the value in the `apple-design` skill |
+| **H** | The Dashboard story and Chat blocks get their own motion brief (springs, 32px rise, 80/120ms steps, odometers of 1.2–1.6s). Which wins where it differs from sections 3–4? | **The brief**, for the story and the Chat blocks only (section 10). Decided 4 December 2026 |
+| **I** | Pinned chapter titles on desktop; light parallax (≤ 40px) on big numbers; a leaving chapter fading to 0.4. Allowed, although the page no longer holds fully still while scrolling? | **Yes**, desktop only for pinning and parallax |
+| **J** | One breathing glow per chapter after it lands (4s, 0.85 → 1 opacity) — a loop beyond the three status rhythms of section 3? | **Yes**, one per chapter, paused out of view |
+| **K** | Motion blur on fast odometer digits (`filter: blur()`, ≤ 3px) and ring sweeps (`stroke-dashoffset`) — beyond transform and opacity? | **Yes**, for those two uses only |
+| **L** | Two requested visuals need data the site does not have: 2016 vs 2025 funding bars, and map arcs from origin to destination. | **Skip both.** Nothing is invented |
+
+## 10. The scroll story (Dashboard chapters and Chat blocks)
+
+Decided 4 December 2026 (decisions H–L). Applies to `#dashStory`, the live
+map chapter and the Chat's blocks; everything else on the site keeps
+sections 3–8. Implemented in `static/js/story-motion.js`.
+
+**Tone.** Precise and calm, like a well-made product page; never
+celebratory. No confetti, bursts, ticks, pops, bouncing or wobble. At most
+one accent colour per chapter, from the existing palette.
+
+### Physics
+
+| Token | Value | Used for |
+|---|---|---|
+| Spring | stiffness **170**, damping **22**, mass **1** (under 1% overshoot) | Reveals, digit columns, rings' centre number |
+| Heavy spring | stiffness **120**, damping **16**, mass **1** (about 3% overshoot) | Bars, ring sweeps, the left-most digit |
+| Chip spring | stiffness **170**, damping **19** (about 3% overshoot) | Change chips, 0.9 → 1 |
+| Dot spring | stiffness **170**, damping **12** | A lit dot, 0.6 → 1.08 → 1 |
+
+Overshoot stays within 2–4% on scale and height (the dot's 1.08 is the one
+stated exception). Final states hold: nothing loops or resets once landed.
+Only `transform` and `opacity` animate, plus `filter: blur()` on fast digits
+and `stroke-dashoffset` on rings (decision K). `will-change` is set only
+while something moves.
+
+### Scroll
+
+| | Value |
+|---|---|
+| Reveal | from `opacity: 0; translateY(32px)`, when **20%** of the block is in view, once |
+| Inside a figure | number, line, visual, meta, **80ms** apart |
+| Lists (origins, the delivery strip) | item by item, **120ms** apart |
+| Big headlines | line by line, each sliding up from behind a mask (`translateY(100%) → 0`) |
+| Pinned chapter titles | desktop (≥ 1024px): sticky on the left while the figures scroll past; never on mobile |
+| Parallax | big numbers only, at most **40px** of drift across the viewport; desktop only |
+| Hand-off | a leaving chapter fades to **0.4**, scroll-linked |
+
+### Numbers: one pattern per figure
+
+| | Pattern | Timing |
+|---|---|---|
+| **A** | Odometer: one rolling 0–9 column per digit; right-most spins furthest, left-most lands last and heaviest; prefixes, separators and units stay still; a unit word fades in after the digits; motion blur ≤ 3px with speed; width reserved | **1.2–1.6s** in total; change chip **200ms** after landing |
+| **B** | Dot grid: diagonal wave from top-left, **12ms** per dot; a small count (3 of 100, 1 of 8, 9 of 365) shows the grid dim, holds **300ms**, then lights **150ms** per dot; the counter rolls in step | — |
+| **C** | Bars spring from the baseline, **120ms** apart (a two-bar comparison rises together); value labels roll and finish as their bar settles | heavy spring |
+| **D** | Ring sweeps from 12 o'clock to the value with a soft tip; the unfilled part stays dim; the centre percentage rolls in step | heavy spring |
+| **E** | Line reveal: the line slides up through a mask; a leading number rolls (A) and the rest follows **100ms** later; caveats fade in after their figure lands | — |
+
+**One focus at a time** (refined after reviewing the recordings, 4 December
+2026). Within a chapter, two numbers never roll together: the next figure
+stays out of sight while one rolls, rises in during its last **500ms**, and
+rolls once it has landed, so nothing waits on screen at zero. Lists (the
+origins, the delivery strip, the Chat's Mid-Year figures) share a screen,
+so they arrive 120ms apart and their numbers cascade **450ms** apart instead.
+
+**Caveat lines** fade in after their chapter's figures land, to full opacity
+in their existing muted colour (60% opacity would fail the 4.5:1 contrast
+check).
+
+After landing, one element per chapter breathes: **4s** per cycle, opacity
+0.85 → 1 (decision J), paused when out of view.
+
+### Reduced motion
+
+Everything is final at once: numbers, lit dots, full bars and rings. A reveal
+becomes a **150ms** opacity fade with no movement. No pinning motion, parallax,
+hand-off or breathing. Screen readers hear each number's final value only
+(`aria-label`; the digit columns are `aria-hidden`). If JavaScript fails, every
+final value is already in the HTML.

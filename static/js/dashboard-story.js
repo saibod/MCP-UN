@@ -9,107 +9,10 @@
 // is left out and a warning is logged rather than a wrong number shown. The
 // record also gives the period, Reported/Calculated, and the sources.
 //
-// Motion (MOTION.md): headlines and lines rise --rise-lg and fade over
-// --motion-base on --ease-out, 70ms apart; counters count up once
-// (dashboard-motion.js, .ds-count); bars draw by scaling from the left over
-// --motion-slow; the 100-figure grid lights row by row, 70ms apart. All of
-// it starts when it scrolls into view, once. Under reduced motion every
-// value is simply shown in its final state.
-// ---------- Shared scroll reveal (Dashboard story and Chat blocks) ----------
-// window.__storyReveal(panelId): every [data-ds-reveal] element in that tab
-// panel that is below the first screen waits, invisible, until it scrolls
-// into view, then rises --rise-lg and fades in over --motion-base on
-// --ease-out, once - 0, 70 and 140ms apart in groups of 3 (MOTION.md
-// section 3). Bars inside it draw (scaleX) over --motion-slow, on the same
-// steps; the 100-figure grid lights row by row, 70ms apart (six rows: the
-// one sequence longer than a group of 3, agreed for this grid). The first
-// screen arrives with the page-load reveal (page-reveal.js) instead. A tab
-// that is hidden at load is armed the first time it is shown. Under reduced
-// motion nothing waits and nothing moves: every value is simply there.
-(function () {
-  'use strict';
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce || typeof IntersectionObserver !== 'function' || typeof Element.prototype.animate !== 'function') {
-    window.__storyReveal = function () {};
-    return;
-  }
-  var root = document.documentElement;
-  function tok(name, fb) { var v = parseFloat(getComputedStyle(root).getPropertyValue(name)); return isFinite(v) ? v : fb; }
-  function ease() { return getComputedStyle(root).getPropertyValue('--ease-out').trim() || 'cubic-bezier(0.22, 1, 0.36, 1)'; }
-
-  function playVisuals(scope) {
-    var slow = tok('--motion-slow', 900), base = tok('--motion-base', 520), step = tok('--motion-stagger', 70);
-    scope.querySelectorAll('.ds-fill').forEach(function (el, i) {
-      try { el.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: slow, delay: (i % 3) * step, easing: ease(), fill: 'backwards' }); } catch (e) {}
-    });
-    scope.querySelectorAll('[data-ds-row]').forEach(function (row, r) {
-      row.querySelectorAll('.ds-dot-on:not(.ds-off)').forEach(function (el) {
-        try { el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: base, delay: r * step, easing: ease(), fill: 'backwards' }); } catch (e) {}
-      });
-    });
-  }
-  function reveal(el, i) {
-    el.removeAttribute('data-ds-pending');
-    try {
-      el.animate([{ opacity: 0, transform: 'translateY(' + tok('--rise-lg', 18) + 'px)' }, { opacity: 1, transform: 'translateY(0)' }],
-        { duration: tok('--motion-base', 520), delay: (i % 3) * tok('--motion-stagger', 70), easing: ease(), fill: 'backwards' });
-    } catch (e) {}
-    playVisuals(el);
-  }
-  // If the browser cannot watch scrolling, nothing ever waits: the page is
-  // simply shown, final, with no motion. Never an exception that could stop
-  // the story from rendering.
-  var io, visIO;
-  try {
-    io = new IntersectionObserver(function (entries) {
-      var n = 0;
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        io.unobserve(e.target);
-        reveal(e.target, n++);
-      });
-    }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
-    // Visuals already on the first screen do not wait to be revealed, but
-    // they still draw - when they are actually in view.
-    visIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        visIO.unobserve(e.target);
-        playVisuals(e.target);
-      });
-    }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
-  } catch (e) {
-    console.warn('Story reveal unavailable; everything is shown without motion:', e);
-    window.__storyReveal = function () {};
-    return;
-  }
-
-  function arm(panel) {
-    var fold = window.innerHeight;
-    panel.querySelectorAll('[data-ds-reveal]').forEach(function (el) {
-      if (el.hasAttribute('data-ds-pending')) return;
-      if (el.getBoundingClientRect().top < fold) {
-        if (el.querySelector('[data-ds-vis]')) visIO.observe(el);
-        return;
-      }
-      el.setAttribute('data-ds-pending', '');
-      io.observe(el);
-    });
-  }
-  window.__storyReveal = function (panelId) {
-    var panel = document.getElementById(panelId);
-    if (!panel) return;
-    if (panel.classList.contains('active')) { arm(panel); return; }
-    if (typeof MutationObserver !== 'function') return;
-    var mo = new MutationObserver(function () {
-      if (!panel.classList.contains('active')) return;
-      mo.disconnect();
-      arm(panel);
-    });
-    mo.observe(panel, { attributes: true, attributeFilter: ['class'] });
-  };
-})();
-
+// Motion lives in story-motion.js (MOTION.md section 10). This file only
+// draws the final state, which is what a visitor sees if JavaScript motion
+// is off or fails: every number, dot, bar and ring already at its value.
+// Each figure says which motion pattern it uses (data-pattern, A-E).
 (function () {
   'use strict';
   var F = window.OVERLOOKED_UN_FACTS;
@@ -200,7 +103,7 @@
   function chapter(n, title, body, id) {
     return '<section class="ds-chapter" id="' + id + '" aria-labelledby="' + id + '-h">' +
       '<h2 class="ds-head" id="' + id + '-h" data-ds-reveal>' + (n ? '<span class="ds-n">' + n + ' · </span>' : '') + esc(title) + '</h2>' +
-      body + '</section>';
+      '<div class="ds-body">' + body + '</div></section>';
   }
   // One figure: big number, one line, meta, optional visual.
   function figure(o) {
@@ -211,8 +114,8 @@
     }
     var derivation = o.derivation || f.derivation;
     var sources = o.sources || f.sources;
-    return '<div class="ds-fig" data-ds-reveal>' +
-      num(o.num, o.count !== false) +
+    return '<div class="ds-fig" data-ds-reveal data-pattern="' + (o.pattern || 'A') + '">' +
+      (o.ring != null ? ring(o.num, o.ring) : num(o.num, o.count !== false)) +
       '<p class="ds-line">' + esc(o.line) + (derivation === 'calculated' ? '<span class="ds-dagger" aria-hidden="true">†</span>' : '') + '</p>' +
       (o.vis || '') +
       meta(derivation, o.period || f.period, sources) +
@@ -229,12 +132,28 @@
       }
       rows.push('<span class="ds-dots-row" data-ds-row>' + cells + '</span>');
     }
-    return '<div class="ds-dots" role="img" aria-label="' + esc(label) + '" data-ds-vis>' + rows.join('') + '</div>';
+    return '<div class="ds-dots' + (perRow > 10 ? ' ds-dots-cal' : '') + '" role="img" aria-label="' + esc(label) + '" data-ds-vis>' + rows.join('') + '</div>';
   }
   function bar(pct, label, sub) {
     return '<div class="ds-bar" data-ds-vis>' +
       (label ? '<span class="ds-bar-label">' + esc(label) + (sub ? ' <span class="ds-bar-sub">' + esc(sub) + '</span>' : '') + '</span>' : '') +
       '<span class="ds-track" aria-hidden="true"><span class="ds-fill" style="width:' + Math.max(0.6, pct) + '%"></span></span></div>';
+  }
+
+  // A thin ring swept to a value, the percentage in its centre. Drawn at its
+  // final state; story-motion.js sweeps it from 12 o'clock. The unfilled part
+  // stays visible and dim: the shortfall is the message.
+  var RING_R = 52, RING_C = 2 * Math.PI * RING_R;
+  function ring(text, pct) {
+    var off = RING_C * (1 - pct / 100);
+    return '<div class="ds-ring" data-ring="' + pct + '">' +
+      '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+      '<circle class="ds-ring-track" cx="60" cy="60" r="' + RING_R + '"></circle>' +
+      '<circle class="ds-ring-arc" cx="60" cy="60" r="' + RING_R + '" transform="rotate(-90 60 60)"' +
+      ' stroke-dasharray="' + RING_C.toFixed(2) + '" stroke-dashoffset="' + off.toFixed(2) + '"></circle>' +
+      '<g class="ds-ring-tip" transform="rotate(' + (360 * pct / 100).toFixed(2) + ' 60 60)">' +
+      '<circle class="ds-ring-glow" cx="60" cy="8" r="6"></circle><circle class="ds-ring-dot" cx="60" cy="8" r="2.6"></circle></g>' +
+      '</svg>' + num(text, true) + '</div>';
   }
 
   // ---------- the chapters ----------
@@ -250,7 +169,7 @@
     }
     cite(['unhcr-global-trends-2025-report']);
     html.push('<section class="ds-hero" id="dsHero" aria-labelledby="dsHero-h">' +
-      '<p class="ds-num ds-hero-num ds-count" data-ds-reveal>117.8 million</p>' +
+      '<p class="ds-num ds-hero-num ds-count" data-ds-reveal data-pattern="A">117.8 million</p>' +
       '<h2 class="ds-head ds-hero-head" id="dsHero-h" data-ds-reveal>Forced from home.</h2>' +
       '<p class="ds-line" data-ds-reveal>' + esc(one70.value) + ' people on Earth. End of 2025.</p>' +
       '<p class="ds-small" data-ds-reveal>123.2M in 2024 → 117.8M in 2025. Fewer, not few.</p>' +
@@ -261,11 +180,11 @@
 
   // 1 · Most never leave
   html.push(chapter(1, 'Most never leave',
-    figure({ fact: 'idp-share', num: '58%', line: 'Never cross a border. Displaced inside their own country.',
+    figure({ fact: 'idp-share', num: '58%', pattern: 'B', line: 'Never cross a border. Displaced inside their own country.',
       vis: dots(100, 58, 10, '58 of 100 figures lit') }) +
-    figure({ fact: 'next-door', num: '65%', line: 'Of refugees stay in the country next door.',
+    figure({ fact: 'next-door', num: '65%', pattern: 'C', line: 'Of refugees stay in the country next door.',
       vis: bar(65, 'Refugees living next door') }) +
-    figure({ fact: 'europe-sea', num: '≈154,500', line: 'Reached Europe by sea in 2025. Under 3% of the 5.4M who fled abroad that year.',
+    figure({ fact: 'europe-sea', num: '≈154,500', pattern: 'A', line: 'Reached Europe by sea in 2025. Under 3% of the 5.4M who fled abroad that year.',
       vis: bar(100, 'Fled abroad in 2025') + bar(2.9, 'Reached Europe by sea') }) +
     caveat('Sea arrivals include migrants and people who fled in earlier years. 2,950 died or went missing.'),
     'dsMostNeverLeave'));
@@ -279,16 +198,16 @@
     }).filter(Boolean);
     var max = Math.max.apply(null, list.map(function (h) { return h.v; }));
     var ranked = '<ol class="ds-ranked" data-ds-vis aria-label="Five biggest hosts">' + list.map(function (h) {
-      return '<li><span class="ds-rank-name">' + esc(h.name) + '</span><span class="ds-rank-val">' + h.v + 'M</span>' +
+      return '<li><span class="ds-rank-name">' + esc(h.name) + '</span><span class="ds-rank-val ds-count">' + h.v + 'M</span>' +
         '<span class="ds-track" aria-hidden="true"><span class="ds-fill" style="width:' + (100 * h.v / max) + '%"></span></span></li>';
     }).join('') + '</ol>';
     html.push(chapter(2, 'The poorest carry the most',
-      '<div class="ds-fig" data-ds-reveal>' + ranked +
+      '<div class="ds-fig" data-ds-reveal data-pattern="C">' + ranked +
         '<p class="ds-line">Five biggest hosts. One is in the EU.</p>' +
         meta(hosts.derivation, hosts.period, hosts.sources) + '</div>' +
-      figure({ fact: 'ldc-share', num: '26%', line: 'Of refugees live in the poorest countries. They hold 1.4% of world GDP.',
+      figure({ fact: 'ldc-share', num: '26%', pattern: 'C', line: 'Of refugees live in the poorest countries. They hold 1.4% of world GDP.',
         vis: bar(26, 'Share of the world’s refugees') + bar(1.4, 'Share of world GDP') }) +
-      figure({ fact: 'per-inhabitant', num: '1 in 8', count: false, line: 'People in Lebanon is a refugee. In Jordan, 1 in 4.',
+      figure({ fact: 'per-inhabitant', num: '1 in 8', pattern: 'B', line: 'People in Lebanon is a refugee. In Jordan, 1 in 4.',
         vis: dots(8, 1, 8, '1 of 8 figures lit') }) +
       caveat('Lebanon and Jordan include Palestine refugees under UNRWA’s mandate.'),
       'dsPoorestCarry'));
@@ -308,7 +227,7 @@
       var f = FACT[r[0]];
       if (!check(r[2], f)) { console.warn('Dashboard story: origin ' + r[1] + ' does not match its record; left out.'); return ''; }
       f.sources.forEach(function (s) { if (srcs.indexOf(s) < 0) srcs.push(s); });
-      return '<li class="ds-origin" data-ds-reveal><span class="ds-origin-name">' + esc(r[1]) + ' <span class="ds-origin-val">' + esc(r[2]) + '</span></span>' +
+      return '<li class="ds-origin" data-ds-reveal data-pattern="E"><span class="ds-origin-name">' + esc(r[1]) + ' <span class="ds-origin-val ds-count">' + esc(r[2]) + '</span></span>' +
         '<span class="ds-origin-line">' + esc(r[3]) + '</span></li>';
     }).join('');
     html.push(chapter(3, 'Where they come from',
@@ -319,9 +238,10 @@
 
   // 4 · Home is not always safe
   html.push(chapter(4, 'Home is not always safe',
-    figure({ record: solution(4400000), num: '4.4M', line: 'Refugees returned home in 2025. Many to insecurity and damaged homes.',
+    figure({ record: solution(4400000), num: '4.4M', pattern: 'A', line: 'Refugees returned home in 2025. Many to insecurity and damaged homes.',
       derivation: 'reported', period: '2025', sources: ['unhcr-global-trends-2025-report'] }) +
-    figure({ fact: 'resettlement', num: '3%', line: 'Of refugees needing resettlement got a place. 81,800 of 2.9M.' }) +
+    figure({ fact: 'resettlement', num: '3%', pattern: 'B', line: 'Of refugees needing resettlement got a place. 81,800 of 2.9M.',
+      vis: dots(100, 3, 10, '3 of 100 figures lit') }) +
     caveat('UNHCR says many returns happened under adverse circumstances. A recorded return is not proof it was safe or voluntary.') +
     '<p class="ds-line ds-person" data-ds-reveal>Behind every number is a person.</p>' +
     '<div id="returnedVideoGrid" class="ds-video"></div>',
@@ -334,7 +254,7 @@
       { fact: 'vaccine-doses', num: '154 million', line: 'lives saved by vaccines in 50 years.', who: 'WHO-led study', sources: ['who-immunization-154m'], derivation: 'reported', period: '1974 to 2024' },
       { fact: 'severe-wasting', num: '9 million', line: 'children treated for severe wasting. Nearly 9 in 10 recover.', who: 'UNICEF' },
       { fact: 'wfp-daily-cost', num: '$0.43', line: 'a day per person fed. 121 million people.', who: 'WFP' },
-      { fact: 'smallpox', num: '0', line: 'smallpox deaths since 1980. The campaign cost $300M and saves $1B+ a year.', who: 'WHO', count: false },
+      { fact: 'smallpox', num: '0', line: 'smallpox deaths since 1980. The campaign cost $300M and saves $1B+ a year.', who: 'WHO' },
       { fact: 'guinea-worm', num: '10', line: 'guinea worm cases in 2025, down from 3.5 million.', who: 'WHO' },
       { fact: 'unops-paid-work', num: '26 million', line: 'days of paid local work. 10 million for women.', who: 'UNOPS' },
       { fact: 'unops-delivery', num: '$2.7B', line: 'delivered by UNOPS in 130+ countries. Two-thirds in fragile places.', who: 'UNOPS' },
@@ -346,7 +266,7 @@
       var f = FACT[o.fact];
       if (!check(o.num, f)) { console.warn('Dashboard story: "' + o.num + '" not in ' + o.fact + '; left out.'); return ''; }
       var d = o.derivation || f.derivation;
-      return '<li class="ds-step" data-ds-reveal>' + num(o.num, o.count !== false) +
+      return '<li class="ds-step" data-ds-reveal data-pattern="A">' + num(o.num, o.count !== false) +
         '<p class="ds-line">' + esc(o.line) + ' <span class="ds-who">(' + esc(o.who) + ')</span></p>' +
         meta(d, o.period || f.period, o.sources || f.sources) + '</li>';
     }).join('');
@@ -355,11 +275,12 @@
 
   // 6 · What it costs
   html.push(chapter(6, 'What it costs',
-    figure({ fact: 'un-revenue-vs-military', num: '9 days', line: 'The whole UN system’s yearly income = 9 days of world military spending.' }) +
-    figure({ fact: 'peacekeeping-budget', num: '<0.5%', count: false, phrase: 'Under half of 1%',
+    figure({ fact: 'un-revenue-vs-military', num: '9 days', pattern: 'B', line: 'The whole UN system’s yearly income = 9 days of world military spending.',
+      vis: dots(365, 9, 25, '9 of 365 days lit') }) +
+    figure({ fact: 'peacekeeping-budget', num: '<0.5%', pattern: 'D', ring: 0.5, phrase: 'Under half of 1%',
       line: 'Peacekeeping’s budget, as a share of world military spending.' }) +
-    figure({ fact: 'ocha-appeals', num: '35%', line: 'Of 2025 humanitarian appeals funded. 25M fewer people reached.' }) +
-    figure({ fact: 'unhcr-needs-funded', num: '37%', line: 'Of UNHCR’s needs funded. 2016’s money for twice the people.' }) +
+    figure({ fact: 'ocha-appeals', num: '35%', pattern: 'D', ring: 35, line: 'Of 2025 humanitarian appeals funded. 25M fewer people reached.' }) +
+    figure({ fact: 'unhcr-needs-funded', num: '37%', pattern: 'D', ring: 37, line: 'Of UNHCR’s needs funded. 2016’s money for twice the people.' }) +
     caveat('UN income $67.6B (2023) vs military $2.7T (2024): latest year for each.'),
     'dsCosts'));
 
@@ -395,5 +316,4 @@
       '</ul>';
   }
 
-  if (window.__storyReveal) window.__storyReveal('tab-dashboard');
 })();

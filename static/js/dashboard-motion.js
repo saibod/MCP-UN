@@ -51,13 +51,10 @@ function riseLargePx() {
 // Selectors are scoped to the exact containers/classes that hold a genuine
 // quantitative headline value - mirrors the class names dashboard.js
 // actually renders for each section.
-const COUNTUP_TARGET_SELECTORS = [
-  // The Dashboard story (dashboard-story.js) marks each big number that
-  // should count up with .ds-count; the exact final text is already in the
-  // DOM before this file runs, so a missing match here only means "not
-  // animated", never "not shown".
-  '#dashStory .ds-count',
-];
+// The Dashboard story's and the Chat's numbers roll as odometers instead
+// (story-motion.js, MOTION.md section 10), so nothing is registered here
+// today; the count-up stays available for any future plain figure.
+const COUNTUP_TARGET_SELECTORS = [];
 
 function parseCountupFormat(displayText) {
   const m = displayText.trim().match(/^([^\d]*)([\d,]+(?:\.\d+)?)(.*)$/);

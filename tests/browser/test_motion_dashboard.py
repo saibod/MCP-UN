@@ -104,9 +104,8 @@ async def main():
         record("once in view, they rise in and stay fully visible",
                after and all(a["o"] == 1 and not a["pending"] for a in after), after)
         steps = [a for a in await page.evaluate("window.__anims") if a["label"] == ".ds-step"]
-        record("figures reveal over --motion-base on --ease-out, 0/70/140ms apart in groups of 3",
-               steps and all(a["duration"] == 520 and a["easing"] == EASE for a in steps)
-               and {a["delay"] for a in steps} <= {0, 70, 140}, {(a["duration"], a["delay"]) for a in steps})
+        record("the story's figures arrive on springs (MOTION.md section 10), not on a timed easing curve",
+               steps == [], len(steps))
 
         # ---------------- map markers fade in when the map is seen ----------------
         await page.evaluate("window.__anims = []")
@@ -132,10 +131,13 @@ async def main():
 
         # ---------------- reduced motion ----------------
         ctx, page = await open_dashboard(browser, viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
-        rm = await page.evaluate("""() => ({ pending: document.querySelectorAll('[data-card-pending], [data-ds-pending]').length,
+        rm = await page.evaluate("""() => ({ cards: document.querySelectorAll('[data-card-pending]').length,
+            offset: [...document.querySelectorAll('[data-ds-pending]')].filter(e => getComputedStyle(e).transform !== 'none').length,
             chartAnimation: Chart.defaults.animation })""")
-        record("reduced motion: nothing is ever held back, and charts appear already drawn",
-               rm["pending"] == 0 and rm["chartAnimation"] is False, rm)
+        # A story block may wait invisible for its 150ms fade (section 10), but
+        # it never moves, and no card is held back.
+        record("reduced motion: nothing moves into place, and charts appear already drawn",
+               rm["cards"] == 0 and rm["offset"] == 0 and rm["chartAnimation"] is False, rm)
         await page.evaluate("document.getElementById('leafletMap').scrollIntoView({block: 'center'})")
         await page.wait_for_timeout(600)
         paths = [a for a in await page.evaluate("window.__anims") if a["label"] == "path"]

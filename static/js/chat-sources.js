@@ -7,6 +7,9 @@
 //   Saber MCP Chat      The chatbot (the default): live UNHCR and UNOPS
 //                       APIs, cached reports and allowlisted UN websites.
 //
+// Below them, before the chatbot, the newest report in the archive
+// (Mid-Year Trends 2026): only what changed in the half-year.
+//
 // The official tier renders Data Commons web components, which fetch
 // straight from unsd-datacommons.gcp.un-icc.cloud. That means no backend
 // and no server cost for this tier - but it also makes the UN's server a
@@ -244,6 +247,51 @@
     });
   }
 
+  // ---------- The newest report in the archive: Mid-Year Trends 2026 ----------
+  // Between the source columns and the chatbot. Only what changed in the
+  // half-year, so no figure repeats the Dashboard, which holds the annual
+  // series. Each number must be found in its own record in
+  // unhcr-midyear-2026.js, or the row is left out. A change sits in a neutral
+  // chip beside its number (never red or green for human figures).
+  function numbers(s) { return (String(s).replace(/,/g, '').match(/\d+(?:\.\d+)?/g) || []); }
+  function found(num, records) {
+    var have = numbers(records.filter(Boolean).map(function (r) {
+      return [r.display, r.insight, r.quote, r.note, r.label].filter(Boolean).join(' ');
+    }).join(' '));
+    return numbers(num).every(function (n) { return have.indexOf(n) >= 0; });
+  }
+  function newestMarkup() {
+    var d = window.UNHCR_MIDYEAR_2026;
+    if (!d || !d.entries) return '';
+    var E = {};
+    d.entries.forEach(function (e) { E[e.id] = e; });
+    var sudan = (d.origins.countries || []).filter(function (c) { return c.name === 'Sudan'; })[0];
+    var rows = [
+      { recs: [E.forcibly_displaced, E.change_since_end_2025], num: '118.2M', chip: '+344,000 in six months', line: 'Forcibly displaced at mid-2026.' },
+      { recs: [E.newly_displaced_internally], num: '4.5M', chip: 'Up 55%', line: 'Newly displaced inside their own country.' },
+      { recs: [E.new_international_protection], num: '1.4M', chip: 'Down 34%', line: 'Newly sought or granted protection abroad.' },
+      { recs: [E.resettlement], num: '29,100', line: 'Resettled in six months.' },
+      { recs: [sudan], num: 'Sudan 12.6M', line: 'Still the world’s largest displacement crisis.' }
+    ].map(function (r) {
+      if (!found(r.num + ' ' + (r.chip || ''), r.recs)) { console.warn('Chat: "' + r.num + '" not found in Mid-Year Trends 2026; left out.'); return ''; }
+      return '<div class="ds-fig" data-ds-reveal data-pattern="A">' +
+        '<div class="cb-numrow"><p class="ds-num cb-num ds-count">' + esc(r.num) + '</p>' +
+        (r.chip ? '<span class="ds-chip">' + esc(r.chip) + '</span>' : '') + '</div>' +
+        '<p class="ds-line">' + esc(r.line) + '</p></div>';
+    }).join('');
+    var pa = E.protected_or_assisted;
+    var caveat = pa && found('121.7M', [pa])
+      ? '<p class="ds-caveat" data-ds-reveal>UNHCR also reports 121.7M people it protects or assists. That is a different, larger count. Never use it as the displacement figure.</p>'
+      : '';
+    return '<section class="cb-newest" aria-labelledby="cbNewest-h">' +
+      '<h2 class="ds-head" id="cbNewest-h" data-ds-reveal>Newest in the archive: Mid-Year Trends 2026</h2>' +
+      '<p class="ds-caveat cb-label" data-ds-reveal>Provisional. 1 January to 30 June 2026. Not comparable with the annual series on the Dashboard.</p>' +
+      rows + caveat +
+      '<p class="ds-meta" data-ds-reveal><span class="ds-tag">Reported</span> · 1 January to 30 June 2026 · ' +
+      '<a href="' + esc(d.report.url) + '" target="_blank" rel="noopener">' + esc(d.report.title) + '</a> · ' + esc(d.report.as_of) + '</p>' +
+      '</section>';
+  }
+
   // ---------- init ----------
   function init() {
     var host = byId('chatSourceSelector');
@@ -253,8 +301,13 @@
     var o = byId('officialPanel');
     if (o) { o.innerHTML = officialMarkup(); wireSearch(); }
 
+    var my = byId('workingSetMidYear');
+    if (my) {
+      try { my.innerHTML = newestMarkup(); }
+      catch (e) { console.warn('Chat sources: the Mid-Year Trends block could not be rendered:', e); my.innerHTML = ''; }
+    }
+
     select(current);
-    if (window.__storyReveal) window.__storyReveal('tab-chat');
   }
 
   // This script sits below the Chat containers in the page, so they already

@@ -118,7 +118,9 @@ async def main():
         story = await page.evaluate("""() => { const b = [...document.querySelectorAll('#tab-dashboard [data-ds-reveal]')];
             const below = b.filter(x => x.getBoundingClientRect().top > innerHeight);
             return { total: b.length, pendingBelow: below.filter(x => x.hasAttribute('data-ds-pending')).length,
-                     hiddenBelow: below.filter(x => getComputedStyle(x).opacity === '0').length, below: below.length,
+                     // hidden: invisible, or (a line reveal) behind its masks
+                     hiddenBelow: below.filter(x => getComputedStyle(x).opacity === '0' ||
+                       [...x.querySelectorAll('.ds-mask-in')].some(m => getComputedStyle(m).transform !== 'none')).length, below: below.length,
                      pendingOnScreen: b.filter(x => x.getBoundingClientRect().top < innerHeight && x.hasAttribute('data-ds-pending')).length }; }""")
         record("item 5: story blocks below the fold wait to reveal",
                story["below"] > 0 and story["pendingBelow"] == story["below"] and story["hiddenBelow"] == story["below"], story)
@@ -164,8 +166,8 @@ async def main():
         record("reduced motion: the first screen only fades - no rise, no stagger, --motion-fast",
                anims and all("transform" not in a["frames"] and a["delay"] == 0 and a["duration"] == 160 for a in anims),
                [(a["label"], a["delay"], a["duration"]) for a in anims][:5])
-        pending = await page.evaluate("document.querySelectorAll('[data-ds-pending]').length")
-        record("reduced motion: no story block is ever held back", pending == 0, pending)
+        offset = await page.evaluate("[...document.querySelectorAll('[data-ds-pending]')].filter(e => getComputedStyle(e).transform !== 'none').length")
+        record("reduced motion: no story block is ever moved into place (it may only fade, section 10)", offset == 0, offset)
         await ctx.close()
 
         # ---------------- rule 5: if the reveal script fails, nothing is hidden ----------------

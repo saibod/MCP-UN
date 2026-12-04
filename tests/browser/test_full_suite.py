@@ -227,107 +227,64 @@ async def main():
         record("Dashboard chapters follow the required order", is_ordered, str(order))
         await page.close()
 
-        # ---------------- Number count-up animation ----------------
-        HERO = '#dsHero .ds-count'
-        FAR = '#dsDelivers .ds-count'      # chapter 5, well below the fold
-        FARTHER = '#dsCosts .ds-count'     # chapter 6
+        # ---------------- Numbers: the odometer (MOTION.md section 10) ----------------
+        FINAL_JS = "els => els.map(e => e.getAttribute('aria-label') || e.textContent)"
         page = await browser.new_page(viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/")
         await page.wait_for_timeout(300)
-        aria_before_scroll = await page.eval_on_selector(FAR, "el => el.getAttribute('aria-label')")
-        record("count-up element has its final value in aria-label before animating", aria_before_scroll == "3.2 billion", aria_before_scroll)
-        await page.wait_for_timeout(1500)
-        settled = await page.eval_on_selector(HERO, "el => el.textContent")
-        record("count-up settles on the exact official value", settled == "117.8 million", settled)
+        hero = await page.eval_on_selector("#dsHero .ds-num", "e => [e.getAttribute('aria-label'), (e.querySelector('.sr-only') || {}).textContent]")
+        record("a rolling number carries its final value for screen readers before animating", hero == ["117.8 million", "117.8 million"], hero)
+        await page.wait_for_timeout(3600)
+        settled = await page.eval_on_selector("#dsHero .ds-num", "el => el.textContent")
+        record("the hero settles on the exact official value", settled == "117.8 million", settled)
         await page.close()
 
-        # ---------------- Reduced motion: count-up shows final value immediately ----------------
-        page = await browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        # Independent scroll-triggered activation: nothing starts until seen.
+        page = await browser.new_page(viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/")
+        await page.wait_for_timeout(600)
+        far = await page.evaluate("[...document.querySelectorAll('#dsDelivers .ds-step')].map(s => s.hasAttribute('data-ds-pending'))")
+        record("offscreen waiting: chapter 5's figures wait until scrolled to", far and all(far), far)
+        await page.eval_on_selector("#dsDelivers", "el => el.scrollIntoView({block: 'start'})")
         await page.wait_for_timeout(300)
-        immediate = await page.eval_on_selector(FAR, "el => el.textContent")
-        record("reduced motion shows the final count-up value immediately, no animation", immediate == "3.2 billion", immediate)
-        await page.close()
-
-        # ---------------- Count-up: independent scroll-triggered activation ----------------
-        page = await browser.new_page(viewport={"width": 1440, "height": 900})
-        await page.goto(BASE + "/")
-        await page.wait_for_timeout(600)
-        far_states = await page.eval_on_selector_all(FAR, "els => els.map(e => e.dataset.countupState)")
-        record("offscreen waiting: chapter 5's figures stay waiting until scrolled to", far_states and all(s == "waiting" for s in far_states), far_states)
-        await page.eval_on_selector("#dsDelivers", "el => el.scrollIntoView({block: 'start'})")
-        await page.wait_for_timeout(150)
-        mid_states = await page.eval_on_selector_all(FAR, "els => els.map(e => e.dataset.countupState)")
-        record("scroll activation: chapter 5's figures move off 'waiting' once scrolled into view", any(s in ("scheduled", "running", "done") for s in mid_states), mid_states)
-        farther = await page.eval_on_selector_all(FARTHER, "els => els.map(e => e.dataset.countupState)")
-        record("no global start: chapter 6's figures still wait while chapter 5 animates", farther and all(s == "waiting" for s in farther), farther)
-        await page.wait_for_timeout(1500)
-        final = await page.eval_on_selector_all(FAR, "els => els.slice(0, 4).map(e => ({state: e.dataset.countupState, text: e.textContent, final: e.dataset.countupFinalText}))")
-        record("scroll activation: every animated figure ends on its exact original display text", all(u["state"] == "done" and u["text"] == u["final"] for u in final), final)
-        await page.close()
-
-        # ---------------- Count-up: subtle stagger within a visible row ----------------
-        page = await browser.new_page(viewport={"width": 1440, "height": 900})
-        await page.goto(BASE + "/")
-        await page.eval_on_selector("#dsDelivers", "el => el.scrollIntoView({block: 'start'})")
-        await page.wait_for_timeout(1400)
-        started_at = await page.eval_on_selector_all(FAR, "els => els.map(e => Number(e.dataset.countupStartedAt)).filter(t => t > 0)")
-        record("stagger: the visible figures recorded start timestamps", len(started_at) >= 2, started_at)
-        if len(started_at) >= 2:
-            spread = max(started_at) - min(started_at)
-            record("stagger: total spread across the visible figures stays subtle (under ~300ms)", 0 <= spread < 300, spread)
-        await page.close()
-
-        # ---------------- Count-up: runs once, never restarts on re-entering the viewport ----------------
-        page = await browser.new_page(viewport={"width": 1440, "height": 900})
-        await page.goto(BASE + "/")
-        await page.wait_for_timeout(600)
-        await page.eval_on_selector("#dsDelivers", "el => el.scrollIntoView({block: 'start'})")
-        await page.wait_for_timeout(1400)
-        done_state = await page.eval_on_selector(FAR, "el => el.dataset.countupState")
-        record("run once: a figure finishes animating after being scrolled to", done_state == "done", done_state)
-        first_started_at = await page.eval_on_selector(FAR, "el => el.dataset.countupStartedAt")
+        moving = await page.evaluate("document.querySelectorAll('#dsDelivers .odo').length")
+        farther = await page.evaluate("document.querySelectorAll('#dsCosts .odo').length + document.querySelectorAll('#dsCosts [data-ds-pending]').length")
+        record("scroll activation: chapter 5's numbers start rolling once scrolled into view", moving > 0, moving)
+        record("no global start: chapter 6 still waits while chapter 5 rolls", farther > 0 and await page.evaluate("document.querySelectorAll('#dsCosts .odo').length") == 0, farther)
+        await page.wait_for_timeout(7000)
+        final = await page.eval_on_selector_all("#dsDelivers .ds-step .ds-num", "els => els.slice(0, 4).map(e => e.textContent)")
+        record("every rolled figure ends on its exact original text", final == ["3.2 billion", "154 million", "9 million", "$0.43"], final)
+        # Run once: scrolling away and back never rebuilds or replays it.
         await page.eval_on_selector("#liveMapSection", "el => el.scrollIntoView({block: 'start'})")
         await page.wait_for_timeout(300)
         await page.eval_on_selector("#dsDelivers", "el => el.scrollIntoView({block: 'start'})")
         await page.wait_for_timeout(300)
-        state_after_reentry = await page.eval_on_selector(FAR, "el => el.dataset.countupState")
-        started_at_after_reentry = await page.eval_on_selector(FAR, "el => el.dataset.countupStartedAt")
-        record("run once: state remains 'done' after scrolling away and back", state_after_reentry == "done", state_after_reentry)
-        record("run once: start timestamp is unchanged after re-entering the viewport", started_at_after_reentry == first_started_at, (first_started_at, started_at_after_reentry))
+        again = await page.evaluate("document.querySelectorAll('#dsDelivers .odo').length")
+        record("run once: scrolling away and back never replays a number", again == 0, again)
         await page.close()
 
-        # ---------------- Count-up: mobile, one section at a time ----------------
+        # Mobile: one section at a time, no overflow.
         page = await browser.new_page(viewport={"width": 390, "height": 844})
         await page.goto(BASE + "/")
         await page.wait_for_timeout(600)
-        m_states = await page.eval_on_selector_all(FAR, "els => els.map(e => e.dataset.countupState)")
-        record("mobile: below-the-fold figures stay waiting until scrolled to", m_states and all(s == "waiting" for s in m_states), m_states)
-        await page.eval_on_selector(FAR, "el => el.scrollIntoView({block: 'center'})")
-        await page.wait_for_timeout(1200)
-        m_after = await page.eval_on_selector(FAR, "el => el.dataset.countupState")
-        record("mobile: scrolling to a new section animates it independently", m_after in ("running", "done"), m_after)
+        m_wait = await page.evaluate("[...document.querySelectorAll('#dsDelivers .ds-step')].every(s => s.hasAttribute('data-ds-pending'))")
+        record("mobile: below-the-fold figures wait until scrolled to", m_wait)
+        await page.eval_on_selector("#dsDelivers .ds-step", "el => el.scrollIntoView({block: 'center'})")
+        await page.wait_for_timeout(900)
+        m_after = await page.evaluate("!document.querySelector('#dsDelivers .ds-step').hasAttribute('data-ds-pending')")
+        record("mobile: scrolling to a section brings it in", m_after)
         overflow = await page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
-        record("mobile: no horizontal overflow introduced by count-up layout", not overflow)
+        record("mobile: no horizontal overflow while numbers roll", not overflow)
         await page.close()
 
-        # ---------------- Count-up: reduced motion, every registered number is immediately 'done' ----------------
+        # Reduced motion: every number final at once, no odometer ever built.
         page = await browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
         await page.goto(BASE + "/")
-        await page.click("#tabbtn-dashboard")
         await page.wait_for_timeout(400)
-        rm_summary = await page.evaluate("""() => {
-            const els = Array.from(document.querySelectorAll('[data-countup]'));
-            return {
-                count: els.length,
-                allDone: els.every(e => e.dataset.countupState === 'done'),
-                anyStartedAt: els.some(e => e.dataset.countupStartedAt),
-                textMatchesFinal: els.every(e => e.textContent === (e.dataset.countupFinalText || e.textContent)),
-            };
-        }""")
-        record("reduced motion: every registered number is immediately 'done'", rm_summary["count"] > 0 and rm_summary["allDone"], rm_summary)
-        record("reduced motion: no start timestamp was ever added", not rm_summary["anyStartedAt"], rm_summary)
-        record("reduced motion: every number shows its exact final text", rm_summary["textMatchesFinal"], rm_summary)
+        rm = await page.evaluate("""() => ({ odo: document.querySelectorAll('.odo').length,
+            nums: [...document.querySelectorAll('#dashStory .ds-num')].map(e => e.textContent) })""")
+        record("reduced motion: every number shows its exact final text, nothing rolls",
+               rm["odo"] == 0 and "117.8 million" in rm["nums"] and "3.2 billion" in rm["nums"] and len(rm["nums"]) == 23, rm["odo"])
         await page.close()
 
         # ---------------- Chapter 4: the UNHCR video, one full-width element ----------------
@@ -336,10 +293,10 @@ async def main():
         await page.wait_for_timeout(500)
         widths = await page.evaluate("""() => {
             const v = document.querySelector('#returnedVideoGrid .video-card');
-            const ch = document.getElementById('dsHomeNotSafe');
+            const ch = document.querySelector('#dsHomeNotSafe .ds-body'); // the figures' column (titles are pinned beside it)
             return v && ch ? { v: v.getBoundingClientRect().width, ch: ch.getBoundingClientRect().width } : null;
         }""")
-        record("desktop: the video spans the chapter's full width", widths is not None and abs(widths["v"] - widths["ch"]) < 2, widths)
+        record("desktop: the video spans the full width of the chapter's figures column", widths is not None and abs(widths["v"] - widths["ch"]) < 2, widths)
         chapter = await page.eval_on_selector("#dsHomeNotSafe", "el => el.textContent")
         record("one line above the video: 'Behind every number is a person.'", "Behind every number is a person." in chapter)
         record("the return figure sits in the chapter, above the video", "4.4M" in chapter)
@@ -423,7 +380,7 @@ async def main():
         record("motion file blocked: every Dashboard container still has content", all(c["len"] > 0 for c in blocked_content), blocked_content)
         blocked_source_links = await page.eval_on_selector_all("#dashStory .ds-meta a[href*='unhcr.org']", "els => els.length")
         record("motion file blocked: source links still present", blocked_source_links > 0, blocked_source_links)
-        blocked_values = await page.eval_on_selector_all("#dashStory .ds-num", "els => els.map(e => e.textContent)")
+        blocked_values = await page.eval_on_selector_all("#dashStory .ds-num", "els => els.map(e => e.getAttribute('aria-label') || e.textContent)")
         record("motion file blocked: every figure shows its final value", "3.2 billion" in blocked_values and len(blocked_values) == 23, blocked_values[:3])
         record("motion file blocked: no uncaught page errors", errors == [], errors)
         await page.close()
@@ -477,7 +434,7 @@ async def main():
             return { threw: false };
         }""")
         record("forcing an exception inside the motion initializer does not itself throw uncaught", forced_failure.get("threw") is False, forced_failure)
-        after_failure_value = await page.eval_on_selector("#dsHero .ds-num", "el => el.textContent")
+        after_failure_value = await page.eval_on_selector("#dsHero .ds-num", "el => el.getAttribute('aria-label') || el.textContent")
         record("motion initializer exception: headline value remains the exact final text", after_failure_value == "117.8 million", after_failure_value)
         after_failure_content = await page.evaluate("""(ids) => ids.map(id => {
             const el = document.getElementById(id);

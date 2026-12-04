@@ -160,5 +160,5 @@
   watchPanel('officialPanel', null);
   // The working set holds the question box and the conversation: only the
   // parts above them arrive; the box itself never moves.
-  watchPanel('workingSetPanel', ['.chat-boards-row']);
+  watchPanel('workingSetPanel', ['#workingSetMidYear', '.chat-boards-row']);
 })();

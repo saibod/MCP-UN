@@ -196,12 +196,21 @@ async def main():
         ctx = await new_context(browser, viewport={"width": 1440, "height": 900})
         page = await ctx.new_page()
         await page.goto(BASE + "/"); await page.wait_for_timeout(1500)
-        await page.evaluate("document.getElementById('dsDelivers').scrollIntoView({block: 'start'})")
-        await page.wait_for_timeout(150)
-        delays = await page.evaluate("""() => [...document.querySelectorAll('#dsDelivers .ds-step')]
-            .flatMap(c => c.getAnimations()).map(a => a.effect.getTiming().delay)""")
-        record("section 3: the story's figures reveal 0, 70, 140ms apart (no 90ms cap)",
-               len(delays) > 0 and set(delays) <= {0, 70, 140} and (len(delays) < 3 or 140 in delays), delays)
+        # Section 10: the delivery strip arrives item by item, 120ms apart.
+        # Measured in the page: the first frame on which each item's number
+        # is no longer fully transparent.
+        await page.evaluate("""() => { window.__seen = {}; const t0 = performance.now();
+            const tick = () => { document.querySelectorAll('#dsDelivers .ds-step').forEach((s, i) => {
+                const n = s.querySelector('.ds-num'); if (window.__seen[i] == null && n && n.style.opacity !== '' && +n.style.opacity > 0.01) window.__seen[i] = performance.now() - t0; });
+              if (performance.now() - t0 < 2000) requestAnimationFrame(tick); };
+            requestAnimationFrame(tick);
+            document.getElementById('dsDelivers').scrollIntoView({block: 'start'}); }""")
+        await page.wait_for_timeout(2200)
+        seen = await page.evaluate("window.__seen")
+        times = [seen[k] for k in sorted(seen, key=int)][:3]
+        gaps = [round(times[i + 1] - times[i]) for i in range(len(times) - 1)]
+        record("section 10: list items arrive about 120ms apart",
+               len(gaps) >= 1 and all(90 <= g <= 160 for g in gaps), gaps)
         await ctx.close()
 
         # ---------------- section 8: reduced motion ----------------

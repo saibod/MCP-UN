@@ -1271,10 +1271,59 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .cb-cols .src-opt-status { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.04em; color: var(--muted); }
 .cb-cols .src-opt[aria-checked="true"] .src-opt-status { color: var(--good-text); }
 .cb-under { color: var(--text-secondary); font-size: 1rem; max-width: 68ch; margin-bottom: 2rem; }
-/* Waiting to scroll into view (set by dashboard-story.js and chat-sources.js
-   only once their watcher is running, never under reduced motion). */
+/* ---------- Story motion (MOTION.md section 10; story-motion.js) ----------
+   Waiting to scroll into view: set only once the watcher is running. Under
+   reduced motion a block only waits invisible, for its 150ms fade. */
+[data-ds-pending] { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  [data-ds-pending] { opacity: 0; transform: translateY(var(--rise-lg)); }
+  [data-ds-pending] { transform: translateY(32px); }
+  .ds-head[data-ds-pending], .cb-title[data-ds-pending], .ds-caveat[data-ds-pending] { transform: none; }
+  [data-pattern="E"][data-ds-pending] { opacity: 1; transform: none; }
+  [data-pattern="E"][data-ds-pending] .ds-mask-in { transform: translateY(105%); }
+}
+/* Odometer: one 0-9 column per digit. The placeholder digit gives each
+   column its exact final width and baseline (tabular figures), so nothing
+   shifts; the strip rolls behind a clip just taller than the glyphs. */
+.odo-n { white-space: nowrap; }
+.odo-col { position: relative; display: inline-block; clip-path: inset(-0.06em 0); }
+.odo-ph { visibility: hidden; }
+.odo-strip { position: absolute; left: 0; top: 0; width: 100%; text-align: center; }
+.odo-strip > span { display: block; }
+.ds-num { font-variant-numeric: tabular-nums; }
+/* Masks: a line slides up from behind its own lower edge. */
+.ds-mask { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.ds-mask-in { display: block; }
+.ds-origin-name .ds-mask, .ds-origin-name .ds-mask-in { display: inline-block; }
+/* D: rings. The unfilled part stays visible and dim: the shortfall is the message. */
+.ds-ring { position: relative; width: clamp(240px, 26vw, 340px); aspect-ratio: 1; display: grid; place-items: center; }
+.ds-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ds-ring-track { fill: none; stroke: var(--rule); stroke-width: 6; }
+.ds-ring-arc { fill: none; stroke: var(--accent-dynamic); stroke-width: 6; stroke-linecap: round; }
+.ds-ring-glow { fill: var(--accent-dynamic); fill-opacity: 0.3; }
+.ds-ring-dot { fill: var(--accent-dynamic); }
+.ds-ring .ds-num { position: relative; font-size: clamp(56px, 7vw, 96px); }
+/* B: the 365-day calendar uses small dots, same shape and colours. */
+.ds-dots-cal { gap: 3px; }
+.ds-dots-cal .ds-dots-row { gap: 3px; }
+.ds-dots-cal .ds-dot { width: 8px; height: 8px; }
+/* Change chips: neutral, never red or green for human figures. */
+.cb-numrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+.ds-chip { display: inline-block; font-size: 0.86rem; line-height: 1.3; padding: 0.3rem 0.8rem; border: 1px solid var(--rule); border-radius: 999px; color: var(--text-secondary); transform-origin: left center; }
+/* One soft sign of life per chapter, after it lands: 4s a cycle, 0.85 -> 1. */
+@keyframes ds-breathe { from { opacity: 0.85; } to { opacity: 1; } }
+.ds-breathe { animation: ds-breathe 2s ease-in-out infinite alternate; }
+.ds-breathe-paused { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .ds-breathe { animation: none; } }
+/* Pinned chapter titles, desktop only: the label stays on the left while
+   its figures scroll past on the right. */
+@media (min-width: 1024px) {
+  #dashStory .ds-chapter, #liveMapSection {
+    display: grid; grid-template-columns: minmax(0, 0.3fr) minmax(0, 1fr); column-gap: 3rem; align-items: start;
+  }
+  #dashStory .ds-chapter > .ds-head, #liveMapSection > .ds-head {
+    position: sticky; top: 2rem; margin: 0; font-size: clamp(1.35rem, 2.1vw, 1.9rem);
+  }
+  #dashStory .ds-strip { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
   .ds-hero { padding: 2rem 0 2.5rem; }
@@ -1312,7 +1361,9 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
 <link rel="preload" as="script" href="/static/js/unhcr-data.js">
 <link rel="preload" as="script" href="/static/js/dashboard-story.js">
 <link rel="preload" as="script" href="/static/js/overlooked-facts.js">
+<link rel="preload" as="script" href="/static/js/unhcr-midyear-2026.js">
 <link rel="preload" as="script" href="/static/js/chat-sources.js">
+<link rel="preload" as="script" href="/static/js/story-motion.js">
 <link rel="preload" as="script" href="/static/js/chat-motion.js">
 <link rel="preload" as="script" href="/static/js/loading-states.js">
 <link rel="preload" as="script" href="/static/js/about.js">
@@ -1376,6 +1427,11 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
     <div id="officialPanel" hidden></div>
 
     <div id="workingSetPanel">
+    <!-- The newest report in the archive, Mid-Year Trends 2026: only what
+         changed in the half-year (the Dashboard holds the annual series, and
+         every figure appears once on the site). Rendered by chat-sources.js
+         from static/js/unhcr-midyear-2026.js. -->
+    <div id="workingSetMidYear"></div>
 
     <div class="chat-boards-row">
       <div class="board board-recent" id="recentBoard">
@@ -1441,6 +1497,7 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
     <!-- 7. Live map: the current component, unchanged underneath -->
     <section class="ds-chapter" id="liveMapSection" aria-labelledby="liveMapSection-h">
       <h2 class="ds-head" id="liveMapSection-h" data-ds-reveal><span class="ds-n">7 · </span>Live data. Not the official total.</h2>
+      <div class="ds-body">
       <p class="ds-line" data-ds-reveal>Public UNHCR and UNOPS records, updated as agencies publish. Explore patterns, not totals.</p>
 
       <div class="connector-panel" id="connectorPanel">
@@ -1462,6 +1519,7 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
       </div>
       <p class="map-validation-note" id="mapValidationNote"></p>
       <p class="ds-caveat">Where every record on this page comes from: <a href="#dashSources">see Sources</a>.</p>
+      </div>
     </section>
 
     <!-- Sources: one compact list, rendered by dashboard-story.js -->
@@ -1561,7 +1619,11 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
 <script src="/static/js/overlooked-facts.js"></script>
 <!-- The Dashboard story: reads unhcr-data.js and overlooked-facts.js above. -->
 <script src="/static/js/dashboard-story.js"></script>
+<script src="/static/js/unhcr-midyear-2026.js"></script>
 <script src="/static/js/chat-sources.js"></script>
+<!-- The scroll story's motion (MOTION.md section 10): after both renderers,
+     before first paint, so first-screen numbers start from their zero state. -->
+<script src="/static/js/story-motion.js"></script>
 <!-- Chat entrances (batch 6d). Before the inline script so it is already
      watching when the first "Recently asked" list is fetched; it reads the
      inline script's motionMs() and TW_STAGGER_MS only later, in callbacks. -->
