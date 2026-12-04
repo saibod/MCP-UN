@@ -398,9 +398,17 @@ async function loadMap() {
         fadeAnimation: !reduceMapMotion,
         markerZoomAnimation: !reduceMapMotion,
       }).setView([15, 10], 2);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 18,
-      }).addTo(leafletMapInstance);
+      // Dark Matter tiles. With the CARTO key (a Fly secret, served by
+      // /api/map-config) they use CARTO's keyed address; without it - locally,
+      // in tests, or if the request fails - the original keyless address.
+      const map = leafletMapInstance;
+      fetch('/api/map-config').then(r => r.json()).catch(() => ({})).then(cfg => {
+        const key = cfg && cfg.carto_key;
+        const url = key
+          ? 'https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=' + encodeURIComponent(key)
+          : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+        L.tileLayer(url, { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 18 }).addTo(map);
+      });
       setTimeout(() => leafletMapInstance.invalidateSize(), 50);
     }
     if (mapUnhcrLayer) leafletMapInstance.removeLayer(mapUnhcrLayer);

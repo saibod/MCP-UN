@@ -1216,6 +1216,15 @@ async def health():
     return {"status": "ok", "ai_configured": bool(os.environ.get("KIMI_API_KEY")), "model": KIMI_MODEL}
 
 
+@app.get("/api/map-config")
+async def map_config():
+    # The CARTO basemap key is set as a Fly secret (CARTO_API_KEY), never in
+    # this public repo. It is not secret from visitors - tile addresses always
+    # carry it - so it is protected by a domain restriction in the CARTO
+    # dashboard instead. Empty when unset: the map then uses the keyless tiles.
+    return {"carto_key": os.environ.get("CARTO_API_KEY", "").strip()}
+
+
 # ============ SHARED HELPERS ============
 
 def _to_number(v, default=0):
