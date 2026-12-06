@@ -1,0 +1,50 @@
+# Runs scripts/fetch_datacommons.py on a GitHub runner (Data Commons is
+# reachable from there) and hands the snapshot back as an artifact.
+#   fetch     -> data/datacommons/ (observations, sources, validation report)
+#   discover  -> prints the variables with data for a place, matching keywords
+# DC_BASE_URL defaults to the UN Data Commons instance the site's connector
+# already uses. DC_API_KEY (a repository secret) is only needed for
+# api.datacommons.org.
+name: Data Commons snapshot
+
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "fetch or discover"
+        required: true
+        default: fetch
+      args:
+        description: "For discover: place and keywords, e.g. country/SYR refugee"
+        required: false
+        default: ""
+      base_url:
+        description: "Data Commons API base (no trailing slash)"
+        required: false
+        default: "https://unsd-datacommons.gcp.un-icc.cloud/core/api/v2"
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run
+        env:
+          DC_BASE_URL: ${{ github.event.inputs.base_url }}
+          DC_API_KEY: ${{ secrets.DC_API_KEY }}
+        run: python3 scripts/fetch_datacommons.py ${{ github.event.inputs.command }} ${{ github.event.inputs.args }}
+      - name: Hand back the snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: datacommons
+          path: data/datacommons/
+          if-no-files-found: ignore
+          retention-days: 7

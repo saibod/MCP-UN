@@ -1,0 +1,32 @@
+{
+  "merge": {
+    "added": 122,
+    "skipped_duplicates": [
+      {
+        "id": "unhcr-009",
+        "url": "https://www.unhcr.org/sites/default/files/2026-06/global-report-2025.pdf",
+        "title": "Global Report 2025"
+      },
+      {
+        "id": "unops-116",
+        "url": "https://content.unops.org/publications/Annual-brochures/AR_2025-EN_web_lo.pdf",
+        "title": "UNOPS Annual Report 2025"
+      },
+      {
+        "id": "unhcr-020",
+        "url": "https://www.unhcr.org/sites/default/files/2026-06/global-trends-report-2025.pdf",
+        "title": "Global Trends: Forced Displacement in 2025"
+      },
+      {
+        "id": "unhcr-023",
+        "url": "https://www.unhcr.org/europe/mid-year-trends",
+        "title": "Mid-Year Trends 2026"
+      },
+      {
+        "id": "unops-117",
+        "url": "https://www.unops.org/news-and-stories/news/practical-solutions-to-address-immense-needs-unops-annual-report-2025",
+        "title": "Practical solutions to address immense needs: UNOPS Annual Report 2025 (news)"
+      }
+    ]
+  }
+}

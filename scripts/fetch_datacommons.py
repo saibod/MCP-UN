@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Fetch UN-relevant indicators from Data Commons (REST API v2) into data/datacommons/.
+
+Standard library only. Needs a free API key from https://apikeys.datacommons.org
+(set DC_API_KEY in your environment; never commit it).
+
+Usage
+  export DC_API_KEY=...                       # your own key
+  python3 scripts/fetch_datacommons.py discover country/SYR refugee asylum displac
+      -> lists every variable that has data for Syria whose name matches a keyword.
+         Use it to find the right DCIDs, then add them to VARIABLES below.
+  python3 scripts/fetch_datacommons.py fetch
+      -> fetches every VARIABLE for every PLACE (all dates), writes
+         data/datacommons/observations.json, a flat CSV, sources.json and a
+         validation report listing variables that returned no data.
+
+Custom Data Commons instance (for example the UN Data Commons):
+  export DC_BASE_URL=https://<instance>/core/api/v2   # no trailing slash
+  (a custom instance may not need DC_API_KEY)
+
+Every value keeps its facet (import name, provenance URL, measurement method),
+so the site can show the source database and custodian behind each number.
+"""
+import csv
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+BASE = os.environ.get("DC_BASE_URL", "https://api.datacommons.org/v2").rstrip("/")
+KEY = os.environ.get("DC_API_KEY", "")
+OUT = Path(__file__).resolve().parent.parent / "data" / "datacommons"
+
+# Places: world + main host, origin and European countries on the dashboard.
+PLACES = {
+    "Earth": "World",
+    "country/COL": "Colombia", "country/DEU": "Germany", "country/TUR": "Türkiye",
+    "country/UGA": "Uganda", "country/IRN": "Iran", "country/TCD": "Chad",
+    "country/PAK": "Pakistan", "country/LBN": "Lebanon", "country/JOR": "Jordan",
+    "country/SYR": "Syria", "country/AFG": "Afghanistan", "country/SDN": "Sudan",
+    "country/SSD": "South Sudan", "country/UKR": "Ukraine", "country/VEN": "Venezuela",
+    "country/MMR": "Myanmar", "country/COD": "DR Congo", "country/BGD": "Bangladesh",
+    "country/ETH": "Ethiopia", "country/EGY": "Egypt", "country/IRQ": "Iraq",
+    "country/POL": "Poland", "country/FRA": "France", "country/ITA": "Italy",
+    "country/ESP": "Spain", "country/GRC": "Greece",
+}
+
+# Candidate variables. NOT all are confirmed: run `fetch`, read
+# validation_report.json, and replace any that return nothing using `discover`.
+VARIABLES = {
+    "Count_Person": "Population",
+    "Amount_EconomicActivity_GrossDomesticProduction_Nominal": "GDP (current US$)",
+    "Amount_EconomicActivity_GrossDomesticProduction_Nominal_PerCapita": "GDP per capita (current US$)",
+    "LifeExpectancy_Person": "Life expectancy at birth",
+    "worldBank/SM_POP_REFG": "Refugees by country of asylum (UNHCR via World Bank)",
+    "worldBank/SM_POP_REFG_OR": "Refugees by country of origin (UNHCR via World Bank)",
+    "worldBank/MS_MIL_XPND_CD": "Military expenditure (current US$)",
+    "worldBank/MS_MIL_XPND_GD_ZS": "Military expenditure (% of GDP)",
+    "worldBank/SH_IMM_MEAS": "Measles immunization (% children 12-23 months)",
+    "worldBank/SH_IMM_IDPT": "DTP3 immunization (% children 12-23 months)",
+    "worldBank/SH_DYN_MORT": "Under-5 mortality (per 1,000 live births)",
+    "worldBank/SP_DYN_IMRT_IN": "Infant mortality (per 1,000 live births)",
+    "worldBank/SH_STA_WAST_ZS": "Wasting, under 5 (%)",
+    "worldBank/SN_ITK_DEFC_ZS": "Prevalence of undernourishment (%)",
+    "worldBank/SE_PRM_NENR": "Primary school net enrolment (%)",
+    "worldBank/DT_ODA_ALLD_CD": "Net ODA received (current US$)",
+}
+
+
+def call(endpoint, payload, retries=3):
+    url = f"{BASE}/{endpoint}"
+    headers = {"Content-Type": "application/json"}
+    if KEY:
+        headers["X-API-Key"] = KEY
+    data = json.dumps(payload).encode()
+    for attempt in range(retries):
+        req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            body = e.read().decode(errors="replace")[:300]
+            if e.code in (429, 500, 502, 503) and attempt < retries - 1:
+                time.sleep(2 ** attempt)
+                continue
+            raise SystemExit(f"HTTP {e.code} on {endpoint}: {body}")
+        except urllib.error.URLError as e:
+            if attempt < retries - 1:
+                time.sleep(2 ** attempt)
+                continue
+            raise SystemExit(f"Network error on {endpoint}: {e}")
+
+
+def names_for(dcids):
+    out = {}
+    for i in range(0, len(dcids), 100):
+        batch = dcids[i:i + 100]
+        res = call("node", {"nodes": batch, "property": "->name"})
+        for dcid, node in (res.get("data") or {}).items():
+            vals = (node.get("arcs", {}).get("name", {}).get("nodes") or [])
+            out[dcid] = vals[0].get("value", "") if vals else ""
+    return out
+
+
+def discover(entity, keywords):
+    res = call("observation", {"entity": {"dcids": [entity]}, "select": ["variable", "entity"]})
+    variables = sorted((res.get("byVariable") or {}).keys())
+    names = names_for(variables)
+    kws = [k.lower() for k in keywords]
+    hits = [(v, names.get(v, "")) for v in variables
+            if not kws or any(k in (v + " " + names.get(v, "")).lower() for k in kws)]
+    print(f"{len(variables)} variables with data for {entity}; {len(hits)} match {keywords}")
+    for v, n in hits:
+        print(f"{v}\t{n}")
+
+
+def fetch():
+    if not KEY and "api.datacommons.org" in BASE:
+        raise SystemExit("Set DC_API_KEY (free key from https://apikeys.datacommons.org).")
+    OUT.mkdir(parents=True, exist_ok=True)
+    res = call("observation", {
+        "date": "",
+        "variable": {"dcids": list(VARIABLES)},
+        "entity": {"dcids": list(PLACES)},
+        "select": ["date", "variable", "entity", "value"],
+    })
+    facets = res.get("facets") or {}
+    rows, report = [], {}
+    for var, by_var in (res.get("byVariable") or {}).items():
+        n = 0
+        for ent, by_ent in (by_var.get("byEntity") or {}).items():
+            for facet in by_ent.get("orderedFacets") or []:
+                fid = facet.get("facetId", "")
+                meta = facets.get(fid, {})
+                for obs in facet.get("observations") or []:
+                    rows.append({
+                        "variable": var, "variable_label": VARIABLES.get(var, ""),
+                        "entity": ent, "place": PLACES.get(ent, ent),
+                        "date": obs.get("date"), "value": obs.get("value"),
+                        "facet_id": fid, "import_name": meta.get("importName", ""),
+                        "provenance_url": meta.get("provenanceUrl", ""),
+                        "measurement_method": meta.get("measurementMethod", ""),
+                        "unit": meta.get("unit", ""),
+                    })
+                    n += 1
+        report[var] = n
+    for var in VARIABLES:
+        report.setdefault(var, 0)
+
+    fetched_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    (OUT / "observations.json").write_text(json.dumps(
+        {"fetched_at": fetched_at, "base_url": BASE, "places": PLACES,
+         "variables": VARIABLES, "observations": rows}, indent=1, ensure_ascii=False))
+    with open(OUT / "observations.csv", "w", newline="", encoding="utf-8") as f:
+        if rows:
+            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+    (OUT / "sources.json").write_text(json.dumps(facets, indent=1, ensure_ascii=False))
+    (OUT / "validation_report.json").write_text(json.dumps({
+        "fetched_at": fetched_at,
+        "observations_per_variable": report,
+        "empty_variables": [v for v, n in report.items() if n == 0],
+        "hint": "Replace empty variables with DCIDs found via: fetch_datacommons.py discover <entity> <keywords>",
+    }, indent=1))
+    print(f"{len(rows)} observations, {len(facets)} source facets -> {OUT}")
+    empty = [v for v, n in report.items() if n == 0]
+    if empty:
+        print("No data for:", ", ".join(empty))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) >= 2 and sys.argv[1] == "discover":
+        if len(sys.argv) < 3:
+            raise SystemExit("usage: discover <entity dcid> [keywords...]")
+        discover(sys.argv[2], sys.argv[3:])
+    elif len(sys.argv) >= 2 and sys.argv[1] == "fetch":
+        fetch()
+    else:
+        print(__doc__)

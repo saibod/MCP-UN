@@ -1,0 +1,51 @@
+# Downloads the official UN reports in reports_catalog.json that are not yet
+# cached, extracts their text exactly as the chatbot does, and hands the
+# result back as an artifact for review and commit (scripts/ingest_reports.py).
+#
+# Runs on a GitHub runner because the reports' sites are reachable from
+# there. Manual only: nothing is committed or deployed by this workflow.
+name: Cache UN reports
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Only the first N uncached reports (empty = all)"
+        required: false
+        default: ""
+
+concurrency:
+  group: ingest-reports
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install the app's dependencies
+        run: pip install -r requirements.txt
+      - name: Download and cache the reports
+        run: |
+          if [ -n "${{ github.event.inputs.limit }}" ]; then
+            python3 scripts/ingest_reports.py fetch --limit "${{ github.event.inputs.limit }}"
+          else
+            python3 scripts/ingest_reports.py fetch
+          fi
+      - name: Hand back the cache
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-cache
+          path: |
+            reports_cache/
+            reports_catalog.json
+            data/reports/ingest_report.json
+          retention-days: 7

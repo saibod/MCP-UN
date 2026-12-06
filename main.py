@@ -81,7 +81,22 @@ REPORT_LISTING_URLS = {
 ALLOWED_REPORT_DOMAINS = (
     "un.org", "unhcr.org", "data.unhcr.org", "help.unhcr.org",
     "unops.org", "content.unops.org", "data.unops.org", "unrwa.org",
+    # Added with the 127-report catalogue (December 2026): the other UN
+    # agencies whose official reports are in the library, UNHCR's
+    # Spanish-language site, and two official inter-agency hosts that
+    # publish UN response plans (ReliefWeb, run by OCHA; R4V, co-led by
+    # UNHCR and IOM).
+    "acnur.org", "unicef.org", "who.int", "unep.org", "unfpa.org",
+    "reliefweb.int", "r4v.info",
 )
+# Organisations the report library covers (search_reports' choices).
+REPORT_ORGS = ("unhcr", "unops", "unicef", "who", "unep", "unfpa")
+REPORT_ORG_HOSTS = (
+    ("unhcr", ("unhcr.org", "acnur.org", "r4v.info")), ("unops", ("unops.org",)),
+    ("unicef", ("unicef.org",)), ("who", ("who.int",)), ("unep", ("unep.org",)), ("unfpa", ("unfpa.org",)),
+)
+# A clear, honest User-Agent for every report download.
+REPORT_USER_AGENT = "SaberUNDataBot/1.0 (+https://saber-mejaat-mcp-ai-un.fly.dev; reads official UN reports for a public dashboard)"
 MAX_PDF_BYTES = 30 * 1024 * 1024  # 30MB download cap
 MAX_REPORT_PAGES = 150
 MAX_REPORT_CHARS = 150_000  # ~40k tokens - keeps a single report read affordable on K3 pricing
@@ -106,9 +121,12 @@ SYSTEM_PROMPT = (
     "literally appear in the retrieved report text - if the excerpt you got back "
     "doesn't cover what was asked (including if it was truncated before reaching "
     "the relevant section), say so plainly instead of guessing or filling in from "
-    "general knowledge. Only unhcr.org, unops.org, un.org and unrwa.org (and their "
-    "subdomains) are ever fetched for report content - do not suggest or imply any "
-    "other source.\n\n"
+    "general knowledge. Report content only ever comes from official UN sites: "
+    "unhcr.org, unops.org, un.org, unrwa.org, unicef.org, who.int, unep.org, unfpa.org "
+    "(and their subdomains), UNHCR's acnur.org, and the official inter-agency hosts "
+    "reliefweb.int and r4v.info - do not suggest or imply any other source. The report "
+    "library covers UNHCR, UNICEF, WHO, UNEP, UNFPA and UNOPS: search it for those "
+    "agencies' appeals, annual and results reports, statistics and flagship reports.\n\n"
     "Never narrate your own retrieval process. Do not say things like 'let me "
     "try a different approach', 'my search came up empty', 'my search tools "
     "hit a snag', or ask the user to paste in a PDF link. Call tools, read "
@@ -293,7 +311,10 @@ SABER_LINKS = [
 # the refugee/IDP/asylum-seeker/stateless distinction mirror the same facts
 # used elsewhere in this file (UNOPS_CANONICAL_ANSWERS, SYSTEM_PROMPT).
 DATA_SOURCES_ANSWER = (
-    "I work with public information from official UN sources, mainly UNHCR and UNOPS.\n\n"
+    "I work with public information from official UN sources, mainly UNHCR and UNOPS, plus a "
+    "library of official reports from UNHCR, UNICEF, WHO, UNEP, UNFPA and UNOPS: appeals, annual "
+    "and results reports, statistical reports such as Global Trends and World Health Statistics, "
+    "and flagship reports.\n\n"
     "For displacement questions, I use UNHCR Global Trends reports, the Refugee Data Finder, "
     "official methodology pages and UNHCR APIs. That includes figures about refugees, asylum "
     "seekers, internal displacement, statelessness, returns, countries of origin, hosting "
@@ -310,6 +331,8 @@ DATA_SOURCES_ANSWER = (
     "unavailable. If an API is unavailable or incomplete, I use an official report or UN website "
     "instead and tell you which source supports the answer, and I never silently combine a "
     "report figure and a live API figure from different periods into one number.\n\n"
+    "For the other agencies' reports (UNICEF, WHO, UNEP, UNFPA), I answer only from the report "
+    "itself, with its title and year.\n\n"
     "Every factual answer should include the source and reporting year, so you can check the "
     "original material yourself. Serious data, fewer treasure hunts."
 )
@@ -471,7 +494,10 @@ UN_KEYWORDS = (
     # - the two-letter WHO abbreviation as a loose substring match would flag
     # almost any "who ...?" question in the English language, including
     # "who made you" (a saber question, checked separately below).
-    "world health organization", "iom", "ilo",
+    "world health organization", "iom", "ilo", "unfpa", "unep",
+    "world health statistics", "malaria", "tuberculosis", "immunization", "immunisation",
+    "vaccination", "global appeal", "emissions gap", "adaptation gap", "food waste",
+    "ozone", "state of world population", "humanitarian action for children",
     "refugee", "asylum", "stateless", "displaced", "displacement", "idp",
     "refoulement", "non-refoulement",
     "humanitarian", "sdg", "sustainable development goal",
@@ -1059,15 +1085,17 @@ TOOLS = [
         "function": {
             "name": "search_reports",
             "description": (
-                "Search for UNHCR annual/publications reports or UNOPS financial audit "
-                "reports, returning candidate titles and PDF URLs. Call this before "
-                "read_report to find a document to actually read."
+                "Search the library of official UN reports (UNHCR, UNICEF, WHO, UNEP, UNFPA, "
+                "UNOPS): appeals, annual and results reports, statistical reports (Global "
+                "Trends, Mid-Year Trends, World Health Statistics, malaria, TB), flagship "
+                "reports, Executive Board documents and updates. Returns candidate titles, "
+                "type, year and URLs. Call this before read_report to find a document to read."
             ),
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "organization": {"type": "string", "enum": ["unhcr", "unops"], "description": "Which organization's reports to search"},
-                    "keyword": {"type": "string", "description": "Keyword to filter titles by, e.g. 'global trends', 'financial statements'"},
+                    "organization": {"type": "string", "enum": ["unhcr", "unops", "unicef", "who", "unep", "unfpa"], "description": "Which organization's reports to search"},
+                    "keyword": {"type": "string", "description": "Keyword to filter titles by, e.g. 'global trends', 'global appeal', 'malaria', 'annual report', or a type: appeal, results, stats, flagship, board, update"},
                     "year": {"type": "integer", "description": "Optional year to filter by"}
                 },
                 "required": ["organization"]
@@ -1079,9 +1107,10 @@ TOOLS = [
         "function": {
             "name": "read_report",
             "description": (
-                "Download and read a UNHCR or UNOPS PDF report (must be a direct link found via "
-                "search_reports, or a unhcr.org/unops.org URL the user gave you), and return its "
-                "text so you can answer questions grounded in it. Large reports are truncated - "
+                "Read an official UN report (a link found via search_reports, or an official UNHCR, "
+                "UNOPS, UNICEF, WHO, UNEP, UNFPA or un.org URL the user gave you), and return its "
+                "text so you can answer questions grounded in it. Reports in the library are "
+                "already cached and read instantly. Large reports are truncated - "
                 "say so if the answer might be past the truncation point."
             ),
             "parameters": {
@@ -1849,7 +1878,7 @@ async def _scrape_report_links(organization: str):
     found = []
     try:
         async with httpx.AsyncClient(timeout=20, follow_redirects=True) as c:
-            r = await c.get(url, headers={"User-Agent": "Mozilla/5.0 (compatible; SaberBot/1.0)"})
+            r = await c.get(url, headers={"User-Agent": REPORT_USER_AGENT})
             r.raise_for_status()
             soup = BeautifulSoup(r.text, "html.parser")
             for a in soup.find_all("a", href=True):
@@ -1901,12 +1930,15 @@ async def _raw_search_reports(organization, keyword="", year=None, limit=15):
     Returns a plain list of {"title","url","org"} dicts - used both by the
     search_reports tool (which formats it as text) and by
     /api/report-highlights (which needs a URL to hand to read_report)."""
-    if organization not in REPORT_LISTING_URLS:
+    if organization not in REPORT_ORGS:
         return []
 
-    cached = [{"title": m["title"], "url": m["url"], "org": m["org"]} for m in _list_cached_reports(organization)]
+    cached = [{"title": m["title"], "url": m["url"], "org": m["org"], "reporting_year": m.get("reporting_year", ""), "kind": m.get("kind", "")}
+              for m in _list_cached_reports(organization)]
     catalog = [r for r in _load_report_catalog() if r.get("org") == organization]
-    scraped = await _scrape_report_links(organization)
+    # The live listing scrape exists for UNHCR and UNOPS only; the other
+    # agencies are covered by the catalogue.
+    scraped = await _scrape_report_links(organization) if organization in REPORT_LISTING_URLS else []
 
     seen_urls = set()
     combined = []
@@ -1917,21 +1949,24 @@ async def _raw_search_reports(organization, keyword="", year=None, limit=15):
 
     kw = keyword.lower().strip()
     if kw:
-        combined = [r for r in combined if kw in r["title"].lower()]
+        def hay(r):
+            return " ".join([r["title"], r.get("kind", ""), r.get("organisation", "")]).lower()
+        words = [w for w in re.split(r"\s+", kw) if w]
+        combined = [r for r in combined if kw in hay(r) or all(w in hay(r) for w in words)]
     if year:
-        combined = [r for r in combined if str(year) in r["title"]]
+        combined = [r for r in combined if str(year) in r["title"] or str(r.get("reporting_year", "")) == str(year)]
 
     return combined[:limit]
 
 
 async def search_reports(organization, keyword="", year=None):
-    if organization not in REPORT_LISTING_URLS:
-        return {"text": f"Unknown organization '{organization}'. Use 'unhcr' or 'unops'.", "chart": None}
+    if organization not in REPORT_ORGS:
+        return {"text": f"Unknown organization '{organization}'. Use one of: {', '.join(REPORT_ORGS)}.", "chart": None}
 
     combined = await _raw_search_reports(organization, keyword, year)
 
     if not combined:
-        listing_url = REPORT_LISTING_URLS[organization]
+        listing_url = REPORT_LISTING_URLS.get(organization, "the agency's official publications page")
         return {
             "text": (
                 f"No report links found automatically for {organization.upper()} "
@@ -1946,7 +1981,8 @@ async def search_reports(organization, keyword="", year=None):
 
     lines = [f"Reports found for {organization.upper()} (keyword={keyword!r}, year={year}):\n"]
     for r in combined:
-        lines.append(f"{r['title']}\n   {r['url']}")
+        extra = " · ".join(x for x in [r.get("kind", ""), str(r.get("reporting_year", "") or ""), r.get("published", "")] if x)
+        lines.append(f"{r['title']}" + (f" ({extra})" if extra else "") + f"\n   {r['url']}")
     return {"text": "\n\n".join(lines), "chart": None}
 
 
@@ -2001,12 +2037,12 @@ async def read_report(url, title="", org=""):
 
     if not any(host == d or host.endswith("." + d) for d in ALLOWED_REPORT_DOMAINS):
         return {
-            "text": f"Refusing to fetch '{url}' - only unhcr.org and unops.org URLs are allowed for report reading.",
+            "text": f"Refusing to fetch '{url}' - only official UN agency sites are allowed for report reading.",
             "chart": None,
         }
 
     if not org:
-        org = "unhcr" if "unhcr.org" in host else ("unops" if "unops.org" in host else "")
+        org = next((code for code, hosts in REPORT_ORG_HOSTS if any(host == h or host.endswith("." + h) for h in hosts)), "")
 
     cached = _load_cached_report(url)
     if cached is not None:
@@ -2014,7 +2050,7 @@ async def read_report(url, title="", org=""):
 
     try:
         async with httpx.AsyncClient(timeout=60, follow_redirects=True) as c:
-            async with c.stream("GET", url, headers={"User-Agent": "Mozilla/5.0 (compatible; SaberBot/1.0)"}) as r:
+            async with c.stream("GET", url, headers={"User-Agent": REPORT_USER_AGENT}) as r:
                 r.raise_for_status()
                 content_type = r.headers.get("content-type", "")
                 chunks = []
@@ -2028,14 +2064,26 @@ async def read_report(url, title="", org=""):
     except httpx.HTTPError as e:
         return {"text": f"Couldn't download '{url}': {e}", "chart": None}
 
-    is_pdf = "pdf" in content_type.lower() or url.lower().endswith(".pdf")
+    result_text, err = _extract_report_text(url, data, content_type)
+    if err:
+        return {"text": err, "chart": None}
+    _save_cached_report(url, result_text, title=title, org=org)
+    return {"text": result_text, "chart": None}
+
+
+def _extract_report_text(url, data, content_type):
+    """The text the chatbot reads from one downloaded report (a PDF or an
+    official page): (formatted_text, None), or (None, error message). Shared
+    by read_report and scripts/ingest_reports.py, so a report cached ahead of
+    time reads exactly like one fetched live."""
+    is_pdf = "pdf" in content_type.lower() or url.lower().endswith(".pdf") or data[:5] == b"%PDF-"
     is_html = "html" in content_type.lower() or (not content_type and not is_pdf)
 
     if is_pdf:
         try:
             reader = PdfReader(io.BytesIO(data))
         except Exception as e:
-            return {"text": f"Couldn't parse the PDF at '{url}': {e}", "chart": None}
+            return None, (f"Couldn't parse the PDF at '{url}': {e}")
 
         num_pages = len(reader.pages)
         text_parts = []
@@ -2058,7 +2106,7 @@ async def read_report(url, title="", org=""):
         full_text = re.sub(r"\n{3,}", "\n\n", full_text).strip()
 
         if not full_text:
-            return {"text": f"Downloaded '{url}' ({num_pages} pages) but couldn't extract readable text - it may be a scanned/image-only PDF.", "chart": None}
+            return None, (f"Downloaded '{url}' ({num_pages} pages) but couldn't extract readable text - it may be a scanned/image-only PDF.")
         note = f"\n\n[Read {pages_read} of {num_pages} pages, {len(full_text):,} characters" + (", TRUNCATED - later sections not included" if truncated else "") + "]"
 
     elif is_html:
@@ -2071,19 +2119,17 @@ async def read_report(url, title="", org=""):
                 tag.decompose()
             full_text = re.sub(r"\n{3,}", "\n\n", soup.get_text("\n", strip=True))
         except Exception as e:
-            return {"text": f"Couldn't parse the page at '{url}': {e}", "chart": None}
+            return None, (f"Couldn't parse the page at '{url}': {e}")
         truncated = len(full_text) > MAX_REPORT_CHARS
         full_text = full_text[:MAX_REPORT_CHARS].strip()
         if not full_text:
-            return {"text": f"Downloaded '{url}' but couldn't extract readable text from the page.", "chart": None}
+            return None, (f"Downloaded '{url}' but couldn't extract readable text from the page.")
         note = f"\n\n[Read {len(full_text):,} characters from the page" + (", TRUNCATED" if truncated else "") + "]"
 
     else:
-        return {"text": f"'{url}' doesn't look like a PDF or HTML page (content-type: {content_type or 'unknown'}). Find a direct link via search_reports.", "chart": None}
+        return None, (f"'{url}' doesn't look like a PDF or HTML page (content-type: {content_type or 'unknown'}). Find a direct link via search_reports.")
 
-    result_text = f"Report content from {url}:\n\n{full_text}{note}"
-    _save_cached_report(url, result_text, title=title, org=org)
-    return {"text": result_text, "chart": None}
+    return f"Report content from {url}:\n\n{full_text}{note}", None
 
 
 # ============ ADAPTIVE THINKING DECISION ============
@@ -2860,11 +2906,6 @@ async def recent_questions():
 # those are listed honestly in "unavailable" instead of being fabricated.
 KNOWN_UNAVAILABLE_SOURCES = [
     {
-        "title": "UNHCR Global Appeal 2026",
-        "org": "unhcr",
-        "reason": "No catalog entry, cached file or source URL for this document exists anywhere in this repository or project history. It has not actually been provided or fetched, so it cannot be linked without fabricating a source.",
-    },
-    {
         "title": "Commentary on the Refugee Convention",
         "org": "unhcr",
         "reason": "No catalog entry, cached file or source URL for this document exists anywhere in this repository or project history. It has not actually been provided or fetched, so it cannot be linked without fabricating a source.",
@@ -2877,7 +2918,15 @@ KNOWN_UNAVAILABLE_SOURCES = [
 ]
 
 
-def _infer_publication_type(title: str) -> str:
+KIND_LABELS = {
+    "appeal": "Appeal Document", "results": "Annual or Results Report", "stats": "Statistical Report",
+    "flagship": "Flagship Report", "board": "Executive Board Document", "update": "Update or Press Release",
+}
+
+
+def _infer_publication_type(title: str, kind: str = "") -> str:
+    if kind in KIND_LABELS:
+        return KIND_LABELS[kind]
     t = title.lower()
     if "audit" in t:
         return "Financial Audit Report"
@@ -2918,7 +2967,13 @@ async def sources():
             "title": entry["title"],
             "url": entry["url"],
             "org": entry.get("org", ""),
-            "publication_type": _infer_publication_type(entry["title"]),
+            "publication_type": _infer_publication_type(entry["title"], entry.get("kind", "")),
+            "organisation": entry.get("organisation", ""),
+            "published": entry.get("published", ""),
+            "reporting_year": entry.get("reporting_year", ""),
+            "verification": entry.get("verification", ""),
+            "landing_url": entry.get("landing_url", ""),
+            "needs_pdf": bool(cached and cached.get("needs_pdf")),
             "cached": cached is not None,
             "cached_at": cached["cached_at"] if cached else None,
             "hash": _report_cache_key(entry["url"]) if cached else None,
