@@ -90,6 +90,10 @@ def _query(payload):
     return urllib.parse.urlencode(pairs)
 
 
+class Refused(Exception):
+    """The instance refused this request (403); a smaller one may pass."""
+
+
 def call(endpoint, payload, retries=3):
     """GET, because the UN Data Commons instance refuses POST from scripts
     (403) while serving the same query by GET; api.datacommons.org accepts
@@ -108,6 +112,8 @@ def call(endpoint, payload, retries=3):
             if e.code in (429, 500, 502, 503) and attempt < retries - 1:
                 time.sleep(2 ** attempt)
                 continue
+            if e.code == 403:
+                raise Refused(f"HTTP 403 on {endpoint}: {body[:120]}")
             raise SystemExit(f"HTTP {e.code} on {endpoint}: {body}")
         except urllib.error.URLError as e:
             if attempt < retries - 1:
@@ -147,15 +153,27 @@ def fetch():
     # instance refuses both a bare "date=" and very long queries (403).
     # Omitting date returns every date.
     facets, by_variable = {}, {}
-    for var in VARIABLES:
-        res = call("observation", {
-            "variable": {"dcids": [var]},
-            "entity": {"dcids": list(PLACES)},
-            "select": ["date", "variable", "entity", "value"],
-        })
+    def get(var, places):
+        """Ask for these places; if the instance refuses, ask in halves."""
+        try:
+            res = call("observation", {
+                "variable": {"dcids": [var]},
+                "entity": {"dcids": places},
+                "select": ["date", "variable", "entity", "value"],
+            })
+        except Refused as e:
+            if len(places) == 1:
+                print(f"refused: {var} for {places[0]} ({e})")
+                return
+            mid = len(places) // 2
+            get(var, places[:mid]); get(var, places[mid:])
+            return
         facets.update(res.get("facets") or {})
-        by_variable.update(res.get("byVariable") or {})
-        time.sleep(1)
+        for v, by_var in (res.get("byVariable") or {}).items():
+            by_variable.setdefault(v, {"byEntity": {}})["byEntity"].update(by_var.get("byEntity") or {})
+        time.sleep(0.5)
+    for var in VARIABLES:
+        get(var, list(PLACES))
     rows, report = [], {}
     for var, by_var in by_variable.items():
         n = 0
