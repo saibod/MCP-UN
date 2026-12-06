@@ -255,8 +255,36 @@ async def fetch(limit=None):
         print(f"  FAILED {f['id']}: {f['url']} - {f['reason']}")
 
 
+async def probe():
+    """Diagnostics: one request per URL below with each User-Agent, printing
+    the status code (which sites accept automated reading, and how)."""
+    import httpx
+    uas = {"bot": UA, "bot-compatible": "Mozilla/5.0 (compatible; " + UA + ")"}
+    urls = ["https://www.unhcr.org/sites/default/files/2025-12/global-appeal-2026.pdf",
+            "https://data.unhcr.org/en/documents/details/121204",
+            "https://www.unicef.org/reports/unicef-annual-report/2025",
+            "https://www.who.int/publications/i/item/9789240122482",
+            "https://www.unep.org/resources/annual-report-2025",
+            "https://www.unfpa.org/swp2026",
+            "https://content.unops.org/publications/UNOPS-as-is_EN.pdf",
+            "https://digitallibrary.un.org/record/4083696",
+            "https://unsd-datacommons.gcp.un-icc.cloud/core/api/v2/observation"]
+    async with httpx.AsyncClient() as c:
+        for u in urls:
+            for name, ua in uas.items():
+                await asyncio.sleep(2)
+                try:
+                    r = await c.get(u, headers={"User-Agent": ua, "Accept": "text/html,application/pdf,*/*"}, follow_redirects=True, timeout=30)
+                    print(f"PROBE {r.status_code} {name:15s} {u} -> {r.url} [{r.headers.get('server','')}] {r.headers.get('content-type','')[:30]}")
+                except Exception as e:
+                    print(f"PROBE ERR {name:15s} {u} {e.__class__.__name__}")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "probe":
+        asyncio.run(probe())
+        sys.exit(0)
     if cmd == "merge":
         added, skipped = merge()
         REPORT.write_text(json.dumps({"merge": {"added": len(added), "skipped_duplicates": skipped}}, indent=2, ensure_ascii=False) + "\n")

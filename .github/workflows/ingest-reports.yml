@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       limit:
-        description: "Only the first N uncached reports (empty = all)"
+        description: "Only the first N uncached reports (empty = all; probe = site check)"
         required: false
         default: ""
 
@@ -34,7 +34,9 @@ jobs:
         run: pip install -r requirements.txt
       - name: Download and cache the reports
         run: |
-          if [ -n "${{ github.event.inputs.limit }}" ]; then
+          if [ "${{ github.event.inputs.limit }}" = "probe" ]; then
+            python3 scripts/ingest_reports.py probe
+          elif [ -n "${{ github.event.inputs.limit }}" ]; then
             python3 scripts/ingest_reports.py fetch --limit "${{ github.event.inputs.limit }}"
           else
             python3 scripts/ingest_reports.py fetch
