@@ -58,16 +58,13 @@ VARIABLES = {
     "Amount_EconomicActivity_GrossDomesticProduction_Nominal": "GDP (current US$)",
     "Amount_EconomicActivity_GrossDomesticProduction_Nominal_PerCapita": "GDP per capita (current US$)",
     "LifeExpectancy_Person": "Life expectancy at birth",
-    "worldBank/SM_POP_REFG": "Refugees by country of asylum (UNHCR via World Bank)",
-    "worldBank/SM_POP_REFG_OR": "Refugees by country of origin (UNHCR via World Bank)",
-    "worldBank/MS_MIL_XPND_CD": "Military expenditure (current US$)",
-    "worldBank/MS_MIL_XPND_GD_ZS": "Military expenditure (% of GDP)",
+    "undata/sdg/SM_POP_REFG_OR": "Refugees per 100,000 population, by country of origin (UNHCR, SDG 10.7.4)",
     "worldBank/SH_IMM_MEAS": "Measles immunization (% children 12-23 months)",
     "worldBank/SH_IMM_IDPT": "DTP3 immunization (% children 12-23 months)",
     "worldBank/SH_DYN_MORT": "Under-5 mortality (per 1,000 live births)",
     "worldBank/SP_DYN_IMRT_IN": "Infant mortality (per 1,000 live births)",
     "worldBank/SH_STA_WAST_ZS": "Wasting, under 5 (%)",
-    "worldBank/SN_ITK_DEFC_ZS": "Prevalence of undernourishment (%)",
+    "undata/sdg/SN_ITK_DEFC": "Prevalence of undernourishment (%) (FAO, SDG 2.1.1)",
     "worldBank/SE_PRM_NENR": "Primary school net enrolment (%)",
     "worldBank/DT_ODA_ALLD_CD": "Net ODA received (current US$)",
 }
@@ -92,6 +89,20 @@ def _query(payload):
 
 class Refused(Exception):
     """The instance refused this request (403); a smaller one may pass."""
+
+
+# Checked against the UN Data Commons instance on 6 December 2026 with
+# `discover`. Removed because the instance has no matching series; never
+# filled in by hand:
+REMOVED = {
+    "worldBank/SM_POP_REFG": "Refugees by country of asylum: no data on the UN instance under this ID, and its UNHCR series exist only split by origin, age and sex (a total would have to be computed here). The chatbot gets these counts from UNHCR's own API.",
+    "worldBank/MS_MIL_XPND_CD": "Military expenditure (current US$): no military expenditure series on the UN instance.",
+    "worldBank/MS_MIL_XPND_GD_ZS": "Military expenditure (% of GDP): no military expenditure series on the UN instance.",
+}
+REPLACED = {
+    "worldBank/SM_POP_REFG_OR": "undata/sdg/SM_POP_REFG_OR (UNHCR via the Global SDG Database; a rate per 100,000 people, not a count)",
+    "worldBank/SN_ITK_DEFC_ZS": "undata/sdg/SN_ITK_DEFC (FAO via the Global SDG Database)",
+}
 
 
 def call(endpoint, payload, retries=3):
@@ -152,7 +163,7 @@ def fetch():
     # One indicator per request, with no empty date parameter: the UN
     # instance refuses both a bare "date=" and very long queries (403).
     # Omitting date returns every date.
-    facets, by_variable = {}, {}
+    facets, by_variable, refused = {}, {}, {}
     def get(var, places):
         """Ask for these places; if the instance refuses, ask in halves."""
         try:
@@ -164,6 +175,7 @@ def fetch():
         except Refused as e:
             if len(places) == 1:
                 print(f"refused: {var} for {places[0]} ({e})")
+                refused.setdefault(places[0], []).append(var)
                 return
             mid = len(places) // 2
             get(var, places[:mid]); get(var, places[mid:])
@@ -210,6 +222,9 @@ def fetch():
         "fetched_at": fetched_at,
         "observations_per_variable": report,
         "empty_variables": [v for v, n in report.items() if n == 0],
+        "removed_variables": REMOVED,
+        "replaced_variables": REPLACED,
+        "refused_places": {p: {"variables": len(v), "reason": "The instance's firewall answered 403 to every request naming this place; nothing was fetched for it."} for p, v in refused.items()},
         "hint": "Replace empty variables with DCIDs found via: fetch_datacommons.py discover <entity> <keywords>",
     }, indent=1))
     print(f"{len(rows)} observations, {len(facets)} source facets -> {OUT}")
