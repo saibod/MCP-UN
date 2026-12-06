@@ -83,7 +83,7 @@ async def main():
         ctx, page = await open_dashboard(browser, viewport={"width": 1440, "height": 900})
 
         # ---------------- the story's figures arrive without a pop ----------------
-        before = await page.evaluate("""() => { const c = [...document.querySelectorAll('#dsDelivers .ds-step')];
+        before = await page.evaluate("""() => { const c = [...document.querySelectorAll('#dsDelivers .ds-fig')];
             return { n: c.length, pending: c.filter(x => x.hasAttribute('data-ds-pending')).length,
                      hidden: c.filter(x => getComputedStyle(x).opacity === '0').length }; }""")
         record("figures below the fold wait invisibly, rather than sitting visible until they pop",
@@ -98,12 +98,12 @@ async def main():
                all(o < 0.05 for o in edge), edge)
         await page.evaluate("document.getElementById('dsDelivers').scrollIntoView({block: 'start'})")
         await page.wait_for_timeout(1000)
-        after = await page.evaluate("""() => [...document.querySelectorAll('#dsDelivers .ds-step')]
+        after = await page.evaluate("""() => [...document.querySelectorAll('#dsDelivers .ds-fig')]
             .filter(x => { const r = x.getBoundingClientRect(); return r.top < innerHeight * 0.85 && r.bottom > 0; })
             .map(x => ({ o: +getComputedStyle(x).opacity, pending: x.hasAttribute('data-ds-pending') }))""")
         record("once in view, they rise in and stay fully visible",
                after and all(a["o"] == 1 and not a["pending"] for a in after), after)
-        steps = [a for a in await page.evaluate("window.__anims") if a["label"] == ".ds-step"]
+        steps = [a for a in await page.evaluate("window.__anims") if a["label"] == ".ds-fig"]
         record("the story's figures arrive on springs (MOTION.md section 10), not on a timed easing curve",
                steps == [], len(steps))
 

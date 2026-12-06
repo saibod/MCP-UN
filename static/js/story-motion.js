@@ -10,6 +10,8 @@
 //
 // Patterns (one per figure, set as data-pattern by the renderers):
 //   A  odometer       B  dot grid       C  bars       D  ring       E  line reveal
+//   V  an illustration (story-illustrations.js, MOTION.md section 11),
+//      revealed at 30% in view, its number rolling in step
 (function () {
   'use strict';
   if (typeof IntersectionObserver !== 'function' || typeof requestAnimationFrame !== 'function') return;
@@ -39,6 +41,9 @@
     function sample(arr, s) {
       if (s >= T) return arr === xs ? 1 : 0;
       var f = s / dt, i = Math.floor(f), r = f - i;
+      // The last sample sits a hair before T: past it, hold the end value
+      // (reading one step beyond the table gave NaN).
+      if (i + 1 >= arr.length) return arr === xs ? 1 : 0;
       return arr[i] + (arr[i + 1] - arr[i]) * r;
     }
     return (CURVES[key] = { T: T, x: function (s) { return sample(xs, s); }, v: function (s) { return sample(vs, s); } });
@@ -58,11 +63,20 @@
       var s = Math.min(a.curve.T, ((now - a.start) / a.duration) * a.curve.T);
       var x = a.curve.x(s);
       var vel = a.curve.v(s) * a.curve.T / (a.duration / 1000); // in units of (to - from) per second
-      a.update(a.from + (a.to - a.from) * x, (a.to - a.from) * vel);
-      if (s >= a.curve.T) {
-        running.splice(i, 1);
-        a.update(a.to, 0);
-        if (a.done) a.done();
+      // One movement that throws is dropped at its final value; it never
+      // stops the clock for everything else on the page.
+      try {
+        a.update(a.from + (a.to - a.from) * x, (a.to - a.from) * vel);
+        if (s >= a.curve.T) {
+          running.splice(i, 1);
+          a.update(a.to, 0);
+          if (a.done) a.done();
+        }
+      } catch (err) {
+        var k = running.indexOf(a);
+        if (k >= 0) running.splice(k, 1);
+        console.warn('Story motion: a movement stopped early:', err);
+        try { a.update(a.to, 0); if (a.done) a.done(); } catch (e2) {}
       }
     }
     if (running.length) requestAnimationFrame(frame); else ticking = false;
@@ -327,8 +341,27 @@
   }
 
   // ---------- the zero state, then the landing ----------
+  // What an illustration is given: the shared clock and springs, the
+  // odometer, and this chapter's one breathing glow.
+  function api(unit) {
+    var ch = chapterOf(unit);
+    return { animate: animate, SPRING: SPRING, HEAVY: HEAVY, CHIP: CHIP, DOT: DOT, STEP: STEP, LIST_STEP: LIST_STEP,
+      roll: function (el, d) { rollOdometer(el, d); }, breathe: function (el) { breathe(ch, el); } };
+  }
+  function visOf(unit) {
+    var el = unit.querySelector('[data-vis]');
+    var V = el && window.__storyVis && window.__storyVis[el.dataset.vis];
+    return V ? { el: el, V: V } : null;
+  }
   function prepare(unit) {
     var p = unit.dataset.pattern;
+    if (p === 'V') {
+      var v = visOf(unit);
+      if (v && !v.el.__prepped) {
+        try { v.V.prep(v.el, api(unit)); v.el.__prepped = true; }
+        catch (e) { console.warn('Story illustration shown at its final frame:', e); v.el.__broken = true; }
+      }
+    }
     if (p === 'E') {
       // Hidden behind their masks and at zero before the waiting mark is
       // lifted, so nothing shows at its final value ahead of its turn.
@@ -368,6 +401,7 @@
     ch.__queue = ch.__queue || [];
     ch.__queue.push(unit);
     if (!ch.__busy) next(ch);
+    else if (ch.__pastCatch && ch.__go) ch.__go(); // the one playing is past the catch-up mark
   }
   // In a list (the delivery strip, the origins) several items share one
   // screen, and waiting for each to land left the rest sitting at zero, so
@@ -380,6 +414,10 @@
     ch.__busy = true;
     var moved = false;
     var go = function () { if (!moved) { moved = true; next(ch); } };
+    ch.__go = go; ch.__pastCatch = false;
+    // Catch-up (section 11): a long illustration holds the next number back
+    // for at most 1.6s while something is waiting.
+    setTimeout(function () { if (moved) return; ch.__pastCatch = true; if (ch.__queue.length) go(); }, CATCH_UP);
     var lands = play(unit, go);
     if (unit.__onPlay) unit.__onPlay(lands);
     if (isList(unit)) setTimeout(go, CASCADE);
@@ -392,6 +430,17 @@
     var finished = function () { chipIn(unit); figureLanded(unit); landed(); };
     // Returns roughly how long until it lands, so the next figure can be
     // brought in just before.
+    if (p === 'V') {
+      var v = visOf(unit);
+      if (v && v.el.__prepped && !v.el.__broken) {
+        var once = false;
+        try {
+          return v.V.play(v.el, api(unit), function () { if (!once) { once = true; finished(); } }, num);
+        } catch (e) { console.warn('Story illustration stopped early:', e); }
+      }
+      if (num) rollOdometer(num, 1600, finished); else finished();
+      return 1600;
+    }
     if (p === 'B') {
       var grid = unit.querySelector('.ds-dots');
       var t = lightDots(grid, function (lastDot) { breathe(ch, lastDot); finished(); });
@@ -466,6 +515,7 @@
   // half-second of that roll, and its own roll starts when that one has
   // landed. Two numbers never roll together, and none waits at zero.
   var LEAD = 500; // ms before the previous figure lands that the next one rises in
+  var CATCH_UP = 1600; // ms: the longest gap while figures are waiting (MOTION.md section 11)
   function queueFigure(unit) {
     var ch = chapterOf(unit) || document.body;
     ch.__figs = ch.__figs || [];
@@ -478,29 +528,54 @@
     ch.__figBusy = true;
     var moved = false;
     var go = function () { if (!moved) { moved = true; nextFigure(ch); } };
-    unit.__onPlay = function (lands) { setTimeout(go, Math.max(0, lands - LEAD)); };
+    // Catching up: when figures are already waiting behind this one (a fast
+    // scroll), the next starts at most one odometer length (1.6s) later,
+    // so a long illustration never leaves the screen empty for long.
+    unit.__onPlay = function (lands) {
+      var wait = Math.max(0, lands - LEAD);
+      if (ch.__figs.length) wait = Math.min(wait, CATCH_UP);
+      setTimeout(go, wait);
+    };
     revealUnit(unit, 0, function (u) { land(u); });
+    // Catch-up, counted from when this figure starts rising in.
+    setTimeout(function () { if (ch.__figs.length) go(); }, CATCH_UP);
     setTimeout(go, 6000); // a figure that never plays (scrolled past) cannot hold the rest back
   }
 
   // ---------- watching ----------
-  var revealIO, firstIO;
+  var revealIO, visIO, firstIO;
   try {
     breathIO = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         breathers.forEach(function (b) { if (b.chapter === e.target) b.el.classList.toggle('ds-breathe-paused', !e.isIntersecting); });
       });
     });
-    revealIO = new IntersectionObserver(function (entries) {
-      var n = 0, listN = 0;
+    // The two watchers (20% and 30%) report separately; what arrives in the
+    // same moment is gathered and taken in page order, so a figure lower
+    // down never jumps the queue ahead of the one above it.
+    var batch = [], batchTimer = null;
+    var onReveal = function (entries, io) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
-        revealIO.unobserve(e.target);
-        var list = isList(e.target);
-        if (!REDUCED && !list && e.target.dataset.pattern && !e.target.matches('.ds-num')) { queueFigure(e.target); return; }
-        revealUnit(e.target, list ? (listN++) * LIST_STEP : (n++) * STEP);
+        io.unobserve(e.target);
+        batch.push(e.target);
       });
-    }, { threshold: 0.2 });
+      if (batch.length && !batchTimer) batchTimer = setTimeout(flushBatch, 0);
+    };
+    var flushBatch = function () {
+      batchTimer = null;
+      var units = batch.sort(function (a, b) { return a.compareDocumentPosition(b) & 2 ? 1 : -1; });
+      batch = [];
+      var n = 0, listN = 0;
+      units.forEach(function (u) {
+        var list = isList(u);
+        if (!REDUCED && !list && u.dataset.pattern && !u.matches('.ds-num')) { queueFigure(u); return; }
+        revealUnit(u, list ? (listN++) * LIST_STEP : (n++) * STEP);
+      });
+    };
+    revealIO = new IntersectionObserver(onReveal, { threshold: 0.2 });
+    // Illustrations start when 30% of their figure is in view (section 11).
+    visIO = new IntersectionObserver(onReveal, { threshold: 0.3 });
     // First-screen figures are not held back (the page-load reveal brings
     // them in), but their numbers still roll - once that entrance is done.
     firstIO = new IntersectionObserver(function (entries) {
@@ -526,7 +601,7 @@
       // A line reveal (E) waits behind its masks, so they exist from the start.
       if (!REDUCED && u.dataset.pattern === 'E') u.querySelectorAll('.ds-origin-name, .ds-origin-line').forEach(maskWrap);
       u.setAttribute('data-ds-pending', '');
-      revealIO.observe(u);
+      (u.dataset.pattern === 'V' ? visIO : revealIO).observe(u);
     });
     if (!REDUCED) startScrollEffects();
   }

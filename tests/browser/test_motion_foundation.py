@@ -196,21 +196,22 @@ async def main():
         ctx = await new_context(browser, viewport={"width": 1440, "height": 900})
         page = await ctx.new_page()
         await page.goto(BASE + "/"); await page.wait_for_timeout(1500)
-        # Section 10: the delivery strip arrives item by item, 120ms apart.
-        # Measured in the page: the first frame on which each item's number
-        # is no longer fully transparent.
+        # Section 10: a list (the origins) cascades, one line every 450ms.
+        # Measured in the page: the first frame on which each origin's name
+        # starts sliding up out of its mask.
         await page.evaluate("""() => { window.__seen = {}; const t0 = performance.now();
-            const tick = () => { document.querySelectorAll('#dsDelivers .ds-step').forEach((s, i) => {
-                const n = s.querySelector('.ds-num'); if (window.__seen[i] == null && n && n.style.opacity !== '' && +n.style.opacity > 0.01) window.__seen[i] = performance.now() - t0; });
-              if (performance.now() - t0 < 2000) requestAnimationFrame(tick); };
+            const tick = () => { document.querySelectorAll('#dsWhereFrom .ds-origin').forEach((s, i) => {
+                const m = s.querySelector('.ds-origin-name .ds-mask-in'); const t = m && m.style.transform;
+                if (window.__seen[i] == null && t && /translateY\(([\d.]+)%\)/.test(t) && +RegExp.$1 < 100) window.__seen[i] = performance.now() - t0; });
+              if (performance.now() - t0 < 3500) requestAnimationFrame(tick); };
             requestAnimationFrame(tick);
-            document.getElementById('dsDelivers').scrollIntoView({block: 'start'}); }""")
-        await page.wait_for_timeout(2200)
+            document.getElementById('dsWhereFrom').scrollIntoView({block: 'start'}); }""")
+        await page.wait_for_timeout(3700)
         seen = await page.evaluate("window.__seen")
         times = [seen[k] for k in sorted(seen, key=int)][:3]
         gaps = [round(times[i + 1] - times[i]) for i in range(len(times) - 1)]
-        record("section 10: list items arrive about 120ms apart",
-               len(gaps) >= 1 and all(90 <= g <= 160 for g in gaps), gaps)
+        record("section 10: list items cascade about 450ms apart",
+               len(gaps) >= 1 and all(380 <= g <= 580 for g in gaps), gaps)
         await ctx.close()
 
         # ---------------- section 8: reduced motion ----------------

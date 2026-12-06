@@ -45,7 +45,7 @@ def host_of(url):
 # ------------------------------------------------------------ structure
 
 def test_the_set_has_the_twenty_nine_curated_facts():
-    assert len(FACTS) == 32
+    assert len(FACTS) == 41
 
 
 def test_every_fact_has_the_fields_the_page_needs():

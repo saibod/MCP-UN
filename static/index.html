@@ -89,6 +89,18 @@
   /* Page background tint, moved out of the body rule so it can fade with
      the theme like every other colour (MOTION.md decision B). */
   --bg-tint: #1b1420;
+
+  /* ---------- Story illustrations (MOTION.md section 11) ----------
+     The light 3D look of the Dashboard's drawings: extruded land, soft
+     shadows, glossy pins and frosted glass labels. Data marks stay UN blue. */
+  --ds-land-top: #2b2f39;
+  --ds-land-side: #191c23;
+  --ds-land-host: #353a46;
+  --ds-land-home: #24384a;
+  --ds-shadow: rgba(0, 0, 0, 0.45);
+  --ds-glass-bg: rgba(22, 25, 34, 0.62);
+  --ds-glass-edge: rgba(255, 255, 255, 0.18);
+  --ds-gloss-hi: rgba(255, 255, 255, 0.9);
 }
 :root[data-theme="light"] {
   --bg: #f4f5f7;
@@ -122,6 +134,13 @@
   --rule: #e2e6ec;
   --quiet-surface: #f8f9fb;
   --bg-tint: #e8f6fd;
+  --ds-land-top: #eef0f4;
+  --ds-land-side: #c8cdd6;
+  --ds-land-host: #e1e5eb;
+  --ds-land-home: #d3e5f0;
+  --ds-shadow: rgba(20, 22, 28, 0.14);
+  --ds-glass-bg: rgba(255, 255, 255, 0.64);
+  --ds-glass-edge: rgba(255, 255, 255, 0.95);
 }
 
 /* ---------- Theme fade (MOTION.md decision B) ----------
@@ -1126,7 +1145,9 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   .header-text h1 { font-size: 1.3rem; }
   .intro-text { font-size: 0.82rem; }
   .intro-rotator { min-height: 2.3em; }
-  .chat-top-status { margin-left: 0; }
+  /* The live badge sits on its own line under the title on phones; beside
+     it, it squeezed the greeting and the title into one-word lines. */
+  .chat-top-status { margin-left: 0; flex-basis: 100%; order: 3; }
   .tagline { max-width: none; }
   .turn-user { max-width: 95%; }
   .tabbar { justify-content: center; flex-wrap: wrap; }
@@ -1333,6 +1354,159 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   .ds-hero { padding: 2rem 0 2.5rem; }
   .ds-chapter { padding-top: 2.75rem; }
   .ds-line { font-size: 1.05rem; }
+}
+
+/* ---------- Dashboard v3: intro and illustrations (MOTION.md section 11) ----------
+   Original drawings in a light 3D style: soft extruded shapes, soft
+   shadows, glossy pins, frosted glass labels. One accent, UN blue. */
+.ds-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ds-intro { padding: 2.25rem 0 0.5rem; max-width: 40ch; }
+.ds-intro-lead { font-size: clamp(1.35rem, 3.4vw, 1.9rem); font-weight: 800; line-height: 1.25; color: var(--text); margin: 0; }
+.ds-intro-line { font-size: clamp(1.05rem, 2.4vw, 1.3rem); line-height: 1.5; color: var(--text-secondary); margin: 0.6rem 0 0; }
+.ds-hero-fig { display: block; }
+.ds-hero-val { display: inline-block; text-align: right; }
+.ds-vis { position: relative; margin: 1.5rem 0 0.25rem; max-width: 640px; }
+.ds-vis-sm { max-width: 400px; }
+.ds-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ds-glass {
+  position: absolute; z-index: 1; max-width: 60%; padding: 0.45rem 0.75rem; border-radius: 12px;
+  font-size: 0.86rem; font-weight: 700; line-height: 1.3; color: var(--text);
+  background: var(--ds-glass-bg); border: 1px solid var(--ds-glass-edge);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+  box-shadow: 0 8px 24px -10px var(--ds-shadow);
+}
+.ds-glass-c { transform: translateX(-50%); white-space: nowrap; }
+.ds-glass-r { max-width: 42%; }
+.ds-glass-sm { font-weight: 600; font-size: 0.8rem; }
+.ds-glass-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.ds-glass.ds-glass-static { position: relative; left: auto !important; top: auto !important; max-width: none; }
+.ds-gloss-hi { stop-color: var(--ds-gloss-hi); }
+.ds-gloss-mid { stop-color: var(--un-blue); }
+.ds-gloss-lo { stop-color: var(--un-blue); stop-opacity: 0.85; }
+.ds-shadow { flood-color: var(--ds-shadow); }
+.ds-land-top { fill: var(--ds-land-top); stroke: var(--ds-land-side); stroke-width: 0.8; vector-effect: non-scaling-stroke; }
+.ds-land-side { fill: var(--ds-land-side); }
+.ds-land-host { fill: var(--ds-land-host); }
+.ds-land-home { fill: var(--ds-land-home); }
+.ds-border { fill: none; stroke: var(--data-3); stroke-width: 1.5; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
+.ds-pp { fill: var(--data-3); }
+.ds-pp-base { fill: var(--data-3); }
+.ds-pp-top { fill: var(--un-blue); }
+.ds-tent-was { opacity: 0; }
+.ds-pp.ds-walker { fill: var(--data-3); opacity: 0.35; }
+.ds-pp.ds-crowd { fill: var(--data-4); }
+.ds-pp.ds-ghost { fill: var(--data-4); opacity: 0.22; }
+.ds-axis { font: 600 11px var(--font-mono); fill: var(--muted); }
+.ds-map-lbl { font: 600 11px var(--font-mono); fill: var(--text-secondary); }
+.ds-lbl-strong { fill: var(--un-blue); }
+.ds-base { stroke: var(--rule); stroke-width: 1; }
+/* Hero chart */
+.ds-chart-area { fill: var(--data-5); opacity: 0.5; }
+.ds-chart-line { fill: none; stroke: var(--data-2); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.ds-chart-drop { fill: none; stroke: var(--un-blue); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.ds-chart-pt { fill: var(--data-2); }
+.ds-cursor-halo, .ds-arc-halo, .ds-pin-halo { fill: var(--un-blue); fill-opacity: 0.18; }
+.ds-cursor-lbl { font: 800 14px var(--font-mono); fill: var(--un-blue); }
+.ds-fewer { font-size: clamp(1.6rem, 4.6vw, 2.6rem); line-height: 1.15; margin: 1rem 0 0; color: var(--text-secondary); font-weight: 600; }
+.ds-fewer-a, .ds-fewer-b { display: inline-block; }
+.ds-fewer-b { color: var(--text); font-weight: 800; font-size: 1.18em; transform-origin: left 80%; }
+.ds-few { position: relative; display: inline-block; }
+.ds-few-u { position: absolute; left: 0; right: 0; bottom: -0.04em; height: 0.09em; border-radius: 999px; background: var(--un-blue); transform-origin: left center; }
+/* Chapter 1 */
+.ds-arc { fill: none; stroke: var(--un-blue); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: 0.9; }
+.ds-wave { fill: var(--un-blue-soft); opacity: 0.35; }
+.ds-boat { fill: var(--data-2); }
+.ds-sub { margin-top: 0.9rem; }
+.ds-sub .ds-meta { margin-top: 0.3rem; }
+/* Chapter 2: hosts. No grey track: the bar alone, ending in a person. */
+.ds-hosts { list-style: none; margin: 0; padding: 0; max-width: 560px; display: grid; gap: 1.1rem; }
+.ds-host { display: grid; grid-template-columns: auto 1fr auto; gap: 0.4rem 0.6rem; align-items: center; }
+.ds-flag { display: inline-block; width: 24px; height: 18px; border-radius: 3px; box-shadow: 0 0 0 1px var(--rule); object-fit: cover; vertical-align: -0.1em; }
+.ds-flag-none { background: var(--data-5); }
+.ds-flag-lg { width: 0.9em; height: 0.675em; margin-right: 0.3em; vertical-align: 0.02em; }
+.ds-hbar { grid-column: 1 / -1; display: block; height: 22px; position: relative; }
+.ds-hwrap { position: relative; display: block; height: 100%; padding-right: 20px; box-sizing: border-box; min-width: 28px; }
+.ds-hfill { position: absolute; left: 0; right: 20px; top: 6px; height: 10px; border-radius: 999px; background: var(--un-blue); transform-origin: left center; }
+.ds-htip { position: absolute; right: 0; top: 0; width: 18px; height: 22px; fill: var(--un-blue); }
+/* Chapter 2: Lebanon and Jordan */
+.ds-pi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: end; max-width: 560px; }
+.ds-pi-card { display: grid; gap: 0.4rem; justify-items: center; }
+.ds-pi-map { position: relative; width: 100%; max-width: 240px; padding-top: 2.4rem; }
+.ds-pi-map .ds-glass { top: 0; font-size: 1.05rem; }
+.ds-pi-row { width: auto; height: 34px; max-width: 100%; }
+.ds-pi-name { margin: 0; font-weight: 700; font-size: 0.95rem; }
+.ds-pin-stem { fill: var(--un-blue); }
+.ds-pin-shadow { fill: var(--ds-shadow); }
+/* Chapter 4: tents and houses */
+.ds-tent { fill: var(--data-4); }
+.ds-tent-door { fill: var(--data-3); }
+.ds-house { fill: var(--un-blue); }
+.ds-window { fill: var(--accent1); }
+.ds-window-glow { fill: var(--accent1); fill-opacity: 0.28; }
+/* Chapter 5 */
+.ds-child { fill: var(--data-4); }
+.ds-child-glow { fill: var(--un-blue); fill-opacity: 0.14; }
+.ds-face { fill: var(--data-1); }
+.ds-smile { fill: none; stroke: var(--data-1); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.ds-vial-glow { fill: var(--un-blue); fill-opacity: 0.2; }
+.ds-vial-glass { fill: var(--ds-glass-bg); stroke: var(--data-3); stroke-width: 1.5; }
+.ds-vial-cap { fill: var(--data-3); }
+.ds-vial-dose { fill: var(--un-blue); opacity: 0.85; }
+.ds-tap { fill: none; stroke: var(--un-blue); stroke-width: 2; opacity: 0; }
+.ds-plaster { fill: var(--data-5); stroke: var(--data-3); stroke-width: 1.5; }
+.ds-vis-food { max-width: 460px; }
+.ds-plate-rim { fill: var(--data-5); stroke: var(--data-3); stroke-width: 1.5; }
+.ds-plate-in { fill: var(--un-blue); opacity: 0.85; }
+.ds-bin { fill: var(--data-3); }
+.ds-key { font-size: 0.8rem; color: var(--muted); margin: 0.4rem 0 0; }
+.ds-zero { stroke: var(--un-blue); stroke-width: 3; stroke-linecap: round; }
+.ds-dash { stroke: var(--data-3); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.ds-tl-lead { stroke: var(--data-4); stroke-width: 1; }
+.ds-link { fill: none; stroke: var(--un-blue); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: 0.6; }
+.ds-node-bg { fill: var(--panel); stroke: var(--un-blue); stroke-width: 1.5; }
+.ds-node-ic { fill: var(--un-blue); }
+.ds-coin-t { font: 800 13px var(--font-mono); fill: var(--panel); }
+.ds-tile { fill: var(--data-4); }
+/* Chapter 6 */
+.ds-mt-l { fill: var(--ds-land-top); stroke: var(--ds-land-side); stroke-width: 1; }
+.ds-mt-r { fill: var(--ds-land-side); }
+.ds-mt-shadow { fill: var(--ds-shadow); opacity: 0.6; }
+.ds-mt-lbl { font-weight: 800; font-size: 22px; fill: var(--text); }
+.ds-sliver { fill: var(--un-blue); stroke: var(--un-blue); stroke-width: 1; }
+.ds-sliver-pk { stroke-width: 0.8; }
+.ds-vis-vault { max-width: 300px; }
+.ds-vis-vault-sm { max-width: 230px; }
+.ds-vault { fill: var(--ds-land-top); stroke: var(--ds-land-side); stroke-width: 1.5; }
+.ds-vault-side { fill: var(--ds-land-side); }
+.ds-vault-in { fill: var(--quiet-surface); stroke: var(--rule); }
+.ds-vault-fill { fill: var(--un-blue); opacity: 0.85; }
+.ds-vault-line { stroke: var(--un-blue); stroke-width: 2; }
+.ds-slot { fill: var(--data-3); }
+.ds-coin { fill: var(--data-2); opacity: 0; }
+.ds-num-sm { font-size: clamp(48px, 8vw, 80px); }
+.ds-needs-h { font-size: 1.25rem; margin: 0; }
+.ds-need-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.6rem; max-width: 560px; }
+.ds-need { display: grid; grid-template-columns: auto 1fr auto; gap: 0.6rem; align-items: center; padding: 0.6rem 0; border-top: 1px solid var(--rule); font-size: 1.05rem; }
+.ds-need-name { font-weight: 700; }
+.ds-need-val { font-weight: 800; font-variant-numeric: tabular-nums; }
+.ds-donate-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin: 1.5rem 0 0; }
+.ds-donate {
+  display: inline-block; padding: 0.7rem 1.3rem; border-radius: 999px; font-weight: 700; text-decoration: none;
+  background: var(--un-blue); color: var(--bg); border: 1px solid var(--un-blue);
+}
+.ds-donate:hover { filter: brightness(1.08); }
+.ds-donate-note { font-size: 0.82rem; color: var(--muted); }
+@media (max-width: 640px) {
+  .ds-glass { font-size: 0.76rem; padding: 0.35rem 0.55rem; }
+  .ds-glass-r { max-width: 46%; }
+  .ds-pi { gap: 0.75rem; }
+  .ds-intro { padding-top: 1.5rem; }
+  /* Drawings scale down to about 55% on a phone; their labels are drawn
+     larger so they still read at about 10px. */
+  .ds-axis, .ds-map-lbl { font-size: 18px; }
+  .ds-vis-sm .ds-map-lbl, .ds-vis-vault .ds-map-lbl, .ds-vis-food .ds-map-lbl { font-size: 15px; }
+  .ds-mt-lbl { font-size: 30px; }
+  .ds-cursor-lbl { font-size: 22px; }
 }
 
 /* ---------- Press feedback (MOTION.md decision G) ----------
@@ -1615,11 +1789,16 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
      Mid-Year Trends 2026 snapshot must load before chat-sources.js, which
      reads it as it draws. -->
 <script src="/static/js/overlooked-facts.js"></script>
-<!-- The Dashboard story: reads unhcr-data.js and overlooked-facts.js above. -->
+<!-- Map outlines for the Dashboard story's illustrations (Natural Earth,
+     public domain; projected once, see the file's header). -->
+<script src="/static/js/story-geo.js"></script>
+<!-- The Dashboard story: reads unhcr-data.js, overlooked-facts.js and story-geo.js above. -->
 <script src="/static/js/dashboard-story.js"></script>
 <script src="/static/js/chat-sources.js"></script>
 <!-- The scroll story's motion (MOTION.md section 10): after both renderers,
      before first paint, so first-screen numbers start from their zero state. -->
+<!-- The illustrations' own movements (MOTION.md section 11), played by story-motion.js. -->
+<script src="/static/js/story-illustrations.js"></script>
 <script src="/static/js/story-motion.js"></script>
 <!-- Chat entrances (batch 6d). Before the inline script so it is already
      watching when the first "Recently asked" list is fetched; it reads the
@@ -2480,7 +2659,13 @@ function preloadRemainingGazeFramesInBackground() {
 // tracking - and touch devices never preload any gaze frame beyond the
 // static neutral placeholder already shipped in the page markup.
 const IS_TOUCH_DEVICE = window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
-if (!IS_TOUCH_DEVICE) {
+// Phones show Saber's normal photo (the straight-ahead frame) and nothing
+// else: no face tracking, whatever the phone reports about hover. The
+// placeholder drawing stays as the fallback if the photo cannot load.
+const IS_PHONE = IS_TOUCH_DEVICE || (window.matchMedia && window.matchMedia('(max-width: 640px)').matches);
+if (IS_PHONE) {
+  gazeAvatarImgs.forEach(img => { img.src = gazeFrameSrc(0, 0); });
+} else {
   preloadPriorityGazeFrames().finally(() => {
     document.addEventListener('mousemove', handlePointerMove);
     document.addEventListener('mouseleave', resetGazeToNeutral);

@@ -1,5 +1,5 @@
 // ===================== Overlooked UN facts =====================
-// Saber's curated set: 32 data points across the UN system, each checked
+// Saber's curated set: 41 data points across the UN system, each checked
 // against the agency's own latest report or data portal. This is the
 // "working set" tier of the Chat source selector - live connectors plus
 // material gathered inside the UN, including pages that are easy to lose.
@@ -18,7 +18,7 @@ window.OVERLOOKED_UN_FACTS = {
   "schema": "overlooked-un-facts/1",
   "compiled": "2026-11-30",
   "compiled_by": "Saber Mejaat",
-  "about": "32 data points chosen on two tests: most people would be surprised by it, and it matters for millions of lives. Every number was checked against the agency's own latest report or data portal.",
+  "about": "41 data points chosen on two tests: most people would be surprised by it, and it matters for millions of lives. Every number was checked against the agency's own latest report or data portal.",
   "reporting_note": "UNHCR figures are end of 2025 (Global Trends 2025, published June 2026) unless marked otherwise. Agency results are for calendar year 2025.",
   "provisional_note": "UNHCR's Mid-Year Trends 2026 reports 118.2 million forcibly displaced at the end of June 2026 and Sudan at 12.6 million. End-2025 figures are used throughout Part 1 so every row shares one reporting period and matches the dashboard.",
   "parts": [
@@ -527,6 +527,181 @@ window.OVERLOOKED_UN_FACTS = {
         "unhcr-global-report-2025",
         "unhcr-workforce-update"
       ]
+    },
+    {
+      "id": "displacement-trend",
+      "part": "displacement",
+      "agency": "UNHCR",
+      "label": "Forcibly displaced people, end of each year",
+      "value": "65.03M (2015) to 123.25M (2024)",
+      "period": "End of 2015 to end of 2024",
+      "derivation": "reported",
+      "series": {
+        "2015": 65.03,
+        "2016": 64.17,
+        "2017": 67.9,
+        "2018": 72.56,
+        "2019": 78.38,
+        "2020": 81.49,
+        "2021": 88.23,
+        "2022": 107.22,
+        "2023": 116.36,
+        "2024": 123.25
+      },
+      "insight": "Rising almost every year for a decade, to a peak at the end of 2024; the end-2025 figure (117.8M) comes from Global Trends 2025.",
+      "caveat": "UNHCR revises earlier years as new data arrive, so these values are its current series, which can differ slightly from what each year's report first said.",
+      "sources": [
+        "unhcr-figures-glance-series"
+      ],
+      "visual": "line"
+    },
+    {
+      "id": "syria-next-door",
+      "part": "displacement",
+      "agency": "UNHCR",
+      "label": "Syrian refugees living in neighbouring countries",
+      "value": "3.7M of 4.9M",
+      "detail": "76%",
+      "period": "End of 2025",
+      "derivation": "calculated",
+      "formula": "3,700,000 ÷ 4,900,000 = 76%",
+      "hosts": {
+        "turkiye": 2300000,
+        "lebanon": 532400,
+        "jordan": 420800,
+        "iraq": 308200
+      },
+      "insight": "Most Syrians who fled stayed in the region: registered Syrian refugees were mostly in Türkiye (2.3M), Lebanon (532,400), Jordan (420,800) and Iraq (308,200).",
+      "caveat": "No end-2025 figure for Egypt is on record here, so Egypt is not drawn.",
+      "sources": [
+        "unhcr-gr-2025-syria",
+        "unhcr-global-trends-2025-report"
+      ],
+      "visual": "map"
+    },
+    {
+      "id": "smallpox-1967",
+      "part": "delivers",
+      "agency": "WHO",
+      "label": "Smallpox deaths when the intensified eradication programme began",
+      "value": "about 2 million",
+      "period": "1967",
+      "derivation": "reported",
+      "events": {
+        "1967": "Intensified eradication programme begins; about 2 million deaths that year",
+        "1977": "Last naturally occurring case (Somalia, 26 October 1977)",
+        "1979": "Eradication certified (December 1979)",
+        "1980": "Eradication declared by the World Health Assembly (May 1980)"
+      },
+      "insight": "From about 2 million deaths in 1967 to none from natural smallpox since 1977.",
+      "sources": [
+        "who-smallpox-2010",
+        "who-smallpox-topic"
+      ],
+      "visual": "timeline"
+    },
+    {
+      "id": "wfp-food-delivered",
+      "part": "delivers",
+      "agency": "WFP",
+      "label": "Food delivered by WFP",
+      "value": "2.3M tonnes",
+      "period": "2025",
+      "derivation": "reported",
+      "insight": "WFP delivered about 2.3 million metric tonnes of food in 2025.",
+      "sources": [
+        "wfp-who-we-are"
+      ],
+      "visual": "stack"
+    },
+    {
+      "id": "food-wasted",
+      "part": "delivers",
+      "agency": "UNEP",
+      "label": "Food wasted worldwide",
+      "value": "1.05 billion tonnes",
+      "period": "2022",
+      "derivation": "reported",
+      "insight": "Household food waste differs by only about 7 kg per person between high-, upper-middle- and lower-middle-income countries: it is a global problem.",
+      "sources": [
+        "unep-food-waste-2024"
+      ],
+      "visual": "stack"
+    },
+    {
+      "id": "waste-vs-delivered",
+      "part": "delivers",
+      "agency": "UNEP, WFP",
+      "label": "Food wasted vs food WFP delivered",
+      "value": "~450×",
+      "period": "2022 and 2025",
+      "derivation": "calculated",
+      "formula": "1,050,000,000 ÷ 2,300,000 = 457",
+      "caveat": "The two figures are different years (waste in 2022, WFP deliveries in 2025), the latest available for each.",
+      "insight": "The world wastes roughly 450 times the food WFP delivers.",
+      "sources": [
+        "unep-food-waste-2024",
+        "wfp-who-we-are"
+      ],
+      "visual": "comparison"
+    },
+    {
+      "id": "gho-2026-appeal",
+      "part": "big-picture",
+      "agency": "OCHA",
+      "label": "UN humanitarian appeal for 2026",
+      "value": "$33 billion",
+      "detail": "just over 1% of world military spending",
+      "period": "2026",
+      "derivation": "calculated",
+      "formula": "33,000,000,000 ÷ 2,700,000,000,000 = 1.2%",
+      "insight": "The 2026 humanitarian appeal asks for just over 1% of what the world spent on its militaries in 2024 ($2.7 trillion).",
+      "caveat": "The appeal is for humanitarian aid, not a price for peace; the military figure is for 2024.",
+      "sources": [
+        "un-news-gho-2026",
+        "ocha-gho-2026",
+        "un-sg-security-we-need"
+      ],
+      "visual": "comparison"
+    },
+    {
+      "id": "unhcr-2026-funded",
+      "part": "big-picture",
+      "agency": "UNHCR",
+      "label": "UNHCR 2026 needs funded",
+      "value": "34%",
+      "detail": "$2.9B raised of $8.5B needed",
+      "period": "2026, at 27 November",
+      "derivation": "calculated",
+      "formula": "2,900,000,000 ÷ 8,500,000,000 = 34%",
+      "insight": "By the launch of its 2027 appeal, UNHCR had raised $2.9 billion of the $8.5 billion it needed for 2026.",
+      "sources": [
+        "unhcr-ga-2027-briefing"
+      ],
+      "visual": "meter"
+    },
+    {
+      "id": "unhcr-2027-need",
+      "part": "big-picture",
+      "agency": "UNHCR",
+      "label": "UNHCR budget requirement for 2027",
+      "value": "$7.137 billion",
+      "period": "2027",
+      "derivation": "reported",
+      "situations": [
+        {
+          "name": "Sahel situation",
+          "need": "$275 million",
+          "source": "unhcr-ga-2027-sahel"
+        }
+      ],
+      "insight": "UNHCR's Global Appeal 2027, launched 27 November 2026, for a projected 131.2 million forcibly displaced or stateless people.",
+      "caveat": "Only situations whose 2027 budget could be cited are listed; others will be added from the Global Appeal situation pages.",
+      "sources": [
+        "unhcr-ga-2027-briefing",
+        "unhcr-ga-2027-sahel"
+      ],
+      "visual": "list"
     }
   ],
   "sources": {
@@ -763,6 +938,76 @@ window.OVERLOOKED_UN_FACTS = {
       "title": "Financial Tracking Service",
       "published": "live_page",
       "url": "https://fts.unocha.org"
+    },
+    "unhcr-figures-glance-series": {
+      "org": "UNHCR",
+      "title": "Figures at a glance: global forced displacement trend",
+      "published": "live_page",
+      "url": "https://www.unhcr.org/about-unhcr/overview/figures-glance",
+      "verified": "Confirmed via web search of the official page on 2026-12-06; the page itself could not be cached from this environment."
+    },
+    "unhcr-gr-2025-syria": {
+      "org": "UNHCR",
+      "title": "Global Report 2025, situation overview: Syria",
+      "published": "2026-06",
+      "url": "https://www.unhcr.org/sites/default/files/2026-06/global-report-2025-situation-overview-syria.pdf",
+      "verified": "Confirmed via web search of the official page on 2026-12-06; the page itself could not be cached from this environment."
+    },
+    "who-smallpox-2010": {
+      "org": "WHO",
+      "title": "Smallpox eradication: 30th anniversary note",
+      "published": "2010-05-17",
+      "url": "https://apps.who.int/mediacentre/news/notes/2010/smallpox_20100517/en/index.html",
+      "verified": "Confirmed via web search of the official page on 2026-12-06; the page itself could not be cached from this environment."
+    },
+    "who-smallpox-topic": {
+      "org": "WHO",
+      "title": "Smallpox (health topic)",
+      "published": "live_page",
+      "url": "https://www.who.int/health-topics/smallpox",
+      "verified": "Confirmed via web search of the official page on 2026-12-06; the page itself could not be cached from this environment."
+    },
+    "wfp-who-we-are": {
+      "org": "WFP",
+      "title": "Who we are",
+      "published": "live_page",
+      "url": "https://www.wfp.org/who-we-are",
+      "verified": "Confirmed via web search of the official page on 2026-12-06; the page itself could not be cached from this environment."
+    },
+    "unep-food-waste-2024": {
+      "org": "UNEP",
+      "title": "World squanders over 1 billion meals a day (Food Waste Index Report 2024)",
+      "published": "2024",
+      "url": "https://www.unep.org/news-and-stories/press-release/world-squanders-over-1-billion-meals-day-un-report",
+      "verified": "Confirmed via web search of the official page on 2026-12-06; the page itself could not be cached from this environment."
+    },
+    "un-news-gho-2026": {
+      "org": "UN News",
+      "title": "Humanitarians launch $33 billion appeal for 2026",
+      "published": "2025-12-08",
+      "url": "https://news.un.org/en/story/2025/12/1166526",
+      "verified": "Confirmed via web search of the official page on 2026-12-06; the page itself could not be cached from this environment."
+    },
+    "unhcr-ga-2027-briefing": {
+      "org": "UNHCR",
+      "title": "Protection and solutions cannot wait: UNHCR launches $7.1 billion Global Appeal for 2027",
+      "published": "2026-11-27",
+      "url": "https://www.unhcr.org/news/briefing-notes/protection-and-solutions-cannot-wait-unhcr-launches-7-1-billion-global-appeal",
+      "verified": "Confirmed via web search of the official page on 2026-12-06; the page itself could not be cached from this environment."
+    },
+    "unhcr-ga-2027-sahel": {
+      "org": "UNHCR",
+      "title": "Global Appeal 2027: Sahel situation summary",
+      "published": "2026-11",
+      "url": "https://www.unhcr.org/sites/default/files/docs/default/2026-11/global-appeal-2027-sahel-situation-summary.pdf",
+      "verified": "Confirmed via web search of the official page on 2026-12-06; the page itself could not be cached from this environment."
+    },
+    "unhcr-donate": {
+      "org": "UNHCR",
+      "title": "Donate to UNHCR, the UN Refugee Agency (official donation site)",
+      "published": "live_page",
+      "url": "https://donate.unhcr.org",
+      "verified": "Confirmed via web search of the official page on 2026-12-06; the page itself could not be cached from this environment."
     }
   },
   "dropped": {
@@ -777,10 +1022,11 @@ window.OVERLOOKED_UN_FACTS = {
   "supporting_sources": {
     "note": "Cited by the notes above rather than by a single fact: newer provisional figures, cross-checks, and where to look for a live number.",
     "ids": [
-      "unhcr-mid-year-trends-2026",
+      "ocha-gho-2026",
+      "unhcr-donate",
       "unhcr-figures-at-a-glance",
-      "wfp-apr-2025-annex-i",
-      "ocha-gho-2026"
+      "unhcr-mid-year-trends-2026",
+      "wfp-apr-2025-annex-i"
     ]
   }
 };

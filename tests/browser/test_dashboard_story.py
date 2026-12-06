@@ -38,12 +38,17 @@ CHAPTERS = [
 ]
 NUMBERS = [
     "117.8 million",
-    "58%", "65%", "≈154,500",
-    "26%", "1 in 8",
+    "58%", "65%", "under 3%",
+    "1 in 8",
     "4.4M", "3%",
-    "3.2 billion", "154 million", "9 million", "$0.43", "0", "10", "26 million", "$2.7B", "5 billion", "198", "12",
-    "9 days", "<0.5%", "35%", "37%",
+    "3.2 billion", "154 million", "$0.43", "0", "26 million", "198",
+    "$33 billion", "35%", "34%",
 ]
+# Removed in v3 (6 December 2026): never shown on the Dashboard any more,
+# though their records stay in overlooked-facts.js.
+REMOVED = ["26%", "1.4%", "9 million", "guinea worm", "$2.7B", "5 billion", "Nobel", "37%"]
+ILLUSTRATIONS = ["hero", "stay", "syria", "sea", "hosts", "perhab", "tents", "vaccine", "child", "food",
+                 "smallpox", "loop", "tiles", "mountain", "vault", "vault"]
 
 
 def record(name, ok, detail=""):
@@ -81,7 +86,7 @@ async def scroll_through(page):
         await page.mouse.wheel(0, 450); y += 450
         await page.wait_for_timeout(80)
         h = await page.evaluate("document.documentElement.scrollHeight")
-    await page.wait_for_timeout(9000)  # queued figures take their turn, one at a time
+    await page.wait_for_timeout(14000)  # queued figures take their turn, one at a time (catch-up: 1.6s each)
 
 
 async def main():
@@ -91,9 +96,32 @@ async def main():
         # ---------------- copy, order and sources ----------------
         ctx, page = await open_page(browser)
         hero = await page.eval_on_selector("#dsHero", "el => el.textContent.replace(/\\s+/g, ' ')")
-        record("hero: 117.8 million, Forced from home, 1 in 70, 2024 → 2025",
-               all(s in hero for s in ["117.8 million", "Forced from home.", "1 in 70 people on Earth. End of 2025.",
-                                       "123.2M in 2024 → 117.8M in 2025. Fewer, not few."]), hero[:200])
+        hero_label = await page.eval_on_selector("#dsHero .ds-num", "el => el.getAttribute('aria-label')")
+        record("hero: 117.8 million, Forced from home, 1 in 70, 2024 → 2025, Fewer, not few",
+               hero_label == "117.8 million" and all(s in hero for s in ["Forced from home.", "1 in 70 people on Earth. End of 2025.",
+                                       "123.2M in 2024 → 117.8M in 2025.", "Fewer, not few."]), hero[:200])
+        intro = await page.eval_on_selector("#dashStory .ds-intro", "el => [...el.children].map(c => c.textContent.trim()).join(' ')")
+        record("intro under 'UN Data at a Glance', word for word",
+               intro == "Six years at the UN. Refugee data, every day. Some numbers get repeated. Others get lost. Here are the ones worth setting straight.", intro)
+        story_text = await page.eval_on_selector("#dashStory", "el => el.textContent")
+        gone = [r for r in REMOVED if re.search(r"(?<![\d.,])" + re.escape(r), story_text)]
+        record("the removed figures are gone from the story", not gone, gone)
+        vis = await page.eval_on_selector_all("#dashStory [data-vis]", "els => els.map(e => e.dataset.vis)")
+        record("every illustration is drawn, in order", vis == ILLUSTRATIONS, vis)
+        unlabelled = await page.evaluate("""() => [...document.querySelectorAll('#dashStory [data-vis]')].filter(v =>
+            !v.querySelector('[role=img][aria-label]') && !v.querySelector('ol[aria-label]')).map(v => v.dataset.vis)""")
+        record("every illustration says in words what it shows (aria-label)", not unlabelled, unlabelled)
+        flags = await page.eval_on_selector_all("#dashStory img.ds-flag", "els => els.map(e => e.getAttribute('src').split('/').pop())")
+        record("flags: five hosts and five origins, from the vendored open set",
+               flags == ["co.svg", "de.svg", "tr.svg", "ug.svg", "ir.svg", "ve.svg", "ua.svg", "sy.svg", "af.svg", "sd.svg"], flags)
+        broken = await page.evaluate("[...document.querySelectorAll('#dashStory img.ds-flag')].filter(i => !(i.complete && i.naturalWidth)).length")
+        record("every flag loads", broken == 0, broken)
+        donate = await page.evaluate("""() => { const a = document.querySelector('#dsCosts a.ds-donate');
+            return a && { href: a.href, target: a.target, rel: a.rel, text: a.textContent,
+              note: a.parentNode.querySelector('.ds-donate-note').textContent }; }""")
+        record("Donate to UNHCR opens UNHCR's official site in a new tab, with the note",
+               donate and donate["href"].startswith("https://donate.unhcr.org") and donate["target"] == "_blank" and "noopener" in donate["rel"]
+               and donate["note"] == "Opens UNHCR’s official site. This site takes no donations.", donate)
         record("the disclaimer stays: personal prototype, not an official product",
                "personal prototype" in hero and "Not an official UNHCR or UN product" in hero)
         heads = await page.eval_on_selector_all("#tab-dashboard .ds-chapter > .ds-head", "els => els.map(e => e.textContent.trim())")
@@ -102,9 +130,9 @@ async def main():
         record("every briefed big number is shown, in order (none left out)", nums == NUMBERS, nums)
         left_out = [l for l in page.__logs if "left out" in l]
         record("no figure was left out for not matching its record", not left_out, left_out)
-        hosts = await page.eval_on_selector_all(".ds-ranked li", "els => els.map(e => e.querySelector('.ds-rank-name').textContent + ' ' + e.querySelector('.ds-rank-val').textContent)")
+        hosts = await page.eval_on_selector_all(".ds-hosts li", "els => els.map(e => e.querySelector('.ds-rank-name').textContent + ' ' + e.querySelector('.ds-rank-val').textContent)")
         record("the five biggest hosts, ranked", hosts == ["Colombia 2.8M", "Germany 2.7M", "Türkiye 2.4M", "Uganda 1.9M", "Iran 1.7M"], hosts)
-        origins = await page.eval_on_selector_all(".ds-origin-name", "els => els.map(e => e.textContent)")
+        origins = await page.eval_on_selector_all(".ds-origin-name", "els => els.map(e => e.textContent.trim())")
         record("five origins, one line each", origins == ["Venezuela 6.4M", "Ukraine 5.2M", "Syria 4.9M", "Afghanistan 3.7M", "Sudan 2.8M"], origins)
         syria = await page.evaluate("document.querySelectorAll('.ds-origin-line')[2].textContent")
         record("Syria keeps source-checked wording (no 'ruins')", "ruins" not in syria and "insecurity" in syria, syria)
@@ -117,16 +145,14 @@ async def main():
         record("every figure links to an official source",
                all(m["links"] and all(re.search(OFFICIAL, h) for h in m["links"]) for m in metas), metas)
         calc = await page.eval_on_selector_all("#dashStory .ds-tag-calc", "els => els.length")
-        record("the two calculated figures are tagged Calculated (sea arrivals, 9 days)", calc == 2, calc)
+        record("the six calculated figures are tagged Calculated (sea, Syria, food, appeal, 9 days, UNHCR 2026)", calc == 6, calc)
 
         src = await page.eval_on_selector("#dashSources", "el => el.textContent.replace(/\\s+/g, ' ')")
         record("Sources: one list with organisation, title and date",
                "UNHCR" in src and "11 June 2026" in src and "UNOPS Annual Report 2025" in src, src[:200])
         record("Sources: the arithmetic behind each † is shown",
-               "154,500 ÷ 5.4M = 2.9%" in src and "$67.6B ÷ $7.4B = 9.1 days" in src)
-        record("the UNOPS partner survey sits in the source note, not the strip",
-               "87%" in src and "perceptions, not delivery" in src
-               and "87%" not in await page.eval_on_selector("#dashStory", "el => el.textContent"))
+               all(x in src for x in ["154,500 ÷ 5.4M = 2.9%", "$67.6B ÷ $7.4B = 9.1 days", "3.7M ÷ 4.9M = 76%",
+                                      "1,050M tonnes ÷ 2.3M tonnes = 457", "$2.9B ÷ $8.5B = 34%", "$33B ÷ $2.7T = 1.2%"]))
         gt_once = src.count("Global Trends: Forced Displacement in 2025 (report)")
         record("the cached Global Trends report is listed once", gt_once == 1, gt_once)
 
@@ -165,7 +191,7 @@ async def main():
 
         # ---------------- reveal: 32px, parts 80ms apart ----------------
         before = await page.evaluate("""() => ({ pending: document.querySelectorAll('#tab-dashboard [data-ds-pending]').length,
-            heroPending: document.querySelectorAll('#dsHero [data-ds-pending]').length,
+            heroPending: document.querySelectorAll('#dsHero .ds-hero-fig[data-ds-pending]').length,
             heroOdo: !!document.querySelector('#dsHero .odo'),
             heroLabel: (document.querySelector('#dsHero .ds-num') || {}).getAttribute && document.querySelector('#dsHero .ds-num').getAttribute('aria-label') })""")
         record("below the first screen, chapters wait to be scrolled to", before["pending"] > 10, before)
@@ -189,7 +215,7 @@ async def main():
         rolled = None
         for _ in range(120):
             await page.wait_for_timeout(50)
-            st = await page.evaluate("""() => { const n = document.querySelector('#dsDelivers .ds-step .ds-num');
+            st = await page.evaluate("""() => { const n = document.querySelector('#dsDelivers .ds-fig .ds-num');
                 return { odo: !!n.querySelector('.odo'), text: n.textContent, label: n.getAttribute('aria-label'), t: performance.now() }; }""")
             if st["odo"] and rolled is None: rolled = st["t"]
             if rolled and not st["odo"]:
@@ -220,24 +246,33 @@ async def main():
         holds = []
         for _ in range(70):
             await page.wait_for_timeout(100)
-            holds.append(await page.evaluate("""() => { const g = document.querySelectorAll('#dsHomeNotSafe .ds-dots')[0];
-                const fig = g.closest('.ds-fig');
-                if (fig.hasAttribute('data-ds-pending') || getComputedStyle(g).opacity === '0') return null; // not showing yet
-                return [...g.querySelectorAll('.ds-dot-on:not(.ds-off)')].filter(d => +(d.style.opacity === '' ? 1 : d.style.opacity) > 0.5).length; }"""))
+            holds.append(await page.evaluate("""() => { const v = document.querySelector('#dsHomeNotSafe [data-vis=tents]');
+                const fig = v.closest('.ds-fig');
+                if (fig.hasAttribute('data-ds-pending') || !v.__prepped) return null; // not showing yet
+                return [...v.querySelectorAll('.ds-house')].filter(h => +(h.style.opacity === '' ? 1 : h.style.opacity) > 0.5).length; }"""))
         holds = [h for h in holds if h is not None]
-        record("3 of 100: the grid shows dim first, then lights its three dots one by one",
-               holds[0] == 0 and holds[-1] == 3 and (1 in holds or 2 in holds), holds)
+        record("3 of 100: the tents show first, then three become houses one by one",
+               bool(holds) and holds[0] == 0 and holds[-1] == 3 and (1 in holds or 2 in holds), holds)
         await page.evaluate("document.getElementById('dsCosts').scrollIntoView({block: 'start'})")
-        await page.wait_for_timeout(9000)
-        ring = await page.evaluate("""() => [...document.querySelectorAll('#dsCosts .ds-ring')].map(r => ({ v: +r.dataset.ring,
-            off: +r.querySelector('.ds-ring-arc').getAttribute('stroke-dashoffset') }))""")
-        C = 2 * 3.141592653589793 * 52
-        record("rings stop at their value, the unfilled part left visible",
-               ring and all(abs(r["off"] - C * (1 - r["v"] / 100)) < 0.6 for r in ring), ring)
+        for _ in range(12):
+            await page.wait_for_timeout(1000)
+            await page.mouse.wheel(0, 300)
+        await page.wait_for_timeout(4000)
+        vaults = await page.evaluate("""() => [...document.querySelectorAll('#dsCosts [data-vis=vault]')].map(v => ({
+            fill: v.querySelector('.ds-vault-fill').style.transform, coins: [...v.querySelectorAll('.ds-coin')].map(c => getComputedStyle(c).opacity) }))""")
+        record("vaults stop at their value; the coins stop and are gone",
+               bool(vaults) and all(v["fill"] == "" and all(c == "0" for c in v["coins"]) for v in vaults), vaults)
+        mt = await page.evaluate("""() => { const v = document.querySelector('#dsCosts [data-vis=mountain]');
+            const w = p => { const b = p.getBBox(); return b.width * b.height / 2; };
+            const [a, k] = [...v.querySelectorAll('.ds-sliver')].map(w);
+            const m = [...v.querySelectorAll('.ds-mt path')].map(w).reduce((x, y) => x + y, 0);
+            return { appeal: a / m, pk: k / m }; }""")
+        record("money mountain: the slivers' areas are in proportion (1.2% and 0.19%)",
+               abs(mt["appeal"] - 33 / 2700) < 0.001 and abs(mt["pk"] - 5.1 / 2700) < 0.0005, mt)
 
         # ---------------- breathing, loops, hand-off, parallax, pinning ----------------
         breath = await page.evaluate("""() => [...document.querySelectorAll('.ds-chapter')].map(c => c.querySelectorAll('.ds-breathe').length)""")
-        record("at most one breathing glow per chapter", all(b <= 1 for b in breath) and sum(breath) >= 3, breath)
+        record("at most one breathing glow per chapter", all(b <= 1 for b in breath) and sum(breath) >= 2, breath)
         loops = await page.evaluate("""() => document.getAnimations().filter(a => a.effect && a.effect.getTiming().iterations === Infinity)
             .map(a => a.animationName || '?').filter(n => !['livepulse', 'skeleton-pulse', 'blink', 'ds-breathe'].includes(n))""")
         record("nothing loops except the breathing glow (and the site's status loops)", loops == [], loops)

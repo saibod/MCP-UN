@@ -374,3 +374,64 @@ becomes a **150ms** opacity fade with no movement. No pinning motion, parallax,
 hand-off or breathing. Screen readers hear each number's final value only
 (`aria-label`; the digit columns are `aria-hidden`). If JavaScript fails, every
 final value is already in the HTML.
+
+## 11. Illustrated figures (Dashboard v3, 6 December 2026)
+
+From Saber's Dashboard v3 brief (6 December 2026). Like decision H, the
+brief wins over sections 1–6 for the Dashboard's illustrations only, and
+every value below is either stated in the brief or reuses a token from
+section 10. Implemented in `static/js/story-illustrations.js` (the
+movements) and `static/js/dashboard-story.js` (the drawings, at their final
+frame); played by `story-motion.js` as pattern **V**.
+
+**Look.** A light 3D style: soft extruded shapes (a top face and a darker
+side 8–10px below), one soft drop shadow, glossy pins and cursors (a radial
+highlight on UN blue), frosted glass labels (blurred panel, bright 1px
+edge). One accent: `--un-blue`. New colour tokens, both themes:
+`--ds-land-top`, `--ds-land-side`, `--ds-land-host`, `--ds-land-home`,
+`--ds-shadow`, `--ds-glass-bg`, `--ds-glass-edge`, `--ds-gloss-hi`. People
+are neutral icons (head and shoulders). Original drawings only; flags from
+flag-icons (MIT), outlines from Natural Earth (public domain).
+
+### Decisions
+
+| | Question | Decision |
+|---|---|---|
+| **M** | Frosted glass labels and soft shadows (section 5 says "no translucent frosted layers"); `stroke-dashoffset` on drawn lines beyond rings (decision K) | **Yes**, for the illustrations only, per the v3 brief |
+| **N** | When does an illustration start? | When **30%** of its figure is in view, once; it holds its final frame. Numbers and text keep the 20% reveal |
+| **O** | Bounce (section 6 rule 4 says never) | Only the brief's two: the people who stay, and the pins landing — both on the **dot spring** (170/12, 0.6 → 1.08 → 1) |
+| **P** | The warm window light in the resettlement houses | `--accent1`, as decoration on the house; the data mark (the house) is `--un-blue`. Saber to confirm, since orange never marks data |
+| **Q** | Loops | None, except the one breathing glow per chapter (decision J) |
+| **R** | A fast scroll left long illustrations queued behind each other | **Catch-up**: while figures are waiting, the next starts at most **1.6s** (one odometer length) after the one before |
+
+### Timings
+
+| Illustration | Movement | Values |
+|---|---|---|
+| Hero line chart | Cursor glides 2015 → 2024 with the number in step; pauses; dips to 2025 as the accent segment draws | **1.6s** glide (spring); **300ms** pause (the small-count hold); dip on the spring |
+| "Fewer, not few." | "Fewer," fades in; **400ms** later "not few." springs in from 0.9 (heavy spring); the underline sweeps under "few" | brief; heavy spring |
+| 58% | 21 people walk across the border, **80ms** apart, and fade to 35%; the 29 who stay turn blue in a diagonal wave, **12ms** each; the glass label rises 32px | 1.6s walk; dot spring |
+| 65% (Syria) | Arcs draw, biggest first, **120ms** apart; each end pops | 1.2s; dot spring |
+| under 3% | Hold **300ms**; 3 people turn blue **150ms** apart and drift into the boat | 1.6s drift |
+| Hosts | Bars grow **150ms** apart (brief), a person riding each tip; values roll as their bar settles | heavy spring, 1.2s |
+| 1 in 8, 1 in 4 | Pins drop **150ms** apart and land with a small bounce; glass labels rise; people appear **80ms** apart; the highlighted one turns blue 300ms later | dot spring |
+| 3% (tents) | Hold **300ms**; 3 tents become houses **150ms** apart; then the window glows | dot spring |
+| Vaccines | Vial glows; a soft ring widens once (the tap); the plaster pops | spring; dot spring |
+| 154 million | The smile draws; the glow fades in and breathes | 900ms draw |
+| Food | The plate pops; bins rise row by row, **80ms** apart; the glass label rises | spring |
+| Smallpox | 1967 pops; the dashed connector draws (900ms); 1977–1980 pop **150ms** apart; the cursor rides the zero line to today | 1.6s ride |
+| 26 million | Pay → worker → shop → market → home light **300ms** apart, each link drawing 150ms after its node (450ms); stays lit | chip spring |
+| 198 | Tiles drop 24px and stack, row by row, **80ms** apart | spring |
+| Money mountain | Mountain rises, then each sliver, **150ms** apart; labels fade in | heavy spring, 1.2s |
+| Vaults | Fill rises while 5 coins drop into the slot **240ms** apart, then stop | heavy spring, 1.2s |
+
+### Honesty rules for drawings
+
+- A drawing never shows more than its figure: shapes sized by amount keep
+  their proportion (the mountain and slivers share one height, so area
+  follows the amount; 457 bins = 1,050M ÷ 2.3M tonnes; arc thickness is
+  in proportion to refugees hosted).
+- Only verified points are drawn (the smallpox timeline; Syria's arcs only
+  where a figure is on record; neutral tiles where no list of countries is).
+- Every drawing has an `aria-label` saying in words what it shows.
+- Reduced motion, or no JavaScript: the final frame, already drawn.
