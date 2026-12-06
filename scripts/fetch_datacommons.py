@@ -172,7 +172,35 @@ def fetch():
         print("No data for:", ", ".join(empty))
 
 
+def probe():
+    """Which API paths of the UN instance and of api.datacommons.org answer
+    a script (status and the start of each reply), for the connector's own
+    variable."""
+    var = "undata/sdg/SM_POP_REFG_OR"
+    un = "https://unsd-datacommons.gcp.un-icc.cloud"
+    gets = [
+        f"{un}/api/observations/point?entities=Earth&variables={var}",
+        f"{un}/api/observations/series?entities=Earth&variables={var}",
+        f"{un}/api/observations/series?entities=country/SYR&variables={var}",
+        f"{un}/core/api/v2/observation?entity.dcids=Earth&variable.dcids={var}&select=entity&select=variable&select=value&select=date",
+        f"https://api.datacommons.org/v2/observation?entity.dcids=Earth&variable.dcids={var}&select=entity&select=variable&select=value&select=date",
+    ]
+    for u in gets:
+        time.sleep(2)
+        req = urllib.request.Request(u, headers={"User-Agent": "SaberUNDataBot/1.0 (+https://saber-mejaat-mcp-ai-un.fly.dev)"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                print("PROBE", r.status, u, "->", r.read(300).decode(errors="replace").replace("\n", " "))
+        except urllib.error.HTTPError as e:
+            print("PROBE", e.code, u, "->", e.read(200).decode(errors="replace").replace("\n", " "))
+        except Exception as e:
+            print("PROBE ERR", u, e)
+
+
 if __name__ == "__main__":
+    if len(sys.argv) >= 2 and sys.argv[1] == "probe":
+        probe()
+        raise SystemExit(0)
     if len(sys.argv) >= 2 and sys.argv[1] == "discover":
         if len(sys.argv) < 3:
             raise SystemExit("usage: discover <entity dcid> [keywords...]")
