@@ -143,15 +143,21 @@ def fetch():
     if not KEY and "api.datacommons.org" in BASE:
         raise SystemExit("Set DC_API_KEY (free key from https://apikeys.datacommons.org).")
     OUT.mkdir(parents=True, exist_ok=True)
-    res = call("observation", {
-        "date": "",
-        "variable": {"dcids": list(VARIABLES)},
-        "entity": {"dcids": list(PLACES)},
-        "select": ["date", "variable", "entity", "value"],
-    })
-    facets = res.get("facets") or {}
+    # One indicator per request, with no empty date parameter: the UN
+    # instance refuses both a bare "date=" and very long queries (403).
+    # Omitting date returns every date.
+    facets, by_variable = {}, {}
+    for var in VARIABLES:
+        res = call("observation", {
+            "variable": {"dcids": [var]},
+            "entity": {"dcids": list(PLACES)},
+            "select": ["date", "variable", "entity", "value"],
+        })
+        facets.update(res.get("facets") or {})
+        by_variable.update(res.get("byVariable") or {})
+        time.sleep(1)
     rows, report = [], {}
-    for var, by_var in (res.get("byVariable") or {}).items():
+    for var, by_var in by_variable.items():
         n = 0
         for ent, by_ent in (by_var.get("byEntity") or {}).items():
             for facet in by_ent.get("orderedFacets") or []:
