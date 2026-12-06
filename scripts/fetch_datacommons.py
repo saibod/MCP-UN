@@ -27,10 +27,13 @@ import os
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
-BASE = os.environ.get("DC_BASE_URL", "https://api.datacommons.org/v2").rstrip("/")
+# Default: the UN Data Commons instance the site's connector already uses
+# (no API key needed). For api.datacommons.org set DC_BASE_URL and DC_API_KEY.
+BASE = (os.environ.get("DC_BASE_URL") or "https://unsd-datacommons.gcp.un-icc.cloud/core/api/v2").rstrip("/")
 KEY = os.environ.get("DC_API_KEY", "")
 OUT = Path(__file__).resolve().parent.parent / "data" / "datacommons"
 
@@ -70,14 +73,33 @@ VARIABLES = {
 }
 
 
+def _query(payload):
+    """The v2 REST API's GET form of a request body: nested keys joined with
+    dots, lists repeated (entity.dcids=A&entity.dcids=B)."""
+    pairs = []
+    def walk(prefix, v):
+        if isinstance(v, dict):
+            for k, x in v.items():
+                walk(f"{prefix}.{k}" if prefix else k, x)
+        elif isinstance(v, list):
+            for x in v:
+                pairs.append((prefix, x))
+        else:
+            pairs.append((prefix, v))
+    walk("", payload)
+    return urllib.parse.urlencode(pairs)
+
+
 def call(endpoint, payload, retries=3):
-    url = f"{BASE}/{endpoint}"
-    headers = {"Content-Type": "application/json"}
+    """GET, because the UN Data Commons instance refuses POST from scripts
+    (403) while serving the same query by GET; api.datacommons.org accepts
+    both."""
+    url = f"{BASE}/{endpoint}?{_query(payload)}"
+    headers = {"User-Agent": "SaberUNDataBot/1.0 (+https://saber-mejaat-mcp-ai-un.fly.dev)"}
     if KEY:
         headers["X-API-Key"] = KEY
-    data = json.dumps(payload).encode()
     for attempt in range(retries):
-        req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+        req = urllib.request.Request(url, headers=headers, method="GET")
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 return json.load(r)
