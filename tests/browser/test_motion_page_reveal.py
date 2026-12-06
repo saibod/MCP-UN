@@ -126,7 +126,8 @@ async def main():
                story["below"] > 0 and story["pendingBelow"] == story["below"] and story["hiddenBelow"] == story["below"], story)
         record("item 5: no story block on the first screen is left waiting", story["pendingOnScreen"] == 0, story)
         await page.evaluate("document.getElementById('dsDelivers').scrollIntoView({block: 'start'})")
-        await page.wait_for_timeout(900)
+        # Figures take their turn, one focus at a time (MOTION.md 10-11).
+        await page.wait_for_timeout(5000)
         revealed = await page.evaluate("""() => { const b = [...document.querySelectorAll('#dsDelivers [data-ds-reveal]')]
             .filter(x => { const r = x.getBoundingClientRect(); return r.top < innerHeight * 0.85 && r.bottom > 0; });
             return { onScreen: b.length, stillPending: b.filter(x => x.hasAttribute('data-ds-pending')).length,

@@ -236,8 +236,8 @@ async def main():
         page = await browser.new_page(viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/")
         await page.wait_for_timeout(300)
-        hero = await page.eval_on_selector("#dsHero .ds-num", "e => [e.getAttribute('aria-label'), (e.querySelector('.sr-only') || {}).textContent]")
-        record("a rolling number carries its final value for screen readers before animating", hero == ["117.8 million", "117.8 million"], hero)
+        hero = await page.eval_on_selector("#dsHero .ds-num", "e => [e.getAttribute('aria-label'), [...e.children].every(c => c.getAttribute('aria-hidden') === 'true')]")
+        record("a rolling number carries its final value for screen readers before animating", hero == ["117.8 million", True], hero)
         await page.wait_for_timeout(3600)
         settled = await page.eval_on_selector("#dsHero .ds-num", "el => el.textContent")
         record("the hero settles on the exact official value", settled == "117.8 million", settled)
@@ -288,7 +288,7 @@ async def main():
         rm = await page.evaluate("""() => ({ odo: document.querySelectorAll('.odo').length,
             nums: [...document.querySelectorAll('#dashStory .ds-num')].map(e => e.textContent) })""")
         record("reduced motion: every number shows its exact final text, nothing rolls",
-               rm["odo"] == 0 and "117.8 million" in rm["nums"] and "3.2 billion" in rm["nums"] and len(rm["nums"]) == 23, rm["odo"])
+               rm["odo"] == 0 and "117.8 million" in [n.strip() for n in rm["nums"]] and "3.2 billion" in rm["nums"] and len(rm["nums"]) == 16, rm["odo"])
         await page.close()
 
         # ---------------- Chapter 4: the UNHCR video, one full-width element ----------------
@@ -337,7 +337,7 @@ async def main():
         story = await page.evaluate("""() => ({ nums: document.querySelectorAll('#dashStory .ds-num').length,
             video: (document.getElementById('returnedVideoGrid') || {}).innerHTML.length,
             sources: (document.getElementById('dashSources') || {}).innerHTML.length })""")
-        record("Chart.js blocked: the whole story, video and sources still render", story["nums"] == 23 and story["video"] > 0 and story["sources"] > 0, story)
+        record("Chart.js blocked: the whole story, video and sources still render", story["nums"] == 16 and story["video"] > 0 and story["sources"] > 0, story)
         await page.close()
 
         # ---------------- Dashboard recovery: data/animation separation ----------------
@@ -385,7 +385,7 @@ async def main():
         blocked_source_links = await page.eval_on_selector_all("#dashStory .ds-meta a[href*='unhcr.org']", "els => els.length")
         record("motion file blocked: source links still present", blocked_source_links > 0, blocked_source_links)
         blocked_values = await page.eval_on_selector_all("#dashStory .ds-num", "els => els.map(e => e.getAttribute('aria-label') || e.textContent)")
-        record("motion file blocked: every figure shows its final value", "3.2 billion" in blocked_values and len(blocked_values) == 23, blocked_values[:3])
+        record("motion file blocked: every figure shows its final value", "3.2 billion" in blocked_values and len(blocked_values) == 16, blocked_values[:3])
         record("motion file blocked: no uncaught page errors", errors == [], errors)
         await page.close()
 

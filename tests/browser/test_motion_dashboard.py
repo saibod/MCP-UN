@@ -98,6 +98,11 @@ async def main():
                all(o < 0.05 for o in edge), edge)
         await page.evaluate("document.getElementById('dsDelivers').scrollIntoView({block: 'start'})")
         await page.wait_for_timeout(1000)
+        first = await page.evaluate("""() => { const f = document.querySelector('#dsDelivers .ds-fig');
+            return +getComputedStyle(f).opacity === 1 && !f.hasAttribute('data-ds-pending'); }""")
+        record("the first figure in view is in after 1s", first)
+        # The next ones take their turn, one focus at a time (MOTION.md 10-11).
+        await page.wait_for_timeout(4000)
         after = await page.evaluate("""() => [...document.querySelectorAll('#dsDelivers .ds-fig')]
             .filter(x => { const r = x.getBoundingClientRect(); return r.top < innerHeight * 0.85 && r.bottom > 0; })
             .map(x => ({ o: +getComputedStyle(x).opacity, pending: x.hasAttribute('data-ds-pending') }))""")

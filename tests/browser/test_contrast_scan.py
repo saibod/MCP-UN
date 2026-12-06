@@ -59,7 +59,7 @@ CONTRAST_JS = """
     ['.ds-tag', 4.5],
     ['.ds-caveat', 4.5],
     ['.ds-disclaimer', 4.5],
-    ['.ds-bar-label', 4.5],
+    ['.ds-intro-line', 4.5], ['.ds-key', 4.5], ['.ds-donate-note', 4.5], ['.ds-glass', 4.5], ['.ds-donate', 4.5],
     ['.ds-origin-line', 4.5],
     ['.ds-who', 4.5],
     ['.ds-src-date', 4.5],
