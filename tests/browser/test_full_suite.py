@@ -40,6 +40,8 @@ async def main():
         await page.wait_for_selector(".turn-status .thinking-status:not(.ready):not(.error)", timeout=1000)
         content_empty = await page.eval_on_selector(".turn-content", "el => el.innerHTML.trim()")
         record("thinking shown immediately, content empty during request", content_empty == "")
+        thinking_imgs = await page.eval_on_selector(".turn-status", "el => el.querySelectorAll('img').length")
+        record("thinking shows only the words and dots, no round portrait icon", thinking_imgs == 0, thinking_imgs)
         # after response resolves: content appears, THEN ready status (both visible together)
         # Internal tool names are no longer rendered as a visible badge - wait
         # for the actual answer paragraph instead.
@@ -51,7 +53,9 @@ async def main():
             const hasReady = !!el.querySelector('.thinking-status.ready');
             return hasContent && hasReady;
         }""")
-        record("success image shown WITH answer already visible (not overwriting it)", ready_visible_with_content)
+        record("'Answer ready' shown WITH the answer already visible (not overwriting it)", ready_visible_with_content)
+        ready_imgs = await page.eval_on_selector(".turn-status", "el => el.querySelectorAll('img').length")
+        record("'Answer ready' has no round icon either: just the chat responding", ready_imgs == 0, ready_imgs)
         await page.wait_for_timeout(2200)
         idle = await page.eval_on_selector(".turn-status", "el => el.innerHTML.trim()")
         record("status returns to idle (empty) after ~1.5s", idle == "")

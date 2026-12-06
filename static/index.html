@@ -632,8 +632,12 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .turn-status.idle-fade { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .turn-status { transition: none; } }
 .thinking-status { display: flex; align-items: center; gap: 1rem; padding: 1rem 0.5rem; }
-.thinking-status img { width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0; }
-.thinking-status .thinking-copy { display: flex; flex-direction: column; gap: 0.35rem; }
+/* Just the chat responding: the words and their dots on one line. The answer
+   box keeps whitespace as typed (pre-wrap, for the answer text), so the
+   status line opts out - otherwise its markup's line breaks show as blank
+   lines above "Thinking…". */
+.turn-status { white-space: normal; }
+.thinking-status .thinking-copy { display: flex; flex-direction: row; align-items: center; gap: 0.6rem; }
 .thinking-dots span {
   display: inline-block; width: 7px; height: 7px; border-radius: 50%;
   background: var(--accent1); margin-right: 4px;
@@ -1260,7 +1264,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .cb-cols.src-switch { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
 @media (min-width: 720px) { .cb-cols.src-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.5rem; } }
 .cb-cols .src-opt {
-  display: grid; gap: 0.45rem; text-align: left; background: transparent; border: 0;
+  display: grid; gap: 0.45rem; align-content: start; text-align: left; background: transparent; border: 0;
   border-top: 2px solid var(--rule); border-radius: 0; padding: 1.1rem 0 1.4rem; color: var(--text);
   box-shadow: none; cursor: pointer; font: inherit;
 }
@@ -1361,7 +1365,6 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
 <link rel="preload" as="script" href="/static/js/unhcr-data.js">
 <link rel="preload" as="script" href="/static/js/dashboard-story.js">
 <link rel="preload" as="script" href="/static/js/overlooked-facts.js">
-<link rel="preload" as="script" href="/static/js/unhcr-midyear-2026.js">
 <link rel="preload" as="script" href="/static/js/chat-sources.js">
 <link rel="preload" as="script" href="/static/js/story-motion.js">
 <link rel="preload" as="script" href="/static/js/chat-motion.js">
@@ -1419,19 +1422,14 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
     </section>
 
     <!-- Where the answers come from. The two columns are the switch that
-         chooses which source answers: Saber MCP Chat (the default, the chat
-         right below) or Official UN System (the UN's own Data Commons,
+         chooses which source answers: Saber MCP Chat (left, the default, the
+         chat right below) or Official UN System (right) (the UN's own Data Commons,
          client-side only, so no server cost). See static/js/chat-sources.js. -->
     <div id="chatSourceSelector" class="cb-sources"></div>
 
     <div id="officialPanel" hidden></div>
 
     <div id="workingSetPanel">
-    <!-- The newest report in the archive, Mid-Year Trends 2026: only what
-         changed in the half-year (the Dashboard holds the annual series, and
-         every figure appears once on the site). Rendered by chat-sources.js
-         from static/js/unhcr-midyear-2026.js. -->
-    <div id="workingSetMidYear"></div>
 
     <div class="chat-boards-row">
       <div class="board board-recent" id="recentBoard">
@@ -1619,7 +1617,6 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
 <script src="/static/js/overlooked-facts.js"></script>
 <!-- The Dashboard story: reads unhcr-data.js and overlooked-facts.js above. -->
 <script src="/static/js/dashboard-story.js"></script>
-<script src="/static/js/unhcr-midyear-2026.js"></script>
 <script src="/static/js/chat-sources.js"></script>
 <!-- The scroll story's motion (MOTION.md section 10): after both renderers,
      before first paint, so first-screen numbers start from their zero state. -->
@@ -2851,24 +2848,8 @@ function renderChartInto(canvasId, chart) {
   }
 }
 
-// Real, preloaded SVG images (no photos required) - onerror falls back to
-// text-only so a missing/broken asset can never show a broken image box.
-const THINKING_IMG_SRC = '/static/img/saber-thinking.svg';
-const OK_IMG_SRC = '/static/img/saber-ok.svg';
-[THINKING_IMG_SRC, OK_IMG_SRC].forEach(src => { const img = new Image(); img.src = src; });
-
-// addEventListener rather than an inline onerror= attribute - both work in
-// a real browser, but wiring it in JS is what's actually testable and
-// matches how the rest of this app avoids inline handler attributes.
-function imgWithFallback(src) {
-  const img = document.createElement('img');
-  img.src = src;
-  img.alt = '';
-  img.addEventListener('error', () => img.remove());
-  return img;
-}
 // ===================== Chat status state machine: idle / thinking / success / error =====================
-// The status indicator (thinking/ready/error image + label) and the actual
+// The status indicator (thinking/ready/error label) and the actual
 // answer content live in two SEPARATE elements inside .turn-answer, so
 // showing the "answer ready" image never overwrites or hides the answer -
 // they're always both visible at once once the answer lands.
@@ -2881,7 +2862,6 @@ function renderThinkingStatus(statusEl) {
         <span class="thinking-dots"><span></span><span></span><span></span></span>
       </span>
     </div>`;
-  statusEl.querySelector('.thinking-status').prepend(imgWithFallback(THINKING_IMG_SRC));
 }
 function renderReadyStatus(statusEl) {
   statusEl.classList.remove('idle-fade');
@@ -2889,11 +2869,8 @@ function renderReadyStatus(statusEl) {
     <div class="thinking-status ready" role="status" aria-live="polite">
       <span class="thinking-copy"><span class="thinking-label">Answer ready</span></span>
     </div>`;
-  statusEl.querySelector('.thinking-status').prepend(imgWithFallback(OK_IMG_SRC));
 }
 function renderErrorStatus(statusEl) {
-  // Never shows the okay image - only thinking/ok assets exist, and an
-  // error must never be presented using the success image.
   statusEl.classList.remove('idle-fade');
   statusEl.innerHTML = `
     <div class="thinking-status error" role="status" aria-live="polite">
