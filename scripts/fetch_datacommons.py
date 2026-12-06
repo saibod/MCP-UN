@@ -118,8 +118,8 @@ def call(endpoint, payload, retries=3):
 
 def names_for(dcids):
     out = {}
-    for i in range(0, len(dcids), 100):
-        batch = dcids[i:i + 100]
+    for i in range(0, len(dcids), 25):  # small batches: GET addresses have a length limit
+        batch = dcids[i:i + 25]
         res = call("node", {"nodes": batch, "property": "->name"})
         for dcid, node in (res.get("data") or {}).items():
             vals = (node.get("arcs", {}).get("name", {}).get("nodes") or [])
