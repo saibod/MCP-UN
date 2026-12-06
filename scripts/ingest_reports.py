@@ -129,8 +129,15 @@ LOGIN_WORDS = ("sign in", "log in", "login", "single sign-on")
 
 
 def failure_kind(resp, original):
+    server = resp.headers.get("server", "").lower()
+    if resp.status_code == 403 and "cloudflare" in server:
+        return "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    if resp.status_code == 202 and "awselb" in server:
+        return "HTTP 202: a bot-check page (AWS WAF challenge) instead of the document"
     if resp.status_code in (401, 403):
         return f"HTTP {resp.status_code} (login or access restricted)"
+    if resp.status_code == 202:
+        return "HTTP 202: no document returned (the request was only accepted)"
     if resp.status_code >= 400:
         return f"HTTP {resp.status_code}"
     final = urlparse(str(resp.url))
