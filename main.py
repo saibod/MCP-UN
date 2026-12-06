@@ -17,6 +17,20 @@ logger = logging.getLogger("saber")
 app = FastAPI(title="UN Data Dashboard")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
+
+# Browsers used to keep old copies of the page and its scripts after a
+# deploy (no Cache-Control was sent, so they guessed), which could mix a new
+# page with old scripts. "no-cache" makes them check every time; unchanged
+# files still come back as a quick 304 thanks to the ETag StaticFiles sends.
+# Images, fonts and the face frames keep the browser's normal caching.
+@app.middleware("http")
+async def revalidate_code(request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path == "/" or path.endswith((".html", ".js", ".css", ".json")):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
 static_path = Path(__file__).parent / "static"
 app.mount("/static", StaticFiles(directory=static_path), name="static")
 
