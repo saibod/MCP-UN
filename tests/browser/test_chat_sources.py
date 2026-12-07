@@ -55,14 +55,15 @@ async def main():
         blurbs = " ".join(await page.eval_on_selector_all(".src-opt-blurb", "els => els.map(e => e.textContent)"))
         record("Official UN System names the Data Commons role: live, official, no AI",
                "UN’s own data platform" in blurbs and "no AI" in blurbs, blurbs)
-        record("Saber MCP Chat says what it is built on: the UNHCR and UNOPS APIs and reports from official UN pages",
-               "live UNHCR and UNOPS data APIs" in blurbs and "official UN pages" in blurbs and "nearly 40 sources" in blurbs, blurbs)
+        record("Saber MCP Chat says what it is built on: the UNHCR and UNOPS APIs and the six agencies' official reports",
+               "live UNHCR and UNOPS data APIs" in blurbs and "over 130 official reports" in blurbs
+               and all(a in blurbs for a in ["UNHCR", "UNICEF", "WHO", "UNEP", "UNFPA", "UNOPS"]), blurbs)
         record("...and what that gives you: long documents you can simply ask, in everyday language",
                "in everyday language" in blurbs, blurbs)
         status = await page.evaluate("""() => [document.getElementById('cbLiveStatus').textContent,
             document.getElementById('cbArchiveStatus').textContent]""")
         record("Official UN System shows its connection status, with no invented date", status[0] == "Live · connects when you choose it", status)
-        record("Saber MCP Chat shows its live resources", "Live UNHCR and UNOPS APIs" in status[1] and "reports on file" in status[1], status)
+        record("Saber MCP Chat shows its live resources", "Live UNHCR and UNOPS APIs" in status[1] and re.search(r"\d+ reports from 6 UN agencies · \d+ read in full", status[1]), status)
 
         # ---------------- the chatbot comes straight after the sources ----------------
         gone = await page.evaluate("""() => ({ midYear: !!document.getElementById('workingSetMidYear'),

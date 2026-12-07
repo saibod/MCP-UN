@@ -55,7 +55,7 @@
       id: 'working',
       name: 'Saber MCP Chat',
       kind: 'Resources and APIs',
-      blurb: 'The chatbot below. It is connected to the live UNHCR and UNOPS data APIs, and to reports taken directly from official UN pages: nearly 40 sources, from UNHCR Global Trends to the UNOPS Annual Report. Long documents that are hard to find and slow to read become something you can simply ask, in everyday language.'
+      blurb: 'The chatbot below. It is connected to the live UNHCR and UNOPS data APIs, and to a library of over 130 official reports from UNHCR, UNICEF, WHO, UNEP, UNFPA and UNOPS: appeals, annual and results reports, Global Trends, World Health Statistics and flagship reports, each taken from the agency’s own site. Long documents that are hard to find and slow to read become something you can simply ask, in everyday language.'
     }
   };
 
@@ -99,18 +99,20 @@
     var el = byId('cbLiveStatus');
     if (el) el.textContent = LIVE_STATUS[dcState] || '';
   }
-  // The live count of the archive: reports cached in full on the server,
-  // plus the source records behind the Dashboard's checked figures.
+  // The live count of the report library: every report the chatbot can
+  // find, and how many of them are already read in full and saved on the
+  // server (answered instantly, without going back to the agency's site).
   function showArchiveStatus() {
     var el = byId('cbArchiveStatus');
     if (!el || typeof fetch !== 'function') return;
-    var records = window.OVERLOOKED_UN_FACTS ? Object.keys(window.OVERLOOKED_UN_FACTS.sources).length : 0;
     fetch('/api/sources').then(function (r) { return r.json(); }).then(function (d) {
       var docs = (d && d.documents) || [];
       var cached = docs.filter(function (x) { return x.cached; }).length;
-      el.textContent = 'Live UNHCR and UNOPS APIs · ' + cached + ' reports on file · ' + records + ' sources on record';
+      var orgs = [];
+      docs.forEach(function (x) { if (x.org && orgs.indexOf(x.org) < 0) orgs.push(x.org); });
+      el.textContent = 'Live UNHCR and UNOPS APIs · ' + docs.length + ' reports from ' + orgs.length + ' UN agencies · ' + cached + ' read in full';
     }).catch(function () {
-      el.textContent = records ? records + ' sources on record' : '';
+      el.textContent = 'Live UNHCR and UNOPS APIs';
     });
   }
 
@@ -143,7 +145,7 @@
     var w = byId('workingSetPanel'), o = byId('officialPanel');
     if (w) w.hidden = id !== 'working';
     if (o) o.hidden = id !== 'official';
-    if (id === 'official') ensureDataCommons();
+    if (id === 'official') { ensureDataCommons(); loadLive(); }
   }
 
   // ---------- official tier ----------
@@ -158,7 +160,62 @@
       '</form>' +
       '<p class="src-panel-note">Search opens data.un.org in a new tab. ' +
       'Only indicators verified against the portal are embedded here — one so far.</p>' +
-      '<div id="dcCharts">' + DC_INDICATORS.map(indicatorCard).join('') + '</div>';
+      '<div id="dcCharts">' + DC_INDICATORS.map(indicatorCard).join('') + '</div>' +
+      '<section class="dc-live" aria-labelledby="dcLiveH">' +
+      '<h4 class="dc-card-title" id="dcLiveH"><span class="dc-live-tag">Live, official</span> Latest values</h4>' +
+      '<p class="dc-card-note">The latest value of each indicator, fetched from the same UN Data Commons and refreshed weekly. ' +
+      'Each one names its place, date and source. These are not the Dashboard’s reported totals, and they never replace them.</p>' +
+      '<label class="dc-live-place" for="dcLivePlace">Place <select id="dcLivePlace" disabled><option>World</option></select></label>' +
+      '<ul class="dc-live-list" id="dcLiveList"><li class="dc-live-wait">Loading…</li></ul>' +
+      '<p class="dc-card-meta" id="dcLiveMeta"></p>' +
+      '</section>';
+  }
+
+  // ---------- live, official values (/api/datacommons) ----------
+  var dcLive = null;
+  function fmtValue(v) {
+    if (typeof v !== 'number') return String(v);
+    if (Math.abs(v) >= 1000) return Math.round(v).toLocaleString('en-US');
+    return (Math.round(v * 100) / 100).toLocaleString('en-US');
+  }
+  function renderLive() {
+    var list = byId('dcLiveList'), sel = byId('dcLivePlace'), meta = byId('dcLiveMeta');
+    if (!list || !dcLive) return;
+    var place = sel && sel.value || 'World';
+    var rows = dcLive.indicators.map(function (ind) {
+      var v = ind.values.filter(function (x) { return x.place === place; })[0];
+      if (!v) return '';
+      var src = v.provenance_url ?
+        '<a href="' + esc(v.provenance_url) + '" target="_blank" rel="noopener">' + esc(v.import_name || v.provenance_url) + '</a>' : esc(v.import_name || '');
+      return '<li class="dc-live-row"><span class="dc-live-label">' + esc(ind.label) + '</span>' +
+        '<span class="dc-live-value">' + esc(fmtValue(v.value)) + '</span>' +
+        '<span class="dc-live-src">' + esc(v.place) + ' · ' + esc(v.date) + ' · Source: ' + src + '</span></li>';
+    }).join('');
+    list.innerHTML = rows || '<li class="dc-live-wait">No values for this place.</li>';
+    if (meta) meta.textContent = 'Snapshot fetched ' + String(dcLive.fetched_at || '').replace('T', ' ').replace('Z', ' UTC') +
+      ' from ' + String(dcLive.base_url || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '') + '.';
+  }
+  function loadLive() {
+    if (dcLive || typeof fetch !== 'function') return;
+    fetch('/api/datacommons').then(function (r) { return r.json(); }).then(function (d) {
+      var list = byId('dcLiveList'), sel = byId('dcLivePlace');
+      if (!d || !d.available || !d.indicators.length) {
+        if (list) list.innerHTML = '<li class="dc-live-wait">No snapshot is available right now. No figure is shown in its place.</li>';
+        return;
+      }
+      dcLive = d;
+      var places = [];
+      d.indicators.forEach(function (ind) { ind.values.forEach(function (v) { if (places.indexOf(v.place) < 0) places.push(v.place); }); });
+      if (sel) {
+        sel.innerHTML = places.map(function (p) { return '<option' + (p === 'World' ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('');
+        sel.disabled = false;
+        sel.addEventListener('change', renderLive);
+      }
+      renderLive();
+    }).catch(function () {
+      var list = byId('dcLiveList');
+      if (list) list.innerHTML = '<li class="dc-live-wait">The live values could not be loaded. No figure is shown in their place.</li>';
+    });
   }
 
   function indicatorCard(ind) {

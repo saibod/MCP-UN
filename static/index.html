@@ -469,6 +469,20 @@ html[data-initial-tab="about"] #tab-about { display: block; }
 .dc-card-src a { color: var(--un-blue); }
 .dc-card-note { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6; margin: 0.4rem 0 0.8rem; max-width: 70ch; }
 .dc-embed { min-height: 60px; }
+/* Live, official values (Data Commons snapshot): set apart from report
+   figures by their tag and their own block. */
+.dc-live { border-top: 1px solid var(--rule); padding-top: 1rem; margin-top: 1.5rem; }
+.dc-live-tag { display: inline-block; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--good-text); border: 1px solid var(--good-text); border-radius: 999px; padding: 0.1rem 0.5rem; margin-right: 0.4rem; vertical-align: 0.15em; }
+.dc-live-place { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; color: var(--text-secondary); margin: 0.2rem 0 0.6rem; }
+.dc-live-place select { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 0.3rem 0.5rem; }
+.dc-live-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.dc-live-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 1rem; padding: 0.6rem 0; border-top: 1px solid var(--rule); }
+.dc-live-label { font-size: 0.9rem; color: var(--text); }
+.dc-live-value { font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
+.dc-live-src { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.03em; color: var(--muted); }
+.dc-live-src a { color: var(--un-blue); }
+.dc-live-wait { color: var(--muted); font-size: 0.84rem; padding: 0.5rem 0; }
 
 /* Dashboard elements waiting to reveal (dashboard-motion.js: the video and
    connector status): the same starting point the reveal animates from, so
@@ -1591,7 +1605,7 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
     <!-- Block 1: intro -->
     <section class="cb-intro" aria-labelledby="cbIntro-h">
       <h2 class="ds-head cb-title" id="cbIntro-h">Ask the UN&rsquo;s data.</h2>
-      <p class="cb-lead">Ask a question in everyday language about refugees, asylum, displacement or UNOPS projects, and get an answer built from official UN sources. Behind the chat, an AI model does the searching and reading for you: it queries the live UNHCR and UNOPS data, searches the reports kept on this site, and only when those are not enough does it read pages from a short list of official UN websites.</p>
+      <p class="cb-lead">Ask a question in everyday language about refugees, asylum, displacement or UNOPS projects, or about what UNICEF, WHO, UNEP and UNFPA report in their official publications, and get an answer built from official UN sources. Behind the chat, an AI model does the searching and reading for you: it queries the live UNHCR and UNOPS data, searches the reports kept on this site, and only when those are not enough does it read pages from a short list of official UN websites.</p>
       <p class="cb-lead">Every answer names where its figures come from, which year they describe and what they leave out, so you can always check them yourself. Follow-up questions keep the context of the conversation, so you can narrow down by country, year or population as you go.</p>
     </section>
 

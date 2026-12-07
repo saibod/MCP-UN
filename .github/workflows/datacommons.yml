@@ -8,6 +8,10 @@
 name: Data Commons snapshot
 
 on:
+  # Weekly refresh, Mondays 04:23 UTC. A failed run commits nothing, so the
+  # previous snapshot stays in place.
+  schedule:
+    - cron: "23 4 * * 1"
   workflow_dispatch:
     inputs:
       command:
@@ -38,9 +42,9 @@ jobs:
           python-version: "3.11"
       - name: Run
         env:
-          DC_BASE_URL: ${{ github.event.inputs.base_url }}
+          DC_BASE_URL: ${{ github.event.inputs.base_url || 'https://unsd-datacommons.gcp.un-icc.cloud/core/api/v2' }}
           DC_API_KEY: ${{ secrets.DC_API_KEY }}
-        run: python3 scripts/fetch_datacommons.py ${{ github.event.inputs.command }} ${{ github.event.inputs.args }}
+        run: python3 scripts/fetch_datacommons.py ${{ github.event.inputs.command || 'fetch' }} ${{ github.event.inputs.args }}
       - name: Commit the result to this branch
         if: always()
         run: |

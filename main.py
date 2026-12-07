@@ -2943,6 +2943,124 @@ def _infer_publication_type(title: str, kind: str = "") -> str:
     return "Report"
 
 
+# ============ DATA COMMONS: live, official values ============
+# A snapshot of official indicators from the UN Data Commons instance (the
+# one the Chat's "Official UN System" charts already use), fetched by
+# scripts/fetch_datacommons.py: committed to data/datacommons/ by the weekly
+# "Data Commons snapshot" workflow, and refreshed by this server itself once
+# it is more than 7 days old. A failed refresh keeps the previous snapshot.
+# Every value carries its place, date and source facet (import name and
+# provenance URL). These values are shown as "Live, official" in the Chat's
+# Official UN System panel only - they never replace a reported annual total
+# on the Dashboard.
+DC_DIR = Path(__file__).parent / "data" / "datacommons"
+DC_REFRESH_DAYS = 7
+_dc_refresh_state = {"last_attempt": None, "last_error": None}
+
+
+def _dc_load():
+    try:
+        obs = json.loads((DC_DIR / "observations.json").read_text())
+    except (OSError, ValueError):
+        return None
+    try:
+        facets = json.loads((DC_DIR / "sources.json").read_text())
+    except (OSError, ValueError):
+        facets = {}
+    return obs, facets
+
+
+def _dc_age_days(fetched_at):
+    try:
+        t = time.mktime(time.strptime(fetched_at, "%Y-%m-%dT%H:%M:%SZ")) - time.timezone
+        return (time.time() - t) / 86400
+    except (TypeError, ValueError):
+        return None
+
+
+def _dc_refresh_blocking():
+    """Runs the same fetcher as the workflow. It writes its files only once
+    everything has arrived, so a failure leaves the previous snapshot."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("fetch_datacommons", Path(__file__).parent / "scripts" / "fetch_datacommons.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.fetch()
+
+
+async def _dc_refresh_loop():
+    import asyncio
+    await asyncio.sleep(120)  # never during start-up or a test run
+    while True:
+        loaded = _dc_load()
+        age = _dc_age_days(loaded[0].get("fetched_at")) if loaded else None
+        if age is None or age >= DC_REFRESH_DAYS:
+            _dc_refresh_state["last_attempt"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+            try:
+                await asyncio.to_thread(_dc_refresh_blocking)
+                _dc_refresh_state["last_error"] = None
+                logger.info("Data Commons snapshot refreshed")
+            except BaseException as e:  # fetch() exits with SystemExit on failure
+                if isinstance(e, (KeyboardInterrupt, asyncio.CancelledError)):
+                    raise
+                _dc_refresh_state["last_error"] = str(e)[:300]
+                logger.warning(f"Data Commons refresh failed; keeping the previous snapshot: {e}")
+        await asyncio.sleep(24 * 3600)
+
+
+@app.on_event("startup")
+async def _start_dc_refresh():
+    if os.environ.get("DC_AUTO_REFRESH", "1") != "0":
+        import asyncio
+        asyncio.create_task(_dc_refresh_loop())
+
+
+@app.get("/api/datacommons")
+async def datacommons_values():
+    """The latest value per indicator and place, each with its date and its
+    source facet. Nothing is computed or filled in: a place with no value for
+    an indicator is simply absent."""
+    loaded = _dc_load()
+    if not loaded:
+        return {"available": False, "indicators": []}
+    obs, facets = loaded
+    latest = {}
+    order = {}
+    for row in obs.get("observations", []):
+        key = (row["variable"], row["entity"])
+        fid = row.get("facet_id", "")
+        # The facet Data Commons lists first for this place is the one used.
+        order.setdefault(key, fid)
+        if fid != order[key]:
+            continue
+        cur = latest.get(key)
+        if cur is None or str(row.get("date", "")) > str(cur.get("date", "")):
+            latest[key] = row
+    indicators = []
+    for var, label in (obs.get("variables") or {}).items():
+        values = []
+        for ent, place in (obs.get("places") or {}).items():
+            r = latest.get((var, ent))
+            if r is None:
+                continue
+            f = facets.get(r.get("facet_id", ""), {})
+            values.append({
+                "place": place, "entity": ent, "date": r.get("date"), "value": r.get("value"),
+                "import_name": r.get("import_name") or f.get("importName") or f.get("provenanceId", ""),
+                "provenance_url": r.get("provenance_url") or f.get("provenanceUrl", ""),
+                "unit": r.get("unit") or f.get("unit", ""),
+            })
+        if values:
+            indicators.append({"variable": var, "label": label, "values": values})
+    return {
+        "available": True, "label": "Live, official",
+        "fetched_at": obs.get("fetched_at"), "base_url": obs.get("base_url"),
+        "age_days": _dc_age_days(obs.get("fetched_at")),
+        "last_refresh_error": _dc_refresh_state["last_error"],
+        "indicators": indicators,
+    }
+
+
 @app.get("/api/sources")
 async def sources():
     """The document repository behind 'Browse sources': real catalog
