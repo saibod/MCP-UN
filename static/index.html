@@ -1353,17 +1353,6 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .ds-breathe { animation: ds-breathe 2s ease-in-out infinite alternate; }
 .ds-breathe-paused { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .ds-breathe { animation: none; } }
-/* Pinned chapter titles, desktop only: the label stays on the left while
-   its figures scroll past on the right. */
-@media (min-width: 1024px) {
-  #dashStory .ds-chapter, #liveMapSection {
-    display: grid; grid-template-columns: minmax(0, 0.3fr) minmax(0, 1fr); column-gap: 3rem; align-items: start;
-  }
-  #dashStory .ds-chapter > .ds-head, #liveMapSection > .ds-head {
-    position: sticky; top: 2rem; margin: 0; font-size: clamp(1.35rem, 2.1vw, 1.9rem);
-  }
-  #dashStory .ds-strip { grid-template-columns: minmax(0, 1fr); }
-}
 @media (max-width: 640px) {
   .ds-hero { padding: 2rem 0 2.5rem; }
   .ds-chapter { padding-top: 2.75rem; }
@@ -1522,6 +1511,206 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   .ds-mt-lbl { font-size: 30px; }
   .ds-cursor-lbl { font-size: 22px; }
 }
+
+/* ---------- Dashboard v4: bento cards and scroll scenes (MOTION.md sections 10 and 12) ----------
+   Several cards per row: 3 (thirds) or 2 (halves) on desktop, 2 on tablet,
+   1 on phones. Source order is reading order, on every width. */
+#tab-dashboard .container { max-width: 1200px; }
+.ds-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
+.ds-grid > * { grid-column: 1 / -1; min-width: 0; }
+.ds-grid > .ds-span-half { grid-column: span 3; }
+.ds-grid > .ds-span-third { grid-column: span 2; }
+.ds-grid > .ds-span-two { grid-column: span 4; }
+.ds-grid-sub { list-style: none; margin: 0; padding: 0; }
+@media (max-width: 1023px) {
+  .ds-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ds-grid > .ds-span-half, .ds-grid > .ds-span-third { grid-column: span 1; }
+  .ds-grid > .ds-span-two { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .ds-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .ds-grid > .ds-span-half, .ds-grid > .ds-span-third { grid-column: 1 / -1; }
+}
+.ds-chapter .ds-head { margin-bottom: 1.5rem; }
+.ds-card {
+  position: relative; background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+  padding: 1.5rem; container-type: inline-size;
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+/* The glow is its own layer, so only its opacity changes. */
+.ds-card::after {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 0 1px var(--accent-dynamic), 0 10px 32px -12px var(--glow-color);
+  transition: opacity var(--motion-fast) var(--ease-out);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ds-card:hover { transform: translateY(calc(-1 * var(--lift))); }
+}
+@media (hover: hover) { .ds-card:hover::after { opacity: 1; } }
+.ds-grid .ds-fig { padding: 1.5rem; }
+.ds-grid .ds-fig + .ds-fig { border-top: 1px solid var(--border); padding-top: 1.5rem; }
+.ds-grid .ds-fig + .ds-caveat { margin-top: 0; }
+.ds-card .ds-num { font-size: clamp(48px, 13cqw, 104px); margin-bottom: 0.35rem; }
+.ds-card.ds-span-third .ds-num { font-size: clamp(44px, 16cqw, 84px); }
+.ds-card-big .ds-num { font-size: clamp(56px, 12cqw, 128px); }
+.ds-card .ds-vis { max-width: none; }
+.ds-card .ds-line { max-width: 46ch; }
+.ds-origin.ds-card { border-top: 1px solid var(--border); padding: 1.25rem 1.5rem; }
+.ds-origin.ds-card:first-child { padding-top: 1.25rem; border-top: 1px solid var(--border); }
+.ds-origin-name { font-size: clamp(1.4rem, 9cqw, 2.4rem); }
+.ds-caveat.ds-span-full { margin: 0; }
+.ds-video.ds-span-full, .ds-person.ds-span-full { margin-top: 0; }
+/* Intro: Saber's voice, line by line. */
+.ds-intro { max-width: 52ch; }
+.ds-intro-line + .ds-intro-line { margin-top: 0.4rem; }
+/* Hero: the slow timeline. With the scene running, the track is tall and
+   the stage stays put while the years advance (about 40% of a screen each). */
+.ds-tl { padding: 1.5rem 0 2.5rem; }
+.ds-tl-stage { display: grid; gap: 0.6rem; align-content: center; }
+.ds-tl.ds-tl-live .ds-tl-track { height: calc(100svh + 11 * 40svh); }
+.ds-tl.ds-tl-live .ds-tl-stage { position: sticky; top: 0; height: 100svh; padding: 4.5rem 0 1.5rem; box-sizing: border-box; }
+.ds-tl-head { display: grid; gap: 0.35rem; }
+.ds-tl-count { margin: 0.2rem 0 0; display: flex; align-items: baseline; gap: 0.8rem; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.ds-tl-year { font-family: var(--font-mono); font-size: clamp(1rem, 2.4vw, 1.4rem); color: var(--muted); letter-spacing: 0.06em; }
+.ds-tl-num { font-size: clamp(48px, 10vw, 112px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--text); }
+.ds-tl-final { font-family: var(--font-heading); font-weight: var(--heading-weight); color: var(--un-blue); font-size: clamp(34px, 9.4vw, 136px); white-space: nowrap;
+  letter-spacing: 0; line-height: 1; margin: 0; transform-origin: left center; }
+.ds-tl.ds-tl-live .ds-tl-head { position: relative; }
+.ds-tl.ds-tl-live .ds-tl-final { position: absolute; left: 0; top: 3.2rem; }
+.ds-tl.ds-tl-live .ds-tl-count { min-height: clamp(56px, 11vw, 120px); }
+.ds-tl:not(.ds-tl-live) .ds-tl-count { display: none; }
+.ds-tl-cap { margin: 0.4rem 0 0; min-height: 3.2em; max-width: 60ch; font-size: 1rem; line-height: 1.5; color: var(--text-secondary); }
+.ds-tl-cap-src { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); }
+.ds-tl-chart { max-width: 760px; max-height: 38svh; }
+.ds-tl-rect { fill: var(--data-4); }
+.ds-tl-cur .ds-tl-rect, .ds-tl-last .ds-tl-rect { fill: var(--un-blue); }
+.ds-tl-ring { fill: none; stroke: var(--un-blue); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.ds-tl-hint { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); margin: 0; }
+.ds-tl:not(.ds-tl-live) .ds-tl-hint { display: none; }
+.ds-tl-after { display: grid; gap: 0.2rem; }
+/* 1 in 8, 1 in 4: big dotted people over the country's outline. */
+.ds-oi-land path { fill: var(--data-5); opacity: 0.55; }
+.ds-dp circle { fill: var(--data-3); }
+.ds-dp-hi circle { fill: var(--un-blue); }
+.ds-dp { transform-box: view-box; }
+/* 4.4M: the way home. */
+.ds-ret-path { fill: none; stroke: var(--data-4); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.ds-ret-home { fill: var(--un-blue); }
+.ds-ret-name { fill: var(--text-secondary); }
+.ds-ret-count { font: 800 17px system-ui, sans-serif; fill: var(--text); font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .ds-ret-count { font-size: 24px; } }
+/* Plate and magnifier; the weapons pile. */
+.ds-food circle { fill: var(--un-blue); }
+.ds-lens-bg { fill: var(--panel); }
+.ds-lens-rim { fill: none; stroke: var(--text-secondary); stroke-width: 2.5; }
+.ds-lens-handle { stroke: var(--text-secondary); stroke-width: 5; stroke-linecap: round; }
+.ds-glass-line { position: static; display: inline-block; max-width: none; margin: 0.75rem 0 0; }
+.ds-wp { fill: var(--data-3); }
+.ds-coin-a, .ds-coin-p { fill: var(--un-blue); }
+.ds-bill-c { fill: var(--panel); }
+/* Smallpox: shaded illustration, then the verified points. */
+.ds-sp-illus { fill: var(--data-5); opacity: 0.35; }
+.ds-sp-line { fill: none; stroke: var(--un-blue); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+/* UNOPS: the money circle. */
+.ds-loop-ring { fill: none; stroke: var(--un-blue); stroke-width: 2; opacity: 0.55; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.ds-know { fill: none; stroke: var(--un-blue); stroke-width: 2; stroke-dasharray: 3 4; }
+.ds-expert { opacity: 0; }
+.ds-expert-arrow { fill: none; stroke: var(--text-secondary); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+/* 198 flags. */
+.ds-fl-stage { position: relative; }
+.ds-fl-one { display: none; }
+.ds-fl-live .ds-fl-one { display: grid; justify-items: center; gap: 0.4rem; position: absolute; inset: 0; align-content: center; pointer-events: none; z-index: 1; }
+.ds-fl-big { width: min(60%, 220px); height: auto; aspect-ratio: 4 / 3; border-radius: 6px; box-shadow: 0 0 0 1px var(--rule); background: var(--quiet-surface); }
+.ds-fl-name { font-weight: 700; text-align: center; }
+.ds-fl-count { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
+.ds-fl-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(22px, 1fr)); gap: 4px; }
+.ds-fl img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 2px; box-shadow: 0 0 0 1px var(--rule); }
+.ds-fl-list { margin-top: 0.75rem; font-size: 0.8rem; color: var(--muted); }
+.ds-fl-list summary { cursor: pointer; font-family: var(--font-mono); font-size: 0.72rem; }
+.ds-fl-list p { line-height: 1.6; }
+/* Funding: people receiving a coin. */
+.ds-cash-p { fill: var(--data-4); }
+.ds-cash-on .ds-cash-p { fill: var(--un-blue); }
+.ds-cash-js .ds-cash-on:not(.ds-lit) .ds-cash-p { fill: var(--data-4); }
+.ds-cash-coin { fill: var(--data-1); }
+/* Drawings stay at a readable scale in wide cards. */
+.ds-vis-food { max-width: 640px; }
+.ds-vis-smallpox, .ds-vis-returns, .ds-vis-weapons { max-width: 860px; }
+.ds-vis-circle { max-width: 480px; }
+.ds-cash-key { display: flex; justify-content: space-between; gap: 1rem; font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); margin: 0.5rem 0 0; }
+/* The Sahel map and its pins. */
+.ds-sahel-map { height: 320px; border-radius: 12px; overflow: hidden; margin: 1rem 0 0.75rem; background: var(--quiet-surface); }
+.ds-lpin { background: none; border: 0; }
+.ds-lpin-body { display: block; width: 22px; height: 30px; position: relative; }
+.ds-lpin-head { position: absolute; left: 2px; top: 0; width: 18px; height: 18px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); transform-origin: 9px 9px;
+  background: radial-gradient(circle at 35% 30%, var(--ds-gloss-hi) 0, var(--un-blue) 45%, var(--un-blue) 100%); box-shadow: 0 4px 10px -2px var(--ds-shadow); }
+.ds-pin-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--un-blue); }
+/* Rain and cold behind the tents: a quiet loop, paused off screen. */
+.ds-vis-tents { position: relative; border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, rgba(110, 130, 150, 0.16), rgba(110, 130, 150, 0.04)); }
+.ds-vis-tents > svg { position: relative; z-index: 1; }
+.ds-rain { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.ds-rain-a, .ds-rain-b { position: absolute; inset: -40% -10% 0 -10%; opacity: 0.16;
+  background-image: repeating-linear-gradient(105deg, transparent 0 14px, var(--data-2) 14px 15px, transparent 15px 34px); }
+.ds-rain-b { opacity: 0.1; background-size: 120% 120%; }
+.ds-mist { position: absolute; width: 50%; height: 30%; border-radius: 50%; opacity: 0.12; filter: blur(18px); background: var(--data-1); }
+.ds-mist-1 { left: -10%; top: 55%; } .ds-mist-2 { left: 40%; top: 70%; } .ds-mist-3 { left: 70%; top: 20%; }
+@media (prefers-reduced-motion: no-preference) {
+  .ds-rain-a { animation: ds-rain 1.4s linear infinite; }
+  .ds-rain-b { animation: ds-rain 2.2s linear infinite; }
+  .ds-mist-1 { animation: ds-mist 16s var(--ease-in-out) infinite alternate; }
+  .ds-mist-2 { animation: ds-mist 21s var(--ease-in-out) infinite alternate-reverse; }
+  .ds-mist-3 { animation: ds-mist 18s var(--ease-in-out) infinite alternate; }
+  .ds-rain-paused .ds-rain-a, .ds-rain-paused .ds-rain-b, .ds-rain-paused .ds-mist { animation-play-state: paused; }
+}
+@keyframes ds-rain { from { transform: translate(0, 0); } to { transform: translate(-9px, 34px); } }
+@keyframes ds-mist { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+/* Donate: a clear call to action with a soft glow. */
+.ds-donate-cta { text-align: left; background: var(--quiet-surface); }
+.ds-donate-h { font-size: clamp(1.4rem, 3.6vw, 2.1rem); margin: 0; }
+.ds-donate-why { font-size: 1.05rem; line-height: 1.55; color: var(--text-secondary); max-width: 58ch; margin: 0.7rem 0 0; }
+.ds-donate { position: relative; font-size: 1.05rem; padding: 0.9rem 1.7rem;
+  transition: transform var(--motion-fast) var(--ease-out); }
+.ds-donate::before { content: ''; position: absolute; inset: -6px; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 22px 4px var(--un-blue); opacity: 0.35; }
+@media (prefers-reduced-motion: no-preference) {
+  .ds-donate::before { animation: ds-breathe 2s ease-in-out infinite alternate; }
+  .ds-donate:hover { transform: translateY(calc(-1 * var(--lift))); }
+}
+.ds-donate:hover { filter: none; }
+.ds-donate:active { transform: scale(0.97); }
+/* Sources: boxes, a filter row and a search field. */
+.ds-src-tools { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.ds-src-filters { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.ds-src-chip { font: inherit; font-size: 0.8rem; color: var(--text-secondary); background: transparent; border: 1px solid var(--border); border-radius: 999px; padding: 0.3rem 0.75rem; cursor: pointer; }
+.ds-src-chip[aria-pressed="true"] { border-color: var(--accent-dynamic); color: var(--text); }
+.ds-src-n { color: var(--muted); font-family: var(--font-mono); font-size: 0.72rem; }
+.ds-src-search input { font: inherit; font-size: 0.86rem; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 0.45rem 0.7rem; min-width: 14rem; }
+.ds-src-count { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); margin: 0.25rem 0 0.75rem; }
+.ds-src-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; }
+.ds-src-box { display: grid; gap: 0.35rem; align-content: start; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 0.9rem 1rem; font-size: 0.84rem; line-height: 1.45; }
+.ds-src-box[hidden] { display: none; }
+.ds-src-title { color: var(--text-secondary); }
+.ds-src-type { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.ds-src-notes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0.75rem; margin-top: 1.25rem; }
+.ds-src-notebox { background: var(--quiet-surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem; }
+.ds-src-notebox .ds-src-h { margin-top: 0; }
+/* The dotted navigation on the right (desktop). */
+.ds-dotnav { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); z-index: 20; opacity: 0; pointer-events: none;
+  transition: opacity var(--motion-base) var(--ease-out); }
+.ds-dotnav.is-shown { opacity: 1; pointer-events: auto; }
+.ds-dotnav ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; position: relative; }
+.ds-dotnav-line { position: absolute; right: 9px; top: 8px; bottom: 8px; width: 2px; background-image: radial-gradient(circle, var(--border) 1px, transparent 1.2px); background-size: 2px 6px; }
+.ds-dotnav-fill { position: absolute; inset: 0; background: var(--accent-dynamic); opacity: 0.55; transform-origin: top center; transform: scaleY(0); }
+.ds-dot-btn { position: relative; display: flex; align-items: center; justify-content: flex-end; width: 20px; height: 20px; padding: 0; border: 0; background: none; cursor: pointer; }
+.ds-dot-mark { width: 10px; height: 10px; border-radius: 50%; background: var(--panel); box-shadow: 0 0 0 2px var(--border); transition: transform var(--motion-fast) var(--ease-out); }
+.ds-dot-btn.is-current .ds-dot-mark { background: var(--accent-dynamic); box-shadow: 0 0 0 2px var(--accent-dynamic); }
+.ds-dot-btn:hover .ds-dot-mark, .ds-dot-btn:focus-visible .ds-dot-mark { transform: scale(1.3); }
+.ds-dot-label { position: absolute; right: 28px; white-space: nowrap; font-size: 0.78rem; color: var(--text); background: var(--panel); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0.2rem 0.65rem; opacity: 0; transform: translateX(var(--rise-sm)); pointer-events: none;
+  transition: opacity var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out); }
+.ds-dot-btn:hover .ds-dot-label, .ds-dot-btn:focus-visible .ds-dot-label { opacity: 1; transform: none; }
+@media (max-width: 899px) { .ds-dotnav { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ds-dotnav, .ds-dot-mark, .ds-dot-label { transition: none; } }
 
 /* ---------- Press feedback (MOTION.md decision G) ----------
    Every pressable control dips to 97% the moment it is pressed, not on
@@ -1814,6 +2003,9 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
 <!-- The illustrations' own movements (MOTION.md section 11), played by story-motion.js. -->
 <script src="/static/js/story-illustrations.js"></script>
 <script src="/static/js/story-motion.js"></script>
+<!-- Scroll-driven scenes and the chapter dots (MOTION.md section 12). -->
+<script src="/static/js/story-scroll.js"></script>
+<script src="/static/js/story-nav.js"></script>
 <!-- Chat entrances (batch 6d). Before the inline script so it is already
      watching when the first "Recently asked" list is fetched; it reads the
      inline script's motionMs() and TW_STAGGER_MS only later, in callbacks. -->
