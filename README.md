@@ -16,641 +16,344 @@ app_port must match the PORT the Dockerfile sets. GitHub renders it as a
 small table; tests/test_deploy_config.py keeps the two ports in step.
 -->
 
-# Saber — UN Data Dashboard (UNHCR + UNOPS)
+<p align="center">
+  <img src="docs/images/hero.svg" alt="A stack of PDF pages flows through Saber, a smiling chat assistant, and comes out as one answer: 117.8 million forcibly displaced at end-2025, with its source, UNHCR Global Trends 2025." width="100%">
+</p>
 
-A live dashboard you can ask plain-English questions about UNHCR refugee/asylum
-data and UNOPS infrastructure projects. Kimi (Moonshot) does the natural-language
-tool-calling behind the scenes; the UI shows it as "Saber". The UN APIs are free
-and require no keys.
+# Saber · UN Data Dashboard 🌍
 
-## Renamed the app: `saber-mejaat-mcp-ai-un`
+**Ask the UN's data a question in plain language. Get the number, the year, and the receipt.**
 
-Fly doesn't support renaming an app in place - `app = '...'` in `fly.toml`
-now points at a name that doesn't exist yet, so you need to create it as a
-new app and point your deploys there:
+The UN publishes brilliant data. The catch is where it lives:
 
-```cmd
-cd C:\Users\saber\Documents\un-dashboard
-fly apps create saber-mejaat-mcp-ai-un
-fly deploy
-fly secrets set KIMI_API_KEY=sk-your-real-key-here
+- in **live databases** (APIs) that answer in country codes and raw data, and
+- in **200-page PDF reports** that almost nobody reads past page 12.
+
+This project puts a **chat** and a **scrolling dashboard** in front of both. Anyone can find an official number, see exactly where it came from, and check it themselves.
+
+🔗 **Try it:** [saber-mejaat-mcp-ai-un.fly.dev](https://saber-mejaat-mcp-ai-un.fly.dev)
+
+> 🧪 A personal prototype by Saber, built after six years of UN data work. **Not an official UN product**, and not endorsed by UNHCR, UNOPS or any other UN agency.
+
+---
+
+## Contents
+
+1. [The idea in 30 seconds](#the-idea-in-30-seconds)
+2. [How one question travels](#how-one-question-travels)
+3. [The toolbox: 12 things Saber can do](#the-toolbox-12-things-saber-can-do)
+4. [The report library](#the-report-library-three-doors-one-locked)
+5. [What's on screen](#whats-on-screen)
+6. [Words used on this page](#words-used-on-this-page)
+7. [Repo map](#repo-map)
+8. [Run it locally](#run-it-locally)
+9. [Deploy](#deploy-hugging-face-spaces-free-)
+10. [What it costs](#what-it-costs)
+11. [Field notes: bugs that taught us something](#field-notes-bugs-that-taught-us-something-)
+12. [Honesty corner](#honesty-corner-)
+13. [Credits](#credits-and-sources)
+
+---
+
+## The idea in 30 seconds
+
+Three rules shape everything in this project:
+
+| | Rule | In plain words | In the code |
+|---|---|---|---|
+| 🧾 | **Official sources only** | Every number comes from the UN itself. | The tools only call UN data services (UNHCR, UNOPS via IATI, UN Data Commons) or read reports from a fixed list of UN websites. Any other web address is refused. |
+| 🔍 | **Every number shows its receipt** | You can always check where a number came from. | Each answer names its source, the year it describes, and what it leaves out. Every Dashboard figure links to the report it came from. |
+| 🙅 | **AI fetches, it doesn't invent** | The AI is a librarian, not an author. | The AI model chooses a tool and explains the result. If the data isn't there, it says so instead of guessing from memory. |
+
+---
+
+## How one question travels
+
+<p align="center">
+  <img src="docs/images/pipeline.svg" alt="Four steps: you ask in plain language; Saber, powered by Kimi, picks a tool; real data comes back from the UNHCR API, UNOPS via IATI, UN Data Commons or the report library; the answer arrives with a chart, source and year." width="100%">
+</p>
+
+In four steps:
+
+1. **You ask** in everyday language, for example *"How many refugees from Syria between 2020 and 2024?"* Follow-up questions keep the conversation's context.
+2. **Saber picks a tool.** The AI model (Kimi, by Moonshot AI) reads the question and decides which tool to use, with which filters (here: refugees, from Syria, 2020 to 2024).
+3. **Real data comes back** from a UN data service or from the report library. Not from the AI's memory.
+4. **You get the answer**: the number, a chart, the source, the year, and what the number leaves out.
+
+The same trip, as the code sees it (GitHub draws this diagram for you):
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor You
+    participant UI as static/index.html (the page)
+    participant API as main.py (/api/ask)
+    participant LLM as Kimi (Moonshot AI)
+    participant UN as UN data service or report cache
+
+    You->>UI: "Refugees from Syria, 2020 to 2024?"
+    UI->>API: question + the last 12 messages of the chat
+    API->>LLM: question + the list of available tools
+    LLM-->>API: call get_refugee_population(origin=SYR, 2020..2024)
+    API->>UN: a real request to the UN service
+    UN-->>API: rows of real numbers
+    API->>LLM: here is what the tool returned
+    LLM-->>API: a plain-language answer + its sources
+    API-->>UI: answer text + chart data
+    UI-->>You: answer, bar chart, receipt 🧾
 ```
 
-Secrets don't carry over between apps automatically, so `KIMI_API_KEY`
-needs to be set again on the new app. Your new URL will be
-`https://saber-mejaat-mcp-ai-un.fly.dev`. The old app
-(`un-data-saibo-2026`) keeps running until you delete it -
-`fly apps destroy un-data-saibo-2026` when you're ready, or leave it, your
-choice (it'll just sit there costing nothing extra beyond whatever it was
-already costing).
+**Why use tools instead of just asking the AI?** A language model will happily make up a number that sounds right. Here it never needs to: every number in an answer was handed to it by a tool a moment earlier.
 
-## Two real reports are now permanently cached
+---
 
-You uploaded the actual PDFs (`globaltrendsreport2025.pdf`,
-`AR_2025EN_web_lo.pdf`) directly to this session, which sidesteps the
-network block entirely - I extracted their text with the exact same
-`pypdf` logic `read_report` uses live, and wrote it straight into
-`reports_cache/`:
+## The toolbox: 12 things Saber can do
 
-- `reports_cache/1255bccfced1e366779a.txt` - UNHCR Global Trends 2025
-  (53 of 54 pages, 150,000 chars, truncated at the cap - the executive
-  summary and headline figures are all in the untruncated portion)
-- `reports_cache/cfb6921c1ec909df3651.txt` - UNOPS Annual Report 2025
-  (all 43 pages, 48,107 chars, nothing truncated)
+A **tool** is a small function the AI is allowed to call. Each one asks one official source one kind of question.
 
-Both are keyed to the exact URLs already in `reports_catalog.json`, so
-`read_report()` on either URL now serves this real content with **zero
-network calls** - verified end-to-end with the network client replaced by
-one that throws if it's ever touched. `search_reports` finds both
-immediately too, independent of whether the live scrape ever works. These
-files are committed to git, so they're permanent - every future deploy
-has them, forever, for free.
+| Family | Tool | Answers questions like… |
+|---|---|---|
+| 🧭 **UNHCR, live** | `get_refugee_population` | "How many Syrian refugees, 2020 to 2024?" |
+| | `get_asylum_applications` | "Asylum applications in Germany last year?" |
+| | `get_asylum_decisions` | "How many claims were recognised or rejected?" |
+| | `get_demographics` | "Age and sex breakdown for refugees from Sudan?" |
+| | `get_durable_solutions` | "Resettlement, returns, naturalisation?" |
+| | `get_top_hosting_countries` | "Who hosts the most people?" |
+| | `get_top_origin_countries` | "Where do most people flee from?" |
+| 🏗️ **UNOPS, live via IATI** | `get_unops_projects` | "Health projects in Ukraine?" |
+| | `get_unops_top_countries` | "Where does UNOPS run the most projects?" |
+| 📚 **Reports** | `search_reports` | "Find the latest UNHCR Global Appeal." |
+| | `read_report` | "What does that report say about funding?" |
+| 🌐 **Official websites** | `search_official_web` | Used last, only when the data and the reports are not enough: it reads pages from a short list of official UN websites. |
 
-## Verified static "Key Indicators" panels (Dashboard tab)
+The Chat also shows **UN System Data Commons** indicators live, each naming its source exactly as the UN publishes it. There is no AI in that part.
 
-You pasted the actual content of UNHCR's Refugee Data Finder key-indicators
-page and the UNOPS Annual Report 2025 press release. Rather than route that
-through AI extraction (which is what the separate "Ask the Reports
-Directly" panel below it still does, now against the real cached PDF), I
-hardcoded these as a dated, sourced snapshot - `UNHCR_KEY_INDICATORS` /
-`UNOPS_KEY_INDICATORS` constants in `static/index.html`, labeled "as of
-end-2025" / "2025" with a link back to the source page. This is the
-"replicate interesting data from the report and trends website" panel:
-117.8M total displaced, the IDP/refugee/asylum-seeker/Palestine-refugee/
-stateless breakdown, top-5 origin and hosting countries with bar charts,
-and a fact strip (% children, returns/resettlement, % hosted in low/
-middle-income and neighbouring countries) for UNHCR; projects delivered,
-countries reached, delivery value, paid work days, and the partner-trust
-survey results for UNOPS.
+Every data tool returns **chart data** as well as text, so answers come with a bar or line chart instead of a wall of digits.
 
-To update this later (next year's figures): edit the two constants
-directly, no backend change needed - it's static content, not a live
-fetch.
+---
 
-## "Recently asked" (Chat tab) - now real, not simulated
+## The report library: three doors, one locked
 
-Replaced the "questions that work well" feed and moved the departure-board
-concept from the Dashboard tab into Chat, driven by genuinely real data
-this time: the last 10 questions *you actually asked this session*, most
-recent first, with real elapsed-time labels ("3 min ago") computed from
-when you actually asked them - no simulation, no fabricated numbers, just
-real client-side session history (same as the multi-turn chat context,
-not persisted anywhere).
+Big UN websites sit behind bot protection that blocks cloud servers. When the app tried to download reports from them, it got a **403 Forbidden** ("you're not allowed in") every time. So the reports reach the app through a door nobody can lock: their text is **saved in this repository**.
 
-Before you've asked anything, it shows 5 fallback questions - but these
-aren't arbitrary examples anymore, they're specifically answerable from
-the two reports now permanently cached above ("How many people were
-forcibly displaced worldwide at the end of 2025?", "How much did UNOPS
-deliver in dollar terms in 2025?", etc.), so trying one is guaranteed to
-exercise real cached content rather than hoping the live scrape works.
-
-Verified with a jsdom test that drives the actual `ask()` function (not
-just the render logic): fallback state renders and its click-to-fill
-works, then after two real questions are asked, the list correctly shows
-both with the most recent first and the fallback message gone.
-
-## Button renamed: "Ask the UN Data"
-
-Was "Ask Saber" - "Saber" the identity stays (avatar, "Saber Model
-Thinking" loading state), just the call-to-action button text changed.
-
-## Layout: 3 tabs
-
-- **Chat** — the avatar (still tilts toward your mouse cursor), the new hero
-  copy, a "questions that work well" feed (see below - replaced the old
-  example-card grid), and the multi-turn chat thread. Nothing else - kept
-  deliberately clean per request.
-- **Dashboard** — everything "live": the stat tiles, the Leaflet world map,
-  the departure-board question ticker, the "people asking now" badge, and a
-  new "Latest UNHCR Annual Report" panel (see below). The Leaflet map is
-  lazy-initialized the first time you open this tab (Leaflet sizes its tiles
-  off the container's on-screen dimensions at init time, and a
-  `display:none` tab is 0x0, so initializing it while hidden silently
-  breaks tile rendering - tested this specifically with a jsdom harness
-  that spies on `L.map()` calls to confirm it initializes exactly once,
-  even if you switch tabs back and forth).
-
-### Fixed: the Dashboard 500 errors
-
-The stat tiles and map were failing with `Internal Server Error` /
-"Unexpected token 'I'... is not valid JSON" - both routes only caught
-`httpx.HTTPError`, which doesn't cover things like a malformed/`null`
-facet field (`TypeError`) or a non-JSON response body (`JSONDecodeError`).
-Both routes now catch broadly and log a warning (`fly logs` will show
-exactly what failed) instead of ever 500ing - confirmed with a test that
-throws a `TypeError` and a `JSONDecodeError` through the exact code path
-and checks the routes still return 200.
-
-That fix made the crash-to-500 stop, but real `fly logs` from your
-deployment then showed what the actual `TypeError` was:
-`can only concatenate str (not "int") to str`. **UNHCR's live API returns
-some numeric fields as JSON strings** (e.g. `"refugees": "12345"`) instead
-of numbers, apparently inconsistently - non-zero counts as strings, some
-zero/null counts as actual `0`/`null`. Every function that read
-`refugees`/`asylum_seekers`/`idps`/`stateless`/`applied` directly assumed
-native numbers, so mixing a string and an int in the same `+` expression
-threw exactly this error. This affected `get_refugee_population`,
-`get_asylum_applications`, `get_top_hosting_countries`,
-`get_top_origin_countries`, the dashboard/map raw helpers, and
-`_numeric_fields` (used by `get_asylum_decisions`/`get_demographics`/
-`get_durable_solutions` - there it didn't crash, it silently *dropped*
-every string-typed field since `isinstance(v, (int, float))` is `False`
-for a string, which likely explains any "no recognizable numeric fields"
-responses you may have seen from those three).
-
-Fixed with a `_to_number()` coercion helper used everywhere a UNHCR
-numeric field is read - handles native numbers, numeric strings
-(including with thousands-separator commas), `None`, and empty strings,
-all correctly. Verified against a mocked response shaped exactly like the
-real one your logs showed (non-zero fields as strings, zero fields as
-int/`None`, mixed within the same row) across all five affected
-functions - correct totals, correct thousands-formatting, correct dict
-values, nothing silently dropped.
-
-### New: "questions that work well" feed (replaced the example-card grid)
-
-Chat tab now shows a small feed of curated questions instead of the 15-card
-grid, each with a simulated "asked N min/hours/days ago" timestamp - real
-questions haven't actually been logged anywhere, so like the "people
-asking now" badge, these are illustrative, not a real activity log. Each
-item's timestamp is fixed at page load (older further down the list) and
-ticks forward for real from that fixed point, rather than being
-re-randomized, so it behaves like an actual clock instead of jittering.
-Clicking an item still fills the question box, same as the old cards.
-
-(Building this caught a real bug worth knowing about if you add more
-dynamic `onclick` content later: embedding `JSON.stringify(text)` inside
-a double-quoted `onclick="..."` HTML attribute breaks as soon as the text
-reaches the closing `"` of the JSON string, since the attribute is also
-double-quoted - the embedded quote closes it early. Fixed by using
-`addEventListener` instead of an inline attribute; verified with a jsdom
-test that dispatches a real click event and checks the resulting state,
-not just that the string looked right.)
-
-### New: Latest UNHCR Report panel
-
-`GET /api/report-highlights` finds the most recent UNHCR report it can
-(via the same `search_reports` discovery as the chat tool), reads it, and
-asks Kimi to extract a small set of headline figures as JSON (total
-displaced, refugees, IDPs, asylum-seekers, stateless, top origin
-countries). Cached in memory for 24 hours since each fresh extraction
-costs a real report-read + a Kimi call - repeated dashboard visits don't
-re-pay that cost.
-
-Every failure point (no report found, download/parse failure, model
-doesn't return valid JSON) degrades to a plain "unavailable" panel state
-with a reason, never a crash - tested all of these paths individually
-plus the full success path and the caching behavior with mocked
-search/read/Kimi calls. What's *not* verified is whether `search_reports`
-actually finds a real UNHCR report on your live deployment - same caveat
-as before: depends on whether the listing page and/or its sitemap are
-reachable and structured as expected. Check the panel after deploying;
-if it says "unavailable," the `reason` field will tell you which step
-failed.
-- **About** — the origin story, a "what I'm trying to achieve" section
-  (drafted placeholder text - edit it to your own words), and a
-  "Projects pushing this forward" card grid for colleagues'
-  GitHub/Hugging Face links (also placeholders - see below).
-
-A footer with LinkedIn, "Contact Me" (`mailto:` link, opens the visitor's
-own email client - a real in-page contact form that sends without one
-needs a backend email service and an API key, which I haven't set up;
-say the word if you want that instead), and a GitHub link to this repo
-marked "New" appears on all three tabs.
-
-### Placeholders you should edit
-
-- `COLLEAGUE_PROJECTS` array near the bottom of the inline `<script>` in
-  `static/index.html` - currently 3 dummy cards pointing at generic
-  github.com/huggingface.co. Replace `title`, `desc`, `url`, and `kind`
-  for each real project.
-- The "What I'm trying to achieve" paragraph in the About tab is a draft
-  I wrote from context, not your words - find it in `static/index.html`
-  and rewrite it.
-- `saibo.mj@outlook.com` in the footer - I corrected what looked like a
-  typo (`outtlook.com` isn't a real domain). Double check this is the
-  address you want before relying on it.
-
-## Files
-
-- `main.py` — FastAPI web app. Serves the dashboard and `/api/ask`, which sends
-  your question to Kimi with tool definitions, executes whichever UN API call
-  Kimi picks, and returns Kimi's formatted answer.
-- `mcp_server.py` — standalone MCP server (stdio transport) exposing the same
-  three tools, for use with Claude Desktop or any other MCP client, independent
-  of the web app.
-- `static/index.html` — the dashboard frontend.
-- `Dockerfile`, `fly.toml`, `requirements.txt` — deployment to Fly.io.
-
-## The bug that was blocking deployment
-
-Kimi/Moonshot model IDs use a **dot**, not a hyphen:
-
-```
-kimi-k2.6   correct
-kimi-k2-6   404 Not Found
-kimi-k2.5   correct
-kimi-k2-5   404 Not Found
+```mermaid
+flowchart LR
+    Q([search_reports / read_report]) --> D1{"🚪 1. reports_cache/<br/>text saved in the repo"}
+    D1 -- found --> OK([✅ instant, free,<br/>no network needed])
+    D1 -- not there --> D2{"🚪 2. reports_catalog.json<br/>known PDF addresses"}
+    D2 -- found --> DL[download + extract the text<br/>up to ~150,000 characters] --> SAVE[(save to reports_cache/)] --> OK
+    D2 -- not there --> D3{"🚪 3. live search<br/>of the agency's website"}
+    D3 -- "403 from the site's bot protection 🔒" --> NO([say so honestly,<br/>ask for a link])
+    D3 -- found --> DL
 ```
 
-`moonshot-v1-8k` has also been retired, which is why that fallback 404'd too.
-This had nothing to do with account tier or the top-up — every model name
-tried was simply spelled wrong. `main.py` now uses `kimi-k2.6` by default,
-overridable via the `KIMI_MODEL` env var.
+- **Door 1, the cache.** Each report the app reads is saved as `reports_cache/<hash>.txt`, plus a small `.json` file describing it. Once committed, every future deploy has it, with no download needed.
+- **Door 2, the catalogue.** `reports_catalog.json` lists the official PDF addresses, so the app knows where to look.
+- **Door 3, the live search.** It's still in the code, but in production the UNHCR website answers 403. It stays as a fallback, not a plan.
 
-If you're on the international platform (`platform.moonshot.ai`, USD billing)
-instead of the Chinese one (`platform.moonshot.cn`, RMB billing), also set:
+The library holds **130+ reports from 6 UN agencies** (UNHCR, UNOPS, UNICEF, WHO, UNEP and UNFPA): appeals, annual and results reports, Global Trends and flagship publications. The exact live count, and how many are read in full, is shown on the Chat and About pages.
 
-```
-fly secrets set KIMI_BASE_URL=https://api.moonshot.ai/v1
-```
+---
 
-## The "invalid temperature" bug
+## What's on screen
 
-`kimi-k2.6` only accepts the default `temperature` (1) — passing any other
-value returns `400 invalid temperature: only 1 is allowed for this model`.
-`main.py` no longer sends a `temperature` argument at all.
+The site has three tabs.
 
-## The UNOPS sector-filter bug
-
-IATI's search index only matches **numeric OECD-DAC sector codes** (e.g.
-`sector_code:122*` for health), not English words. The original code sent
-`sector:health`, which matches nothing, so sector-filtered UNOPS questions
-(e.g. "health projects in Ukraine") silently returned zero results and Kimi
-fell back to generic knowledge instead of real data.
-
-`main.py` now maps common sector keywords (health, education, water,
-transport, energy, emergency, governance, agriculture, ...) to their DAC
-code prefix and wildcard-matches under it. If a sector filter still returns
-nothing, or the country code itself has no data, the tool automatically
-retries with a broader query and tells you it broadened the search — instead
-of just failing or making something up.
-
-## Branding
-
-The UI shows "Saber" everywhere a user sees text (title, hero, button,
-"Saber Model Thinking" loading state, avatar images at
-`static/img/saber-normal.svg` / `static/img/saber-thinking.svg`). The Kimi
-name only exists in backend config (env var names like `KIMI_API_KEY`) —
-left as-is so your existing Fly secrets keep working without renaming them.
-
-To use your own photos for the avatar: replace
-`static/img/saber-normal.svg` and `static/img/saber-thinking.svg` with your
-own images (any format — just keep the same filenames, or update the `src`
-attributes in `static/index.html`). The avatar tilts toward the mouse
-cursor automatically; no JS changes needed.
-
-## Dataset coverage (9 tools)
-
-Expanded from 3 to 9 tools to cover most of what UNHCR and UNOPS publish,
-plus ranking/aggregation questions, and every tool now returns chart data
-alongside text so the dashboard renders a real bar/line chart (Chart.js),
-not just a wall of text.
-
-**UNHCR:**
-- `get_refugee_population` — refugees/asylum-seekers/IDPs/stateless by origin country + years
-- `get_asylum_applications` — applications by receiving country + years
-- `get_asylum_decisions` — recognized/rejected/other outcomes by receiving country + years
-- `get_demographics` — age/sex breakdown by origin country + single year
-- `get_durable_solutions` — resettlement/naturalization/returns by origin country + years
-- `get_top_hosting_countries` — ranks countries by how many people they host in a year
-- `get_top_origin_countries` — ranks countries by how many people they produce in a year
-
-**UNOPS (via IATI):**
-- `get_unops_projects` — by country, sector, and/or status (pipeline/active/completed/cancelled/suspended)
-- `get_unops_top_countries` — ranks countries by UNOPS project count, using IATI's Solr facet counts
-
-### Untested endpoints — please report back what you see
-
-I built and syntax-checked all of this, but **this sandbox's network can't
-reach `api.unhcr.org` or `datastore.iati.cloud`**, so I could not run a live
-call against any of it. The `population` and `asylum-applications` endpoints
-are proven (you already got real answers from them). The other five are new
-and lean on documented parameter names I couldn't verify end-to-end:
-
-- `get_asylum_decisions`, `get_demographics`, `get_durable_solutions`: I
-  don't know the exact field names UNHCR returns for these three, so instead
-  of guessing and risking silently-wrong numbers, the code auto-detects
-  whatever numeric fields the response actually contains and displays those.
-  If you try these and get "no recognizable numeric fields," paste me the
-  raw JSON snippet it prints and I'll map it properly.
-- `get_unops_top_countries`: relies on IATI's Solr facet counts
-  (`facet=true&facet.field=recipient_country_name`) returning a flat
-  `[name, count, name, count, ...]` array. If it says "facet response was
-  empty," that response shape is different than expected and I'll adjust.
-
-Try each new example card on the dashboard once deployed and tell me
-exactly what came back (or paste the error) — that's the fastest way for
-me to fix anything that doesn't match the real API.
-
-## Upgraded to Kimi K3
-
-`KIMI_MODEL` now defaults to `kimi-k3` (Moonshot's flagship, 1M context,
-released July 2026) instead of `kimi-k2.6`. Unlike the K2.x models, K3's
-identifier has **no dot** — it's just `kimi-k3`, no minor version yet.
-Your account already clears the minimum top-up K3 requires. If it 404s for
-any reason, roll back with:
-
-```
-fly secrets set KIMI_MODEL=kimi-k2.6
+```mermaid
+flowchart TB
+    subgraph Dashboard["📊 Dashboard: the story"]
+      A1[Scroll-driven chapters:<br/>displacement, delivery, cost] --> A2[Verified figures,<br/>each with its source]
+      A2 --> A3[Live map: UNHCR + UNOPS<br/>records by country]
+    end
+    subgraph Chat["💬 Chat: ask anything"]
+      B1[Saber MCP Chat<br/>APIs + report library] --- B2[Official UN System<br/>Data Commons, no AI]
+    end
+    subgraph About["👋 About: who and why"]
+      C1[The story, every source,<br/>and the rabbit holes]
+    end
 ```
 
-K3 costs more per token than K2.6 ($3/$15 per million tokens vs.
-$0.95/$4) — see Cost below.
+- **Dashboard.** A story you scroll through, built from official totals in published reports. Every figure links to its source. The map at the bottom uses live records to show patterns; it never replaces the official totals.
+- **Chat.** Questions in, answers with receipts out. Follow-ups keep context ("and what about Ukraine?"). A **How does this work?** button explains the chat in plain words, and **Browse sources** lists every report.
+- **About.** The person behind it, the full list of sources ("the receipts"), and the projects that inspired it.
 
-## Report reading (UNHCR annual reports, UNOPS financial audits)
+---
 
-Two new tools, on top of the 9 data tools:
+## Words used on this page
 
-- `search_reports(organization, keyword, year)` — finds candidate report PDFs
-  for `unhcr` or `unops`. It checks a local catalog (`reports_catalog.json`,
-  starts empty) and also attempts to live-scrape the listing pages:
-  - UNHCR: https://www.unhcr.org/what-we-do/data-and-publications/reports-and-publications
-  - UNOPS: https://www.unops.org/about/governance/accountability/iaig/reports?documentType=financial-audit-reports
-- `read_report(url)` — downloads a PDF (only from `unhcr.org`/`unops.org` —
-  anything else is refused, so the AI can't be steered into fetching
-  arbitrary or internal URLs), extracts up to 150 pages / ~150,000
-  characters of text, and hands it to Kimi to answer from. If the report is
-  longer than that, it says so rather than silently answering from a
-  truncated read.
+| Word | What it means here |
+|---|---|
+| **API** | A door that lets one program ask another for data. UNHCR's API answers "how many refugees from Syria in 2024?" with numbers. |
+| **IATI** | The International Aid Transparency Initiative: a shared, public format for aid data. UNOPS publishes its project records there. |
+| **UN Data Commons** | The UN's own platform for official indicators. The Chat shows its charts unchanged. |
+| **AI model (LLM)** | The language model that understands your question and writes the answer. Here it's Kimi, by Moonshot AI. |
+| **Tool-calling** | The AI doesn't answer from memory. It asks one of the tools above, then explains what the tool returned. |
+| **MCP** | Model Context Protocol: a standard way to give AI assistants tools. `mcp_server.py` offers some of these tools to Claude Desktop. |
+| **Token** | The unit AI services charge by: roughly ¾ of an English word. |
+| **Cache** | A saved copy, so the app doesn't need to download the same report twice. |
 
-### This is the highest-risk, least-tested part of everything so far
+---
 
-The live-scrape half of `search_reports` is a plain HTTP GET + HTML parse
-(BeautifulSoup) looking for `<a href="...pdf">` links. **If either listing
-page loads its report list via JavaScript instead of plain HTML (very
-common on modern org sites), the scrape will find nothing.** I could not
-check this — `unhcr.org` and `unops.org` are both blocked from this
-sandbox's network, same as the API domains were.
+## Repo map
 
-Everything else about this feature (PDF downloading, the domain allowlist,
-the size cap, text extraction, truncation) I tested for real: I hand-built
-a multi-page PDF, ran it through the exact `read_report` code path with the
-network mocked, and confirmed it extracts and truncates text correctly, and
-separately confirmed the HTML-link-scraping logic works against a mock
-page. So if `search_reports` comes back empty, the fetch/parse code itself
-is not the suspect — the site's JS-rendering is.
-
-**If the scrape doesn't find anything:** open either listing page yourself,
-right-click a report link, "copy link address," and either (a) paste that
-URL straight into a question ("read this report: <url> and tell me...") so
-`read_report` can use it directly, or (b) add it to `reports_catalog.json`
-so `search_reports` finds it going forward:
-
-```json
-[
-  {"title": "UNHCR Global Trends Report 2025", "url": "https://www.unhcr.org/.../globaltrends2025.pdf", "org": "unhcr"},
-  {"title": "UNOPS Financial Audit Report 2024", "url": "https://www.unops.org/.../audit2024.pdf", "org": "unops"}
-]
+```text
+.
+├── main.py              🧠 the server: /api/ask, the 12 tools, Dashboard and map data
+├── mcp_server.py        🔌 a standalone MCP server for Claude Desktop
+├── static/              🎨 the whole website (index.html, scripts, images, flags)
+├── reports_cache/       📚 saved report text: the door nobody can lock
+├── reports_catalog.json 🗂️ known official report addresses
+├── data/                📦 Data Commons values and the report ingest log
+├── scripts/             🛠️ catalogue builders and fetchers
+├── tools/               🧰 helper utilities
+├── tests/               ✅ pytest tests, plus Playwright browser tests in tests/browser/
+├── docs/images/         🖼️ the pictures on this page
+├── .github/workflows/   🤖 deploy, report ingest, Data Commons refresh, page fetch, machine clean-up
+├── MOTION.md            🎞️ animation rules: read before touching any motion
+├── CLAUDE.md            🤝 notes for AI coding assistants
+├── Dockerfile           🐳 one container, port 8080
+└── fly.toml             ✈️ Fly.io config (see "Leaving Fly.io")
 ```
 
-### Better report coverage: added a sitemap fallback
+---
 
-Since you said some PDFs "feel like they haven't been updated," `_scrape_report_links`
-now tries a second, independent path when the listing-page HTML scrape finds
-nothing: it fetches `sitemap.xml` for the domain, follows any sub-sitemaps
-whose URL contains "report" or "publicat" (sitemap indexes are common on
-large sites), and pulls out any `.pdf` entries. I tested this path for real
-against a hand-built mock sitemap-index + sub-sitemap (verified it follows
-the index, fetches the sub-sitemap, and extracts the PDF URL correctly) -
-but same caveat as before: whether UNHCR/UNOPS's *actual* sitemap exists at
-that path and is structured this way is unverified from this sandbox.
+## Run it locally
 
-### Confirmed on live deployment: why the scrape finds nothing
+You need Python and a Kimi API key from Moonshot AI.
 
-Your `fly logs` gave the actual answer: the listing-page request gets
-`403 Forbidden` straight from `www.unhcr.org` itself, while `sitemap.xml`
-returns `200 OK` but apparently doesn't list any PDFs (sitemaps commonly
-only index HTML pages, not media/asset files). The 403 is very likely an
-enterprise WAF (Akamai/Cloudflare-style bot protection, common on
-government/NGO sites) blocking Fly.io's datacenter IP range outright -
-not something fixable by tweaking the scraper's headers or User-Agent,
-since IP-range blocking happens before the request content is even
-considered. I'm not going to keep tuning the scraper chasing this; the
-catalog + cache approach below is the real way around it.
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+export KIMI_API_KEY=sk-...            # Windows PowerShell: $env:KIMI_API_KEY="sk-..."
+uvicorn main:app --reload --port 8080 # then open http://localhost:8080
+pytest                                # run the tests
+```
 
-### Permanent fix: a committed report cache (`reports_cache/`)
+Or with Docker:
 
-Rather than only depend on discovery working, every successful
-`read_report(url)` call now caches the extracted text to
-`reports_cache/<hash>.txt` (+ a `.json` metadata sidecar), keyed by a hash
-of the URL. This solves two different problems at once:
+```bash
+docker build -t un-dashboard .
+docker run -p 8080:8080 -e KIMI_API_KEY=sk-... un-dashboard
+```
 
-1. **Repeat reads are instant and free** - once a report has been read
-   once in a running container, `read_report` serves it straight from
-   disk, no network call at all. Verified: mocked the download, confirmed
-   the first call fetches over the network and writes the cache files,
-   confirmed the second call serves from disk with zero network calls.
-2. **Cached reports become searchable even when the live scrape fails** -
-   `search_reports` now checks `reports_cache/` first, before the catalog
-   and before the live scrape. Verified: with the catalog and scrape both
-   forced empty, a cached report still shows up in search results.
+| Setting | Needed? | What it does |
+|---|---|---|
+| `KIMI_API_KEY` | ✅ yes | Your key for Moonshot's Kimi. Keep it secret: never put it in git. |
+| `KIMI_MODEL` | optional | Which Kimi model to use. The default in `main.py` is `kimi-k2.6`. |
+| `KIMI_BASE_URL` | optional | Set to `https://api.moonshot.ai/v1` if your key is from the international (USD) platform. The default is the China platform. |
 
-**The actual permanent part**: Fly's filesystem is wiped on every
-`fly deploy`, so runtime-written cache files alone don't survive a
-redeploy. But `reports_cache/` is a normal part of this git repo - commit
-the `.txt`/`.json` files for any report you want permanently available,
-and it's baked into every future Docker build. No Fly volume, no extra
-cost, no live fetch or scrape ever needed again for anything committed
-there. `reports_cache/README.md` has the exact mechanics.
+The UNHCR and IATI services are free and need no key.
 
-### What I need from you to actually seed this
+---
 
-I cannot fetch `unhcr.org` or `unops.org` from this sandbox under any
-circumstance, so I cannot build the seed cache myself. Two ways to unblock
-this, either works:
+## Deploy: Hugging Face Spaces (free) 🤗
 
-1. **Fastest**: browse the UNHCR/UNOPS report pages yourself, right-click
-   a few report links (Global Trends, a financial audit report, whatever
-   you want covered), copy the direct PDF URLs, and paste them to me. I'll
-   read each one, confirm it worked, and commit the cache files - permanent,
-   done, no more dependency on the scrape for those reports.
-2. **Fixes discovery properly, not just these reports**: on the UNHCR
-   reports page, press Ctrl+U (View Page Source - not the regular
-   Inspect/DevTools view) and tell me whether you see any `.pdf` links or
-   report titles in the raw HTML. If it's essentially empty of real
-   content, that confirms the page is JS-rendered and no amount of tweaking
-   the current HTML-scraping approach will ever work - the real fix would
-   be finding the JSON API the page itself calls (open DevTools → Network
-   tab → filter Fetch/XHR → reload the page → look for a request returning
-   report data) and calling that directly instead of scraping HTML.
+The app needs a **container that keeps running**: it keeps a few counters in memory ("people here now", the question ticker) and saves newly read reports to disk. A serverless host (Vercel functions, AWS Lambda and similar) would break both: each request can land on a different copy of the app, so presence counts fragment, and the disk is read-only outside `/tmp`, so saving a newly read report fails. So it runs as a Docker Space on Hugging Face's free CPU tier.
 
-## Multi-turn chat
-
-`/api/ask` now accepts an optional `history` array (the last 12 turns,
-`{"role": "user"|"assistant", "content": "..."}`), so follow-up questions
-("what about Ukraine instead?") carry context from earlier in the
-conversation. The frontend keeps this client-side (a plain JS array, no
-server session or database) and now renders the conversation as a scrolling
-thread rather than replacing a single answer box. "New chat" clears it.
-
-## Live dashboard stats & world map
-
-Two new no-LLM-call endpoints, both instant and free (raw UNHCR/UNOPS data,
-no Kimi involved):
-
-- `GET /api/dashboard-stats` — total displaced worldwide (latest complete
-  year), top hosting country, total UNOPS projects registered in IATI, top
-  UNOPS country. Rendered as stat tiles above the question box.
-- `GET /api/map-data` — the same kind of country-level totals, geocoded via
-  a bundled ~130-country centroid table (`COUNTRY_CENTROIDS` in `main.py`)
-  and plotted on a Leaflet.js map (dark CARTO basemap, no API key needed).
-
-**Important honesty note:** this is a **country-level bubble map**, not
-literal per-project pins. I deliberately avoided relying on IATI's
-per-activity geocoding fields (`point_pos` or similar) because I couldn't
-verify their exact field names or presence rate from this sandbox, and
-guessing wrong there means silently-misplaced pins on a map, which is a
-worse failure mode than a coarser but honest country-level view. If you
-want precise per-project pin locations later, that needs a verified pass
-against IATI's real geocoding response format - flag it and we'll do that
-properly.
-
-Tested: I mocked the UNHCR/IATI responses and drove `/api/dashboard-stats`
-and `/api/map-data` through the actual FastAPI route (not just the inner
-functions), confirmed correct aggregation, and confirmed the country-name
-matching resolves aliases like "Syrian Arab Rep." and "Iran (Islamic
-Republic of)" to the right centroid.
-
-## Departure-board question ticker & the "people asking now" badge
-
-Below the hero, a small airport-departure-board-style panel typewrites
-through recent questions - your own session's questions first (most recent
-first), then a rotating set of presets once you run out. Pure client-side
-JS, no backend involved.
-
-The "~N people asking questions right now" badge is **simulated, not a
-real visitor count** - I flagged this before building it. It varies
-1-10 during the day and 0-1 in the evening (7pm-6am local time), exactly
-as asked, but it's labeled "(est.)" and the badge has a tooltip saying
-it's estimated rather than presenting fabricated numbers as real
-telemetry. If you'd rather it not exist at all, or want it replaced with
-something real (e.g. an actual count of questions asked this session,
-which I can build honestly), say so.
-
-## Deploy on Hugging Face Spaces (free — the recommended host)
-
-This is the host to use if the goal is a $0 bill. A Space runs the
-Dockerfile in this repo as a persistent container on the free CPU tier, and
-the app needs that: it keeps the "people here now" counts, the question
-ticker and the connector state in process memory, and it writes report
-extractions into `reports_cache/` while running. A serverless host (Vercel
-functions, Lambda and friends) would break both — each request can land on a
-different instance, so presence counts fragment, and the filesystem is
-read-only outside `/tmp`, so caching a newly read report fails. That is why
-this is a Space and not a serverless function.
-
-1. Create the Space: huggingface.co → New Space → **Docker** SDK, blank
-   template, visibility Public. No port or build settings to fill in; the
-   front-matter at the top of this README and the `Dockerfile` carry them.
-2. Add the key as a Space **secret** (Settings → Variables and secrets →
-   New secret), named exactly `KIMI_API_KEY`. A secret, not a variable —
-   variables are visible to anyone who can see the Space.
-3. Push this repo to the Space, from the folder you already work in:
-   ```cmd
-   cd C:\Users\saber\Documents\un-dashboard
-   git remote add space https://huggingface.co/spaces/<your-username>/<space-name>
+1. On huggingface.co: **New Space** → **Docker**, blank template, **Public**. The settings block at the very top of this file tells the Space which port to use.
+2. **Settings → Variables and secrets → New secret**, named exactly `KIMI_API_KEY`. Use a *secret*, not a *variable*: variables are public.
+3. Push the code:
+   ```bash
+   git remote add space https://huggingface.co/spaces/<user>/<space>
    git push space HEAD:main
    ```
-   If the push asks for a password, use a Hugging Face **access token** with
-   write permission (huggingface.co/settings/tokens), not your account
-   password.
-4. Watch the build in the Space's "Logs" tab. First build takes a few
-   minutes; after that it is seconds.
-5. Ask it something: "How many refugees from Syria between 2020 and 2024?"
+   When asked for a password, use a Hugging Face access token with write access.
+4. Watch the **Logs** tab. The first build takes a few minutes.
 
-Two things to know about the free tier, so nothing is a surprise:
+😴 Free Spaces go to sleep after about 48 hours without visitors and take around 30 seconds to wake up. Counters kept in memory reset; anything saved to disk, including the committed report cache, survives.
 
-- A Space **sleeps after about 48 hours with no visitors** and takes roughly
-  half a minute to wake on the next request. Nothing is lost, but the first
-  visitor after a quiet spell waits.
-- Because it sleeps and restarts, in-memory state resets: the presence
-  counts and the question ticker start from empty. The verified figures, the
-  reports and the committed cache are all on disk and unaffected.
+### Leaving Fly.io
 
-## Shutting the Fly.io bill down to $0
+Fly bills machines even when nobody visits, and the invoice showed an extra machine in Stockholm. Once the Space works:
 
-Fly bills by the machine-second, and a machine that is merely idle still
-bills. `fly.toml` in this repo is already set to scale to zero
-(`auto_stop_machines = 'stop'`, `min_machines_running = 0`), which stops the
-charge for idle time, but the account had **more machines than one region's
-worth** — the invoice showed an extra Stockholm (`arn`) machine. Scaling to
-zero does not remove those; they have to go.
-
-Once the Space above is serving, the surest way to $0 is to delete the Fly
-app outright:
-
-```cmd
-fly machines list -a saber-mejaat-mcp-ai-un
-fly apps destroy saber-mejaat-mcp-ai-un
+```bash
+fly machines list -a saber-mejaat-mcp-ai-un   # see what you're about to remove
+fly apps destroy saber-mejaat-mcp-ai-un       # permanent: this cannot be undone
+fly volumes list -a saber-mejaat-mcp-ai-un    # leftover volumes are billed too
 ```
 
-`fly machines list` first, so you can see what you are about to remove. The
-destroy is irreversible and the app name is released.
+To keep the app but stop paying, run `fly scale count 0 -a saber-mejaat-mcp-ai-un` instead.
 
-If you would rather keep the app and only stop the cost, scale it to nothing
-instead:
+---
 
-```cmd
-fly scale count 0 -a saber-mejaat-mcp-ai-un
-fly machines list -a saber-mejaat-mcp-ai-un
-```
+## What it costs
 
-Then check **both**: Fly dashboard → Billing (that the running total stops
-moving) and the Machines list (that nothing is in `started`). A Fly machine
-destroyed in one region can leave a volume behind, which also bills, so
-`fly volumes list -a saber-mejaat-mcp-ai-un` is worth one look.
+<p align="center">
+  <img src="docs/images/model-cost.svg" alt="Bar chart of Kimi prices per million tokens: K2.6 costs $0.95 input and $4 output; K3 costs $3 input and $15 output. A data question costs a fraction of a cent; a report question costs a few cents, about $0.12 to read one 150k-character chunk on K3." width="85%">
+</p>
 
-If `fly` is not recognised on a new machine, the CLI is not installed yet:
-```cmd
-powershell -Command "iwr https://fly.io/install.ps1 -useb | iex"
-```
-then open a **new** terminal before calling `fly` again.
+Reading is the expensive part. A data question sends the AI a short table; a report question sends it up to 150,000 characters of text (about 40,000 tokens).
 
-## Cost
+| Piece | Cost |
+|---|---|
+| UNHCR API, IATI, UN reports | **$0**, no key needed |
+| Hugging Face Space (free CPU) | **$0** |
+| Kimi, a data question | a fraction of a cent |
+| Kimi, a report question | a few cents |
+| Fly.io | $0 only once destroyed or scaled to zero |
 
-- UNHCR + UNOPS(IATI) APIs and the reports themselves: $0, no key needed
-- Kimi K3: ~$3 per million input tokens, ~$15 per million output tokens.
-  A normal data question (no report reading) still costs a fraction of a
-  cent. Reading a full ~150,000-character report chunk is roughly
-  40,000 input tokens for the "read" call alone (~$0.12), plus the
-  synthesis call after it — figure a few cents per report question, not
-  fractions of a cent like the plain data tools.
-- Hugging Face Spaces, free CPU tier: $0. This is the recommended host —
-  see the deploy section above.
-- Fly.io: $0 only once the app is destroyed or scaled to zero. `fly.toml`
-  keeps `memory = '512mb'`, which is what holds a PDF in memory during
-  extraction; Fly bills additional RAM above its included allowance, and it
-  bills idle machine time, which is what produced the charges on the
-  invoice. The teardown steps are in the section above. Dropping back to
-  `memory = '256mb'` lowers the rate but does not make it free, so it is
-  not the fix.
+Prices are Moonshot's list prices as quoted when this page was written; check their pricing page for today's.
 
-## Using the MCP server directly (Claude Desktop)
+---
 
-Add to `claude_desktop_config.json`:
+## Field notes: bugs that taught us something 🐛
+
+| What went wrong | The real cause | The fix |
+|---|---|---|
+| Every model returned **404** | Kimi model names use a dot: `kimi-k2.6`, not `kimi-k2-6` (and `moonshot-v1-8k` is retired) | Correct names, plus the `KIMI_MODEL` setting |
+| **400 invalid temperature** | K2.6 only accepts its default temperature | Stop sending `temperature` |
+| "Health projects in Ukraine" → **0 results** | IATI searches by numeric sector codes, not by words | Map words to codes (`health` → `122*`); widen the search and say so if still empty |
+| Dashboard **500 error**: `can only concatenate str (not "int")` | UNHCR returns some counts as text (`"12345"`) and some as numbers | One `_to_number()` helper wherever a count is read |
+| Some tools found **"no numeric fields"** | The same bug, silently skipping numbers stored as text | The same fix |
+| The report search finds **nothing** | 403 from the website's bot protection, which blocks cloud servers | Report text saved in `reports_cache/` (door 1) |
+| Blank map tiles | The map was started inside a hidden tab of size 0×0 | Start it the first time its tab opens, and only once |
+| Clicking some questions did nothing | Question text with quotes broke an inline `onclick=""` | `addEventListener` instead |
+
+---
+
+## Honesty corner 🫶
+
+- **"People reading now" is an estimate**, not tracking. It's labelled *estimated* on the page.
+- **The map shows country-level bubbles**, not project pins. Guessing exact project locations wrong would put pins in the wrong place.
+- **Mid-year figures are provisional.** UNHCR revises them, and the Dashboard says so.
+- **Calculated figures are marked †** on the Dashboard, with the maths shown in its Sources section.
+- **Three UNHCR tools detect their own fields** (`get_asylum_decisions`, `get_demographics`, `get_durable_solutions`) rather than guessing names. If one looks off, open an issue with the raw data.
+
+---
+
+## Use it from Claude Desktop (MCP)
+
+Add this to Claude Desktop's configuration file:
 
 ```json
 {
   "mcpServers": {
-    "un-data": {
-      "command": "python",
-      "args": ["/full/path/to/mcp_server.py"]
-    }
+    "un-data": { "command": "python", "args": ["/full/path/to/mcp_server.py"] }
   }
 }
 ```
 
-Restart Claude Desktop and the three tools (`get_refugee_population`,
-`get_asylum_applications`, `get_unops_projects`) will be available.
+Restart Claude Desktop. `mcp_server.py` currently offers the **original 3 tools** (`get_refugee_population`, `get_asylum_applications`, `get_unops_projects`). The full toolbox of 12 lives in `main.py`.
 
-Note: `mcp_server.py` still only has the original 3 tools — the 6 new ones
-above only exist in `main.py` (the Fly-hosted dashboard) for now.
+---
 
-## Charts
+## Credits and sources
 
-The dashboard loads Chart.js from a CDN (`cdn.jsdelivr.net`) — no npm
-install or build step needed, it's a plain `<script>` tag in
-`static/index.html`. Every tool response includes chart data when it makes
-sense (bar chart for time series and rankings); text-only answers (like
-project listings) just don't show a chart.
+**Data**
+- [UNHCR Refugee Data Finder and API](https://www.unhcr.org/refugee-statistics/)
+- UNOPS activity data via the [IATI Datastore](https://datastore.iati.cloud)
+- UN System Data Commons
+- Official reports from UNHCR, UNOPS, UNICEF, WHO, UNEP and UNFPA, each linked from the app
+
+**Maps and charts**
+- [Leaflet](https://leafletjs.com) · © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors · © [CARTO](https://carto.com/attributions)
+- [Natural Earth](https://www.naturalearthdata.com) outlines (public domain)
+- [flag-icons](https://github.com/lipis/flag-icons) (MIT licence)
+- [Chart.js](https://www.chartjs.org)
+
+**Built with**
+- Claude Code (Anthropic)
+- OpenAI Codex
+- Kimi (Moonshot AI)
+- [Face Looker](https://github.com/kylan02/face_looker), for the portrait that watches your cursor
+
+Spot a wrong number? Open an issue with the page and the source. It gets fixed, and you get credited.

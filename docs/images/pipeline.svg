@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="1200" height="560" rx="18" fill="#f8fafc"/>
+  <text x="40" y="52" font-size="26" font-weight="700" fill="#0f172a">How one question travels</text>
+  <text x="40" y="82" font-size="16" fill="#64748b">Example: "How many refugees from Syria between 2020 and 2024?"</text>
+
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+  </defs>
+
+  <!-- 1 You -->
+  <g transform="translate(40,230)">
+    <rect width="190" height="120" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="95" y="44" text-anchor="middle" font-size="30">🙋</text>
+    <text x="95" y="80" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">1 · You ask</text>
+    <text x="95" y="103" text-anchor="middle" font-size="12" fill="#64748b">plain language, any follow-up</text>
+  </g>
+  <line x1="236" y1="290" x2="300" y2="290" stroke="#64748b" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <!-- 2 Saber picks a tool -->
+  <g transform="translate(306,200)">
+    <rect width="220" height="180" rx="16" fill="#0f172a"/>
+    <text x="110" y="48" text-anchor="middle" font-size="30">🧠</text>
+    <text x="110" y="84" text-anchor="middle" font-size="18" font-weight="700" fill="#f8fafc">2 · Saber picks a tool</text>
+    <text x="110" y="110" text-anchor="middle" font-size="14" fill="#94a3b8">Kimi (Moonshot) reads the</text>
+    <text x="110" y="130" text-anchor="middle" font-size="14" fill="#94a3b8">question and chooses which</text>
+    <text x="110" y="150" text-anchor="middle" font-size="14" fill="#94a3b8">tool to call, with which filters</text>
+  </g>
+
+  <!-- fan out -->
+  <g stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#a)">
+    <path d="M526,260 C580,260 580,140 630,140"/>
+    <path d="M526,280 C580,280 580,235 630,235"/>
+    <path d="M526,300 C580,300 580,330 630,330"/>
+    <path d="M526,320 C580,320 580,425 630,425"/>
+  </g>
+
+  <!-- 3 sources -->
+  <text x="636" y="104" font-size="15" font-weight="700" fill="#64748b">3 · Real data comes back</text>
+  <g font-size="15">
+    <g transform="translate(636,112)"><rect width="280" height="62" rx="12" fill="#e0f2fe"/><text x="16" y="27" font-weight="700" fill="#0c4a6e">🔌 UNHCR Refugee Statistics API</text><text x="16" y="48" font-size="13" fill="#0369a1">live · refugees, asylum, IDPs, stateless</text></g>
+    <g transform="translate(636,207)"><rect width="280" height="62" rx="12" fill="#e0f2fe"/><text x="16" y="27" font-weight="700" fill="#0c4a6e">🔌 UNOPS projects via IATI</text><text x="16" y="48" font-size="13" fill="#0369a1">live · projects by country, sector, status</text></g>
+    <g transform="translate(636,302)"><rect width="280" height="62" rx="12" fill="#e0f2fe"/><text x="16" y="27" font-weight="700" fill="#0c4a6e">🔌 UN System Data Commons</text><text x="16" y="48" font-size="13" fill="#0369a1">live · official indicators, with source</text></g>
+    <g transform="translate(636,397)"><rect width="280" height="62" rx="12" fill="#fef3c7"/><text x="16" y="27" font-weight="700" fill="#78350f">📚 Report library</text><text x="16" y="48" font-size="13" fill="#92400e">cached PDFs from 6 UN agencies</text></g>
+  </g>
+
+  <!-- converge -->
+  <g stroke="#64748b" stroke-width="2.5" fill="none">
+    <path d="M916,143 C960,143 960,280 990,285"/>
+    <path d="M916,238 C950,238 950,282 990,286"/>
+    <path d="M916,333 C950,333 950,292 990,290"/>
+    <path d="M916,428 C960,428 960,296 990,292" marker-end="url(#a)"/>
+  </g>
+
+  <!-- 4 answer -->
+  <g transform="translate(996,210)">
+    <rect width="174" height="170" rx="16" fill="#fff" stroke="#16a34a" stroke-width="2.5"/>
+    <text x="87" y="44" text-anchor="middle" font-size="30">💬</text>
+    <text x="87" y="80" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">4 · Answer</text>
+    <text x="87" y="104" text-anchor="middle" font-size="13" fill="#64748b">number + chart</text>
+    <text x="87" y="124" text-anchor="middle" font-size="13" fill="#64748b">+ source + year</text>
+    <text x="87" y="144" text-anchor="middle" font-size="13" fill="#64748b">+ what it leaves out</text>
+  </g>
+
+  <text x="600" y="530" text-anchor="middle" font-size="15" fill="#64748b">No data found? Saber says so. It's allowed to fetch, not to fill gaps from memory.</text>
+</svg>
