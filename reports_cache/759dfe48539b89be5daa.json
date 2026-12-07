@@ -1,0 +1,15 @@
+{
+  "url": "https://www.unicef.org/press-releases/more-400-million-children-globally-live-poverty-missing-out-least-two-daily-needs",
+  "title": "The State of the World's Children 2025: Ending Child Poverty",
+  "org": "unicef",
+  "cached_at": "2026-12-07T10:13:57Z",
+  "organisation": "UNICEF",
+  "published": "2025-11-20",
+  "kind": "flagship",
+  "reporting_year": "2025",
+  "verification": "listed",
+  "landing_url": "https://data.unicef.org/resources/dataset/the-state-of-the-worlds-children-2025-statistical-tables/",
+  "source_bytes": 225193,
+  "source_sha256": "a51ae684bb2eea7ad243708fc930537d4df5e5cf08439a16a703fdb6180d44a6",
+  "needs_pdf": true
+}

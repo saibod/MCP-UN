@@ -1,0 +1,15 @@
+{
+  "url": "https://www.unep.org/resources/emissions-gap-report-2025-target",
+  "title": "Emissions Gap Report 2025: Off Target",
+  "org": "unep",
+  "cached_at": "2026-12-07T10:14:19Z",
+  "organisation": "UNEP",
+  "published": "2025-11-04",
+  "kind": "flagship",
+  "reporting_year": "2025",
+  "verification": "listed",
+  "source_document_url": "https://www.unep.org/en/publications/report/emissions-gap-report-2025",
+  "source_bytes": 80055,
+  "source_sha256": "273b5c015f05a45612dab077d627fdab1dfcde90bb3dffd28273651773afda2e",
+  "needs_pdf": true
+}

@@ -336,7 +336,8 @@
     "reporting_year": "2026",
     "kind": "results",
     "verification": "listed",
-    "catalogue_id": "unhcr-036"
+    "catalogue_id": "unhcr-036",
+    "needs_pdf": true
   },
   {
     "title": "3RP Regional Strategic Overview 2026 (Syria crisis)",
@@ -392,7 +393,8 @@
     "reporting_year": "2026",
     "kind": "appeal",
     "verification": "listed",
-    "catalogue_id": "unhcr-041"
+    "catalogue_id": "unhcr-041",
+    "needs_pdf": true
   },
   {
     "title": "RMRP 2025-2026",
@@ -403,7 +405,8 @@
     "reporting_year": "2025",
     "kind": "appeal",
     "verification": "listed",
-    "catalogue_id": "unhcr-042"
+    "catalogue_id": "unhcr-042",
+    "needs_pdf": true
   },
   {
     "title": "Rohingya Humanitarian Crisis: 2025-26 Joint Response Plan",
@@ -414,7 +417,8 @@
     "reporting_year": "2025",
     "kind": "appeal",
     "verification": "listed",
-    "catalogue_id": "un-043"
+    "catalogue_id": "un-043",
+    "needs_pdf": true
   },
   {
     "title": "Humanitarian Action for Children 2026: Overview",
@@ -437,7 +441,8 @@
     "reporting_year": "2026",
     "kind": "appeal",
     "verification": "listed",
-    "catalogue_id": "unicef-051"
+    "catalogue_id": "unicef-051",
+    "needs_pdf": true
   },
   {
     "title": "HAC 2026: Myanmar appeal",
@@ -492,7 +497,8 @@
     "reporting_year": "2026",
     "kind": "appeal",
     "verification": "listed",
-    "catalogue_id": "unicef-056"
+    "catalogue_id": "unicef-056",
+    "needs_pdf": true
   },
   {
     "title": "Humanitarian Action for Children 2025: Overview",
@@ -547,7 +553,8 @@
     "reporting_year": "2024",
     "kind": "results",
     "verification": "listed",
-    "catalogue_id": "unicef-061"
+    "catalogue_id": "unicef-061",
+    "needs_pdf": true
   },
   {
     "title": "Global Annual Results Report 2024: Humanitarian action",
@@ -735,7 +742,8 @@
     "reporting_year": "2025",
     "kind": "results",
     "verification": "listed",
-    "catalogue_id": "who-083"
+    "catalogue_id": "who-083",
+    "needs_pdf": true
   },
   {
     "title": "WHO Results Report 2024 (mid-term, Programme budget 2024-2025)",
@@ -757,7 +765,8 @@
     "reporting_year": "2025",
     "kind": "results",
     "verification": "listed",
-    "catalogue_id": "unep-093"
+    "catalogue_id": "unep-093",
+    "needs_pdf": true
   },
   {
     "title": "UNEP Annual Report 2024",
@@ -768,7 +777,8 @@
     "reporting_year": "2024",
     "kind": "results",
     "verification": "listed",
-    "catalogue_id": "unep-094"
+    "catalogue_id": "unep-094",
+    "needs_pdf": true
   },
   {
     "title": "UNEP Annual Reports (series page)",
@@ -780,7 +790,8 @@
     "reporting_year": "all",
     "kind": "results",
     "verification": "listed",
-    "catalogue_id": "unep-095"
+    "catalogue_id": "unep-095",
+    "needs_pdf": true
   },
   {
     "title": "Humanitarian Action Overview 2026",
@@ -927,7 +938,8 @@
     "reporting_year": "2024",
     "kind": "stats",
     "verification": "listed",
-    "catalogue_id": "who-072"
+    "catalogue_id": "who-072",
+    "needs_pdf": true
   },
   {
     "title": "World Health Statistics 2026",
@@ -1115,7 +1127,8 @@
     "reporting_year": "2026",
     "kind": "update",
     "verification": "listed",
-    "catalogue_id": "unicef-050"
+    "catalogue_id": "unicef-050",
+    "needs_pdf": true
   },
   {
     "title": "The State of the World's Children 2025: Ending Child Poverty",
@@ -1127,7 +1140,8 @@
     "reporting_year": "2025",
     "kind": "flagship",
     "verification": "listed",
-    "catalogue_id": "unicef-068"
+    "catalogue_id": "unicef-068",
+    "needs_pdf": true
   },
   {
     "title": "Annual report for 2025 of the Executive Director (E/ICEF/2026/10)",
@@ -1160,7 +1174,8 @@
     "reporting_year": "2026",
     "kind": "update",
     "verification": "opened",
-    "catalogue_id": "unicef-071"
+    "catalogue_id": "unicef-071",
+    "needs_pdf": true
   },
   {
     "title": "Results report 2024 and audited financial statements (A78/17)",
@@ -1204,7 +1219,8 @@
     "reporting_year": "2024",
     "kind": "update",
     "verification": "opened",
-    "catalogue_id": "who-092"
+    "catalogue_id": "who-092",
+    "needs_pdf": true
   },
   {
     "title": "Emissions Gap Report 2026: The Point of Return",
@@ -1215,7 +1231,8 @@
     "reporting_year": "2026",
     "kind": "flagship",
     "verification": "listed",
-    "catalogue_id": "unep-096"
+    "catalogue_id": "unep-096",
+    "needs_pdf": true
   },
   {
     "title": "Emissions Gap Report 2025: Off Target",
@@ -1226,7 +1243,8 @@
     "reporting_year": "2025",
     "kind": "flagship",
     "verification": "listed",
-    "catalogue_id": "unep-097"
+    "catalogue_id": "unep-097",
+    "needs_pdf": true
   },
   {
     "title": "Adaptation Gap Report 2025: Running on Empty",
@@ -1237,7 +1255,8 @@
     "reporting_year": "2025",
     "kind": "flagship",
     "verification": "listed",
-    "catalogue_id": "unep-098"
+    "catalogue_id": "unep-098",
+    "needs_pdf": true
   },
   {
     "title": "Global Environment Outlook 7 (GEO-7)",
@@ -1248,7 +1267,8 @@
     "reporting_year": "2025",
     "kind": "flagship",
     "verification": "listed",
-    "catalogue_id": "unep-099"
+    "catalogue_id": "unep-099",
+    "needs_pdf": true
   },
   {
     "title": "Food Waste Index Report 2024: key messages",
@@ -1260,7 +1280,8 @@
     "reporting_year": "2024",
     "kind": "flagship",
     "verification": "listed",
-    "catalogue_id": "unep-100"
+    "catalogue_id": "unep-100",
+    "needs_pdf": true
   },
   {
     "title": "HAO 2026 launch press release",
@@ -1271,7 +1292,8 @@
     "reporting_year": "2026",
     "kind": "update",
     "verification": "listed",
-    "catalogue_id": "unfpa-104"
+    "catalogue_id": "unfpa-104",
+    "needs_pdf": true
   },
   {
     "title": "State of World Population 2026: Succeeding Generations",

@@ -1,0 +1,15 @@
+{
+  "url": "https://www.unep.org/resources/annual-report-2024",
+  "title": "UNEP Annual Report 2024",
+  "org": "unep",
+  "cached_at": "2026-12-07T10:12:30Z",
+  "organisation": "UNEP",
+  "published": "2025-02-13",
+  "kind": "results",
+  "reporting_year": "2024",
+  "verification": "listed",
+  "source_document_url": "https://www.unep.org/en/publications/annual-report/annual-report-2024",
+  "source_bytes": 73152,
+  "source_sha256": "64ebad506c1574600d8afd1a0c67014e944fba63a8292d07e9e4324bc078bddb",
+  "needs_pdf": true
+}

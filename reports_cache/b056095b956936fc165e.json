@@ -1,0 +1,15 @@
+{
+  "url": "https://unep.org/en/publications/report/emissions-gap-report-2026",
+  "title": "Emissions Gap Report 2026: The Point of Return",
+  "org": "unep",
+  "cached_at": "2026-12-07T10:14:16Z",
+  "organisation": "UNEP",
+  "published": "2026-10-21",
+  "kind": "flagship",
+  "reporting_year": "2026",
+  "verification": "listed",
+  "source_document_url": "https://www.unep.org/en/publications/report/emissions-gap-report-2026",
+  "source_bytes": 68598,
+  "source_sha256": "8c7e589da5fc893f433b85abf958aa15a7bf254a7d1fb526c4eabf48b33bb532",
+  "needs_pdf": true
+}

@@ -1,0 +1,2618 @@
+Report content from https://cdn.who.int/media/docs/default-source/documents/emergencies/2026-appeals/who-health-emergency-appeal-2026.pdf?sfvrsn=13fa5a4_7&download=true:
+
+WHO’S HEALTH EMERGENCY APPEAL 2026
+WHO’S HEALTH EMERGENCY APPEAL 2026
+WHO’s Health Emergency Appeal, 2026
+WHO/WHE/EXR/2026.1 
+© World Health Organization 2026
+Some rights reserved. This work is available under the CC BY-NC-SA 3.0 IGO licence.
+Under the terms of this licence, you may copy, redistribute and adapt the work for 
+non-commercial purposes, provided the work is appropriately cited, as indicated 
+below. In any use of this work, there should be no suggestion that WHO endorses 
+any specific organization, products or services. The use of the WHO logo is not 
+permitted. If you adapt the work, then you must license your work under the same 
+or equivalent Creative Commons licence. If you create a translation of this work, 
+you should add the following disclaimer along with the suggested citation: “This 
+translation was not created by the World Health Organization (WHO). WHO is not 
+responsible for the content or accuracy of this translation. The original English 
+edition shall be the binding and authentic edition”. 
+Any mediation relating to disputes arising under the licence shall be conducted in 
+accordance with the mediation rules of the World Intellectual Property Organization 
+(http://www.wipo.int/amc/en/mediation/rules/).
+Suggested citation. 
+WHO’s Health Emergency Appeal, 2026. Geneva: World Health Organization; 2026 
+(WHO/WHE/EXR/2026.1). Licence: CC BY-NC-SA 3.0 IGO.
+Cataloguing-in-Publication (CIP) data. 
+CIP data are available at https://iris.who.int/.
+Sales, rights and licensing. 
+To purchase WHO publications, see https://www.who.int/publications/book-orders. 
+To submit requests for commercial use and queries on rights and licensing, see 
+https://www.who.int/copyright. 
+Third-party materials. 
+If you wish to reuse material from this work that is attributed to a third party, such as 
+tables, figures or images, it is your responsibility to determine whether permission is 
+needed for that reuse and to obtain permission from the copyright holder. The risk of 
+claims resulting from infringement of any third-party-owned component in the work 
+rests solely with the user.
+General disclaimers.
+The designations employed and the presentation of the material in this publication 
+do not imply the expression of any opinion whatsoever on the part of WHO 
+concerning the legal status of any country, territory, city or area or of its authorities, 
+or concerning the delimitation of its frontiers or boundaries. Dotted and dashed 
+lines on maps represent approximate border lines for which there may not yet be full 
+agreement.
+The mention of specific companies or of certain manufacturers’ products does not 
+imply that they are endorsed or recommended by WHO in preference to others of a 
+similar nature that are not mentioned. Errors and omissions excepted, the names of 
+proprietary products are distinguished by initial capital letters.
+All reasonable precautions have been taken by WHO to verify the information 
+contained in this publication. However, the published material is being distributed 
+without warranty of any kind, either expressed or implied. The responsibility for the 
+interpretation and use of the material lies with the reader. In no event shall WHO be 
+liable for damages arising from its use. 
+Cover photo:
+© WHO 
+A WHO worker supports a child 
+during the medical evacuation of 
+patients from the Gaza Strip to the 
+United Kingdom and Türkiye in 
+September 2025.
+   3
+ WHO’s Health Emergency Appeal 2026
+RESPONDING TO HEALTH NEEDS IN HUMANITARIAN EMERGENCIES
+ ○ Afghanistan
+ ○ Democratic Republic of the Congo
+ ○ Haiti
+ ○ Myanmar
+ ○ occupied Palestinian territory, including east Jerusalem*
+ ○ Somalia
+ ○ South Sudan
+ ○ Sudan
+ ○ Syrian Arab Republic
+ ○ Ukraine
+ ○ Yemen
+CONTENTS
+2026 HEALTH EMERGENCY APPEAL
+ ○ Protecting health as crises outpace global response
+ ○ Health systems under unprecedented strain
+ ○ Making every dollar count in an era of scarcity
+ ○ Health is a foundation of humanitarian response
+ ○ Our triple mandate: WHO’s unique role in today’s health emergencies
+ ○ The humanitarian reset: adapting the global health response
+ ○ 2025: delivering health to millions in crisis
+ ○ WHO’s commitments to those we serve
+ ○ Act now to save lives
+ ○ Grade 3 health emergencies
+ ○ Containing outbreaks before they become global crises
+ ○ How to sustain life-saving health responses
+6
+23
+TO BE UPDATED
+*occupied Palestinian territory, including east Jerusalem hereinafter referred to as “occupied Palestinian territory”
+WHO on the ground supporting Angola’s cholera outbreak 
+response.
+Photo: WHO / João Carlos Domingos
+   4
+ WHO’s Health Emergency Appeal 2026
+Today, around a quarter of a billion people are in desperate need of humanitarian 
+assistance. Yet at the very moment when needs are rising, we are facing the 
+starkest funding cuts in a decade. Geopolitical tensions and shifting national 
+priorities mean that development and humanitarian financing is increasingly 
+redirected toward domestic concerns and rising defense budgets, leaving fewer 
+resources to support the people and communities who depend on international 
+solidarity the most. While global defense spending now exceeds US$ 2.5 trillion a 
+year, humanitarian and health funding falls dangerously short of growing needs – 
+an imbalance that threatens not only lives, but global stability. To put it bluntly: the 
+world is spending more on creating humanitarian emergencies, and less on  
+solving them.
+As always, the most vulnerable people are the most affected. In recent months, 
+we have stood with WHO teams and partners in some of the world’s most fragile 
+settings, listening to families who have fled their homes again and again, and to 
+health workers who continue their work under fire. We have seen clinics reduced to 
+rubble, ambulances targeted, and dedicated health workers lose their lives while 
+protecting the health of others. We have also seen patients turned away when 
+medicines run out, vaccines delayed due to disrupted supply chains, and women 
+with no option but to give birth in unsafe conditions.
+The collapse in funding is accelerating what humanitarian partners have described 
+as a “humanitarian reset” — a shift toward sharper prioritization, greater efficiency, 
+and more localized, community-driven responses. But without adequate 
+resources, this reset risks unfolding in ways that leave people without essential 
+services. Managing the reset responsibly requires sustained investment in the core 
+health services that protect lives and stability in crises — a role WHO is uniquely 
+mandated to lead, through its operational presence, health cluster coordination, 
+and support for national and local health systems. 
+In 2025 alone, WHO responded to 48 emergencies across 79 countries, supporting 
+more than 30 million people with essential health services, keeping thousands 
+of health facilities functioning, deploying mobile clinics to hard-to-reach 
+communities, and delivering millions of life-saving consultations and vaccinations 
+in emergencies. 
+FOREWORD
+Dr Tedros Adhanom Ghebreyesus 
+Director-General, World Health Organization
+But we cannot do this alone. To meet the scale of today’s crises, we have listened 
+carefully to our partners and to affected communities, and we have taken steps 
+to hyper-prioritize and to use every dollar as efficiently as possible. Localization is 
+central to this effort. WHO is committed to working hand in hand with governments 
+and local and national partners wherever possible, strengthening coordination, 
+improving the use of data and investing in local leadership so that responses are 
+more effective, more accountable and more sustainable.
+Through this appeal, WHO is seeking approximately US$ 1 billion in 2026 to sustain 
+life-saving health services in the world’s most fragile and conflict-affected settings, 
+prevent outbreaks, protect essential care and support those delivering health 
+under the most difficult conditions.
+Dr Chikwe Ihekweazu 
+Executive Director, WHO Health Emergencies Programme
+World Health Organizatio
+   5
+ WHO’s Health Emergency Appeal 2026
+This appeal sets out what is needed to protect health 
+in humanitarian crises in the year ahead. It is, above 
+all, a call to stand with people living through conflict, 
+displacement and disaster – to give them not just 
+services, but the confidence that the world has not 
+turned its back on them. We invite you to read our 
+appeal with them in mind, and to join us in ensuring 
+that health remains at the heart of humanitarian 
+action, now and for the future.
+PROTECTING 
+HEALTH AS  
+CRISES OUTPACE 
+GLOBAL  
+RESPONSE
+In 2025, funding for crises fell sharply, forcing a contraction across humanitarian 
+operations and signalling a fundamental shift: the global humanitarian system 
+can no longer respond at scale across all crises. The cost of under-investing in 
+health emergencies is not borne by crisis-affected countries alone. It is paid in 
+cross-border outbreaks, forced displacement, supply chain shocks and rising 
+global instability.
+As we enter 2026, more than 239 million people need urgent humanitarian 
+assistance. Conflicts in the occupied Palestinian territory and Sudan are 
+dismantling health systems, instability in Ukraine, South Sudan and Yemen 
+continues to drive extreme needs, and outbreaks of cholera, mpox and climate-
+driven disasters threaten to push fragile systems past breaking point.
+In 2026, WHO urgently needs approximately US$ 1 billion to sustain life-saving 
+care in the world’s most severe emergencies. With resources shrinking, WHO has 
+been forced to make difficult choices: prioritizing the most critical, life-saving 
+interventions while scaling back where support can no longer be sustained. 
+Alongside Member States and local partners, WHO continues to deliver health 
+care where others cannot, but the gap between needs and available resources is 
+now too wide to bridge alone.
+Photo: Five-day National Immunization Days in Somalia   Credit: © WHO / Abdirahman Caaylawe
+HEALTH SYSTEMS OVERWHELMED AS FUNDING 
+RETREATS
+Cuts disrupted over 6600 health facilities in 2025, leaving 53 million 
+people without essential care. Many crisis-affected systems are damaged, 
+understaffed and unable to provide even basic services.
+INTERCONNECTED CRISES FUEL HEALTH EMERGENCIES
+Conflict destroys hospitals, drives displacement and severs supply chains. 
+Meanwhile, droughts deepen malnutrition, floods spread disease and 
+heatwaves trigger illness, compounding pressures on fragile systems.
+ATTACKS ON HEALTH UNDERMINE 
+GLOBAL EFFORTS
+In 2025, more than 1349 attacks on health 
+care across 22 countries and territories injured 
+over 1168 civilians, caused 1981 deaths, and 
+deprived millions of people of essential health 
+services, while health workers continued to 
+operate under constant threat of violence, 
+harassment and instability.
+HEALTH IS A FUNDAMENTAL  
+HUMAN RIGHT
+That right is now under threat as systems 
+built to protect the vulnerable falter under 
+escalating crises. Urgent, flexible funding is 
+essential to keep WHO’s response standing 
+and safeguard this right for millions.
+EARLY ACTION SAFEGUARDS  
+GLOBAL SECURITY
+Cholera, mpox and climate-driven outbreaks 
+do not respect borders. Early, coordinated 
+action is essential to prevent local shocks 
+becoming global crises. 
+HEALTH UNDERPINS 
+HUMANITARIAN STABILITY
+Strong health systems contain outbreaks, 
+stabilize communities and enable recovery. 
+Without them, crises escalate and  
+instability deepens.
+A SHIFT TOWARD LOCALLY LED, 
+COORDINATED RESPONSE
+WHO has accelerated a more locally led and 
+coordinated approach, bringing decisions 
+closer to communities, empowering local 
+responders and improving speed, cost-
+effectiveness and impact.
+FRONT-LINE  
+SYSTEMS ARE AT 
+BREAKING POINT
+WITHOUT THIS SUPPORT, HEALTH SYSTEMS WILL FAIL.  
+WITH IT, WE CAN PROTECT HEALTH AND SAVE LIVES.
+IN 2026, WHO URGENTLY NEEDS APPROXIMATELY US$ 1 BILLION TO SUSTAIN  
+LIFE-SAVING CARE IN THE WORLD’S MOST SEVERE HEALTH EMERGENCIES. 
+   7
+ WHO’s Health Emergency Appeal 2026
+HEALTH 
+SYSTEMS UNDER 
+UNPRECEDENTED 
+STRAIN
+Humanitarian support is pulling back at the exact 
+moment needs are accelerating. Communities facing 
+bombardment, siege, drought and displacement 
+now face a second blow: collapsing health services, 
+a depleted workforce, and life-saving programmes 
+shutting down mid-crisis.
+For millions, the danger is no longer the crisis alone: it is the widening gap 
+between people in need and the world’s ability to respond. People are being 
+pushed further from care not because solutions do not exist, but because the 
+system designed to protect them is faltering.
+Despite escalating challenges, WHO remains steadfast in its mission to sustain 
+essential health services, empower local responders and mobilize global 
+solidarity to save lives, while making the difficult, sometimes impossible choices 
+that shrinking resources now demand.
+   7
+ WHO’s Health Emergency Appeal 2026
+Conflicts destroy hospitals, cut supply lines and restrict access to food, 
+water and other essential supplies. In October 2025, WHO reported that 
+~94% of hospitals in the Gaza Strip were damaged or destroyed, while 
+continued critical shortages of essential medicines and supplies were 
+halting lifesaving care for over 2.1 million people.
+Disease outbreaks accelerating in fragile settings, from the return of polio 
+to the occupied Palestinian territory after 25 years, to widespread cholera 
+and measles across Sudan and the Sahel. Rising outbreaks of Marburg in 
+Ethiopia and Ebola in the Democratic Republic of the Congo highlight how 
+quickly deadly pathogens can spread where health systems are strained.
+Mass displacement driven by conflict, climate shocks and the  
+collapse of health services cuts millions off from care and accelerates 
+disease transmission across borders. By mid-2025, 117 million people  
+had been displaced by war, violence and persecution, including 42.5 
+million refugees.
+Climate shocks amplify disease and displacement, turning local events 
+into regional crises. 2025 was one of the three warmest years on record, 
+continuing the streak of extraordinary global temperatures.
+Attacks on health care obliterate health service delivery in crisis settings, 
+cutting communities off from essential care, endangering health workers, 
+and further destabilizing already fragile health systems. In 2025, WHO 
+verified 1349 attacks on health care across 22 countries and territories, 
+resulting in 1981 deaths and 1168 injuries.
+INTERCONNECTED, LONG-TERM CRISIS
+ 
+Every failure in a local health system has far-reaching consequences, allowing outbreaks 
+to spread, fuelling displacement and increasing regional instability. As pressures 
+intensify, these interconnected shocks are pushing countries beyond their ability to cope.
+The world is facing more frequent and intense conflicts, climate shocks, disease 
+outbreaks and displacement. These are not separate challenges but mutually 
+reinforcing dynamics driving a single, interconnected health emergency.
+WHO team visit to hospitals in the Gaza Strip  
+to assess the situation.
+Photo: WHO
+WHO team assesses Cholera Response at Gulsa  
+Village in Sudan.
+Photo: WHO
+   8
+ WHO’s Health Emergency Appeal 2026   8
+ WHO’s Health Emergency Appeal 2026   8
+ WHO’s Health Emergency Appeal 2025
+REHABILITATION IN THE GAZA STRIP: A CRITICAL PATHWAY TO 
+RECOVERY AMID HEALTH SYSTEM COLLAPSE
+More than 42,000 people in the Gaza Strip are living with life-altering injuries after two years of 
+conflict, creating vast long-term physical rehabilitation needs. With the health system severely 
+degraded, hospitals have had limited capacity beyond emergency and life-saving care, leaving 
+specialized rehabilitation services largely unavailable throughout the conflict. WHO is addressing this 
+gap through a comprehensive approach that responds to immediate needs while building long-term 
+system capacity. This includes supporting to expand patient care capacity, the provision of assistive 
+devices and essential medical supplies, and the deployment of Emergency Medical Teams to deliver 
+surge services and train local health workers. WHO is also supporting strengthening referral pathways 
+and integrating rehabilitation into primary health care to ensure continuity of care, improved 
+accessibility, and long-term sustainability.
+SAFEGUARDING PRIMARY HEALTH CARE IN AFGHANISTAN 
+WHO has warned that sustained funding shortfalls risk the collapse of up to 80% of the  
+essential health services it supports across Afghanistan. In 2025, reduced humanitarian funding led 
+to the closure of more than 422 health facilities, cutting off access to essential care for an estimated 3 
+million people, with particularly severe consequences for women, children and  
+displaced populations. 
+Further closures would critically undermine efforts to control multiple, simultaneous health threats, 
+including measles, malaria, dengue, polio and Crimean-Congo haemorrhagic fever, at a time of 
+persistently low immunization coverage, rising malnutrition and increased pressure from large-scale 
+population returns. Sustaining these services is essential to protect lives, contain outbreaks and 
+preserve a minimum level of health system resilience in an increasingly volatile humanitarian context.
+KEEPING LIFE-SAVING HEALTH, NUTRITION AND OUTBREAK SERVICES RUNNING IN  
+CONFLICT-TORN SUDAN 
+Sudan faces one of the world’s gravest humanitarian emergencies, with 13.6 million people displaced, a severely damaged health system, rising 
+hunger and widespread cholera and other disease outbreaks. Despite extreme access constraints, insecurity and reduced funding, WHO remains 
+one of the few organizations sustaining essential health services. Since the start of the conflict in April 2023, WHO has delivered more than 3378 
+metric tons of medicines and medical supplies, kept stabilization centres operational for over 112 400 children with severe acute malnutrition and 
+medical complications, and supported 20 mobile clinics and 87 rapid response teams providing emergency care and outbreak response in front-
+line and hard-to-reach areas. Vaccination campaigns have reached around 24 million people with cholera vaccines, protected millions of children 
+through routine immunization, and supported the introduction and scale-up of malaria vaccines. WHO has also trained more than 630 mental health 
+workers and deployed mobile teams to support displaced families coping with severe trauma. With continued funding reductions threatening the 
+functioning of hundreds of health facilities, enhanced support is critical to protect millions at risk of losing access to life-saving care.
+A WHO staff member with a child receiving rehabilitative 
+care in the Gaza Strip.
+Photo: WHO
+Patients receive chemotherapy at the oncology ward of 
+Kabul’s Jumhuriat Hospital.
+Photo: WHO / Kiana Hayeri    8
+ WHO’s Health Emergency Appeal 2026   8
+ WHO’s Health Emergency Appeal 2026
+MAKING EVERY 
+DOLLAR COUNT 
+IN AN ERA OF 
+SCARCITY
+The impact is immediate and severe. Health facilities in conflict 
+zones are over eight times more likely to be inactive than 
+those in non-conflict areas. At the same time, health cluster 
+coordination - essential for identifying gaps, aligning partners 
+and directing scarce resources where they save the most lives - 
+is itself under threat, with funding shortfalls placing up to 73% 
+of coordination capacity at risk.
+The impact is immediate and severe. Health facilities in conflict zones are over 
+eight times more likely to be inactive than those in non-conflict areas. At the 
+same time, health cluster coordination - essential for identifying gaps, aligning 
+partners and directing scarce resources where they save the most lives - is itself 
+under threat, with funding shortfalls placing up to 73% of coordination capacity 
+at risk.
+The system is under immense strain: critical safeguards are eroding, supply lines 
+are faltering, and essential services are at breaking point. Without urgent, flexible 
+funding, a collapse of front-line capacity is no longer a risk, it is imminent.
+   9
+ WHO’s Health Emergency Appeal 2026
+   9
+ WHO’s Health Emergency Appeal 2026
+During the war in the Gaza Strip, WHO has evacuated over 
+8000 patients for specialized care elsewhere.
+Photo: WHO
+As resources shrink, the humanitarian system is being pushed 
+into life-or-death triage, forced to make painful decisions on 
+where limited capacity can save the most lives. 
+Two thirds of people targeted for health assistance in humanitarian settings remain 
+without access to essential health services. The gap between what is needed and 
+what is available has never been wider. Funding shortfalls have already disrupted 
+vaccination for 14 million children, while pauses in nutrition services have left 2.4 
+million facing severe acute malnutrition. 
+Each shortfall imposes painful decisions: which services to sustain, which crises to 
+prioritize, and which communities can still be reached. Not every need can be met, 
+but every decision must be made deliberately and transparently. In this context, 
+WHO has reset its approach, hyperprioritizing the highest-impact services such as 
+trauma care, maternal and neonatal care, outbreak control and essential primary 
+care, and pausing or scaling back lower-impact activities so that every dollar saves 
+the most lives.
+At the same time, WHO is directing more emergency resources, financing and 
+decision-making to national and local actors, strengthening front-line delivery and 
+long-term resilience. In Ukraine, for example, 53% of WHO’s emergency funding 
+goes directly to local partners, enabling rapid response today while building 
+sustainable capacity for tomorrow.
+   10
+ WHO’s Health Emergency Appeal 2026   10
+ WHO’s Health Emergency Appeal 2026
+TWO THIRDS OF PEOPLE TARGETED  
+FOR HUMANITARIAN HEALTH CARE  
+ARE LEFT WITHOUT IT
+The gap between what is needed and what is available has never been wider.  
+CONSEQUENCES OF UNMET NEEDS:
+Nutrition services halted, 
+leaving 2.4 million facing 
+severe acute malnutrition.
+Vaccination services 
+disrupted for  14  
+million children.
+6600+ health facilities 
+disrupted, cutting off care 
+for 53 million people.
+53M 14M2.4M
+WHO and partners launch a second round of polio 
+vaccination in Government of Yemen-controlled areas.
+Photo: WHO
+THIS MAKES HEALTH ONE OF THE MOST EFFICIENT 
+INVESTMENTS DONORS CAN MAKE.
+HEALTH IS A FOUNDATION OF 
+HUMANITARIAN RESPONSE
+HEALTH NEEDS IN HUMANITARIAN CRISES
+When health systems fail, mortality rises fast, but when they recover, 
+societies recover with them. Strong health systems avert secondary 
+crises and cross-border outbreaks, stabilize communities, prevent 
+forcible movements of populations and enable durable recovery. 
+HEALTH IS PROFOUNDLY 
+AFFECTED DURING 
+CRISIS, THROUGH: 
+   
+11
+ WHO’s Health Emergency Appeal 2026
+Health strengthens the wider humanitarian response 
+Where other sectors cannot reach, health opens doors: preventing 
+malnutrition, containing outbreaks and saving lives.
+Health underpins global security 
+Strong health systems detect threats early, stop outbreaks from 
+escalating and protect communities across borders.
+Health keeps communities stable and prevents displacement 
+When people can access care where they live, families stay together, 
+and crises are contained.
+Health enables recovery 
+Food, water and shelter stabilize lives, but health restores them, 
+keeping children in school and parents at work.
+Health is the foundation of peace 
+It rebuilds trust, connects communities and allows societies to heal.
+Disruption on 
+immunization
+Deaths and 
+injuries
+Disruption of 
+essential health 
+services 
+Infectious 
+disease 
+burden
+Poor mental 
+health
+Increased 
+malnutrition
+Attacks on 
+health care
+Poor water and 
+sanitation
+FOR EVERY US$ 1 INVESTED IN WHO
+US$35
+IS DELIVERED AS RETURN  
+ON INVESTMENT
+OUR TRIPLE MANDATE: 
+WHO’S UNIQUE ROLE 
+IN TODAY’S HEALTH 
+EMERGENCIES 
+WHO’S STRENGTH LIES IN ITS TRIPLE MANDATE TO ADVANCE GLOBAL HEALTH:
+   
+12
+ WHO’s Health Emergency Appeal 2026
+This is the humanitarian reset in practice: fewer priorities, clearer choices, and a deliberate move away from parallel 
+structures towards stronger country-led systems.
+ 
+ 
+ ○ Coordinating the Health 
+Cluster, enabling local action
+ ○ On-the-ground presence in 
+over 150 countries 
+ ○ Emergency logistics and surge 
+deployment at scale
+HUMANITARIAN  
+RESPONSE
+ 
+ 
+ ○ Global standard setting
+ ○ Early response to provider of  
+last resort 
+ ○ Detecting and responding to 
+disease threats
+ ○ Defending health care and 
+protecting health workers
+ ○ Promoting health and peace
+GLOBAL HEALTH  
+LEADERSHIP
+ 
+ 
+ ○ Strengthening health systems 
+with national governments
+ ○ Localization anchored in 
+systems
+ ○ Supporting health system 
+recovery and long-term 
+development
+ ○ Workforce capacity-building
+SUSTAINING 
+HEALTH SYSTEMS
+GLOBAL HEALTH LEADERSHIP
+WHO BRINGS UNMATCHED SCIENTIFIC AUTHORITY, TECHNICAL EXPERTISE, AND GLOBAL 
+HEALTH DIPLOMACY IN SUPPORT OF HUMANITARIAN RESPONSE AND PEACEBUILDING.
+Global standard setting 
+As the world’s trusted health authority, WHO is the only organization that sets global standards for emergency health care: ensuring 
+every intervention is safe, effective and evidence-based.  
+Early response to provider of last resort  
+WHO’s anticipatory action and extensive field presence mean we are often first on the ground, with strong local partnerships and 
+trusted contextual knowledge. As provider of last resort, WHO remains engaged when others withdraw - even in protracted conflict 
+settings.
+Detecting and responding to disease threats 
+Through the International Health Regulations (IHR), WHO operates the world’s public health intelligence system, powered by 
+constant surveillance and real-time risk assessment, translating early warning into coordinated national and global action.
+Defending health care and protecting health workers 
+WHO raises the global alarm on attacks on health to protect health workers, safeguard facilities and uphold humanitarian access. 
+Promoting health and peace  
+WHO contributes to improving the prospects of peace, by implementing health programmes with increased conflict-sensitivity, and 
+where appropriate, contributing to strengthening dialogue, social cohesion or resilience to violence.
+THE INTERNATIONAL COORDINATING GROUP (ICG) ON VACCINE PROVISION: STRATEGIC 
+VACCINE ALLOCATION IN EMERGENCIES 
+As secretariat of the International Coordinating Group, WHO ensures that scarce global vaccine supplies reach the countries facing the 
+greatest risk and the least capacity to respond. Between 1 July and 14 August 2025 alone, the ICG approved over 14 million emergency 
+doses, directing cholera vaccines to the hardest-hit settings in South Sudan, Sudan, Kenya, Nigeria, DRC and Chad, and yellow fever 
+vaccines to Burkina Faso. By rapidly assessing needs and moving vaccines from global stockpiles to outbreak hotspots within days, 
+WHO and the ICG help to stop epidemics where they threaten communities most and prevent deadly disease spread across borders.
+WHO IMPLEMENTS RAPID, LIFESAVING ACTIVITIES IN EARTHQUAKE-HIT MYANMAR  
+When two major earthquakes struck central Myanmar on 28 March 2025, WHO declared a Grade 3 emergency within 24 hours, 
+activated its three-level incident management system and released US$ 5 million to launch the response. Drawing on its 
+established presence and humanitarian access on the ground, WHO was able to move quickly in highly constrained conditions, 
+delivering trauma kits, medical supplies and tents within days, and deploying more than 20 Emergency Medical Teams to 
+provide life-saving care. Nearly 170 tonnes of additional medicines and equipment were rapidly flown in to support the basic 
+health needs of 450 000 people, alongside WASH, infection-prevention and early-warning surveillance efforts. WHO also acted 
+early to prevent dengue outbreaks in displacement sites, supplying diagnostic kits, insecticide-treated nets and larvicides to 
+protect high-risk populations.
+   
+13
+ WHO’s Health Emergency Appeal 2026
+HUMANITARIAN  
+RESPONSE
+WHO MOBILIZES EXPERTISE AND SUPPLIES AT SCALE, ENABLING ACCESS IN THE 
+HARDEST-TO-REACH SETTINGS WHERE OTHERS CANNOT.
+Coordinating the Health Cluster, enabling local action 
+As lead of the Health Cluster, WHO coordinates 1500+ partners, 66% of which are local or national actors, across 24 crisis 
+settings. This coordination ensures responses are aligned, critical gaps are filled and support reaches those most in need. 
+On-the-ground presence in over 150 countries 
+With a permanent presence in 150+ countries, including all of the world’s highest-risk environments, WHO is already on the 
+ground when emergencies escalate. Where access is constrained, WHO is often the best-placed actor to negotiate entry and 
+find ways to reach the most vulnerable, whether directly, through partners, cross-border delivery or mobile support, while 
+working to keep local health services functioning rather than replacing them.
+Emergency logistics and surge deployment at scale 
+From trauma kits to complex surgical equipment, and from diagnostics to laboratory supplies for pathogen surveillance, 
+WHO can move specialized medical equipment within hours. WHO also coordinates and deploys emergency medical and 
+technical surge support to bolster national capacity when demand peaks.
+   
+13
+ WHO’s Health Emergency Appeal 2026
+WHO staff and partners providing dengue 
+prevention health messages at a cash for work 
+initiative food distribution site near Mandalay.
+Photo: WHO Myanmar
+Training of front-line health workers in 
+traumainformed mass casualty management and 
+mental health and psychosocial support services.
+Photo: WHO / TransLieu
+   
+14
+ WHO’s Health Emergency Appeal 2026
+SUSTAINING HEALTH SYSTEMS
+Strengthening health systems with national governments 
+Embedded in national health systems, WHO collaborates with Ministries of Health to strengthen preparedness and mobilize supplies, 
+expertise and logistics at scale, anchoring emergency response within national systems rather than parallel structures.
+Localization anchored in systems 
+WHO advances localization by moving financing and decision-making closer to delivery: expanding subgrants to national partners, 
+simplifying compliance requirements, improving shared data and integrating surge support into national systems.
+Supporting health system recovery and long-term development 
+After crisis, WHO supports national health systems to rebuild capacity, improve health information systems, enhance leadership and 
+establish lasting resilience.
+Workforce capacity-building 
+WHO trains national authorities and health workers to prepare for, response to and recover from public health emergencies. 
+WHO WORKS HAND-IN-HAND WITH NATIONAL AUTHORITIES AND FRONT-LINE PROVIDERS 
+TO ENABLE A COUNTRY-LED, COLLABORATIVE RESPONSE DURING AND BEYOND THE CRISIS. 
+WHO STRENGTHENS TRAUMA CARE IN SOMALIA TO SAVE LIVES AND PROTECT FRONT-LINE 
+HEALTH WORKERS 
+As violence continues to strain Somalia’s fragile health system, WHO is reinforcing one of the country’s most critical lifelines: trauma care. 
+In 2025, with support from the Contingency Fund for Emergencies, WHO strengthened front-line capacity by training 49 doctors, nurses and 
+support staff in mass casualty management, psychological first aid and trauma-informed care, supported by full-scale simulation drills to 
+prepare teams for conflict-related surges. During the same period, WHO delivered 32 trauma kits to hospitals across all Federal Member 
+States and pre-positioned additional supplies in Hargeisa, Garowe and Mogadishu to accelerate emergency response. These investments are 
+saving lives today while strengthening hospitals with mass-casualty plans and integrated trauma, mental health and gender-based violence 
+protocols that will continue to protect communities beyond the current crisis.
+WHO cannot replace a nation’s health system, but we keep its life-saving functions standing. We coordinate the response, fill the most 
+critical gaps and enable national and local actors embedded in communities to deliver care and build resilience amid ongoing shocks.
+With sufficient and flexible resources, WHO can help sustain essential services, reinforce local leadership and protect millions of people 
+from preventable illness and death, delivering life saving impact today while strengthening the systems that reduce dependence tomorrow.
+   
+14
+ WHO’s Health Emergency Appeal 2026
+THE HUMANITARIAN 
+RESET: ADAPTING  
+THE GLOBAL  
+HEALTH RESPONSE 
+   15
+ WHO’s Health Emergency Appeal 2025
+STRENGTHENING MENTAL HEALTH  
+AND FRONT-LINE CARE AMID PROLONGED  
+WAR IN UKRAINE
+After 14 years of conflict, 46% of Ukrainians report poor mental health. Despite 
+a 50% cut to WHO’s mental health preparedness funding in 2025, WHO shifted 
+to a systems-level approach that expanded access to rehabilitation and 
+psychosocial services for up to 600 000 nationwide through strengthened 
+local delivery. At the same time, WHO deployed a three-level mission, bringing 
+together headquarters, regional and country expertise to Zaporizhzhia, Dnipro 
+and Mykolaiv to bolster front-line care. The mission reinforced ICU capacity, 
+emergency medical services, trauma care and CBRN preparedness through new 
+equipment, modular clinics and specialised training, helping ensure that even in 
+hard-hit areas Ukrainians can continue to access essential, integrated care.
+PREVENTING A HEALTH SYSTEM  
+COLLAPSE WHILE DELIVERING LIFESAVING  
+CARE AT THE AFGHANISTAN BORDER 
+Afghanistan’s health system is severely strained by repeated shocks. Reduced 
+humanitarian financing in 2025 led to the closure of more than 420 health 
+facilities, cutting off access to essential services for around 3 million people, 
+with many additional facilities operating at minimal capacity. These pressures 
+have required WHO and local health authorities to make difficult, locally driven 
+decisions about which essential services can be sustained.
+In response, WHO has sharpened prioritization, concentrating limited resources 
+on high-impact, life-saving health interventions—including maternal and 
+newborn care, routine immunization, disease surveillance and emergency 
+treatment for people with the most critical health needs. The strain is intensified 
+by continued large-scale returns from neighbouring countries.
+At the Islam Qala border crossing, WHO-supported teams delivered 4500 
+outpatient consultations, distributed free medicines to 1400 people, reached 
+26 000 returnees with essential health information, screened 105 000 travellers 
+for infectious diseases, and deployed vaccinators to prevent polio transmission.
+Together, these actions demonstrate how WHO is adapting in real time – 
+directing scarce resources to where they deliver the greatest life-saving impact, 
+while supporting Afghan-led efforts to sustain essential health services under 
+exceptional pressure.
+WHO is adapting its emergency model to ensure responses remain effective despite rising needs and 
+constrained funding. This shift places local leadership at the centre of response: strengthening the first line of 
+defence, improving accountability and maximising impact with limited resources.
+Hyperprioritized action saves the most lives 
+Like emergency medical teams triaging patients by 
+severity, WHO is directing limited resources to people 
+with the most critical health needs and essential 
+services, guided by real-time data, to deliver the 
+greatest life-saving impact while sustaining continuity 
+of care.
+Localized leadership at the heart of  
+decision-making  
+By shifting decision-making and financing closer to 
+delivery and embedding support at the country-level, 
+WHO is empowering Ministries of Health and local 
+partners on the ground to mobilise more rapidly 
+to emerging threats. This ensures interventions 
+reflect community priorities while building lasting 
+ownership, accountability and capacity at the  
+local level. 
+A community health worker at a primary care facility in 
+Zaporizhzhia engages with children impacted by the war. 
+Photo: WHO
+WHO and the European Union in Afghanistan at Zero 
+Point on the Afghanistan-Iran border.
+Photo: WHO / Zakarya Safari
+A systems-first approach maximizes reach 
+Supporting whole health systems, rather than 
+isolated facilities or programmes, extends protection 
+to entire populations. Even in highly insecure 
+environments, this approach delivers greater impact 
+from the same funding envelope.
+Health Cluster coordination that delivers 
+Streamlined Health Cluster coordination aligns 
+partners around shared priorities, reduces 
+duplication, and ensures limited resources are 
+directed to the most critical gaps in life-saving  
+health care.
+Faster action when crises strike  
+Through the Contingency Fund for Emergencies 
+(CFE), WHO can launch emergency responses within 
+24–72 hours, enabling the rapid deployment of staff, 
+medical supplies and operational support in the 
+critical first days of an emergency.
+Together, these shifts enable faster, more targeted responses anchored in national systems and local leadership.
+   
+15
+ WHO’s Health Emergency Appeal 2026
+WHO DUBAI HUB FOR HEALTH EMERGENCIES LOGISTICS
+WHO’s Health Emergencies Logistics Hub is the backbone of WHO’s emergency supply chain, ensuring rapid delivery of 
+life-saving medical supplies to crises around the world. In 2025, the Hub fulfilled more than 500 emergency requests and 
+delivered over 2000 metric tons of essential medicines and medical countermeasures to 81 countries, including more than 
+half of all health supplies. Capable of preparing shipments within 12–24 hours for outbreaks such as cholera, Ebola, Marburg 
+and mpox, it ensures front-line responders receive critical diagnostics, PPE, trauma kits and medicines when they are 
+needed most. With donor-supported airlifts and efficient supply-chain systems generating millions in cost savings, the Hub 
+remains one of WHO’s most impactful and cost-effective tools for protecting lives in emergencies.
+In 2025, generous contributions from donors and over 1500 partners, 66% of which are local/national, enabled 
+WHO to sustain a life-saving health response in the world’s most complex humanitarian crises and stand as the 
+first line of defence against global health threats. 
+Top 10 contributors to WHO’s Health Emergency Appeal in 2025*:
+*Sorted by column in descending order of magnitude
+2025: DELIVERING HEALTH 
+TO MILLIONS IN CRISIS
+IN 2025 ALONE, WHO, TOGETHER WITH HEALTH CLUSTER PARTNERS, RESPONDED TO 50 
+EMERGENCIES ACROSS 82 COUNTRIES AND TERRITORIES, REACHING MORE THAN 30 MILLION 
+PEOPLE WITH ESSENTIAL CARE SERVICES.
+ ○ EUROPEAN COMMISSION   
+ ○ UNITED NATIONS  
+CENTRAL EMERGENCY 
+RESPONSE FUND (CERF)   
+ ○ KINGDOM OF  
+SAUDI ARABIA  
+ ○ US$ 29 MILLION IN ALLOCATIONS 
+IN SUPPORT OF 30 EMERGENCIES
+PARTNER CONTRIBUTIONS 
+CONTINGENCY FUND FOR EMERGENCIES 
+Contributions to the Contingency Fund for Emergencies in 2025:
+ ○ GERMANY  
+ ○ JAPAN   
+ ○ ITALY   
+ ○ UNITED KINGDOM OF 
+GREAT BRITAIN AND 
+NORTHERN IRELAND   
+   
+16
+ WHO’s Health Emergency Appeal 2026
+50
+simulation exercises delivered by WHO teams 
+to ensure systems are crisis-ready
+ ○ US$ 10.6 MILLION IN CONTRIBUTIONS FROM 
+29 DONORS (INC. WHO FOUNDATION)
+69.9 MILLION  
+primary health care consultations
+2.4 MILLION
+trauma consultations
+450
+verified health threats addressed  
+with countries identified from  
+1.2M detected signals
+2.5 MILLION
+mental health consultations
+1423
+mobile clinics deployed
+5.5 MILLION
+childhood vaccines delivered in emergencies
+8100+
+health facilities supported
+5
+global infectious disease outbreaks 
+responded to worldwide
+ ○ EUROPEAN INVESTMENT 
+BANK   
+ ○ ASIA-EUROPE FOUNDATION 
+(ASEF)   
+ ○ MOHAMMED BIN RASHID 
+AL MAKTOUM GLOBAL 
+INITIATIVES (MBRGI)
+Landmark Pandemic Agreement adopted by the Seventy-eighth World Health Assembly
+WHO’S  
+COMMITMENTS  
+TO THOSE  
+WE SERVE 
+   17
+ WHO’s Health Emergency Appeal 2026
+Everything we do is guided by our commitments to those we 
+serve, upholding the humanitarian principles of access, equity 
+and impartiality.
+Being a doctor in wartime means returning home after each shift wishing the war had 
+never happened and praying for its swift end. Yet, as medical professionals, we do not 
+have the luxury of being tired. Our patients need us to keep going and we must push 
+through the fatigue to continue delivering the care they deserve.
+Olha Zavyalova, emergency physician and surgeon from the Dnipro region, Ukraine 
+“
+”
+   
+17
+ WHO’s Health Emergency Appeal 2026
+ACCOUNTABILITY TO AFFECTED POPULATIONS 
+Demonstrating accountability to affected populations by ensuring feedback and accountability mechanisms are 
+integrated into WHO’s response strategy. 
+STRENGTHENING LOCAL PARTNERSHIPS TO BUILD RESILIENCE 
+Strengthening the quality and inclusivity of engagement with local partners to make humanitarian responses more 
+accountable to affected populations. 
+ENSURING COMPLIANCE AND RISK MITIGATION FOR AID DIVERSION 
+Mitigating the risks of fraud and aid diversion in all humanitarian operations so that the right assistance is delivered 
+at the right time, to the people who need it the most, without subsequent aid diversion.
+ENABLING EQUITY AND ACCESS AND DISABILITY INCLUSION
+Identifying barriers and providing evidence-based solutions to ensure that everyone has access to high-quality and 
+effective health services during crises.
+MONITORING AND REPORTING ATTACKS ON HEALTH CARE 
+Conducting surveillance, research and advocacy to ensure the provision of essential health services to crisis-affected 
+populations, unhindered by any form of violence or obstruction. 
+PREVENTION OF SEXUAL EXPLOITATION, ABUSE AND HARASSMENT 
+Strengthening the prevention of, and response to, gender-based violence, including capacity-building and increased 
+accountability within WHO.
+GENDER, EQUITY AND HUMAN RIGHTS 
+Implementing gender equality, equity and rights-based approaches to health that enhance participation, build 
+resilience and empower communities.
+TOWARDS ZERO-CARBON HEALTH CARE 
+Minimizing the environmental impact of action by investing in recycling, providing guidance for health workers, and 
+prioritizing sustainable, recyclable/biodegradable and reusable materials.
+A WHO staff member inspects supplies at a distribution centre in Ukraine. Photo credit: WHO
+ACT NOW TO 
+SAVE LIVES 
+As essential health services come under extreme strain and global funding constraints increase, 239 million people are 
+now in need of humanitarian assistance. Yet the 2026 Global Humanitarian Overview (GHO) reflects more tightly prioritized 
+humanitarian response plans, meaning the official “people in need” figures are lower than actual needs - not because 
+suffering has decreased, but because the system can no longer cover what it knows to be true. What appears in the GHO 
+therefore reflects only the surface of the crisis, not its full depth.
+As emergencies grow in scale and severity, WHO is forced to make impossible choices: which services to protect, which  
+crises to prioritize, which communities cannot be reached. Without urgent action, withdrawal from the most fragile settings 
+will be catastrophic. 
+The humanitarian system has entered a new era, defined by difficult prioritizations and unprecedented pressure on 
+capacity. WHO has responded with a sharper, locally driven humanitarian reset: concentrating on the highest-impact 
+services, empowering national and local partners and accepting that some activities can no longer be delivered as before.
+HOW WE’VE ADAPTED
+EVERY DOLLAR NOW GOES WHERE IT SAVES THE 
+MOST LIVES
+In the occupied Palestine territory, Sudan, Ukraine and 
+beyond, WHO and partners deliver trauma care under 
+fire, safe births in displacement, and vaccines amid 
+violence, operating where others cannot. The support of 
+Member States has already helped save millions of lives, 
+but health cannot wait, and WHO cannot sustain this 
+response without flexible funding in 2026. 
+PROTECTION IS NON-NEGOTIABLE 
+Health workers and hospitals must never be a target. 
+WHO calls for global advocacy to ensure safe access and 
+protection for those delivering care in conflict zones. RAPID SURGE AND SCALE-UP THROUGH THE CONTINGENCY FUND FOR 
+EMERGENCIES (CFE) 
+HYPER-PRIORITIZED LIFE-SAVING SERVICES IN LINE WITH THE 
+HUMANITARIAN RESET
+FINANCING AND DECISION-MAKING CLOSER TO DELIVERY  
+THROUGH MINISTRIES OF HEALTH AND NATIONAL/LOCAL PARTNERS 
+LEADING COORDINATION TO REDUCE DUPLICATION, DRIVE EFFICIENCIES 
+AND MAXIMIZE AVAILABLE RESOURCES
+   
+18
+ WHO’s Health Emergency Appeal 2026
+CONTINGENCY FUND FOR 
+EMERGENCIES
+The WHO Contingency Fund for Emergencies (CFE) is a 
+rapid financing mechanism that enables WHO to respond 
+immediately to disease outbreaks and health crises 
+worldwide, often within 24 hours. By providing flexible, upfront 
+funding at the onset of emergencies, the CFE ensures that 
+life-saving interventions can begin without delay, helping to 
+contain outbreaks and deliver urgent relief before situations 
+escalate. This swift response capability is critical for protecting 
+lives and strengthening global health security.
+ 
+Support for the CFE is vital to ensure that life-saving responses 
+can begin within 24-72 hours of a crisis. By contributing to 
+the CFE, donors empower WHO to act swiftly - stopping 
+outbreaks, delivering urgent medical aid, and protecting 
+vulnerable communities before emergencies escalate. Join 
+us in strengthening global health security and making a direct 
+impact where and when it matters most.
+A child patient who was part of a WHO-supported medical 
+evacuation from the Gaza Strip on 1 July 2025.
+Photo: WHO
+   
+18
+ WHO’s Health Emergency Appeal 2026
+IN 2026, WHO  
+URGENTLY NEEDS 
+APPROXIMATELY  
+US$ 1 BILLION
+IN FLEXIBLE, 
+FRONTLOADED FUNDING 
+TO SUSTAIN LIFE-SAVING 
+CARE IN THE WORLD’S 
+MOST SEVERE HEALTH 
+EMERGENCIES.
+WHO’S FUNDING REQUIREMENT FOR RESPONDING TO  
+HEALTH EMERGENCIES IN 2026
+FUNDING REQUIREMENT BY 
+WHO LEVEL OF OFFICE 
+(US$ MILLION)
+Dr Hanan Balkhy and Dr Ahmed Zouiten acting Regional 
+Emergency at Al-Moawassat hospital. 
+Photo: WHO / Farah Ramadan
+Bringing cholera vaccination to hard-to-reach 
+communities in Somalia.
+Photo: WHO / Abdirahman Caaylawe
+EMERGENCY REQUIREMENT (US$ MILLION)
+Afghanistan complex emergency 65.02
+Democratic Republic of the Congo regional crisis 29.26
+Haiti humanitarian crisis 19.17
+Middle East escalation of violence 333.21
+mpox 19.09
+multi-region cholera 8.45
+Myanmar humanitarian emergency 12.62
+Somalia complex emergency 16.1
+South Sudan humanitarian crisis 12.43
+Sudan conflict and complex emergency and refugee crisis 97.73
+Syrian Arab Republic complex emergencies 50.7
+Ukraine conflict 42.4
+Yemen complex emergency 38.79
+Grade 3 emergencies requirement 744.97
+Other emergencies and ongoing operations 220.04
+Requirement for ongoing emergency responses 965.00
+Contingency Fund for Emergencies (CFE) 50.00
+Grand total 1015.00
+TOTAL
+1015.00
+Country-level
+916.20
+Regional-level
+39.15
+Global support
+9.65
+Contingency Fund for 
+Emergencies (CFE)
+50.00
+   
+19
+ WHO’s Health Emergency Appeal 2026
+UKRAINE 
+Relentless attacks on infrastructure have 
+severely weakened Ukraine’s health system. 
+Emergency and chronic care are disrupted, 
+WASH systems damaged, and mental health 
+needs are rising sharply as 10.6 million people 
+remain displaced.
+AFGHANISTAN  
+Afghanistan’s fragile health system is under 
+renewed strain as 2.2 million returnees place 
+pressure on already understaffed facilities. 
+Restrictions and funding gaps are limiting 
+access to maternal, child and nutrition services, 
+particularly for women and girls.
+OCCUPIED PALESTINIAN  
+TERRITORY (oPt)
+The Gaza Strip’s health system has collapsed 
+after a year of intense conflict. Hospitals are 
+overwhelmed, supply routes blocked, and 
+entire neighbourhoods cut off from services. 
+Rising malnutrition - with an estimated 132 000 
+children under five projected to suffer acute 
+malnutrition through mid-2026 - paired with 
+widespread destruction of facilities has created 
+an acute survival crisis.  
+THE DEMOCRATIC REPUBLIC 
+OF THE CONGO
+Decades of instability and recurring violence 
+continue to disrupt the Democratic Republic of the 
+Congo’s fragile health system. Mass displacement, 
+chronic insecurity and repeated epidemics are 
+stretching overstressed facilities well beyond 
+capacity, particularly in conflict-affected  
+eastern provinces. 
+SOMALIA
+Successive climate shocks, conflict and a 
+relentless cycle of outbreaks - including over 
+than 19 000 cholera, measles and diphtheria 
+cases in 2025 - have left Somalia’s health 
+services struggling to keep pace with rising 
+needs and deepening malnutrition. 
+YEMEN 
+Years of conflict and fragmented governance 
+have left Yemen facing multiple, overlapping 
+health threats: including 339 000 suspected 
+cholera cases, rising vaccine-preventable 
+diseases and large-scale displacement. 
+Disruptions to routine immunization and basic 
+care increase the risk of further outbreaks.
+SUDAN
+Escalating conflict has pushed Sudan into 
+one of the world’s most severe humanitarian 
+emergencies. Up to 80% of health facilities are 
+non-functional, and communities face famine-
+risk conditions, soaring malnutrition,  
+recurrent outbreaks and widespread  
+gender-based violence.
+SOUTH SUDAN
+Flooding, displacement and periodic conflict 
+continue to erode health services. Damage 
+to facilities and ongoing cholera and measles 
+threats, alongside the needs of 223 000 people 
+displaced by recent floods, are overwhelming 
+front-line care.
+HAITI 
+Escalating gang violence has paralysed 
+movement and forced the closure of most 
+health facilities, leaving only 26% of inpatient 
+centres fully functional. Communities face 
+recurrent cholera outbreaks, widespread  
+trauma and increased violence against  
+women and children.
+SYRIAN ARAB REPUBLIC
+Fourteen years of conflict, economic 
+deterioration and the worst drought in nearly 
+40 years have severely weakened the Syrian 
+Arab Republic’s health system. Damage to 
+infrastructure and chronic shortages leave 
+families exposed to recurring outbreaks of 
+diarrhoea, measles and influenza-like illness. 
+GRADE   3   HEALTH EMERGENCIES
+Each response reflects WHO’s triple 
+mandate in action: responding to 
+immediate health needs, driving evidence-
+based coordination and establishing an 
+approach to system recovery that lasts.
+The designations employed and the presentation of the material in this publication do not imply the expression of any opinion whatsoever on the part of WHO concerning the legal status of any country, territory, city or area or of its authorities, or 
+concerning the delineation of its frontiers or boundaries. Dotted and dashed lines on maps represent approximate border lines for which there may not yet be full agreement. 
+From the occupied Palestinian territory and Sudan to Ukraine, Haiti, Myanmar and Yemen, WHO is supporting countries facing some of the world’s most severe crises, where vulnerable 
+populations depend on WHO for emergency health care and life-saving support.
+MYANMAR
+Conflict, political instability and recurrent natural 
+disasters - from earthquakes to major floods - have 
+continued to disrupt services across Myanmar. 
+Damaged facilities, low vaccination coverage 
+and rising protection and mental health needs 
+define a rapidly deteriorating health landscape, 
+compounded by repeated attacks on health 
+workers and facilities. 
+   
+20
+ WHO’s Health Emergency Appeal 2026
+Health emergencies are becoming more frequent, but early, coordinated action can contain them before they spread 
+across borders. WHO’s field presence and operational capacity support countries to detect and contain high-risk threats, 
+including re-emerging viral haemorrhagic fevers such as Ebola and Marburg, through technical leadership, essential 
+supplies and a One Health approach. Early detection is strengthened by an AI-driven system used in over 110 countries, 
+enabling rapid identification of emerging health threats. This accelerates global collaboration to develop tests, 
+treatments and vaccines for high-risk pathogens, while the Pandemic Agreement establishes a fair and rapid system for 
+access to medical innovations. Together with new rapid-response frameworks, these efforts are helping countries detect 
+and contain outbreaks within 21 days, reinforced by regular simulation exercises that keep systems crisis-ready.
+CONTAINING A FAST-MOVING CHOLERA 
+OUTBREAK IN DARFUR
+In Darfur, where conflict, mass displacement and collapsing 
+water, sanitation and hygiene (WASH) systems have driven 
+a rapid surge in cholera, WHO worked with Sudan’s Ministry 
+of Health and partners to launch an urgent oral cholera 
+vaccination campaign in September 2025 to protect 1.86 
+million people. With over 12 700 cases and 358 deaths 
+reported since May, WHO coordinated vaccine delivery into 
+insecure and hard-to-reach areas, trained and deployed 
+volunteer vaccinators, and oversaw the campaign despite 
+severe access and security constraints. At the same time, 
+WHO strengthened surveillance, supported rapid response 
+teams and reinforced water and sanitation measures to 
+curb transmission, providing a critical line of defence for 
+communities already facing extreme vulnerability.
+TACKLING MPOX IN THE DEMOCRATIC 
+REPUBLIC OF THE CONGO 
+Mpox continues to place enormous strain on the Democratic 
+Republic of the Congo, which remains the epicentre of 
+transmission in Africa. Between January and mid-August 
+2025, the country recorded 15 377 confirmed cases and 41 
+deaths, accounting for nearly half of all reported cases on the 
+continent. During this period, when mpox was designated 
+a Public Health Emergency of International Concern, WHO 
+coordinated a global surge through the Global Outbreak 
+Alert and Response Network, using its real-time mpox 
+Operational Surge Dashboard to direct support to the 
+countries most in need, including the DRC. Through this 
+system, seven international specialists were deployed to 
+work alongside national teams to address critical gaps in 
+clinical care and logistics, strengthen infection prevention 
+practices and coordinate medicines and supplies. WHO and 
+partners also trained 59 front-line doctors and nurses in mpox 
+management, reinforcing local capacity and helping slow the 
+spread of this fast-moving outbreak.
+WHO support to the Oral Cholera Vaccination (OCV) campaign in 
+Darfur, Sudan from September to October 2025.
+Photo: WHO
+Health workers in Kinshasa conducting response efforts after DRC’s first 
+confirmed mpox clade IIb cases.
+Photo: WHO
+   
+21
+ WHO’s Health Emergency Appeal 2026
+CONTAINING OUTBREAKS 
+BEFORE THEY BECOME 
+GLOBAL CRISES
+In 2026, WHO will also continue to coordinate and support the international response to:
+CHOLERA
+Cholera is surging globally, with over 565 000 cases and 7000 
+deaths across 32 countries reported as of October 2025, fuelled 
+by conflict, climate shocks and failing water and sanitation 
+systems. WHO is prioritizing the hardest-hit regions in Africa, the 
+Middle East and South Asia, containing outbreaks through rapid 
+detection, targeted oral cholera vaccination and strengthening 
+water and sanitation services. By directing limited resources, 
+technical guidance and training to national authorities where 
+they can have the greatest impact, WHO is helping reinforce local 
+health systems and save lives.
+MPOX
+Mpox remains a global threat with nearly 50 700 confirmed cases 
+and more than 200 deaths reported across over 90 countries in 
+2025, with the African Region accounting for the vast majority 
+of transmission. WHO is coordinating surveillance, clinical 
+management and prevention efforts across affected countries, 
+strengthening early case detection, supporting care for severe 
+illness and guiding national responses, including targeted 
+vaccination where available. Through real-time monitoring, 
+technical assistance and focused support to the hardest-hit 
+settings, WHO is helping interrupt transmission and reinforce 
+health system capacity to prevent further spread.
+CONTAINING OUTBREAKS EARLY IN FRAGILE SETTINGS IS ONE OF THE MOST EFFECTIVE 
+WAYS TO PROTECT AFFECTED COMMUNITIES AND GLOBAL HEALTH SECURITY. 
+
+HOW TO SUSTAIN LIFE-SAVING 
+HEALTH RESPONSES
+FLEXIBLE FUNDING ALLOWS WHO TO ACT QUICKLY WHEN AND WHERE LIVES ARE AT RISK
+ 
+Donors can:
+   
+22
+ WHO’s Health Emergency Appeal 2026
+A CALL TO SOLIDARITY 
+EVERY CRISIS SHOWS THE SAME TRUTH: WHEN 
+HEALTH SYSTEMS HOLD, COMMUNITIES HOLD. 
+ 
+WHO WORKS WITH COUNTRIES AND  
+PARTNERS IN THE MOST CHALLENGING 
+SETTINGS, APPLYING SCIENCE, NETWORKS 
+AND OPERATIONAL STRENGTH TO PROTECT 
+HEALTH FOR ALL. 
+ 
+BUT SUSTAINING THIS WORK REQUIRES  
+COLLECTIVE COMMITMENT. 
+INVEST IN THE CONTINGENCY  
+FUND FOR EMERGENCIES (CFE)  
+TO ENABLE 24-72 HOUR RAPID RESPONSE TO ACUTE 
+EMERGENCIES BEFORE OTHER FUNDS ARE MOBILIZED.
+CONTRIBUTE DIRECTLY  
+TO THE HEALTH EMERGENCY APPEAL  
+TO SUPPORT RESPONSE OPERATIONS.
+Join us in ensuring that health remains at 
+the heart of humanitarian action, now  
+and for the future.
+– Dr Tedros Adhanom Ghebreyesus, Director-General of the 
+World Health Organization
+”
+“
+   
+22
+ WHO’s Health Emergency Appeal 2026
+/gid00002/gid00004/gid00022/gid00021/gid00006/gid00001
+/gid00006/gid00014/gid00006/gid00019/gid00008/gid00006/gid00015/gid00004/gid00026/gid00001
+/gid00016/gid00017/gid00006/gid00019/gid00002/gid00021/gid00010/gid00016/gid00015/gid00020
+/gid00017/gid00019/gid00016/gid00021/gid00019/gid00002/gid00004/gid00021/gid00006/gid00005/gid00001/gid00006/gid00014/gid00006/gid00019/gid00008/gid00006/gid00015/gid00004/gid00026/gid00001
+/gid00016/gid00017/gid00006/gid00019/gid00002/gid00021/gid00010/gid00016/gid00015/gid00020
+/gid00003/gid00002/gid00020/gid00006/gid00001/gid00017/gid00019/gid00016/gid00008/gid00019/gid00002/gid00014/gid00014/gid00006
+/gid00004/gid00042/gid00041/gid00047/gid00036/gid00041/gid00034/gid00032/gid00041/gid00030/gid00052/gid00001/gid00007/gid00048/gid00041/gid00031/gid00001/gid00033/gid00042/gid00045/gid00001
+/gid00006/gid00040/gid00032/gid00045/gid00034/gid00032/gid00041/gid00030/gid00036/gid00032/gid00046
+/gid00010/gid00040/gid00040/gid00032/gid00031/gid00036/gid00028/gid00047/gid00032/gid00001/gid00045/gid00032/gid00046/gid00043/gid00042/gid00041/gid00046/gid00032/gid00001/gid00028/gid00041/gid00031/gid00001
+/gid00046/gid00048/gid00045/gid00034/gid00032/gid00001/gid00028/gid00047/gid00001/gid00047/gid00035/gid00032/gid00001/gid00042/gid00041/gid00046/gid00032/gid00047/gid00001/gid00042/gid00033/gid00001/gid00028/gid00041/gid00001
+/gid00032/gid00040/gid00032/gid00045/gid00034/gid00032/gid00041/gid00030/gid00052
+/gid00014/gid00028/gid00036/gid00041/gid00047/gid00028/gid00036/gid00041/gid00001/gid00045/gid00032/gid00044/gid00048/gid00036/gid00045/gid00032/gid00031/gid00001/gid00046/gid00030/gid00028/gid00039/gid00032/gid00001
+/gid00036/gid00041/gid00001/gid00043/gid00045/gid00042/gid00047/gid00045/gid00028/gid00030/gid00047/gid00032/gid00031/gid00001/gid00030/gid00045/gid00036/gid00046/gid00036/gid00046/gid00001/gid00028/gid00041/gid00031/gid00001
+/gid00031/gid00048/gid00045/gid00036/gid00041/gid00034/gid00001/gid00045/gid00032/gid00030/gid00042/gid00049/gid00032/gid00045/gid00052
+/gid00020/gid00048/gid00043/gid00043/gid00042/gid00045/gid00047/gid00001/gid00030/gid00042/gid00048/gid00041/gid00047/gid00045/gid00036/gid00032/gid00046/gid00001/gid00047/gid00042/gid00001
+/gid00043/gid00045/gid00032/gid00043/gid00028/gid00045/gid00032/gid01155/gid00001/gid00043/gid00045/gid00032/gid00049/gid00032/gid00041/gid00047/gid01155/gid00001
+/gid00029/gid00032/gid00001/gid00045/gid00032/gid00028/gid00031/gid00052
+/gid00007/gid00048/gid00041/gid00031/gid00032/gid00031/gid00001/gid00029/gid00052/gid00001/gid00028/gid00043/gid00043/gid00032/gid00028/gid00039/gid00001
+/gid00033/gid00036/gid00041/gid00028/gid00041/gid00030/gid00036/gid00041/gid00034/gid01197
+/gid00007/gid00048/gid00041/gid00031/gid00032/gid00031/gid00001/gid00047/gid00035/gid00045/gid00042/gid00048/gid00034/gid00035/gid00001
+/gid00047/gid00035/gid00032/gid00001/gid00024/gid00009/gid00016/gid01166/gid00046/gid00001
+/gid00010/gid00041/gid00049/gid00032/gid00046/gid00047/gid00040/gid00032/gid00041/gid00047/gid00001/gid00019/gid00042/gid00048/gid00041/gid00031
+/gid00007/gid00048/gid00041/gid00031/gid00032/gid00031/gid00001/gid00029/gid00052/gid00001/gid00009/gid00032/gid00028/gid00039/gid00047/gid00035/gid00001/gid00006/gid00040/gid00032/gid00045/gid00034/gid00032/gid00041/gid00030/gid00052/gid00001/gid00002/gid00043/gid00043/gid00032/gid00028/gid00039 /gid00024/gid00009/gid00016/gid01163/gid00046/gid00001/gid00030/gid00042/gid00045/gid00032/gid00001/gid00029/gid00048/gid00031/gid00034/gid00032/gid00047*The emergency operations and appeals segment in the Programme Budget
+RESPONDING TO HEALTH 
+NEEDS IN HUMANITARIAN 
+EMERGENCIES
+CONTEXTAFGHANISTAN
+People targeted - Health1
+7.2 MILLION
+People in need - Health1
+14.4 MILLION
+Funding requirement
+US$ 65 MILLION
+WHO provides support to 
+families following an 
+earthquake in the Noorgal
+district of Kunar. 
+Photo credit: WHO/
+Zakarya Safari 
+Afghanistan continues to face one of the world’s most complex humanitarian crises, shaped by 
+decades of conflict, economic hardship, population displacement, natural hazards and a fragile and 
+under-resourced health system. Compounding shocks in 2025, including the continuous influx of 
+returnees from neighbouring countries, recurrent earthquakes and frequent disease outbreaks have 
+further intensified needs, particularly for women and children who are disproportionally affected. 
+An estimated 14.4 million people are expected to need health assistance in 2026, compared with 
+14.3 million in 2025, reflecting rising needs amid persistent vulnerabilities. The return of Afghans 
+from the Islamic Republic of Pakistan and the Islamic Republic of Iran has placed additional 
+pressure on the fragile health system and is overwhelming health facilities in border reception 
+areas. As of December 2025, over 2.7 million returnees had been recorded, with many settling in 
+remote and mountainous areas that have been underserved for decades. Communities remain 
+highly vulnerable to both communicable and noncommunicable diseases, while facing heightened 
+social and economic tensions.  
+Reduced humanitarian funding in 2025 led to the closure of more than 422 health facilities, limiting 
+access to essential health services for an estimated 3 million Afghans. The impact has been 
+particularly severe for women and girls, who already face significant barriers to accessing health 
+care. Movement restrictions, the limited availability of female health workers and restrictive social 
+and institutional norms have further constrained the ability of women and girls to access timely and 
+appropriate health care, deepening gender inequities in health outcomes and increasing the risk of 
+preventable health complications and maternal deaths. 
+Food insecurity remains a major driver of poor health outcomes in Afghanistan. Around 17.4 million 
+people are projected to face severe food insecurity (Integrated Food Security Phase Classification 3 
+or above), contributing to rising rates of acute malnutrition among children under five as well as 
+pregnant and breastfeeding women. Prolonged drought, recurrent earthquakes and seasonal floods 
+have not only triggered spikes in trauma and emergency health needs but have also heightened the 
+risk of communicable diseases, undermining fragile health and nutrition gains. In 2025, Afghanistan 
+reported 97 368 suspected measles cases and 161 791 cases of acute watery diarrhoea with 
+dehydration, as well as the detection of 6010 dengue fever and 1479 Crimean-Congo haemorrhagic 
+fever cases. Polio transmission risks persist, with nine confirmed cases as of October 2025.
+In 2026, humanitarian health needs are projected to remain high as Afghans will continue to return, 
+the funding landscape will continue to contract, and natural shocks will recur. Safeguarding 
+essential health services, supporting vulnerable populations and maintaining readiness for disease 
+outbreaks and natural disasters will remain vital components of the WHO humanitarian response 
+in Afghanistan. 
+1 Figures represent health-specific People in Need 
+and people targeted drawn from the 
+Humanitarian Needs and Response Plan (HNRP) 
+2026
+   
+24
+ WHO’s Health Emergency Appeal 2026
+   25
+ WHO’s Health Emergency Appeal 2026
+WHO’S STRATEGIC OBJECTIVES 
+1. Ensure equitable access to essential and life-saving health services, 
+with a focus on women, children and underserved communities, through 
+integrated primary and emergency health care services and strengthened 
+referral systems.
+2. Strengthen surveillance, preparedness and rapid response capacities 
+to prevent, detect and respond to infectious disease outbreaks and 
+health emergencies. 
+3. Enhance coordination, accountability and system resilience by 
+supporting national capacities, sustaining critical health services and 
+reinforcing the humanitarian-development-peace nexus. 
+Through this partnership with WHO, we aim to strengthen 
+Afghanistan's capacity to prevent, detect and respond to outbreaks 
+and health emergencies. With an ongoing surge of migratory 
+movements and the undeniable reality that viruses respect no borders, 
+a stronger and more effective health security system in Afghanistan is a 
+crucial investment in mitigating the risk of cross-border spread and 
+safeguarding the health of populations.
+Mrs. Veronika Boskovic Pohar, Chargé d’Affaires of the 
+European Union Delegation to Afghanistan
+Infants receiving healthcare at 
+Faizabad hospital. 
+Photo credit: WHO/Zakarya Safari 
+   
+25
+ WHO’s Health Emergency Appeal 2026
+   26
+ WHO’s Health Emergency Appeal 2026
+WHO’s role in Afghanistan continues to evolve in line with the Humanitarian Reset, focusing 
+resources on essential and life-saving services while strengthening national systems to 
+enhance resilience and sustainability. WHO remains committed to safeguarding access to 
+critical health interventions, particularly for women, children and communities in remote and 
+underserved areas, amid an increasingly constrained funding environment. In 2026, WHO will 
+prioritize core health functions and interventions that prevent avoidable mortality and 
+morbidity while optimizing efficiency and coordination to reach those most in need. 
+As part of the transition, WHO continues to advocate for stronger engagement from the de 
+facto health authorities, with an emphasis on sustained technical collaboration and targeted 
+capacity-building. This approach is intended to enable a gradual and responsible handover of 
+selected health services. WHO is also supporting the development of Afghanistan’s National 
+Health Strategy 2025–2030 and investing in key health system building blocks to improve 
+service coverage and utilization. At the same time, WHO continues to work closely with United 
+Nations (UN) agencies, national and international NGOs and other health partners to 
+maintain service delivery where other actors have scaled back. Structured phase-out 
+strategies and contingency plans are being implemented to mitigate funding gaps and 
+sustain critical programs.  
+Looking ahead, WHO’s approach will balance immediate life-saving health service delivery with 
+longer-term system strengthening, safeguarding essential services, reinforcing national 
+capacities and maintaining readiness to respond to ongoing and emerging health threats. 
+WHO’S CHANGING ROLE AND APPROACH: DELIVERING UNDER THE 
+HUMANITARIAN RESET 
+52-year-old Bibi Maryam 
+receives hepatitis treatment at 
+the National Infectious Disease
+Hospital in Kabul. 
+Photo credit: WHO/
+Zakarya Safari
+WHO's work is extremely important in Afghanistan where both the Central Emergency 
+Response Fund and the Afghanistan Humanitarian Fund have facilitated the scaling up 
+of its lifesaving interventions. These vital allocations come at a time when an 
+unprecedented number of Afghans are returning from the Islamic Republic of Iran and 
+Pakistan, and large parts of country face the prospect of severe drought.
+Kate Carey, Deputy Head of the United Nations Office for the Coordination of 
+Humanitarian Affairs, Afghanistan
+   
+26
+ WHO’s Health Emergency Appeal 2026
+WHO 2026 RESPONSE STRATEGY
+In 2026, WHO will sustain the delivery of essential and life-saving health services 
+through fixed and mobile service modalities, prioritizing women, children and 
+communities in remote and underserved areas. In collaboration with the de facto 
+health authorities, WHO will ensure that service delivery aligns with national 
+priorities and global technical standards, supporting the implementation of the 
+National Health Strategy 2025 to 2030 and building institutional capacity at 
+national and provincial levels. Emphasis will be placed on maintaining access to 
+reproductive, maternal, newborn and child health services while deploying female 
+health workers where possible to address gender-related barriers to care. 
+WHO will reinforce Afghanistan’s early warning, detection and response system for 
+infectious disease outbreaks and health emergencies. This includes supporting 
+surveillance support teams, strengthening laboratory and diagnostic capacities 
+and expanding early warning and response networks in high-risk districts. WHO will 
+continue to ensure emergency readiness through the provision of trauma care and 
+referral services, emergency mental health support and the pre-positioning of 
+essential medicines and medical supplies. 
+WHO will mainstream Accountability to Affected Populations and Protection from 
+Sexual Exploitation and Abuse risk mitigation across all activities. This includes 
+ensuring that communities and patients are informed, consulted and able to 
+provide feedback on services, while maintaining zero tolerance for sexual 
+exploitation and abuse. Mechanisms for confidential reporting, community 
+engagement and staff training will continue to be strengthened at both national 
+and subnational levels.  
+At the same time, WHO will lead and coordinate the health sector response at 
+national and subnational levels to ensure that humanitarian health interventions 
+are evidence-based, complementary and aligned with the National Health Strategy 
+2025 to 2030. This includes close technical collaboration with the de facto health 
+authorities and health partners, strengthened monitoring of service delivery and 
+enhanced accountability mechanisms. In parallel, WHO will support capacity-
+building and transition planning to preserve essential health functions, sustain the 
+health workforce - particularly women - and reinforce the foundations for a 
+resilient, equitable and inclusive health system. 
+WHO training on 
+laboratory diagnosis. 
+Photo credit: WHO/Zakarya Safari
+OPERATIONAL PRESENCE
+WHO maintains a nationwide operational presence across all 34 provinces of 
+Afghanistan, ensuring direct access to project sites and close engagement with 
+affected populations. This reach is supported by seven regional and subnational 
+offices, in addition to the Kabul-based country office, with a total workforce of 
+1197 national and international staff. 
+At the subnational level, WHO works in close collaboration with provincial de 
+facto health authorities, national and international NGOs and communities to 
+coordinate service delivery and align humanitarian health interventions with 
+national priorities. This field-based approach enables WHO to bridge emergency 
+response and early recovery, sustaining continuity of care and national health 
+system capacities. 
+WHO continued to lead the Health Cluster in Afghanistan at both the national 
+and provincial levels, in close collaboration with Save the Children as the NGO 
+co-coordinator. A phased and time-bound transition strategy is being developed 
+in accordance with interagency guidance. This strategy aims to gradually shift 
+from the cluster approach to a government-led coordination mechanism. The 
+current proposal outlines an ongoing, phased transition process for 
+coordination arrangements. During this time, a consortium model is being 
+considered as an interim arrangement while the final structure is defined. 
+As the Health Cluster lead, WHO coordinates more than 158 Health Cluster 
+partners, of which 71 are currently active and reporting. These include four 
+United Nations agencies, 25 international NGOs and 42 national NGOs, as well 
+as other organizations engaged in the delivery of emergency health services. 
+Coordination is conducted through regular national and subnational Health 
+Cluster meetings, providing a platform for joint needs prioritization, the 
+development of harmonized response plans and systematic monitoring of 
+implementation to prevent service gaps and ensure complementarity 
+across interventions.
+Health Cluster partners are active across all regions and provinces, covering 
+more than 361 districts. Through Health Cluster coordinated activities, over 
+6.9 million people were reached until October 2025. In 2025, the Health 
+Cluster effectively coordinated responses to earthquakes, returnees, and 
+disease outbreaks.    
+27
+ WHO’s Health Emergency Appeal 2026
+KEY ACTIVITIES FOR 2026
+o Sustain access to essential and life-saving health services in priority locations,
+with a focus on women, children and underserved communities.
+o Strengthen disease surveillance, early warning and laboratory systems to 
+enable rapid detection, investigation and response to outbreaks.
+o Support immunization and polio eradication efforts, including surveillance and 
+targeted interventions in high-risk areas.
+o Maintain trauma, emergency and referral care capacity, ensuring preparedness
+for mass-casualty incidents and other health crises.
+o Enhance reproductive, maternal, newborn and child health services, while 
+reinforcing nutrition surveillance and early action to address malnutrition.
+o Expand access to integrated mental health, psychosocial support and
+noncommunicable disease services, including for substance use disorders, in 
+priority locations.
+o Strengthen national preparedness and response capacities through updated 
+contingency plans, pre-positioning of medical supplies and improved logistics
+systems.
+o Improve hospital readiness and resilience through rehabilitation, provision of 
+medical equipment, staff training and climate adaptation measures.
+o Strengthen core health capacities at Points of Entry to meet International
+Health Regulations (2005) requirements through upgraded infrastructure, trained 
+health personnel and enhanced cross-border coordination.
+o Strengthen Accountability to Affected Populations and Protection from Sexual
+Exploitation and Abuse risk mitigation mechanisms across all health operations 
+through staff training, community feedback systems and confidential reporting 
+channels.
+o Reinforce public health risk communication and community engagement to 
+promote preventive behaviours, raise awareness and increase health service 
+utilization.
+WHO provides treatment to a 
+resident of Deh Wogul village in 
+Chakway, who was injured 
+during an earthquake. 
+Photo credit: WHO/
+Zakarya Safari    
+28
+ WHO’s Health Emergency Appeal 2026
+KEY ACHIEVEMENTS IN 2025
+Afghan boys injured during 
+earthquakes. 
+Photo credit: WHO/Zakarya 
+Safari
+In 2025, WHO further strengthened health service delivery across Afghanistan by:
+o Providing over 1.87 million outpatient consultations, including medicines.
+o Delivering around 84 000 mental health consultations, improving psychosocial 
+well-being.
+o Supporting 116 416 women with reproductive health services, including 
+antenatal care, postnatal care and safe deliveries.
+o Facilitating 365 415 consultations for noncommunicable diseases (NCDs) in 
+WHO-supported health facilities.
+o Ensuring 402 885 children under five received immunization services -
+including oral polio vaccine (307 659), DTP (20 078), measles (36 574) and Penta3 
+(38 574).
+o Screening 259 977 children under five for malnutrition.
+o Training 4308 health workers, enhancing capacity across multiple disciplines 
+nationwide.
+o Reaching 1.45 million people with health education and awareness messages 
+through multiple risk communication and community engagement campaigns.
+o Distributing 5070  health emergency kits across the country, benefiting an 
+estimated 3.7 million people.
+o Detecting 1732 outbreak alerts, responding to 1700 (98.2%) within 48 hours.
+o Testing 7895 samples, confirming 2569 cases, and expanding diagnostic 
+capabilities for acute watery diarrhoea with dehydration at the Regional 
+Reference Laboratory in Kunduz Province.
+o Completing the Joint External Evaluation Exercise (JEE).
+o Reaching over 130 000 people nationwide, including 58 727 women and 
+girls, with community-based risk communication and community 
+engagement campaigns.
+   
+29
+ WHO’s Health Emergency Appeal 2026
+FOR MORE INFORMATION
+Dr. Edwin Ceniza Salvador | Representative | WHO Afghanistan | salvadore@who.int 
+Dr. Jamshed Ali Tanoli |  Team Lead Emergencies | WHO Afghanistan | tanolij@who.int 
+Ms. Helena O’Malley | External Relations & Partnerships Team Lead |  WHO Afghanistan | omalleyh@who.int 
+WHO’S TRAUMA CARE UNIT IS A LIFELINE 
+AT THE ISLAM QALA BORDER CROSSING 
+IMPACT IN 2025
+Every day, thousands of returnees from the Islamic Republic of Iran arrive at 
+the Islam Qala border crossing in Herat province. Exhausted from long 
+journeys, fleeing hardship and seeking safety, many are sick, injured or 
+simply overwhelmed. 
+WHO Afghanistan set up a trauma care unit at the Islam Qala reception 
+centre. From the outside it may look like a tent, but inside it is a fully 
+equipped emergency care facility with seven beds, lifesaving supplies and a 
+team of dedicated health professionals ready to act fast. 
+Over 3905 patients received emergency treatment here in 2025. But care 
+doesn’t stop at this trauma tent. Through WHO’s primary health care project, 
+31 frontline workers, including doctors, vaccinators and surveillance teams, 
+provide additional support on-site. They’ve screened and vaccinated more 
+than 1 299 567 people, mostly women and children, protecting them from 
+diseases like measles and polio. 
+The story of four-year-old Akmal Younus is just one example of how needed 
+this care unit is. On 9 July 2025, after a 16-hour journey, he arrived from the 
+Islamic Republic of Iran with a head injury. His father, Ahmad Farid, was 
+desperate. 
+“When my son got injured, I was terrified,” said Ahmad. “But the WHO team 
+at the border stepped in and treated him immediately.” 
+Akmal received emergency care, vaccinations and follow-up support from 
+WHO’s nutrition unit. His story is one of many at this busy border. 
+“At Islam Qala, WHO teams are providing the highest level of health care, 
+treating injuries and saving lives. Every patient is a reminder of what is 
+possible when humanity and health care meet on the frontlines,” said WHO 
+Representative in Afghanistan, Dr Edwin Ceniza Salvador. 
+Needs are growing as more families return. WHO plans to expand mobile 
+health teams, train more female health workers and strengthen emergency 
+supplies. Continued donor support is essential to keep this lifeline open.
+A patient receiving treatment at the 
+National Cancer Hospital. 
+Photo credit: WHO/Zakarya Safari
+WHO Health Emergencies team 
+lead visiting Islam Qala. Photo 
+credit: WHO/Zakarya Safari
+   
+30
+ WHO’s Health Emergency Appeal 2026
+WHO’S 2026 FUNDING REQUIREMENTS
+AFGHANISTAN COMPLEX EMERGENCY
+FUNDING REQUIREMENT BY RESPONSE PILLAR FUNDING REQUIREMENTS (US$ M)
+Collaborative surveillance 3.11
+Laboratory systems, diagnostics and testing 0.47
+Surveillance, case investigation and contact tracing 2.64
+Community protection 1.28
+Risk communication and community engagement 0.80
+Vaccination 0.48
+Safe and scalable care 39.07
+Case management and therapeutics 4.93
+Essential health systems and services 31.54
+IPC within health care settings 2.60
+Access to countermeasures 15.77
+Operational support and logistics 15.77
+Emergency leadership 5.79
+Lead, coordinate, plan and monitor protracted response 
+ops 4.67
+PSEAH in protracted emergency response operations 0.45
+Risk and readiness assessments 0.68
+Total 65.02
+WHO inaugurates a new 
+oxygen facility at Indira 
+Gandhi Child Health Hospital 
+in Kabul. 
+Photo credit: WHO/
+Zakarya Safari
+   
+31
+ WHO’s Health Emergency Appeal 2026
+In 2025, over 12.9 million people required health-related humanitarian assistance in the 
+Democratic Republic of the Congo (DRC), particularly in the eastern provinces of Ituri, 
+North Kivu, South Kivu, Tanganyika and Maïndombe, where armed clashes have led to 
+widespread violence and displacement, alongside the disruption of essential services.
+The health system remains fragile, even outside conflict zones. Public health expenditure 
+accounts for only 0.7% of gross domestic product (GDP) - well below the 1.3% average in 
+low-income African countries. Furthermore, external aid accounts for 40% of total health 
+spending, further undermining the sustainability and predictability of essential services. 
+Human resources are severely limited and unevenly distributed, with national densities 
+of 1.6 physicians, 10.8 nurses and 0.2 midwives per 10 000 inhabitants.
+In 2025, the Democratic Republic of the Congo reported 61 171 cases of cholera (1815 
+deaths with a case fatality rate of 3%); 1934 confirmed cases of mpox (case fatality rate 
+of 0.9%) and 67 294 cases of measles (1012 deaths with a case fatality rate of 1.5%). 
+Additionally, an outbreak of Ebola virus disease (EVD) in Bulape, Kasaï, resulted in 64 
+cases and 45 deaths, indicating a fatality rate of 70%.
+In total, the country registered over 450 000 epidemic cases and 8700 deaths from 
+cholera, mpox, measles, Ebola, polio and other communicable diseases. This alarming 
+burden highlights the urgent need to strengthen emergency preparedness, reinforce 
+disease surveillance systems and ensure continuity of essential health services across 
+crisis affected regions. These health emergencies coincide with growing food insecurity, 
+climate shocks and resource-driven conflicts, placing the health system under constant 
+strain and limiting long-term development efforts.
+For the 2026 Humanitarian Needs Overview (HNO) and Humanitarian Response Plan 
+(HRP), 64 of 228 health zones (28%) are classified as Severity 4, indicating extreme 
+deprivation of vital health services. The Health Cluster estimates 7.5 million people are in 
+urgent need of health assistance, with a targeted response for 2.5 million, focusing on 
+Severity 3 and 4 zones. Despite a narrower geographic scope, the severity of needs 
+remains unchanged.
+The outlook for 2026 is deeply concerning. Rising humanitarian needs, recurrent 
+outbreaks and protracted crises continue to outpace available response capacity. 
+Sustained investment and strengthened coordination are crucial to maintain essential 
+health services, prevent avoidable loss of live and ensure access to care for the most 
+vulnerable populations.
+CONTEXTTHE DEMOCRATIC 
+REPUBLIC OF THE 
+CONGO 
+People targeted - Health1
+2.5 MILLION
+People in need - Health1
+7.5 MILLION
+Funding requirement
+US$ 29.3 MILLION
+A health worker responds to an 
+outbreak of Ebola virus disease in 
+Kasai Province, September 2025. 
+Photo credit: Joel Lumbala/WHO
+1 Figures represent health-specific People in Need 
+and people targeted drawn from the Health 
+Cluster Estimate
+   
+32
+ WHO’s Health Emergency Appeal 2026
+WHO’S STRATEGIC OBJECTIVES 
+Before the intervention of WHO and its partners, we were powerless in the face 
+of Ebola virus disease. We lacked in-depth knowledge of the pathology. The loss 
+of healthcare staff and the confirmed infection of several providers plunged our 
+team into despair. Today, thanks to WHO’s massive support, the situation has 
+significantly improved. We were able to save lives and restore hope.
+Dr. Serge Bulangyene, Medical Director of the Bulape General Referral 
+Hospital
+1. Expand access to essential health services: Rapidly scale up health facility capacity to deliver 
+essential primary care, outbreak response, sexual and reproductive health services and 
+emergency health care for displaced and crisis-affected populations.
+2. Deliver critical medical supplies: Procure and distribute essential medicines, laboratory 
+reagents and consumables, vaccines and medical equipment to sustain emergency 
+operations and support government-led and partner-implemented response efforts.
+3. Strengthen epidemic preparedness and response: Reinforce national and subnational 
+systems for the prevention, early detection of and rapid response to epidemics and 
+pandemics.
+4. Protect communities in crisis: Expand access to mental health and psychosocial support, 
+ensure clinical management of gender-based violence and strengthen prevention and 
+response to sexual misconduct in emergency settings.
+5. Build health system resilience in emergencies: Strengthen institutions, safeguard health 
+infrastructure and frontline health workers and integrate rapid-response mechanisms to 
+ensure continuity of essential health services during shocks.
+6. Strengthen emergency coordination and localization: Work through the Health Cluster and 
+the Inter-Donor Health Group to align partners and optimize the use of resources to support 
+a coordinated, locally led health emergency response.
+Health workers participate in 
+vaccinator training in Bulape, 
+September 2025. 
+Photo credit: WHO/Joel 
+Lumbala
+   
+33
+ WHO’s Health Emergency Appeal 2026
+In 2026, WHO will adapt its operational approach in the Democratic Republic of the Congo to 
+address a more complex and constrained humanitarian environment. As health emergencies 
+multiply and the presence of some international partners declines, WHO will play an expanded 
+role in coordinating epidemic preparedness and response, strengthening surveillance and health 
+intelligence, supporting clinical care and infection prevention and control and safeguarding the 
+continuity of essential health services in high-risk areas.
+In the context of reduced and shifting humanitarian financing, WHO will prioritize a more 
+targeted and efficient response, focusing on its core comparative advantages: coordination, 
+technical leadership, health intelligence and national capacity strengthening. This approach will 
+ensure that limited resources are directed to the most severe needs while maintaining system-
+wide coherence.
+WHO will act as a strategic convener, aligning partners around an integrated response anchored 
+in national priorities and health system realities. Rather than substituting for local actors, WHO 
+will promote a collaborative approach aimed at strengthening institutional capacities, structuring 
+health governance mechanisms, revitalizing community coordination platforms and ensuring 
+accountability to affected populations and resource providers.
+WHO will also accelerate the localization of its response: more local partners will be engaged in 
+coordination platforms and a growing share of resources will be channeled directly to national 
+actors. This repositioning is fully aligned with the principles of the Humanitarian Reset, 
+supporting a more sustainable, equitable and integrated response that bridges emergency and 
+development.
+Through this recalibrated approach, WHO will continue to provide rapid, coherent and resilient
+health leadership in the Democratic Republic of the Congo, while laying the groundwork for a
+stronger and more inclusive health system.
+WHO’S CHANGING ROLE AND APPROACH: DELIVERING UNDER THE 
+HUMANITARIAN RESET 
+Cases of mpox clade IIb are 
+recorded in Kinshasa. 
+Photo credit: WHO
+   
+34
+ WHO’s Health Emergency Appeal 2026
+WHO 2026 RESPONSE STRATEGY
+In 2026, WHO will continue adapting its response strategy in the Democratic Republic 
+of the Congo to address growing humanitarian and public health challenges. The 
+strategy is grounded in an integrated approach that combines technical assistance, 
+multisectoral coordination and direct service delivery in high-risk and crisis-affected 
+areas, with the overarching objective of saving lives, reducing morbidity and 
+strengthening health system resilience.
+WHO’s response will focus on six strategic pillars: expanding access to essential 
+health services, delivering critical medical supplies, strengthening epidemic 
+preparedness and response, protecting communities in crisis, building health system 
+resilience in emergencies and strengthening emergency coordination and 
+localization.
+As the operational lead for health emergencies, WHO will offer direct technical and 
+operational support to national and provincial health authorities. This includes 
+deploying rapid response teams, implementing life-saving interventions and 
+strengthening epidemic prevention and control capacities. Collaboration with the 
+Ministry of Health will be intensified to ensure alignment with national priorities and 
+to reinforce institutional coordination and continuity of essential health services.
+As Health Cluster lead, WHO will coordinate UN agencies, national and international 
+NGOs and civil society organizations to harmonize efforts and avoid duplication. 
+Through integrated health information systems, WHO will consolidate data from 
+humanitarian and governmental actors to guide decision-making and accelerate the 
+detection of health threats. A strong operational presence will be maintained in 
+vulnerable provinces to ensure access to essential care for displaced populations and 
+at-risk groups, including through mobile clinics, infection prevention and control 
+support and assistance to treatment centers for epidemic-prone diseases.
+In response to the increasing return of displaced populations, WHO will work closely 
+with partners to restore access to essential health services in areas of return. This will 
+involve joint assessments of infrastructure, technical platforms and human resource 
+needs to enable the resumption of vital services. Early reactivation of public health 
+activities, particularly routine immunization, prevention and surveillance, will be 
+prioritized to consolidate system resilience and ensure continuity of care for 
+returnees and host communities.
+Finally, WHO will serve as a catalyst to bridge emergency response with long-term 
+health system strengthening, supporting continuity of care, restoring supply chains 
+and integrating preparedness into routine services.
+Arrival of WHO medical supplies in 
+response to the humanitarian crises 
+in the easter part of the Democratic 
+Republic of the Congo
+Photo credit: WHO/Eugene Kabami
+OPERATIONAL PRESENCE
+The WHO Country Office in the Democratic Republic of the Congo has 
+approximately 285 staff dedicated to emergency response, expanding access to 
+essential health services and strengthening health system resilience. Staff are 
+deployed across the central office, nine sub-offices and two antennas, ensuring 
+operational presence across all 26 provinces of the country.
+WHO leads the Health Cluster in the Democratic Republic of the Congo, with a 
+dedicated national coordinator based in Kinshasa. The Health Cluster is co-
+facilitated by Médecins d’Afrique, reinforcing inclusive and effective coordination 
+among humanitarian health actors.
+The coordination mechanism is decentralized through four provincial sub-clusters 
+located in areas of highest humanitarian severity: North Kivu, South Kivu, Ituri and 
+Tanganyika. In each sub-cluster, co-facilitation is led by an international NGO, 
+while technical secretariat functions are entrusted to a national NGO, in line with 
+the localization agenda and the promotion of national leadership.
+As of December 2025, the Health Cluster in the Democratic Republic of the Congo 
+brings together 72 active partners, including four United Nations agencies, 28 
+international NGOs, 35 national NGOs, three observer organizations and two 
+donors.
+   
+35
+ WHO’s Health Emergency Appeal 2026
+KEY ACTIVITIES FOR 2026
+o Support the strengthening of epidemiological surveillance and early warning through 
+the deployment and training of teams on Integrated Disease Surveillance and Response 
+in at least 50 priority health zones.
+o Establish strategic stockpiles and ensure last-mile delivery of essential medicines, 
+personal protective equipment and infection prevention and control kits in nine high-
+risk provinces across the country.
+o Deploy a multisectoral coordination platform (human, animal and environmental 
+health) and an integrated information system for zoonotic surveillance.
+o Equip three provincial laboratories (Kinshasa, Goma and Lubumbashi) and establish a 
+logistics system to enable rapid transport of samples.
+o Organize vaccination campaigns against measles and other vaccine-preventable 
+diseases in fragile and conflict-affected zones.
+o Conduct advocacy and provide technical support to establish a national rapid 
+emergency financing mechanism.
+o Coordinate and provide clinical management of conflict-wounded patients, including 
+technical and logistical support to health facilities in conflict-affected areas.
+o Coordinate and provide clinical care for survivors of sexual violence, ensuring the 
+availability of protocols, post-rape kits and trained personnel.
+o Conduct rapid assessments of health facilities in internally displaced persons (IDPs), 
+return and stabilization zones, aimed at light rehabilitation and provision of essential 
+equipment to restore primary health care delivery.
+o Promote and integrate mental health and psychosocial support (MHPSS) into frontline 
+health services.
+o Support the early reactivation of public health activities including health promotion, 
+the resumption of routine immunization, the prevention of communicable diseases and 
+integrated diseases surveillance.
+o Support health system resilience through local capacity strengthening, intersectoral 
+coordination and continuity of essential services.Health workers conduct 
+vaccinations in Bulape as part of 
+WHO’s support for the 
+government’s Ebola response. 
+Photo credit: WHO/Joel Lumbala
+   
+36
+ WHO’s Health Emergency Appeal 2026
+FOR MORE INFORMATION
+Elovainio Riku Edward | WHO Officer in Charge | elovainior@who.int
+Diallo Amadou Mouctar |Team Lead, Emergency Preparedness and Response | dialloam@who.int
+Halima-Maiga Djibo | External Relations and Partnerships Officer | djiboh@who.int
+RAPID EBOLA RESPONSE IN BULAPE 
+CATALYZES LONG-TERM HEALTH SYSTEM 
+STRENGTHENING IN KASAI
+IMPACT IN 2025
+Following the declaration of an Ebola outbreak in Bulape Health District, Kasai 
+Province on 4 September 2025, WHO, in close collaboration with national 
+authorities and key partners, rapidly mobilized to contain the spread and 
+protect affected communities. WHO deployed multidisciplinary teams to 
+support all pillars of the response, including infection prevention and control 
+(IPC), contact tracing, vaccination and the continuity of essential health 
+services.
+The last patient was discharged from the Ebola Treatment Centre on 19 
+October, and the outbreak was officially declared over on 1 December 2025.
+Beyond the immediate response, WHO adopted a forward-looking approach by 
+integrating health system strengthening into its emergency programming. This 
+included targeted investments to upgrade health infrastructure and align with 
+the government’s broader vision for resilient health systems in Kasai Province.
+WHO also implemented several key resilience-building interventions. These 
+included upgrading the laboratory diagnostic capacity to improve outbreak 
+detection and response, enhancing water supply systems at the general 
+hospital to ensure safe and sustainable service delivery and supporting 
+community engagement and preparedness mechanisms to foster local 
+ownership and early warning.
+WHO continues to work alongside national counterparts to co-develop a long-
+term strategy that builds on gains made during the response, ensuring that 
+emergency investments translate into lasting improvements in health system 
+performance and epidemic preparedness.
+Beyond technical and logistical support, WHO trained dozens of health 
+workers, helping to ensure continuity of care across the Bulape health zone. 
+These efforts expanded access to essential health services for the most 
+vulnerable populations. Through this intervention, WHO reaffirmed its 
+commitment to health equity, bringing knowledge, care and resilience where 
+needs are most acute, and demonstrating WHO’s impact in some of the most 
+fragile settings.
+A health worker delivers a 
+surveillance briefing in Bulape, 
+Kasai Province. 
+Photo credit: WHO/Joel Lumbala
+Medical supplies  arrive in Bulape 
+by helicopter, delivered by WHO as 
+part of the Ebola response. 
+Photo credit: WHO/Joel Lumbala
+   
+37
+ WHO’s Health Emergency Appeal 2026
+Confidential - Not for Public Consumption or Distribution
+WHO’S 2026 FUNDING REQUIREMENTS
+THE DEMOCRATIC REPUBLIC OF THE CONGO REGIONAL 
+CRISIS
+FUNDING REQUIREMENT BY RESPONSE PILLAR FUNDING REQUIREMENTS (US$ M)
+Collaborative surveillance 6.40
+Laboratory systems, diagnostics and testing 2.54
+Surveillance, case investigation and contact tracing 3.86
+Community protection 7.48
+IPC in the community 0.72
+Risk communication and community engagement 1.30
+Travel, trade, points of entry and gatherings 0.54
+Vaccination 4.92
+Safe and scalable care 7.48
+Case management and therapeutics 1.57
+Essential health systems and services 2.32
+IPC within health care settings 3.60
+Access to countermeasures 3.35
+Operational support and logistics 2.84
+Research, innovation and evidence 0.51
+Emergency leadership 4.55
+Lead, coordinate, plan and monitor acute response ops 2.96
+Lead, coordinate, plan and monitor protracted response 
+ops 0.13
+PSEAH in acute emergency response operations 0.78
+PSEAH in protracted emergency response operations 0.12
+Risk and readiness assessments 0.56
+Total 29.26
+Community health 
+workers respond to an 
+outbreak of Ebola virus 
+in Kasai Province. 
+Photo credit: WHO/Joel 
+Lumbala
+   
+38
+ WHO’s Health Emergency Appeal 2026
+The humanitarian crisis in Haiti has deepened, reaching unprecedented severity by late 2025 due to 
+escalating gang violence, the near collapse of state institutions and natural disasters such as Hurricane 
+Melissa which caused extensive flooding and infrastructure damage.
+Rampant violence has led to massive displacement and insecurity. As of October 2025, 1 412 199 Haitians 
+(12% of the population) are internally displaced. Since 2021, 701 614 Haitians have been deported from 
+the Dominican Republic, including 226 668 between January and October 2025, further straining border 
+health facilities and host communities.
+The health system is near collapse and under compounded pressures. In Port-au-Prince, only 37 of 100 
+inpatient health facilities remain functional. Nationwide, just 26% of 268 inpatient facilities are fully 
+operational, severely restricting access to essential health services. Looting, insecurity and chronic fuel 
+shortages continue to undermine service delivery.
+Armed violence continues to cause high casualties and injuries. Between January and September 2025, at 
+least 6760 people were killed, including 2481 by lynching, and a further 50 621 were injured. Hôpital 
+Universitaire La Paix (HUP) in Port-au-Prince treated 6365 trauma cases between January and October 
+2025, many linked to gunshot wounds and explosions. The lack of trauma centres, staff and supplies limits 
+the country’s ability to respond.
+Gender-based violence (GBV) remains widespread and underreported. From January to August 2025, 6450 
+cases were recorded, of which 56% involved sexual violence. Women (79%) and girls (14%) are the main 
+survivors, with most incidents reported in the Ouest department.
+In late October 2025, Hurricane Melissa worsened the crisis, affecting thousands across the Grand Sud 
+and Ouest departments. Flooding destroyed agricultural lands, damaged health infrastructure and 
+forced over 15 000 people into temporary shelters. Several health facilities reported water infiltration, 
+power shortages and concerns over increased cholera risk due to poor water, sanitation and hygiene 
+(WASH) conditions.
+Cholera transmission persisted in 2025, with nearly 4000 suspected cases as of November 8, mainly in the 
+Ouest Department and internally displaced persons (IDP) sites. Mortality remains high and, without 
+sustained funding, there is risk of resurgence in 2026.
+The ongoing security crisis, displacement, disasters, continued cholera epidemic and lack of resources 
+have left large parts of the population without access to essential health care. Despite these challenges, 
+PAHO/WHO continues to support the Ministry of Public Health and Population (MSPP) in maintaining life-
+saving health services, strengthening disease surveillance and coordinating emergency responses.
+CONTEXT
+HAITI
+People targeted - Health1
+2.7 MILLION
+People in need - Health1
+4.9 MILLION
+Funding requirement
+US$ 19.2 MILLION
+A young displaced mother and 
+her children in an IDP site in 
+the Metropolitan areas of Port-
+au-Prince. 
+Photo credit: PAHO/WHO
+1 Figures represent health-specific People in Need 
+and people targeted drawn from the 
+Humanitarian Needs and Response Plan (HNRP) 
+2026
+   
+39
+ WHO’s Health Emergency Appeal 2026
+WHO’S STRATEGIC OBJECTIVES 
+1. Ensure availability of and access to emergency, primary and life-saving health services: Prioritize the delivery of emergency and primary 
+health services for the most vulnerable population groups, including pregnant women, children, IDPs, returnees and those injured due to violence.
+2. Maintain and strengthen disease surveillance and outbreak response mechanisms: Enhance the capacity for timely detection and rapid 
+response to disease outbreaks of epidemic potential such as cholera, malaria, diphtheria, measles or COVID-19.
+3. Secure critical supply chain operations: Ensure a reliable supply of essential medicines and medical equipment amid security challenges.
+In 2026, PAHO/WHO will adapt its operational model in Haiti to meet the demands of a prolonged humanitarian crisis, emphasizing sustainability, 
+localization and efficiency. As other actors progressively scale down or withdraw from health operations due to insecurity and funding 
+constraints, PAHO/WHO will assume expanded responsibilities in life-saving health service delivery, emergency coordination and outbreak 
+response. This includes maintaining national cholera surveillance, ensuring supply chain continuity for essential medicines and reagents and 
+strengthening referral hospitals to provide emergency and obstetric care in underserved areas.
+At the same time, PAHO/WHO will continue to support the operational functions - such as direct community sensitization and field-level 
+surveillance - of departmental health authorities and trusted local partners like Zanmi Lasante, thereby reinforcing national ownership 
+and sustainability.
+Global trends, marked by reduced humanitarian funding, escalating violence and the localization agenda, require PAHO/WHO to operate more 
+strategically, integrating humanitarian response within health system strengthening. The Organization will continue to support this through 
+strengthened resource mobilization efforts toward nexus and development projects that will enable long-term sustainable actions to strengthen 
+the national health system, working jointly with the MSPP and its technical units promoting co-coordination and joint accountability.
+In this context, PAHO/WHO will maintain its role as the direct implementing agency for critical health interventions while continuing to work 
+closely with health authorities and local partners to enhance their capacity to deliver essential services and improve access to care. The 
+organization will balance response operations with sustained technical support, ensuring the continuity of essential and life-saving health 
+services amid crises and reinforcing the resilience of the Haitian health system. This approach aligns with the Humanitarian Reset principles, 
+fostering a more effective, adaptive and nationally-anchored health response for Haiti’s most vulnerable populations.
+WHO’S CHANGING ROLE AND APPROACH: DELIVERING UNDER THE HUMANITARIAN RESET
+Malnutrition screening among 
+displaced families, Port-au-
+Prince, Haiti. 
+Photo credit: PAHO/WHO
+   
+40
+ WHO’s Health Emergency Appeal 2026
+WHO 2026 RESPONSE STRATEGY
+In 2026, PAHO/WHO will continue to work in close partnership 
+with the Ministry of Public Health and Population and its 
+decentralized health directorates to strengthen national capacity 
+for emergency response, disease surveillance and the delivery of 
+essential health services. PAHO/WHO will provide technical 
+support to integrate response activities into departmental 
+operational plans, ensure institutional ownership and reinforce 
+the leadership of the MSPP in coordination, policy development 
+and implementation of health interventions at all levels.
+Collaboration with partners will remain central to PAHO/WHO’s 
+approach. As co-lead of the Health Cluster alongside the MSPP, 
+PAHO/WHO will continue to coordinate the humanitarian health 
+response with United Nations agencies, non-governmental 
+organizations, civil society and donors to ensure alignment with 
+national priorities, avoid duplication and maximize collective 
+impact. Through joint planning with key operational partners such 
+as Zanmi Lasante, the United Nations Children’s Fund (UNICEF) 
+and Médecins Sans Frontières (MSF), PAHO/WHO will sustain 
+synergies between clinical care, community surveillance and 
+WASH interventions in high-risk and hard-to-reach areas.
+The strategic focus for 2026 will centre on ensuring access to life-
+saving health and obstetric emergency care, maintaining and 
+strengthening epidemic-prone disease surveillance and rapid 
+response capacity and securing critical supply chain operations. 
+Priority interventions will include reinforcing emergency care for 
+vulnerable populations, guaranteeing the availability of essential 
+medicines and medical supplies, deploying community health 
+workers and surveillance teams in IDP sites and supporting rapid 
+outbreak detection and response. In parallel, PAHO/WHO will 
+continue to strengthen logistics and supply chain resilience by 
+maintaining essential stockpiles, exploring alternative transport 
+routes, and improving data systems for real-time decision-making.
+Through these actions, PAHO/WHO aims to enhance national 
+health resilience, reduce mortality from preventable causes and 
+ensure continuity of care for all, even in the face of chronic 
+instability and continued exposure to natural hazards.
+OPERATIONAL PRESENCE
+PAHO/WHO’s workforce in Haiti comprises 106 national 
+personnel, including consultants, and 24 international 
+staff. They work across health emergency preparedness 
+and response to disasters and epidemics, health systems 
+and services, immunization, family health, health 
+promotion and the life-course (including maternal health, 
+gender-based violence, health equity, ethnicity, gender 
+equality and cultural diversity), noncommunicable 
+diseases (including mental health), communicable 
+disease prevention and control, pharmaceutical supply 
+management, communications and programme 
+management. 
+Of these, 10 assistant epidemiologists and 22 “labo-moto” 
+nurses (motorbike-based nurses) are deployed across all 
+10 departments to support outbreak response. Given the 
+current security situation and restrictions of access, 
+PAHO/WHO also has set-up two field offices: one in the 
+Nord department in Cap Haïtien, and one in the southern 
+region in the Nippes department in Miragoâne, enabling 
+the continued operations for PAHO personnel throughout 
+the country.
+Additionally, PAHO/WHO’s operations in Haiti are directly 
+supported by PAHO’s Regional Incident Management 
+System Team (IMST), PAHO’s Emergency Operations 
+Center in Washington DC and by PAHO’s Regional 
+Strategic Reserve based in Panama.
+Vaccination of pregnant 
+women against maternal and 
+neonatal tetanus in the 
+Nippes department. 
+Photo credit: PAHO/WHO
+   
+41
+ WHO’s Health Emergency Appeal 2026
+KEY ACTIVITIES FOR 2026
+o Maintain and strengthen capacities of health facilities and partners for emergency care delivery for vulnerable 
+groups, including pregnant women, children, IDPs and those injured due to violence.
+o Secure essential medicines and medical supplies to manage urgent health needs.
+o Support health authorities to increase access to primary care for the population.
+o Deploy quick-response teams across the country, including “labo-moto” nurses to support sampling for epidemic 
+prone diseases and community-based surveillance.
+o Ensure quality case management for cholera and other epidemic-prone diseases through targeted training and 
+resource allocation.
+o Improve data reporting mechanisms to strengthen disease surveillance and inform public health responses 
+nationwide.
+o Implement prompt vaccination campaigns and health interventions in high-risk areas, such as IDP camps, to 
+prevent the spread of infectious diseases.
+o Ensure the continuous availability of medicines, medical supplies and laboratory reagents, including for the 
+national transfusion centre and the national laboratory of public health.
+o Explore alternative delivery routes and logistics strategies to maintain uninterrupted health service provision 
+throughout the country.
+I was wounded by a stray bullet in my left thigh. When I arrived at the hospital, they treated my leg and 
+gave me medication to ease the pain. From the moment I got there, people stayed by my side, and the 
+doctors never left me alone.
+A 23-year-old emergency care patient at the PAHO/WHO supported Hôpital Universitaire la Paix
+A diphtheria vaccination 
+campaign in the North-East 
+department. 
+Photo credit: PAHO/WHO
+   
+42
+ WHO’s Health Emergency Appeal 2026
+In 2025, WHO has further strengthened health service delivery in Haiti by:
+o Delivering 46.5 metric tonnes of medicines and medical supplies 
+to 41 health institutions nationwide between 1 January and 6 
+October 2025.
+o Distributing over 16.5 tonnes of medicines and medical and 
+WASH supplies for the treatment of cholera to cholera treatment 
+centres (CTCs) nationwide between 26 February and 29 September.
+o Supporting Hôpital Universitaire la Paix (HUP), providing free 
+emergency care to 13 186 patients (including individuals injured by 
+firearms) and performing 12 843 caesarean sections, with a 50% cost
+reduction for women in need, between January and October 2025.
+o Supporting the Ministry of Public Health and Population in its 
+cholera response, resulting in 23 424 cholera cases receiving 
+treatment in a CTC, 29 146 cholera cases being tested by laboratory 
+and 10 455 cholera alerts being investigated between January and 
+October 2025.
+o Treating 110 cases of severe acute malnutrition with 
+complications in HUP’s nutritional stabilization unit, including 92 
+cases detected across 43 IDP sites, between January and 
+September.
+o Supporting 226 survivors of gender-based violence (184 women 
+and 42 girls under 18) with care at HUP. 
+o Providing psychological support to 1698 women and girls in 30
+IDP sites and referring them for medical care when needed.
+o Training 64 health professionals from HUP in breastfeeding 
+promotion, reaching 67 000 people with breastfeeding awareness 
+messages in 43 IDP sites, and sensitizing over 70 000 people on GBV-
+related issues across 30 IDP sites between February and September.
+KEY ACHIEVEMENTS IN 2025
+Arrival of medical supplies at 
+Toussaint Louverture International 
+Airport, Port-au-Prince, Haiti. 
+Photo credit: PAHO/WHO – David 
+Lorens Mentor
+   
+43
+ WHO’s Health Emergency Appeal 2026
+FOR MORE INFORMATION
+Julie Mauvernay | Resource Mobilization and Communications Lead a.i., Health Emergencies | AMRO 
+(PAHO/WHO) | mauvernj@paho.org
+Giliane Magloire | Project Support Specialist, Health Emergencies | PAHO/WHO Haiti | magloireg@paho.org
+SUPPORTING SURVIVORS: 
+RESPONDING TO THE SURGE OF 
+SEXUAL VIOLENCE IN HAITI
+IMPACT IN 2025
+“I was assaulted by several people without my consent. I thought about taking my 
+own life because I didn’t want what happened to become a source of shame for me or 
+my children. The suicidal thoughts wouldn’t leave me, but when I finally received 
+psychosocial support, I found real help, and with it, a glimmer of hope,” says F., 34, a 
+survivor of sexual violence in Haiti.
+Her story reflects the growing toll of GBV amid escalating armed conflict and 
+displacement. Since early 2024, Haiti has seen a sharp increase in sexual assaults, 
+particularly in areas under gang control. Nearly 6500 GBV cases were reported in 2024, 
+with 1250 additional cases recorded in just the first two months of 2025. More than 
+60% of these involve sexual violence, though experts believe the true figures are far 
+higher due to fear, stigma and limited access to protection and care.
+In response, PAHO/WHO, in collaboration with the Ministry of Public Health and 
+Population (MSPP) and local partners, is ensuring that survivors like F. receive 
+lifesaving care and psychosocial support. Backed by the financial support of the 
+Central Emergency Response Fund and the European Commission (ECHO), 
+PAHO/WHO has strengthened GBV response services across displacement sites. 
+Thirty-one psychologists and social workers have been trained and deployed to 
+provide counselling, referrals and safe spaces for women and girls, and eight health 
+facilities were equipped with post-rape care kits, gynaecological tables, sterile 
+instruments and essential medicines to ensure survivors receive timely and 
+compassionate medical treatment. Over 1698 people received GBV psychosocial 
+support and case management, while 338 survivors have accessed GBV and sexual 
+and reproductive health (SRH) medical assistance.
+By combining psychosocial care, medical response and community outreach, 
+PAHO/WHO and its partners are helping survivors rebuild their lives with dignity, 
+safety and hope.
+M.52, a GBV survivor in the 
+FLA IDP site of Port-au-Prince. 
+Photo credit: PAHO/WHO –
+David Lorens Mentor
+F.34, a GBV survivor in the FLA 
+IDP site of Port-au-Prince. 
+Photo credit: PAHO/WHO –
+David Lorens Mentor
+   
+44
+ WHO’s Health Emergency Appeal 2026
+WHO’S 2026 FUNDING REQUIREMENTS
+HAITI HUMANITARIAN CRISIS
+FUNDING REQUIREMENT BY RESPONSE PILLAR FUNDING REQUIREMENTS (US$ M)
+Collaborative surveillance 2.49
+Laboratory systems, diagnostics and testing 0.58
+Surveillance, case investigation and contact tracing 1.91
+Community protection 3.68
+IPC in the community 0.21
+Risk communication and community engagement 0.53
+Travel, trade, points of entry and gatherings 0.32
+Vaccination 2.63
+Safe and scalable care 8.09
+Case management and therapeutics 3.89
+Essential health systems and services 3.68
+IPC within health care settings 0.53
+Access to countermeasures 3.28
+Operational support and logistics 3.28
+Emergency leadership 1.63
+Lead, coordinate, plan and monitor protracted response 
+ops 1.53
+PSEAH in protracted emergency response operations 0.11
+Total 19.17
+A community health worker 
+responding to a suspected 
+cholera case in 
+Pétion-Ville, Haiti. 
+Photo credit: PAHO/WHO
+   
+45
+ WHO’s Health Emergency Appeal 2026
+Myanmar continues to grapple with the compounded effects of protracted armed conflict and recurrent 
+natural disasters, including earthquakes, floods and cyclones. As of October 2025, these multiple and 
+overlapping crises had displaced more than 3.6 million people internally (IDPs), leading to one of the most 
+complex humanitarian emergencies in the region. According to the 2026 Humanitarian Needs and Response 
+Plan (HNRP), an estimated 9.3 million people across the country are in urgent need of essential health 
+services. Notably, 74% of people in need have been severely affected by recent shocks, particularly the 
+devastating earthquake in March 2025 and ongoing armed conflict. IDPs account for 22% of those requiring 
+assistance, while the remaining 4% include returnees, resettled and locally integrated IDPs, and non-
+displaced stateless populations. 
+Vulnerable groups, especially women, children, older persons, individuals with disabilities and those 
+experiencing mental health challenges, face significant barriers to accessing even the most basic healthcare. 
+Without immediate and sustained support, their health and well-being remain at critical risk. The Multi-Sector 
+Needs Assessment (MSNA) highlights the most pressing obstacles to healthcare access: 52% of the population 
+cite financial constraints as the primary barrier, followed by 29% who report the absence of nearby functional 
+health facilities and 6% who face a lack of adequate treatment options. Between January and mid-October 
+2025, WHO’s Surveillance System for Attacks on Health Care (SSA) recorded 50 verified attacks, resulting in 83 
+deaths and 132 injuries, representing a dramatic increase compared to 2024. These attacks have severely 
+damaged healthcare infrastructure and disrupted the delivery of essential medical supplies and personnel. In 
+addition to the immediate impacts of drones attacking hospitals and community clinics, these attacks 
+continue creating fear among patients, their families and community health workers. Unfortunately, a 
+consistent increase in restrictions on civilians and health providers throughout 2025 has disrupted their ability 
+to carry even basic medicines and supplies, including gauze, bandages and analgesics.  
+The earthquake in March 2025 severely disrupted critical services for people living with disabilities. Over half 
+(61%) lost access to electricity, 54% reported damaged or destroyed housing, and nearly 48% lacked safe 
+drinking water. In 2025, only 60% of female-headed and 62% of male-headed households with disabilities 
+reported receiving humanitarian assistance. Women reported higher rates of difficulty than men, with the 
+largest gender gap observed in mobility: 21% of women reported difficulty walking compared to 14% of men.
+The compounded effects of conflict and disaster have also intensified Myanmar’s mental health crisis, 
+exacerbated by displacement, loss of livelihoods and persistent insecurity. Myanmar ranks as the third most 
+climate-affected country globally from 1993 to 2022 and is classified as very high risk for all hazards and 
+exposures by the INFORM Risk Index Mid 2025. Access to basic health services is particularly dire in Rakhine 
+and Kayah, where nearly half the population faces serious difficulties, while between 25% and 40% of 
+residents in Kachin, Tanintharyi, Kayin, Northern Shan and Chin need humanitarian health assistance. Disease 
+outbreaks are on the rise due to unsafe drinking water, inadequate sanitation and the interruption of routine 
+health programmes. A nationwide cholera outbreak occurred between June 2024 and April 2025, malaria has 
+resurged due to supply shortages and dengue fever continues to affect children under 15. Alarmingly, 1.5 
+million children under five have missed basic vaccinations since 2018, increasing the risk of measles and 
+diphtheria and the possible re-emergence of polio. 
+CONTEXT
+MYANMAR
+People targeted - Health1
+2 MILLION
+People in need - Health1
+9.3 MILLION
+Funding requirement
+US$ 12.6 MILLION
+1 Figures represent health-specific People in Need 
+and people targeted drawn from the 
+Humanitarian Needs and Response Plan (HNRP) 
+2026
+A WHO health partner attends 
+to a patient at Mandalay 
+earthquake relief camp. 
+Photo credit: WHO Myanmar
+   
+46
+ WHO’s Health Emergency Appeal 2026
+WHO’S STRATEGIC OBJECTIVES 
+As the Cluster Lead Agency, WHO’s strategic objectives are fully aligned with the 2026 
+HNRP to ensure a coherent, harmonized and principled approach:  
+1. Enhance access to life-saving health services: Ensure the delivery of quality and 
+inclusive healthcare for displaced, returned, stateless and other shock-affected 
+populations. 
+2. Reduce excess morbidity and mortality: Strengthen systems for timely detection,
+prevention and response to epidemic-prone and endemic diseases. 
+3. Promote coordination and accountability to affected populations: Coordinate 
+health partners to provide effective and equitable humanitarian health assistance, 
+with a focus on transparency and community engagement. 
+Emergency supplies from the 
+Global Logistics Hub in Dubai 
+reach Yangon. 
+Photo credit: WHO
+We care for people with chronic illnesses, pregnant women and those 
+still recovering from injuries with the support of our partners like WHO. 
+We also see deep mental health impacts; people are anxious and afraid 
+of another earthquake. Some have lost family members. We offer what 
+we can through providing Psychological First Aid, and we try to listen to 
+them.”
+A health partner giving essential health care services at one of the 
+earthquake relief camps in Mandalay
+   
+47
+ WHO’s Health Emergency Appeal 2026
+In 2026, WHO is scaling up its leadership and coordination role in Myanmar, with a focus on 
+emergency preparedness, workforce training, community engagement, water, sanitation 
+and hygiene (WASH), infection prevention and control (IPC), antimicrobial stewardship and 
+advocacy across prioritized high-risk townships. These efforts aim to strengthen the 
+resilience of the health system and support the most vulnerable populations facing acute 
+needs. 
+Due to significant funding constraints, WHO has been forced to prioritize operations and 
+transition out of 13 townships, placing approximately 150 000 people at risk of losing 
+access to essential health services. This reduction is expected to increase the risk of 
+preventable deaths and disease outbreaks and place further strain on local partners and 
+health infrastructure. 
+Myanmar’s complex humanitarian situation, characterized by ongoing conflict, mass 
+displacement and recurring natural disasters including the March 2025 earthquake, 
+continues to drive urgent health needs and has regional implications. The lack of adequate 
+and sustained funding hinders effective cluster co-coordination; strengthening co-
+leadership by local and national actors remains essential and should become the default 
+wherever feasible.
+WHO’S CHANGING ROLE AND APPROACH: 
+DELIVERING UNDER THE HUMANITARIAN RESET
+WHO staff prepare to deliver 
+Medical Camp Kits to the 
+earthquake-affected areas at 
+the WHO warehouse.
+Photo credit: WHO Myanmar
+At first it was really difficult: we had no aid, and everyone was struggling. 
+Now things are more stable, and people are getting the medicines they 
+need thanks to the WHO. I help families who need extra care, especially 
+older people. It’s not easy, but helping others gives me strength. Still, we 
+need more volunteers, as there are so many people who still need 
+support.
+18-year-old Ma Mya Mya, a community volunteer from one of the 
+displacement sites in Mandalay
+   
+48
+ WHO’s Health Emergency Appeal 2026
+WHO 2026 RESPONSE STRATEGY
+WHO’s emergency response builds on a dual-track approach: readiness to respond 
+to natural disasters and climate change shocks coupled with enhanced public 
+health intelligence to better respond to increasing health in emergencies threats. 
+The dual-track is aligned with the Myanmar Humanitarian Needs and Response 
+Plan (HNRP), and the WHO Myanmar Transitional Country Strategy (TCS 2025–
+2028).  
+The Transitional Country Strategy includes four strategic areas, namely:  
+1. A functional surveillance system across the entire country for early warning,
+alert and response to public health threats. 
+2. Immunization services including vaccine-preventable diseases (VPDs) 
+surveillance in hard-to-reach areas. 
+3. Essential health services in hard-to-reach, conflict-affected areas, leveraging 
+localized and flexible modalities. 
+4. A community-centred approach across health initiatives. 
+WHO will engage with all parties to deliver humanitarian and emergency 
+interventions, with a focus on saving lives and restoring the well-being of affected 
+and vulnerable communities. WHO will continue its operational collaboration and 
+localized coordination with the United Nations, international non-governmental 
+organizations (INGOs), local organizations and civil society, building on area-based 
+data informing the prioritization of humanitarian needs.
+Despite access constraints and funding limitations, WHO remains the only 
+organization able to combine health cluster leadership, technical expertise 
+and operational partnerships to sustain essential health services in 
+high-risk townships. A lack of adequate and sustained funding limits cluster co-coordination by local
+partners. As consistent with humanitarian principles, cluster co-coordination by
+local and national actors should be prioritized and become the default approach.
+WHO Myanmar staff visit the 
+Emergency Medical Team in 
+the earthquake-affected area 
+for emergency response 
+coordination. 
+Photo credit: WHO Myanmar.
+OPERATIONAL PRESENCE
+WHO maintains an in-country operational presence in Myanmar with a total of 
+128 personnel, including international and national staff deployed across key 
+locations to support the continuity of health services during emergency 
+coordination and response. This presence includes staff embedded at national 
+and subnational levels, working closely with health authorities and local 
+partners to sustain frontline service delivery. However, despite this footprint, 
+field capacity remains extremely limited due to chronic underfunding, 
+constraining the scale, geographic reach and continuity of operations in high-
+need areas.
+As humanitarian funding continues to decline – driven by disruptions to global 
+and regional aid – sustaining emergency health capacity increasingly requires 
+more flexible and efficient deployment models. In response, WHO Myanmar 
+complements its in-country staff presence with support from Standby Partners 
+(SBP) and the Global Outbreak Alert and Response Network (GOARN), enabling 
+rapid access to specialized expertise while keeping WHO’s workforce agile and 
+adaptive.
+As Cluster Lead Agency (CLA), WHO supports the priorities of the Humanitarian 
+Reset in alignment with Humanitarian Country Team (HCT) coordination 
+structures. In this role, WHO contributes to:
+o Improving the existing sub-regional coordination platforms and groups 
+and tailoring them to the local context – by reflecting specific health 
+needs, the scale and complexity of the crisis and the capacity of local and 
+international partners. This also means reinforcing inter-cluster 
+coordination at the subnational level to maximize the available resources for 
+readiness and response.   
+o Coordinating periodic reviews to inform decisions related to the scale up 
+and/or scale down of health emergency operations. 
+WHO leads the Health Cluster at both national and subnational levels, with 
+coordination structures in place across all five hub regions. Of the 125 health 
+partners engaged in the response, 40% are local organizations. International 
+NGOs and UN agencies rely heavily on these local partners, who are often the 
+only actors able to access hard-to-reach areas.    
+49
+ WHO’s Health Emergency Appeal 2026
+Members of the Mandalay earthquake 
+relief camp receive regular health 
+checks and medication at the WHO-
+supported health clinic. 
+Photo credit: WHO Myanmar
+KEY ACTIVITIES FOR 2026
+o Enhance public health readiness and response interventions for an all-
+hazards approach through contingency stockpiling of essential, life-saving 
+health supplies for 730 000 patients. 
+o Sustain local partners’ capacity (CBOs, CSOs) to reach 200 000 beneficiaries 
+through the delivery of the Essential Package of Health Services (EPHS), 
+including cash assistance for patient referral, particularly for the most in need 
+people, such as people living with disabilities and pregnant women. 
+o Continue providing health assistance in NCDs in emergency settings, 
+particularly communities affected by the earthquake to enable their full 
+recovery. This will include provision of NCDs care, including mental health and 
+psychosocial support, reaching up to 100 000 people.
+o Enhance testing diagnostics and laboratory capacities for early detection 
+and effective response to epidemic and pandemic prone disease outbreaks 
+through supplies and technical support to the relevant stakeholders. 
+o Strengthen risk communication and community engagement through 
+coordination mechanisms, social listening systems and community 
+engagement networks to enhance early detection, readiness and response to 
+health emergencies, protecting up to 980 000 beneficiaries. 
+o Improve WASH and IPC access in health facilities to protect underserved and 
+hard-to-reach communities from the risk of waterborne disease transmission 
+and outbreaks across 10 out of 20 priority townships, considering their higher 
+risk of floods and waterborne outbreaks. 
+o Prevent the spread of antimicrobial resistance among the most vulnerable 
+communities in conflict and hard to reach areas, by sustaining capacity 
+building and integration of access group antibiotics in outbreak response kits 
+in response to emerging and re-emerging infectious diseases. 
+   
+50
+ WHO’s Health Emergency Appeal 2026
+FOR MORE INFORMATION
+Thushara Fernando | Country Representative | WHO Myanmar Country Office | fernandot@who.int  
+Seng Aung | Communication Officer | WHO Myanmar Country Office | seng.aung@who.int 
+HEALING IN THE OPEN: WHO’S IMPACT AFTER 
+THE EARTHQUAKE
+U Kyi (name changed) sits  
+outside his tent at one of 
+the Mandalay earthquake 
+relief camps. 
+Photo credit: WHO 
+Myanmar
+IMPACT IN 2025
+Months after the devastating earthquakes that struck central Myanmar in March 2025, 
+life in the makeshift relief camps remained difficult. In a field-turned-camp on the edge 
+of Mandalay, families were living under plastic sheets as the first monsoon rains fell. 
+But amid these conditions, critical health care continued quietly and consistently 
+through WHO and its local partners. 
+In one of the tents sat U Kyi, a 65-year-old who hadn’t returned home since the 
+disaster. He suffers from high blood pressure and joint pain but was continuing to care 
+for himself with support from the mobile clinic set up just metres away. “They gave me 
+medicine for my knees and pressure,” he said. “It helps me get through the day.” A few 
+tents down, Ko Muang was relearning how to sit, eat and move after being injured in a 
+mosque collapse. Though he lacked a walking aid, he credited the clinic staff for 
+helping him recover. “The wound on my head healed without even needing stitches,” 
+he said with quiet gratitude. 
+Behind these stories is a system of support. Following the earthquakes, WHO 
+delivered over 155 metric tonnes of life-saving supplies, reaching 736 885 people 
+across affected areas. This included 63 tonnes of initial supplies distributed within 
+24-48 hours, two international charter flights delivering 75.5 more tonnes of supplies 
+and targeted support such as portable toilets from ECHO, locally procured water filters 
+and body bags, as well as donated tents and maternal kits from Nepal. Overall, 345 481 
+people received assistance, with supplies prepositioned to support the remaining 
+391 404 individuals. 
+Working with local partners, WHO reached over 17 130 beneficiaries with life-saving 
+health education on water safety, non-communicable diseases, immunization, 
+maternal care and earthquake-related disease prevention in 2025. In partnership 
+with WFP’s Cash-for-Work programme, 1550 community members delivered a 
+WHO-led dengue transmission prevention campaign in temporary displacement 
+camps at high risk of disease outbreaks. WHO also delivered MHPSS training to 529 
+frontline responders through tailored sessions on psychological first aid to protect 
+mental health. 
+Every visit, conversation and supply delivered is part of a larger commitment to restore 
+dignity, health and hope. WHO’s impact in 2025 is not only measured in numbers, but 
+in the resilience of people like U Kyi and Ko Muang. Sustained investment in 2026 will 
+be critical not only to meet immediate humanitarian needs, but to prevent further 
+erosion of Myanmar’s already fragile health system.
+People from the earthquake-affected 
+area receive emergency medical 
+assistance from the Emergency 
+Medical Team (EMT). Photo credit: 
+WHO Myanmar
+   
+51
+ WHO’s Health Emergency Appeal 2026
+WHO’S 2026 FUNDING REQUIREMENTS
+MYANMAR HUMANITARIAN EMERGENCY
+FUNDING REQUIREMENT BY RESPONSE PILLAR
+FUNDING REQUIREMENTS 
+(US$ M)
+Collaborative surveillance 2.03
+Surveillance, case investigation and contact tracing 2.03
+Community protection 0.03
+Risk communication and community engagement 0.03
+Safe and scalable care 6.00
+Essential health systems and services 6.00
+Access to countermeasures 2.72
+Operational support and logistics 2.72
+Emergency leadership 1.84
+Lead, coordinate, plan and monitor protracted response ops 1.84
+Total 12.62
+WHO staff providing dengue 
+prevention health messages at 
+a cash-for-work initiative food 
+distribution site near 
+Mandalay in June 2025. 
+Photo credit: WHO Myanmar
+   
+52
+ WHO’s Health Emergency Appeal 2026
+CONTEXT
+OCCUPIED 
+PALESTINIAN 
+TERRITORY
+People targeted - Health1
+2.4 MILLION
+People in need - Health1
+2.9 MILLION
+Funding requirement
+US$ 333.2 MILLION
+A WHO staff member prepares a 
+patient for medical evacuation at 
+the Palestine Red Crescent Society 
+field hospital in the Gaza Strip. 
+Photo credit: WHO
+Humanitarian and health conditions in the occupied Palestinian territory (oPt) have severely deteriorated since October 2023, with 
+more than 2.9 million people now requiring humanitarian health assistance. 
+Two years of conflict have devastated the Gaza Strip. Although the ceasefire announced on 10 October 2025 has reduced traumatic 
+injuries and created some opportunities for health sector rehabilitation, bureaucratic impediments and access restrictions continue to 
+hinder humanitarian operations and needs still exceed the capacity of the current response and health system. As of December 2025, 
+over 71 000 people have been killed and more than 171 000 people have been injured, of whom 25% have suffered life-changing 
+injuries. Nearly the entire population of 2.1 million people has been repeatedly displaced, with the majority now confined to less than 
+half of the Gaza Strip.
+The Gaza Strip’s health system has been systematically degraded by sustained attacks, with all 36 hospitals and the majority of primary 
+health care centres damaged. Since October 2023, over 930 attacks on health have been recorded. Currently, only half of all hospitals 
+are partially functional, with many operating beyond capacity. Just 48% of primary health care centres remain operational. An
+estimated 81% of all structures across the Gaza Strip have been damaged or destroyed. 
+Famine was declared in parts of the Gaza Strip in August 2025, with 421 malnutrition-related deaths reported during the year. While the 
+latest Integrated Food Security Phase Classification (IPC) analysis confirms that no areas are currently classified as experiencing famine 
+and the ceasefire has improved food deliveries, progress remains fragile. An estimated 1.6 million people are expected to face high 
+levels of acute food insecurity in the Gaza Strip until mid-April 2026.
+The risk of disease outbreaks remains high due to inadequate housing, poor water and sanitation conditions, overcrowding and 
+limited access to health services. The massive scale of injuries, including over 5000 amputations, continues to strain surgical and 
+rehabilitation services. More than 18 500 injured and chronically ill patients currently require medical treatment that is not available in 
+the Gaza Strip due to the lack of specialized services and are awaiting medical evacuation. Non-communicable diseases, which 
+represented the largest burden of disease before October 2023, have gone underdiagnosed and undertreated due to limitations in 
+available diagnostics and treatments. The mental health toll of the conflict is profound, with an estimated one million people in need 
+of mental health and psychosocial support.
+According to the Ministry of Health, 51% of essential medicines are currently at zero stock in the Gaza Strip. While the volume of 
+medical supplies entering the Gaza Strip has improved since the ceasefire, extensive clearance procedures, including restrictions on 
+items considered dual-use, continue to delay the delivery of critical medical equipment. The delivery of an appropriately scaled health 
+response depends on a conducive operating environment, including timely entry of supplies and equipment at scale, an easing of dual-
+use categorization and the removal of bureaucratic impediments and access restrictions.
+The situation in the West Bank remains deeply concerning. Violence, including settler attacks, demolitions and evictions, have 
+increased, alongside displacement linked to militarized operations, particularly in the northern West Bank. Between October 2023 and 
+December 2025, more than 1100 Palestinians were killed and over 920 attacks on health care were recorded. Increasing access 
+restrictions continue to fragment Palestinian territory and hinder the movement of patients and ambulances. One in five households 
+reports that, at least once since October 2023, their children were unable to access needed health care or medicines. The long-standing 
+fiscal crisis facing the Palestinian Authority continues to affect service delivery, with disruptions to health worker salaries, stock-outs of 
+essential medicines and primary care, outpatient specialty clinics and hospitals operating at reduced capacity. Currently, 63% of 
+primary health care centres are partially functional, opening an average of one day per week, down from six days prior to 2023. Mental 
+health and psychosocial needs are acute, particularly among children and youth.
+1 Figures represent health-specific People in Need 
+and People Targeted figures drawn from the Flash 
+Appeal 2026.
+   
+53
+ WHO’s Health Emergency Appeal 2026
+WHO’S STRATEGIC OBJECTIVES 
+1. Maintain lifesaving and life-sustaining essential health services: Ensure continuous access to 
+critical, life-saving health care, including emergency and trauma care, maternal and child health 
+services, communicable and noncommunicable disease management, mental health and 
+rehabilitation services as well as essential medicines, supplies and functional referral pathways, to 
+meet the urgent health needs of crisis-affected populations.
+2. Strengthen public health intelligence, early warning and prevention and control of 
+communicable diseases: Enhance surveillance and diagnostic capacity for early outbreak detection 
+and response. Strengthen Infection Prevention and Control (IPC) measures, ensure the availability of 
+medical supplies and improve water, sanitation and hygiene (WASH) facilities to mitigate the spread of 
+communicable diseases.
+3. Health emergency coordination: Lead and strengthen Health Cluster coordination to ensure a 
+unified and efficient response. Provide clear public health guidance, advocate for priority 
+interventions and expand emergency medical support, including through the deployment of 
+Emergency Medical Teams (EMTs).
+4. Early recovery, rehabilitation and reconstruction: Support the transition from emergency response 
+to recovery by restoring and rehabilitating health facilities and integrating risk-reduction measures 
+into reconstruction efforts. Collaborate with governance structures, donors and the private sector to 
+develop a sustainable health sector recovery framework that promotes long-term resilience and 
+development.
+WHO’s support has been critical in restoring essential health services at a hospital that was 
+once left in ruins. Establishing a new emergency room was the first milestone in reviving 
+services, followed by expanding care through regular medical supply deliveries, health-
+worker training and the deployment of a national emergency medical team to manage the 
+influx of patients. WHO is now supporting the addition of a 120-bed extension to meet 
+rising needs and has installed a new desalination plant to expand hemodialysis services.
+Dr Mohammed Abu Salmiya, Director, Al-Shifa Hospital
+A WHO rehabilitation specialist 
+with a child injured during the 
+conflict in the Gaza Strip.
+Photo credit: WHO
+   
+54
+ WHO’s Health Emergency Appeal 2026
+WHO will continue the rapid scale-up of prioritized lifesaving humanitarian assistance across the 
+occupied Palestinian territory (oPt). At the same time, in line with the humanitarian reset, WHO is 
+advancing its hybrid approach that combines emergency response with health sector 
+strengthening, rehabilitation and early recovery, alongside the continuity of essential services. 
+This dual focus ensures that urgent health needs are met while enhancing the resilience and 
+sustainability of the health system.
+The ceasefire announced in the Gaza Strip on 10 October 2025, together with the launch of Phase 
+Two of President Trump’s 20-point plan, including the establishment of a transitional 
+technocratic Palestinian administration, marks an important step forward for the humanitarian 
+and health response. Building on improved access, WHO will scale up efforts to support the 
+rehabilitation and rebuilding of the health system, restoring essential services that are currently 
+unavailable and improving access to care.
+WHO has supported the development of health sector recovery plans and will continue to 
+provide technical leadership to guide and support recovery and rehabilitation efforts.
+Across the oPt, WHO will continue to strengthen national capacities and work closely with the 
+Ministry of Health and partners to enhance readiness to respond to ongoing and emerging health 
+threats. Collaboration with United Nations agencies, national and international NGOs and other 
+health partners will remain central to maintaining health care delivery, particularly where other 
+actors face access or operational constraints. Coordination with health partners will remain at 
+the heart of WHO’s response.
+WHO’S CHANGING ROLE AND APPROACH: DELIVERING UNDER THE 
+HUMANITARIAN RESET 
+A health worker at Nasser Hospital 
+in south Gaza participates in a WHO-
+supported early essential newborn 
+care training. 
+Photo credit: WHO
+Many medical staff were killed or displaced, leaving a severe shortage of trained health 
+workers to care for pregnant and postpartum women. WHO’s training on antenatal and 
+postnatal guidelines helped rebuild capacity within the Ministry of Health and equipped 
+health workers to adapt when essential tests and equipment were unavailable, ensuring 
+women continued to receive the care they needed.
+Kholoud Hamad, Director, Maternal and Child Health Department, Ministry of 
+Health
+   
+55
+ WHO’s Health Emergency Appeal 2026
+WHO 2026 RESPONSE STRATEGY
+In 2026, WHO’s core focus remains on delivering life-saving assistance to minimize preventable loss of life and morbidity across
+the oPt. There will be a particular emphasis on scaling up support for the rehabilitation and early recovery of the health sector in 
+the Gaza Strip, capitalizing on improvements in access conditions.
+WHO will continue to work closely with the Ministry of Health and partners to provide technical leadership and ensure that health 
+sector recovery and rehabilitation are evidence-based. WHO will provide operational coordination and policy support to 
+strengthen emergency preparedness, restore and revitalize essential services, rebuild surveillance and health information systems 
+and reinforce governance and preparedness capacities.
+Strong partnerships remain central to WHO’s approach. As Health Cluster lead, WHO continues to coordinate United Nations 
+agencies, international and national NGOs, Emergency Medical Teams, civil society organizations and other relevant actors to 
+ensure a coherent and effective health response. Collaboration with donors, development partners, local organizations and the
+private sector will support resource mobilization, continuity of services and progress toward recovery, while ongoing community 
+engagement will ensure that interventions are accessible, context-appropriate and responsive to evolving needs.
+A WHO staff member receives 
+medical supplies for the Gaza Strip 
+at the Kerem Shalom crossing. 
+Photo credit: WHO
+OPERATIONAL PRESENCE
+The WHO office in the occupied Palestinian territory operates from East Jerusalem, with teams based in the West Bank and the 
+Gaza Strip. Approximately 158 staff support the response, including 68 staff in East Jerusalem and the West Bank and 90 staff in
+the Gaza Strip. This presence enables operational support for emergency response and early recovery, alongside the provision 
+of public health advice to health authorities and partners.
+WHO addresses both pre-existing and crisis-exacerbated health needs by strengthening health systems, emergency 
+preparedness and response and public health resilience. Technical expertise includes emergency and trauma care, 
+communicable and noncommunicable diseases, public health intelligence and outbreak response, reproductive, maternal, 
+child health and nutrition and mental health. Operations teams provide logistics, procurement, security and administrative 
+support despite access constraints and security risks, enabling the continuation of lifesaving activities. Specialists in resource 
+mobilization, grant management and monitoring and evaluation ensure the effective and accountable use of resources to meet 
+urgent humanitarian needs, while supporting health system recovery and building longer-term resilience.
+Established in January 2009, the Health Cluster coordinates the humanitarian health response across the Gaza Strip and the 
+West Bank, including East Jerusalem. Led by WHO and co-chaired by the Palestinian Ministry of Health, the Cluster comprises 98 
+active partners, including 54 international NGOs, 37 national NGOs, five United Nations agencies, one external partner and one 
+national authority. Joint prioritization, planning and performance monitoring enhance the effectiveness, coverage and 
+timeliness of lifesaving health services for the Palestinian population.
+   
+56
+ WHO’s Health Emergency Appeal 2026
+KEY ACTIVITIES FOR 2026
+1. Maintain lifesaving and life-sustaining essential health services:
+o Ensure the continuity of essential services across pre-hospital, primary, 
+secondary and tertiary facilities, including emergency and trauma care, 
+rehabilitation, communicable and non-communicable disease management,
+maternal and child health, nutrition and mental health and psychosocial 
+support. 
+o Procure, deliver and preposition critical medicines, consumables, equipment 
+and fuel to sustain service delivery, including pre-hospital and ambulance care. 
+o Strengthen internal referral pathways and expand medical evacuations. 
+2. Strengthen public health intelligence, early warning and prevention and control
+of communicable diseases:
+o Enhance integrated disease surveillance, laboratory capacity and public health 
+monitoring. 
+o Improve infection prevention and control, as well as WASH conditions in health 
+facilities. 
+o Conduct regular assessments and support outbreak preparedness and 
+response. 
+3. Health emergency coordination:
+o Lead the coordination of Health Cluster partners, EMTs and multisectoral 
+mechanisms. 
+o Strengthen the Public Health Emergency Operations Centre (PHEOC) to 
+improve rapid response. 
+o Advocate for public health priorities and maintain consistent communication 
+with stakeholders. 
+4. Early recovery, rehabilitation and reconstruction:
+o Rehabilitate damaged health facilities and re-establish supply chains for health 
+commodities. 
+o Support the restoration of the health workforce and health information 
+systems. 
+WHO medical supplies arrive 
+Al-Shifa Hospital. 
+Photo credit: WHO
+   
+57
+ WHO’s Health Emergency Appeal 2026
+KEY ACHIVEMENTS FOR 2025 
+1. Maintaining lifesaving and life-sustaining essential health services:
+o WHO supported 51 partners across 32 health facilities in the Gaza Strip with essential medicines, medical supplies and equipment worth over US $90 million.
+o WHO completed over 175 field missions (out of 299 planned) in the Gaza Strip in 2025, bringing the total since October 2023 to 278 completed missions (of 569 planned).
+o WHO supported systematic medical evacuations from the Gaza Strip, evacuating over 10 700 patients to over 30 countries for advanced treatment since October 2023.
+o WHO supplied 10.7 million litres of fuel to health facilities, ambulance providers and partners across the Gaza Strip in 2025, bringing the total to over 19.2 million litres
+since October 2023.
+o WHO supported the treatment of over 1000 children with severe acute malnutrition at stabilization centres in the Gaza Strip.
+o WHO supported the prepositioning of emergency and trauma care supplies at seven key hospitals in the West Bank, along with mass-casualty management kits. Nearly 
+1000 emergency medical bags were provided to community volunteers trained by WHO and partners for managing life-threatening bleeding.
+o WHO provided hostile environment surgical training to 60 surgeons, as well as primary care training to over 200 health workers in the West Bank.
+o WHO trained nearly 1500 health workers on mental and psychosocial support, gender-based violence, reproductive, maternal, newborn, child and adolescent health,
+noncommunicable disease management and other priority areas across the Gaza Strip and West Bank.
+o WHO supported health service delivery and health fi
+
+[Read 58 of 106 pages, 150,000 characters, TRUNCATED - later sections not included]

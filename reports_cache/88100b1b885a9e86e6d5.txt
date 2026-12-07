@@ -1,0 +1,348 @@
+Report content from https://iris.who.int/server/api/core/bitstreams/57dda3a3-838c-49d6-ad4b-a10935dd3e54/content:
+
+59
+Eradication of Dracunculus medinensis: global 
+surveillance summary, 2025 
+Background
+Human Guinea-worm disease (dracunculiasis) is caused by the parasitic nematode Dracunculus medinensis. 
+Humans and some other mammals become infected with D. medinensis by drinking stagnant water containing 
+tiny crustaceans (copepods) harboring the parasite’s L3-stage larvae. There is increasing evidence that 
+transmission can also occur via consumption of paratenic hosts, particularly fish or frogs, that themselves contain 
+infected copepods. Within the gut of a human or other definitive host, the copepod is digested. D. medinensis 
+larvae then penetrate the intestinal wall and mature. Adult females can grow to more than 1 meter long; they 
+migrate through tissues, and some 10–14 months later, emerge through a painful skin lesion, typically in the 
+lower limbs. If the affected host immerses 
+the lesion in water to relieve the pain, the worm releases larvae, potentially continuing the cycle. There is no 
+vaccine or curative drug. Management relies on careful, often weeks-long extraction of the worm and prevention 
+of secondary infection.
+Historically widespread across Africa and Asia, human Guinea-worm disease has been reduced from an estimated 
+3.5 million cases annually in the mid-1980s to fewer than 20 cases annually for each of the last five years. It is now 
+confined to a few countries in sub-Saharan Africa. This dramatic decline is due to the global eradication campaign 
+led by WHO, The Carter Center and UNICEF, which in 2026 observes its 30th anniversary. Key interventions are 
+simple but highly effective: provision of safe drinking water, use of cloth or pipe filters to remove copepods from 
+drinking water, application of temephos (Abate®, BASF) to stagnant water sources, health education, community-
+based surveillance and case containment. 
+The importance of non-human definitive hosts, particularly domestic dogs, was first recognized around 2012 
+following the re-emergence of disease in Chad. It has since reshaped our understanding of transmission 
+dynamics, necessitating significant programme adjustment. Those adjustments have been rewarded through 
+continuing progress. D. medinensis is one of the few human pathogens on the brink of eradication. It could soon 
+be consigned to history without the use of a vaccine or drug, representing a major public health achievement.
+To be certified as being free of D. medinensis transmission, a country must demonstrate 
+to WHO that indigenous transmission has been interrupted for at least three consecutive years, supported by a 
+sensitive, nationwide surveillance system capable of detecting and promptly investigating suspected cases in 
+humans and infections in animals. This includes maintaining active community-based reporting, ensuring rapid 
+case containment, and providing evidence that all potential transmission foci are monitored and controlled, even 
+in the absence of reported events. National certification proceeds on the advice of the International Commission 
+for the Certification of Dracunculiasis Eradication (ICCDE). Once every country, area and territory has been 
+certified, certification of global eradication of D. medinensis will be possible.
+Progress towards certification
+Following ICCDE recommendations, WHO has to date certified 200 countries, areas, and territories 
+(including 188 WHO Member States) as free from D. medinensis transmission (Map 1). The Democratic 
+Republic of the Congo was the most recent country to be certified, 
+in 2022. In 2025, based on longitudinal data on indigenous human cases and animal infections, it was concluded that 
+Cameroon (which in 2007 had been certified as D. medinensis free) should be reclassified as D. medinensis endemic. This 
+conclusion was endorsed by ICCDE at its 17th meeting in November 2025.
+Map 1. Global status of certification of Dracunculus medinensis eradication, May 2026
+Not applicable
+Previously endemic during/after 1980s and in pre-certification stage  (n=1)
+Previously endemic and certified free of D. medinensis transmission (n=16)
+Countries, areas and/or territories certified free of D. medinensis transmission (n=183)
+Currently endemic for D. medinensis (n=6)
+Legend
+WEEKLY EPIDEMIOLOGICAL RECORD, NO 17, 15 MAY 202660 
+1   World Health Organization. Dracunculiasis eradication: global surveillance summary, 2024. Weekly Epidemiological Record. 2025;100(20–21):165–
+191. https:// www.who.int/publications/i/item/who-wer10020-21-165-191
+In addition to Cameroon, six other countries still await certification: Angola, Chad, Ethiopia, Mali, South Sudan, and Sudan. 
+Sudan has been in the pre-certification stage for more than a decade; it is the only country currently in that stage.
+In 2025, 3 countries reported a total of 10 human cases of dracunculiasis: 4 cases in 4 villages in Chad, 4 cases in 4 villages in 
+Ethiopia and 2 cases in 2 villages in South Sudan (Figure 1, Table 1, Table 2). This total is an historic low: the global incidence 
+is now less than 0.0003% of that estimated when the Guinea-Worm Eradication Programme was launched in 1986. In 2024, 15 
+cases were reported in 2 countries: 9 cases in 8 villages of Chad and 6 cases in 4 villages of South Sudan1. The locations of cases 
+that occurred in 2025 are shown in Map 2.
+Data source: Guinea worm Eradication Programmes, Ministries of Health. Map production: Malaria and Neglected Tropical Diseases, WHO. 
+© WHO 2026, all rights reserved.
+The boundaries and names shown and the designations used on this map do not imply the expression of any opinion whatsoever on the part of the World 
+Health Organization concerning the legal status of any country, territory, city or area or of its authorities, or concerning the delimitation of its frontiers or 
+boundaries. Dotted lines on maps represent approximate border lines for which there may not yet be full agreement.
+WEEKLY EPIDEMIOLOGICAL RECORD, NO 17, 15 MAY 2026 61 
+Figure 1. Annual number of reported human dracunculiasis cases and localities/villages of human case detection, worldwide, 1989–2025
+Country Jan. Feb. Mar. Apr. May June July Aug.  Sept. Oct. Nov. Dec. Total
+Angola 0 0 0 0 0 0 0 0 0 0 0 0 0
+Cameroon 0 0 0 0       0 0 0 0 0 0 0 0 0
+Chad 1 0 0 0 0 0 0 2 1 0 0 0 4
+Central African Republic 0 0 0 0 0 0 0 0 0 0 0 0 0
+Ethiopia 0 0 0 0 0 1 2 1 0 0 0 0 4
+Mali 0 0 0 0 0 0 0 0 0 0 0 0 0
+South 0 0 0 0 0 0 0 0 0 0 0 0 0
+South Sudan 0 0 0 0 0 0 2 0 0 0 0 0 2
+Total 1 0 0 0 0 1 4 3 1 0 0 0 10
+Note: the month of first worm emergence may differ from the month when the case was reported
+Table 2. Number of reported human cases of dracunculiasis and number of localities (villages) reporting indigenous 
+or imported cases, by country, 2025
+Country 
+No. of localities/
+villages that reported 
+cases 
+Localities/villages 
+that reported 
+indigenous cases 
+No. of indigenous cases 
+reported Localities which reported imported 
+cases only 
+No. of imported cases 
+reported in localities 
+that reported only 
+imported cases 
+Angola 0 0 0 0 0
+Cameroon 0 0 0 0 0
+Central African Republic 0 0 0 0 0
+Chad 4 3 3 1 1
+Ethiopia 4 2 2 2 2
+Mali 0 0 0 0 0
+South Sudan 2 2 2 0 0
+Total 10 7 7 3 3
+Table 1. Numb er of human cases of dracunculiasis reported by month of first worm emergence, 2025892 055
+623 579
+543 585
+374 202
+229 773
+164 977
+129 852
+152 814
+77 863
+78 557
+96 293
+75 223
+63 718
+54 638
+32 193
+16 026
+10 674
+25 217
+9585
+4619
+3190
+1797
+1058
+542
+148
+126
+22
+25
+30
+28
+54
+27
+15
+13
+14
+15
+10
+1
+10
+100
+1000
+10000
+  0
+ 100 000
+ 200 000
+ 300 000
+ 400 000
+ 500 000
+ 600 000
+ 700 000
+ 800 000
+ 900 000
+1 000 000
+1989
+1990
+1991
+1992
+1993
+1994
+1995
+1996
+1997
+1998
+1999
+2000
+2001
+2002
+2003
+2004
+2005
+2006
+2007
+2008
+2009
+2010
+2011
+2012
+2013
+2014
+2015
+2016
+2017
+2018
+2019
+2020
+2021
+2022
+2023
+2024
+2025
+Number of villages (log scale)
+Number of cases
+Year
+WEEKLY EPIDEMIOLOGICAL RECORD, NO 17, 15 MAY 202662 
+Map 2. Villages reporting human cases and animal infections of Dracunculus medinensis, January - December 2025
+Country Jan. Feb. Mar. Apr. May June July Aug.  Sept. Oct. Nov. Dec. Total
+Angola 0 0 0 0 0 0 0 0 0 0 0 0 0
+Cameroon 0 0 0 0 0 0 0 0 0 0 0 0 0
+Chad 1 0 0 0 0 0 0 2 1 0 0 0 4
+Central African Republic 0 0 0 0 0 0 0 0 0 0 0 0 0
+Ethiopia 0 0 0 0 0 1 2 1 0 0 0 0 4
+Mali 0 0 0 0 0 0 0 0 0 0 0 0 0
+Sudan 0 0 0 0 0 0 0 0 0 0 0 0 0
+South Sudan 0 0 0 0 0 0 2 0 0 0 0 0 2
+Total 1 0 0 0 0 1 4 3 1 0 0 0 10
+Data source: Guinea worm Eradication Programmes, Ministries of Health. Map production: Malaria and Neglected Tropical Diseases, WHO. 
+© WHO 2026, all rights reserved.
+The number of worms in humans by month of emergence is shown in Table 3. In 2025, each human case had only one 
+worm emerge, compared with a mean of 1.4 worms per patient (range 1–3) in 2024.  The intensity of transmission in 
+humans has decreased significantly over the last few years. The 2025 distribution of cases by age and gender is shown in 
+Table 4.
+Table 3. Number of worms in humans by month of emergence, 2025
+WEEKLY EPIDEMIOLOGICAL RECORD, NO 17, 15 MAY 2026 63
+Table 4. Distribution of human cases of dracunculiasis by age group and sex, 2025
+Country 
+Children aged <15 years Adults Total
+Male Female Male Female Male Female 
+Angola 0 0 0 0 0 0
+Central African Republic 0 0 0 0 0 0
+Chad 1 2 1 0 2 2
+Ethiopia 0 0 4 0 4 0
+Mali 0 0 0 0 0 0
+South Sudan 1 1 0 0 1 1
+Total 2 3 5 0 7 3
+Country Jan. Feb. Mar. Apr. May June July Aug.  Sept. Oct. Nov. Dec. Total Villages that 
+reported ≥1 dog 
+infection
+Angola 13 37 18 2 0 0 0 0 0 0 0 0 70 20
+Chad 5 0 7 20 17 24 13 16 11 4 0 0 117 71
+Cameroon 10 62 69 92 79 64 32 7 3 0 0 0 418 19
+Ethiopia 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+Mali 0 0 0 2 0 0 2 4 5 0 0 0 13 9
+South Sudan 0 0 0 0 0 0 0 0 1 2 1 0 4 4
+Total 28 99 94 116 96 88 47 27 20 6 1 0 622 123
+More than one million rumours of human cases and approximately 170 000 rumours of animal infections were received 
+globally in 2025 (Table 5). The vast majority of these were investigated by appropriately trained staff within 24 hours, facilitat-
+ing individual management and public health responses where indicated. The numbers of rumours received continue to rise 
+year-on-year: in 2024, there were approximately 720 000 rumours of human cases and 160 000 rumours of animal infections; 
+in 2023, there were approximately 360 000 rumours of human cases and 120 000 rumours of animal infections. The increase 
+in rumours is attributed to intensified awareness activities, expanded surveillance coverage, and increased community engage-
+ment. 
+In addition to incentivized passive rumour reporting with subsequent follow-up, countries that are yet to be certified 
+conducted active case searches through stand-alone house-to-house surveys, national immunization days or mass drug
+From 2024 to 2025, the annual number of reported animal infections fell in Chad (281 in 2024, 146 in 2025), Ethiopia (2 
+in 2024, 1 in 2025) and Mali (28 in 2024, 17 in 2025), and rose in Angola (39 in 2024, 70 in 2025) Cameroon (310 in 2024, 
+445 in 2025), and South Sudan (4 in 2024, 5 in 2025). The majority of reported animal infections were in dogs (Table 5). The 
+locations of reported animal infections are shown in Map 2.
+Progress in surveillance
+In 2025, a total of 5974 villages (c.f. 7363 villages in 2024) were under active surveillance across all endemic countries, with 
+monthly surveillance reports submitted. 
+Reports on surveillance indicators by country are presented in Table 5. In endemic districts, the proportions of health 
+facilities that reported monthly, including those reporting zero cases, were as follows: Chad (83% in 2025, 18% in 2024), 
+Ethiopia (50% in 2025, 49% in 2024), Mali (98% in 2025, 86% in 2024) and South Sudan (no 2025 data to date, 98% in 2024).
+All countries that have not yet been certified as D. medinensis free offer cash rewards for voluntary reporting of human cases 
+and animal infections. Regular surveys are carried out to monitor the level of awareness about these rewards within the 
+community (Table 6). 
+Table 5. Number of infected dogs by month of first worm emergence, 2025
+WEEKLY EPIDEMIOLOGICAL RECORD, NO 17, 15 MAY 2026 64
+Table 6. Surveillance indicators for Dracunculus medinensis eradication, 2025a 
+Country
+Total 
+no.of 
+district 
+No. of 
+endemic 
+districtsb at 
+the begin-
+ning of the 
+year
+% of health 
+facilities in 
+endemic 
+districts 
+reporting
+No. of rumours reportedc % of rumours  investi- gated within 24 hours 
+No. of rumours 
+confirmed in which 
+worm was Dracun-
+culus medinensis 
+% of individuals aware of reward 
+in Humans In Animals Human cases Animal infectione Human cases Animal infection Level If Level IIf Level IIIf Refugee camp
+Angola ND ND 100 57 88 100 100 0 70
+Cameroon 210 1 ND 4707 5537 82 84 0 445 71 (N=263)
+Central African Republic ND ND ND 3 0 100 NA 0 0
+Chad d 170 22 83 301 323 98 446 98 99 4 146 63
+Ethiopia 1266 2 50 38 105 6967 99.97 75 4 1 95 (N=1309) 90 (N=7557) 38 (N=13843) 89 (N=1687)
+Mali 75 4 98 212 918 100 99.6 0 17 86 (N=42908) 89 (N=46 747) 11 (N=695)
+South Sudan 80 2 ND 699 919 56 156 99.9 99.7 2 5
+Sudan 189 0 NA 208 0 100 NA 0 0 NA ND ND
+Total 1 044 534 168 112 10 684
+NA: Not applicable. ND: No data. 
+a Reports including zero cases. Reports indicating blanks on dracunculiasis were not considered. Data compiled from monthly surveillance indicators from the relevant Ministry of Health. 
+b Reported indigenous in 2025 and 2024. 
+c Rumour of dracunculiasis. Information about an alleged case of dracunculiasis (Guinea-worm disease) obtained from any source (informants). 
+d For Chad, reporting on rumour recording, rumour investigation, and reward awareness level were classified by active surveillance areas and passive surveillance areas rather than by endemic and non-en-
+demic districts. 
+e While 100% of reported domesticated dogs and cats were investigated within 24 hours, this indicator may not fully reflect overall surveillance performance. It remains difficult to assess timeliness for ru-
+mours involving wild animals, as these are often not well-documented. The lower overall investigation rate is therefore likely driven by gaps in capturing and reporting investigations related to wild animal 
+rumours.
+f Level I–III villages are classified by Guinea-worm transmission risk to guide surveillance intensity: Level I: villages with recent or ongoing human cases or animal infections requiring intensive active 
+surveillance.
+WEEKLY EPIDEMIOLOGICAL RECORD, NO 17, 15 MAY 2026 65
+How to obtain the WER through the Internet
+(1) WHO WWW server: Use WWW navigation software to connect to the WER pages at the following address: http://
+www.who.int/wer/
+(2) An e-mail subscription service exists,  which provides by electronic mail the table of contents of the Weekly 
+Epidemiological Record (WER). To subscribe,  please go to the home page of the WER and click on “Subscribe to the WER 
+mailing list” or go directly to https://confirmsubscription.com/h/d/4759AAD079391CC . A request for confirmation will be 
+sent in reply.
+2 Delea MG, et al. Slaying the Serpent: A Research Agenda to Expand Intervention Development and Accelerate Guinea Worm Eradication Efforts. 
+Am J Trop Med Hyg. 2024;111(3_Suppl):12-25. doi:10.4269/ajtmh.23-0889.
+administration campaigns. Endemic countries share information with neighbouring countries and continue efforts to 
+strengthen cross-border surveillance with countries that are free of dracunculiasis but remain at risk of reinfection.
+Of countries in the post-certification stage, Burkina Faso, Central African Republic, Democratic Republic of the Congo, 
+Mauritania, Nigeria and Senegal submitted surveillance reports in 2025. A total of 19 rumours were reported and investigated 
+in these countries in 2025 (8 in Burkina Faso, 3 in Central African Republic, 7 in Democratic Republic of the Congo, 1 in 
+Mauritania, and 0 in Senegal; compared to a total of 1187 in 2024 and 1637 rumours in 2023). 99% of these rumours were 
+investigated within 24 hours.
+Challenges
+Despite this progress, significant challenges remain. First, insecurity and inaccessibility due to conflict continued to hinder 
+work in Mali, South Sudan, and Sudan. Security concerns also continue to complicate cross-border surveillance and 
+coordination between countries, particularly Sudan and CAR’s border with Chad, the border between Sudan with South 
+Sudan, and the borders of Mauritania, Niger and Burkina Faso with Mali.
+Second, D. medinensis infections in domestic and wild animals remain a significant challenge to global eradication, requiring 
+context-specific solutions. 
+Third, the programme continues to employ tools, such as manual methods of water-source volume estimation (to determine 
+the required temephos dose) that are labour intensive and heavily operator-dependent.
+New opportunities
+In May 2025, the World Health Assembly adopted its resolution WHA78.14 on accelerating the eradication of dracunculiasis. 
+This renewed demonstration of global political support acknowledged the commitment of D. medinensisendemic countries, 
+reaffirmed WHO’s commitment to the eradication target and endorsed the implementation of strategies for intervention and 
+surveillance.
+A rapidly developing suite of basic and operational research sets out to address eradication endgame challenges using a One 
+Health lens, and has the potential to materially improve the ability of programmes to plan and deploy field interventions.2
+Discussion 
+D. medinensis transmission has now been reduced to historically low levels. It is encouraging that most countries have main-
+tained zero-case incidence against a background of functioning surveillance systems and intensively-promoted incentive 
+schemes for confirmed human cases and animal infections. However, eradication has proven more complex and required 
+more years of programme activity than was originally anticipated. The target still feels some distance away. The persistence of 
+sporadic human cases, transmission involving non-human mammalian definitive hosts, and re-emergence of transmission in 
+areas that were previously believed to have achieved interruption all point to the need for sustained, highquality surveillance, 
+rigorous epidemiological investigation and intensified interventions in identified foci, and renewed consideration of pro-
+gramme refinements and innovation.
+
+[Read 7 of 7 pages, 18,314 characters]

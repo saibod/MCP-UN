@@ -1,0 +1,14 @@
+{
+  "url": "https://www.who.int/teams/global-tuberculosis-programme/tb-reports/global-tuberculosis-report-2025",
+  "title": "Global Tuberculosis Report 2025",
+  "org": "who",
+  "cached_at": "2026-12-07T10:13:21Z",
+  "organisation": "WHO",
+  "published": "2025-11-12",
+  "kind": "stats",
+  "reporting_year": "2025",
+  "verification": "listed",
+  "source_document_url": "https://cdn.who.int/media/docs/default-source/global-tuberculosis-report-2025/global-tb-report-2025_factsheet.pdf?sfvrsn=cd5722e6_5&download=true",
+  "source_bytes": 881783,
+  "source_sha256": "07340ec03c28af4358e2549ff8fff33653a3f9f96db4f9bb9a00efd62cf3c520"
+}

@@ -1,0 +1,14 @@
+{
+  "url": "https://www.unicef.org/reports/global-annual-results-2024",
+  "title": "Global Annual Results Report 2024",
+  "org": "unicef",
+  "cached_at": "2026-12-07T10:11:06Z",
+  "organisation": "UNICEF",
+  "published": "2025",
+  "kind": "results",
+  "reporting_year": "2024",
+  "verification": "listed",
+  "source_bytes": 257055,
+  "source_sha256": "c51042866e85f61e14dbbd61111d229796fbe8bf65c3a97bfac5fcb7bff974a0",
+  "needs_pdf": true
+}

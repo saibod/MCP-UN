@@ -1,0 +1,2775 @@
+Report content from https://www.unicef.org/media/173881/file/Global-annual-results-report-GA1-vol-I-Health-2024.pdf.pdf:
+
+Global Annual  
+Results Report 2024
+Every child survives  
+and thrives
+GOAL AREA 1: 
+Child survival and development
+Cover image: © UNICEF/UNI720634/Pouget  
+Mother Fascia with her one-year-old son Dagem in Amhara region, Ethiopia.
+Expression of thanks: © UNICEF/UNI553649/Franco 
+Rabia João Engeneiro, 30 a community healthcare worker in Mozambique. Rabia is part of a network of teams of doctors and healthcare 
+workers that move between communities in Zambezia province providing access to basic health services in the most remote areas.
+Expression of thanks
+UNICEF’s work for children is funded entirely through individual donations and the voluntary support 
+of our partners in government, civil society and the private sector. Voluntary contributions enable 
+UNICEF to deliver on its mandate to protect children’s rights, to help meet their basic needs, and 
+to expand their opportunities to reach their full potential. We take this opportunity to thank all our 
+partners for their commitment and trust in UNICEF.
+UNICEF would like to extend particular thanks to its partners who proved Global Thematic Funding 
+for health in 2024, including Luxembourg, UNICEF Ireland, United States Fund for UNICEF, Italian 
+Committee for UNICEF – Foundation Onlus, Spanish Committee for UNICEF, United Kingdom 
+Committee for UNICEF, and Slovenia Foundation for UNICEF. Thematic funds are critical in allowing for 
+greater flexibility, long-term planning and innovative programming, helping UNICEF drive catalytic and 
+long-term change for the most vulnerable children worldwide. These funds have contributed to the 
+results described in this report. 
+UNICEF would also like to thank its partners for their generous support to health programmes in 
+2024, including: Gavi, the Vaccine Alliance; the Global Fund to Fight AIDS, Tuberculosis and Malaria; 
+the Bill & Melinda Gates Foundation; the United States Government (including USAID and CDC); 
+the Government of Canada; the Government of Japan; the Government of Germany (BMZ and GiZ); 
+the European Commission; the United Kingdom Government; the Republic of Korea; the Z Zurich 
+Foundation; the Church of Jesus Christ of Latter-day Saints; and other philanthropic and corporate 
+partners such as AstraZeneca, Eli Lilly and Company, FIA Foundation, the Helmsley Charitable Trust, 
+the Mastercard Foundation, and the H&M Foundation.
+UNICEF is seeking to broaden and diversify its funding base, including thematic contributions, and 
+encourages all partners to give as flexibly as possible.
+
+A mother and her newborn in the maternity area of Ana Teresa de Jesús Ponce Maternal and Child Hospital in Venezuela.
+© UNICEF/UNI558298/Fernandezviloria
+Contents
+Executive summary ...................................2
+Strategic context ........................................4
+Result Areas: Health ..................................6
+Result Area 1: Strengthening primary health care  
+and high-impact health interventions ............................7
+Result Area 2: Immunization as part of primary  
+health care ...................................................................18
+Result Area 3: Fast-track the end of HIV and AIDS .....24
+Result Area 4: Child and adolescent health  
+and well-being .............................................................29
+Result Area 5: Mental health and psychosocial  
+well-being ....................................................................35
+Health case study #1: Global mpox response  ............38
+Health case study #2: Strengthening community  
+health systems in Zimbabwe through digitized  
+reporting ......................................................................39
+HIV case study: Closing the paediatric treatment  
+gap in the United Republic of Tanzania through  
+a family-centred approach  ..........................................40
+Spotlight on the Global Health  
+Thematic Fund 2024 ................................39
+Spotlight on the Global HIV and AIDS   
+Thematic Fund 2024 ................................49
+Looking forward .......................................59
+Abbreviations and acronyms ..................62
+Endnotes ...................................................63
+Financial Annex........................................65
+2
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+Executive summary
+© UNICEF/UNI510476/Benekire
+Leila, 10, receives the human papillomavirus (HPV) vaccine during the launch of routine vaccination 
+for girls in Bamako, Mali. HPV is the main cause of cervical cancer, the second most common cancer in 
+women aged 15-44. Mali is among the 20 most affected countries in Africa.
+3
+Global Annual Results Report 2024 | UNICEF
+In 2024, UNICEF programmes contributed to child survival 
+and development in over 140 countries. Equitable access 
+to high-quality child health services was enhanced 
+via integrated delivery platforms in over 50 countries. 
+Approximately 63 million children in 66 countries were 
+reached through integrated management of newborn and 
+childhood illnesses (IMNCI) within primary health care 
+(PHC). Malaria prevention initiatives were implemented 
+in over 30 countries, and medical oxygen systems 
+strengthened in over 40 nations, improving health 
+outcomes and pandemic preparedness.
+As part of PHC strengthening, supply chains were improved 
+in 40 countries, and community health systems/workforces 
+engaged across 140 nations. UNICEF contributed to 
+development of the Lusaka Agenda PHC metrics, 
+prioritizing maternal and child health measurement.
+Since 2021, UNICEF support has contributed to 
+154.9 million live births, progressing towards the 2025 
+target. In 2024, care for small and sick newborns was 
+scaled up across 5,054 specialized units in 78 nations. 
+Community health programmes were reinforced, 
+advancing PHC and universal health coverage (UHC). 
+Advocacy secured policy shifts and increased domestic 
+funding for community health workers in Burkina Faso, 
+Cameroon, Liberia, Nigeria, the United Republic of Tanzania 
+and Uganda. Digital PHC platforms were scaled up in 
+over 20 countries, enhancing data use, connectivity and 
+infrastructure. Governments received technical assistance 
+for developing costed digital health road maps.
+Adolescent health programmes expanded to 44 countries, 
+reaching 9.68 million adolescents. National capacity 
+for evidence-based strategies was strengthened, and 
+standardized Global Action for Measurement of Adolescent 
+health (GAMA) indicators were introduced. Over 30 
+nations received support for childhood non-communicable 
+disease (NCD) prevention and management. Integrated 
+mental health services expanded to 45 countries, reaching 
+5.28 million children and adolescents via multiple platforms. 
+UNICEF co-developed and launched critical guidance 
+and tools, including the “Mental health of children and 
+young people: service guidance” with the World Health 
+Organization (WHO).
+UNICEF continues strengthening systems, supply chains 
+and demand generation to ensure equitable vaccine 
+access within PHC. In 2024, UNICEF advanced global 
+immunization, delivering 2.79 billion vaccine doses across 
+69 countries. The Big Catch-Up initiative delivered 160 
+million doses to children who were missed during the 
+pandemic. While global coverage stabilized and regional 
+increases were noted, significant inequities persist, 
+particularly affecting marginalized children. UNICEF 
+supported critical new vaccine introductions such as malaria 
+(10.4 million doses delivered) and human papillomavirus 
+(HPV; 37.4 million doses delivered). Significant progress 
+was made against polio; circulating vaccine-derived polio 
+(cVDPV) cases dropped 40 per cent globally, despite 
+outbreaks, supported by the delivery of 1.5 billion vaccine 
+doses for campaigns targeting over 554 million children. 
+However, wild polio cases increased in endemic countries.
+UNICEF responded to public health emergencies in 
+92 countries. UNICEF also delivered 652.7 million 
+vaccine doses for outbreaks globally. In humanitarian 
+contexts, UNICEF supported essential services, reaching 
+2 million newborns and 8.7 million children with illness 
+management, and vaccinating 24.6 million against measles. 
+Key actions included responding to the global mpox 
+outbreak, supporting cholera control in Zambia (reaching 
+millions with water, sanitation and hygiene [WASH] 
+support), and maintaining services in conflict zones such 
+as Gaza and the Sudan. UNICEF launched its operational 
+framework for public health emergencies, engaged in 
+pandemic preparedness negotiations, and has secured 
+in total nearly US$70 million from the Pandemic Fund 
+across 21 projects. Partnerships remained vital for effective 
+response.
+UNICEF made strides against the global AIDS pandemic, 
+reducing new HIV infections and AIDS-related deaths. Since 
+2010, vertical HIV infections in children dropped by 60 per 
+cent, while AIDS-related deaths among children declined by 
+70 per cent. Improved testing and treatment accessibility 
+helped advance Sustainable Development Goal (SDG) 3.
+Nurse Sofia carries her UNICEF medical kit during a 
+home visit. Sofia is part of a UNICEF-supported home 
+visiting programme that serves families with children 
+up to 3 years old in the Zhytomyr region, Ukraine.
+© UNICEF/UNI780075
+4
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+Strategic context
+R Pravalika is aged 15 and a Health and Wellness Messenger at ZPH School as part of the Health and Wellness Program, 
+that raises awareness on health issues and supports access to essential health services in Andhra Pradesh, India
+© UNICEF/UNI669927/Muthuramalingam
+5
+Global Annual Results Report 2024 | UNICEF
+Health is part of UNICEF’s Goal Area 1 that brings together 
+Health and Child Nutrition and Development. The overall 
+aim is to ensure multi-sectoral programming that every 
+child, including every adolescent, survives and thrives with 
+access to a nutritious and diverse diet, quality primary 
+health care (PHC) services, mental health and psychosocial 
+support (MHPSS), nurturing care practices and essential 
+supplies. UNICEF’s efforts in Goal Area 1 support the 
+Sustainable Development Goals (SDGs), particularly SDGs 
+2 and 3.
+The emphasis on PHC is based on the recognition that it 
+is the foundation for achieving UHC and ensures quality, 
+comprehensive health care for all, including children and 
+adolescents. PHC is also explicitly stated to be one of 
+the five main rights of children in the Convention on the 
+Rights of the Child. Scaling-up PHC and improving the 
+quality of service is a major tool to address inequities and 
+to enable UNICEF to prioritize the most disadvantaged and 
+marginalized children in population groups.
+Overall, results were strong in the face of ongoing 
+challenges including the impacts of reductions in global 
+health funding, climate-related disasters, persistent and 
+new conflicts, and disease outbreaks.
+This important progress has greatly improved the health 
+outcomes, lives and prospects of millions of children, 
+adolescents and women. It was made possible by 
+the continued financial support of UNICEF’s donors 
+and partners. In 2024, UNICEF received $1.5 billion in 
+Other Resources (OR) for health. Public sector partners 
+contributed the largest share of funding at 86 per cent, 
+while private sector partners contributed 14 per cent. 
+Expenses for Goal Area 1 totalled $3.2 billion during 2024 
+across its eight result areas (RAs). Of this, $1.0 billion was 
+Other Resources Emergency (ORE). 
+SDG 2: Zero  
+hunger
+SDG 3: Good health 
+and well-being
+Ensure healthy lives and promote 
+well-being for all at all ages.
+End all forms of malnnutrition in 
+children (Target 2.2).
+Ruksana and her daughter after receiving UNICEF support after flash floods struck their community in Sylhet, northeastern 
+Bangladesh. UNICEF support included emergency supplies and mental health services for children.
+© UNICEF/UNI601374/Mukut
+6
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+Result Areas: Health
+Edith Bangué a neonatal nurse at the Pediatric University Hospital Center of Bangui, Central African Republic
+© UNICEF/UNI756840/CAR
+7
+Global Annual Results Report 2024 | UNICEF
+Result Area 1: Strengthening primary health 
+care and high-impact health interventions
+Children and women have access to strengthened primary health care and high-
+impact interventions to accelerate the end of preventable maternal, neonatal 
+and child deaths and stillbirths, in development and humanitarian contexts.
+Accelerating progress to end 
+preventable maternal and neonatal 
+deaths, and stillbirths
+Progress has been slow across several maternal and 
+newborn health indicators, demonstrating a need for 
+acceleration and greater investment, to meet 2025 targets. 
+In 2024, 67 per cent of pregnant women received at least 
+four antenatal care visits, compared with 66 per cent in 
+2021. Similarly, 66 per cent of pregnant women and 65 per 
+cent of their newborns received postnatal care last year, 
+slightly lower than the baseline of 68 per cent for mothers 
+and 66 per cent for their newborns in 2021. The percentage 
+of live births attended by skilled health personnel slightly 
+increased to reach 83 per cent in 2024, compared with 
+81 per cent in 2021.
+UNICEF supported 35.6 million live births with quality 
+maternal and newborn care in health-care facilities 
+across 89 countries in 2024; cumulatively, this amounts 
+to 154.9 million live births since 2021. This means that 
+milestones set for each year have been consistently met 
+and UNICEF is on track to reach the cumulative target 
+of 179 million by 2025. UNICEF continued to support 
+countries to implement the model for scaling up and 
+integrating care of small and sick newborns at the district 
+level. This helped scale up small and sick newborn care 
+across 5,054 newborn care units in 78 countries in 2024 
+(up from 4,600 newborn care units in 68 countries in 
+2023).1
+UNICEF continued to provide leadership that has 
+contributed to alignment and advancement of the 
+global agenda across high-burden regions in the area of 
+maternal, newborn and child health (MNCH) through close 
+collaboration with the World Health Organization (WHO), 
+United Nations Population Fund (UNFPA) and other key 
+Every Woman Every Newborn Everywhere (EWENE, 
+formerly Every Newborn Action Plan–Ending Preventable 
+Maternal Mortality [ENAP–EPMM]), as well as Child 
+Survival Action (CSA), partners and donors.
+In 2024, 56 countries supported through regional 
+consultations identified and adapted priority actions for 
+the reduction of preventable stillbirths, maternal, newborn 
+and child deaths, including improving care for small and 
+sick newborns and integrating perinatal death auditing 
+within existing maternal deaths surveillance and response 
+systems. These efforts were coordinated under the 
+umbrella of EWENE and CSA, bringing government officials 
+as well as global, regional and country teams from UNICEF, 
+WHO and UNFPA, the Global Financing Facility (GFF) 
+and United States Agency for International Development 
+(USAID, together on one platform, to strengthen delivery 
+of services across these 56 countries. The consultations 
+helped countries to further support policy changes, 
+resource commitment and a focused approach at the 
+subnational level within their MNCH acceleration plans. 
+This strategic alignment aims to fast-track progress towards 
+the child survival SDG targets and foster synergies across 
+MNCH programmes.
+UNICEF provided collaborative technical support to: develop 
+global norms for small and sick newborn care; revise 
+emergency obstetric care signal functions; update WHO’s 
+list of essential MNCH commodities, and strengthen 
+the integrated management of pregnancy and childbirth 
+tools. UNICEF also contributed, with UNFPA and WHO, to 
+the development and finalization of the global Midwifery 
+Accelerator advocacy document and implementation 
+guide, which strengthens professional midwifery’s role 
+in the delivery of quality care for women and newborns. 
+UNICEF worked with WHO, UNFPA and the Partnership for 
+Maternal, Newborn and Child Health (PMNCH) to pass a 
+child survival resolution in the World Health Assembly that 
+gives additional impetus to advocacy efforts to accelerate 
+global MNCH progress. In 2024, UNICEF delivered to 33 
+countries most or some of the contents of pre-packed 
+obstetric surgical and midwifery kits with a value of 
+$3.9 million.
+Delivered 420.7 million tablets of amoxicillin to 
+42 countries. This is the equivalent to 42.1 million 
+pneumonia treatments for under-five-year-olds.
+Delivered 106.9 million cotrimoxazole tablets, 
+used to treat bacterial infections, to 21 countries.
+Delivered 29.2 million oral rehydration salts 
+(ORS) sachets to 56 countries. Of these, 
+14.4 million ORS sachets were in ORS and zinc  
+co-packs (delivered to 39 countries).
+Delivered 82.5 million zinc tablets to 49 
+countries; of which, 36 million zinc tablets were in 
+ORS and zinc co-packs (delivered to 39 countries).
+8
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+Improving primary healthcare for mothers and newborns in Lebanon
+In 2024, UNICEF, in collaboration with the Ministry 
+of Health and other partners, helped to improve 
+maternal and newborn health across Lebanon, 
+ensuring intensive care for 822 neonatal and 
+paediatric patients, and reaching 244 children with 
+acute paediatric services. Additionally, UNICEF 
+supported 455 pregnant women to deliver safely by 
+covering out-of-pocket expenditures for deliveries at 
+public hospitals.
+Regarding displaced and conflict-affected families, 
+health-care services reached 235,959 people in 453 
+shelters through 64 primary healthcare satellite units 
+(PSUs) and 100 AaSalameh PHC centres. During 
+the 2024 humanitarian situation, two government 
+hospitals were equipped with solar-powered oxygen 
+generation plants and generators, providing the only 
+source of life-saving oxygen. Through its HAYAT 
+newborn care initiative, UNICEF distributed 500 newborn care kits and strengthened post-discharge care and 
+referral systems in eight governmental hospitals. In partnership with United Nations Relief and Works Agency 
+for Palestine Refugees in the Near East (UNWRA), 59,834 Palestinian refugee children, pregnant women 
+and lactating mothers received essential health services, including immunization, breastfeeding support, and 
+antenatal and postnatal care.
+©UNICEF2,022/Fouad-Choufany/Lebanon
+Premature newborn receiving intensive neonatal 
+care in Lebanon.
+Saving the lives of small and sick newborns in Cameroon
+One of the leading causes of deaths among children 
+under five in Cameroon is prematurity (infants being 
+born too soon). In order to save the lives of small 
+and sick newborns in Cameroon, UNICEF supported 
+the Ministry of Health to develop guidelines for 
+standardizing newborn care; including a guide for the 
+management of newborns in health-care facilities, a 
+newborn health operational guide, a kangaroo mother 
+care (KMC) guide for health-care providers, a KMC 
+guide for community health workers, and a national 
+guide for the safe transportation of newborns. UNICEF 
+also supported the in-person training of clinical 
+mentors to roll out cascade training for health-care 
+providers.
+UNICEF also supported community health workers’ 
+training to ensure the effective implementation of 
+community KMC. The trained community health 
+workers conduct household follow-up visits to help 
+ensure KMC is consistently provided for newborns. This allowed close follow-up of nutrition, vaccination status 
+and civil registration of babies; support for parents to continue KMC at home following discharge from hospitals, 
+and a timely referral if a baby is unstable. UNICEF supported the rehabilitation of health-care facilities to better 
+provide KMC services with adequate water, sanitation and hygiene (WASH) facilities. UNICEF continues to 
+support the government to deliver integrated KMC services at health-care facilities and within communities.
+©UNICEF/Cameroon/Watanda
+A father gives Kangaroo care to his premature 
+baby in Cameroon.
+9
+Global Annual Results Report 2024 | UNICEF
+Promoting integrated approaches 
+to end preventable child deaths and 
+expand life-course programming 
+for child and adolescent health and 
+well-being
+In 2024, UNICEF enhanced child health services globally, 
+supporting over 50 countries and seven regional offices 
+to improve equity and quality in promotive, preventive, 
+curative and integrated health delivery. UNICEF’s 
+support for child survival, aligned with global initiatives 
+such as the Integrated Management of Neonatal and 
+Childhood Illness (IMNCI) and integrated Community Case 
+Management, focused on improving health workers’ skills, 
+strengthening health systems, and improving family and 
+community-based case management practices. In 2024, 
+63 million children across 66 countries benefited from the 
+organization’s direct support for IMNCI in PHC facilities 
+within communities.
+Malaria prevention and control efforts reached over 30 
+countries, including support for integrated vaccine roll-
+out and updates to the Interagency Handbook for Malaria 
+Control in Humanitarian Emergencies.2 UNICEF delivered 
+69.6 million artemisinin-based combination therapy malaria 
+treatments to 32 countries and delivered 6.8 million 
+treatments for seasonal malaria chemoprevention to three 
+countries. This is equivalent to 1.7 million children being 
+provided with chemoprevention for all four cycles in the 
+seasonal malaria chemoprevention campaigns. UNICEF 
+delivered 10.2 million preventive courses of sulfadoxine/
+pyrimethamine to nine countries for intermittent preventive 
+treatment for malaria in pregnancy, which is equivalent 
+to 3.4 million pregnant women being provided with 
+chemoprevention for at least three focused antenatal care 
+visits. UNICEF also delivered 16.7 million malaria rapid 
+diagnostic tests to 18 countries and delivered 7.6 million 
+insecticide-treated nets to 22 countries. In addition, 
+UNICEF provided comprehensive support for malaria 
+control as a Principal Recipient (PR) for the Global Fund, 
+specifically for National Malaria Control Programmes, in 
+Ethiopia (for emergencies), Somalia, South Sudan and the 
+Sudan. 
+With UNICEF support, over 40 countries continued to 
+strengthen medical oxygen systems and increased access 
+to oxygen services, enhancing pandemic preparedness and 
+survival outcomes.
+UNICEF and WHO launched new guidance for routine well-
+care visits for children and adolescents. This has fortified 
+child health programmes across the life course for both 
+sick and well children, with UNICEF enhancing integration 
+in key areas such as early childhood development (ECD), 
+developmental monitoring, and early identification and 
+intervention for children with developmental delays and 
+disabilities; with initiatives rolled out in three countries. 
+Furthermore, within this comprehensive, integrated life-
+course approach, prevention and management of non-
+communicable diseases (NCDs) – including sickle cell 
+disease, childhood heart conditions and type 1 diabetes 
+– have advanced in over 30 countries, supported by direct 
+assistance.
+Staff Nurse Richa Kashyap cares for a newborn at the Special Newborn Care Unit which provides integrated neonatal care 
+for newborns with critical health conditions in Lucknow, Uttar Pradesh, India.
+© UNICEF/UNI683516/Arora
+10
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+Strengthening primary health-care 
+systems
+In 2024, UNICEF made progress in strengthening PHC 
+by integrating evidence-driven approaches with strategic 
+advocacy. UNICEF contributed to global and national efforts 
+to build resilient, equity-focused health systems that help 
+ensure that no child is left behind.
+UNICEF strengthened 40 PHC supply chains through needs 
+assessments, workforce development, last-mile delivery 
+optimization, supply chain digitalization, and improvements 
+in traceability and verification capacity.
+UNICEF enhanced its engagement with community health 
+systems and health workforces, including community 
+health workers (CHWs), across a larger number of 
+countries and geographies in 2024. UNICEF’s support 
+reached 140 countries in 2024 (up from 97 countries in 
+2021). By region, East Asia and the Pacific showed the 
+most progress in various PHC indicators.
+UNICEF has influenced global priorities to adopt a more 
+deliberate approach to PHC strengthening, and worked 
+with the Gavi Alliance on their Gavi 6.0 strategy, reinforcing 
+a shift from vertical programmes towards integrated 
+health systems. UNICEF also provided leadership in PHC 
+metrics development under the Lusaka Agenda, and 
+positioned children and maternal health at the core of PHC 
+strengthening efforts. Strong PHC systems are also key in 
+the fight against antimicrobial resistance, and UNICEF was 
+able to strongly position the rights of children within the 
+United Nations Declaration for Antimicrobial Resistance. 
+UNICEF supported governments in 14 countries to use 
+the Equitable Impact Sensitive Tool (EQUIST) for equity 
+analyses, ensuring health interventions targeted the most 
+vulnerable populations. In Afghanistan, EQUIST has been 
+mainstreamed to help prioritize investments from the World 
+Bank and the Asian Development Bank. 
+With support from the Conrad N Hilton Foundation, 
+UNICEF supported national and subnational systems 
+in Mozambique, the United Republic of Tanzania and 
+Strengthening Liberia’s national maternal and child healthcare 
+systems
+A high-level newborn and child health forum, convened in October 2024, was a landmark event in bolstering 
+child survival initiatives in Liberia. The forum elevated newborn and child survival to a national public health 
+priority and secured robust commitments from the government, legislators, stakeholders and partners. A major 
+achievement was the creation of the One Plan strategy and action plan, designed to streamline coordination, 
+monitor progress and ensure accountability among partners. This effort was bolstered by the introduction of the 
+2024–2030 Reproductive, Maternal, Newborn, Child and Adolescent Health and Nutrition (RMNCAH+N) Policy; 
+the 2024–2028 Child Survival Strategy; and the 2024–2026 Child Survival Action Plan, which together form a 
+cohesive framework to enhance maternal, newborn, child and adolescent health outcomes.
+In January 2025, the Ministry of Health established a dedicated Child Health Unit, led by the Minister of Health, 
+to spearhead the Child Survival Strategy. This unit is tasked with driving a deliberate and focused approach to 
+improving newborn, child and adolescent health. Concurrently, the Child Health Technical Working Group was 
+reorganized into the Newborn, Child and Adolescent Health Technical Working Group, supported by four sub-
+committees uniting government bodies, partners and non-governmental organizations (NGOs). This revamped 
+structure aims to improve coordination, service delivery and collective efforts to lower child and adolescent 
+morbidity and mortality rates.
+To elevate the quality of health services, the Ministry of Health, in collaboration with UNICEF and other partners, 
+conducted a 14-day intensive training in 2025 for 43 hospital professionals – doctors, physician assistants, 
+midwives, and nurses – alongside county health staff. The programme emphasized maternal, newborn and 
+paediatric quality of care, focusing on emergency obstetric and newborn care and the integrated management 
+of childhood illness (IMCI). Ongoing mentorship and coaching by trained county health personnel sustain these 
+gains, reinforcing quality care at the PHC level.
+Additionally, UNICEF and the Clinton Health Access Initiative launched an early childhood disability screening 
+programme across four counties, targeting children from birth to six years at PHC facilities. The initiative 
+screens for vision, hearing and mobility impairments, supported by 1,500 ledgers and tally sheets. Children 
+with suspected disabilities are referred for further evaluation and specialized treatment, strengthening early 
+intervention efforts.
+11
+Global Annual Results Report 2024 | UNICEF
+Kenya to enhance provision of nurturing care for ECD in 
+PHC systems. A total of 1,459 policymakers and service 
+providers were trained in the three countries, equipping 
+them with the enhanced knowledge and skills to deliver 
+quality ECD services, including monitoring and reporting. 
+Additionally, UNICEF mobilized $3 million to enhance PHC 
+data systems in four countries. For example, PHC metrics 
+to measure health performance funded through domestic 
+and external sources. UNICEF is intensively supporting 
+Kenya, Sierra Leone, Somalia and Mali to incorporate the 20 
+PHC metrics into their government budgets, for sustainable 
+and equitable delivery for children.
+UNICEF’s implementation research (IR) initiatives 
+complement the work to strengthen health programmes, 
+as they generate local evidence for decision makers. A 
+key achievement was the systematic approach to reaching 
+zero-dose children through targeted interventions, including 
+capacity-building workshops in six countries and a regional 
+convening in Kenya, with over 300 individuals trained 
+on IR methods. Similarly, research findings focusing on 
+community health information systems were disseminated 
+in Mali and Zimbabwe, enabling stakeholders to apply 
+digital transformation approaches in strengthening their 
+health systems. In Mali, the findings showed that the DISC-
+Mali digital health tool is widely accepted and has improved 
+service delivery, data management and supervision among 
+community health workers in Ségou Province. However, 
+challenges such as limited connectivity, equipment 
+maintenance and insufficient stakeholder involvement 
+threaten its sustainability and scalability. 
+IR focusing on gender barriers was also undertaken; for 
+example, UNICEF conducted an analysis in Afghanistan to 
+understand barriers faced by female CHWs, ensuring that 
+gender-related challenges are addressed in immunization 
+strategies.
+Boosting immunization rates in Mali through digital innovation
+Mali’s Digital Health for Community Health and 
+Immunization (DISC-Mali) platform – an adaptation 
+of the Community Health Toolkit – represents a 
+flagship initiative to strengthen community health 
+service delivery and improve immunization outcomes 
+through digital innovation. Supported by the Ministry 
+of Health in partnership with UNICEF, the World Bank, 
+the Global Financing Facility and the Global Fund, 
+DISC-Mali equips community health workers (ASCs) 
+with tablets and a mobile application to support 
+real-time service delivery, data capture, and decision-
+making. Research on the early implementation 
+in the Ségou region has shown high acceptance 
+among ASCs and communities, improved diagnostic 
+accuracy, enhanced follow-up and care continuity, 
+and increased trust in ASC services. Crucially, the 
+platform includes a case-based immunization registry 
+integrated with DHIS2, allowing CHWs to track 
+children’s vaccination status, flag missed doses, 
+and guide timely outreach – directly addressing gaps in Mali’s immunization system, where only 45 per cent of 
+children are fully vaccinated and 14 per cent remain unvaccinated. ASCs using DISC-Mali reported higher service 
+coverage across key interventions (e.g., malaria, diarrhoea, malnutrition and family planning), improved efficiency 
+and reduced delays in reporting and payments. Despite implementation challenges like network connectivity, 
+equipment maintenance and digital literacy gaps among some ASCs, the intervention is seen as cost-effective 
+and scalable, with unit costs estimated at $186 for the digital component. The government aims to scale DISC-
+Mali nationally by 2025, covering over 25,000 ASCs. This approach positions digitally empowered CHWs as key 
+actors in reaching zero-dose and under-immunized children, offering a promising model to improve immunization 
+coverage, timeliness and equity in hard-to-reach areas.
+©UNICEF/Mali
+Mother and child with a healthcare worker, Mali. 
+12
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+Community health
+UNICEF accelerated actions to support governments 
+in strengthening and scaling their community health 
+programmes as a conduit to improved PHC and to 
+achieving universal health coverage.
+UNICEF leveraged its convening power to accelerate the 
+elevation and expansion of the Community Health Delivery 
+Partnership (CHDP) and strengthen community-based PHC, 
+bolster community health workers’ (CHWs’) status, rights 
+and protections, accelerate progress towards improving 
+health outcomes, expand equitable access to life-saving 
+interventions, address financial and resource gaps, and 
+strengthen the resilience of health systems. Under 
+UNICEF’s stewardship, CHDP demonstrated progress at all 
+levels: expanding the platform to include new partners and 
+regional hubs for coordination; diversifying engagement 
+with countries; providing technical assistance; successfully 
+advocating for policy reforms; launching a global community 
+health dashboard to measure and monitor progress; 
+and mobilizing resources to advance community health 
+priorities in line with national policies and plans.
+UNICEF focused on elevating advocacy aimed at 
+accelerating country-level commitments to improving 
+community health programmes. In Burkina Faso, 
+Cameroon, Liberia, Nigeria, the United Republic of Tanzania 
+and Uganda, significant policy shifts created pathways 
+to increase domestic, public funding to support CHWs; 
+including their remuneration. Notably, UNICEF mobilized 
+over $160 million to accelerate community-based PHC 
+aligned to countries’ priorities, as part of a co-created joint 
+community health workforce development programme 
+with the Mastercard Foundation. The programme promotes 
+human capital development by establishing dignified and 
+fulfilling employment opportunities for 500,000 CHWs, with 
+a focus on young women, in 13 African countries.
+UNICEF and the CHDP worked to optimize financing for 
+national community health programmes by supporting 
+20 African countries to scale up their community health 
+and nutrition programmes with plans to deploy 1.2 million 
+new CHWs to address health workforce gaps. UNICEF 
+disbursed $20 million from internal resources to 24 
+countries to scale up community health and nutrition 
+programmes.
+Sakina (on left), a UNICEF-supported community health worker, visits Rosia, who is 9 months pregnant, in Shahfoladi 
+village in Bamiyan Province, central Afghanistan.© UNICEF/UNI674050/Naftalin
+13
+Global Annual Results Report 2024 | UNICEF
+Case study/country examples
+Uganda’s resolution on advancing sustainable financing for 
+community health
+A major outcome of Uganda’s third 
+Health Promotion and Disease 
+Prevention Conference held in October 
+2024 was the signing of a resolution on 
+sustainable financing for the national 
+community health extension worker 
+programme. Led by the Minister of 
+Health – alongside the Minister of 
+Finance – donors, civil society and 
+the Ugandan government committed 
+to tripling the budget allocation from 
+500 million in the 2024/25 fiscal year to 
+2 billion Uganda shillings in 2025/2026. 
+These funds will enable the deployment 
+of additional CHWs and ensure that 
+they are adequately remunerated.
+Cameroon’s Yaoundé Declaration: Commitment to strengthening 
+community-based primary health care
+In November 2024, Cameroon marked a significant milestone by adopting the Yaoundé Declaration to accelerate 
+PHC and institutionalize community health. The declaration, developed during the National Forum on PHC and 
+Community Health held in November 2024 and attended by over 3,000 participants, was supported by CHDP 
+partners and other key stakeholders.
+The declaration reaffirms Cameroon’s commitment to the Alma Ata (1978) and Astana (2018) Declarations, 
+highlighting PHC as essential for achieving UHC and the SDGs. It builds on initiatives like the National Strategic 
+Plan for Community Health (2021–2025) and the Monrovia Call to Action (2023), focusing on institutionalizing 
+community-based and empowering multi-skilled CHWs.
+Through strong advocacy efforts by UNICEF and partners, the declaration calls for strategic policy shifts to 
+secure commitments for improving the fiscal space; enhancing coordination of stakeholders for alignment 
+to national policies; optimizing the policy environment including endorsement of the legal and regulatory 
+frameworks for CHWs; and strengthening community participation, community-led governance and intersectoral 
+collaboration.
+By addressing systemic challenges such as financing and workforce shortages, Cameroon is taking a significant 
+step towards ensuring equitable, high-quality health services for all, advancing its vision of resilient health 
+systems and sustainable development.
+© UNICEF/UNI656599/Anthony
+19 year old Karungi and her child are visited by a Community 
+Healthcare Worker in Kikube district, Uganda.
+14
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+Digitally transforming health 
+services and systems
+The year 2024 marked an important expansion of UNICEF’s 
+Digital Health and Information Systems (DHIS) work, which 
+was further integrated into the PHC approach, supported 
+the operationalization of digital health strategies, and 
+supported countries to place children at the centre of their 
+digital transformation efforts.
+As technology continues to reshape health care, UNICEF 
+remains committed to ensuring that digital solutions are not 
+only accessible but also effectively integrated into national 
+health systems. Our work has contributed to improving 
+service delivery, enhancing data-driven decision-making, 
+augmenting human resource capacities and strengthening 
+health programmes, including those in fragile settings.
+UNICEF supported the use of Primero, a certified digital 
+public good for social services. As an open-source case 
+management platform, it assists governments to optimize 
+and improve quality of care within national health systems 
+and in humanitarian structures and processes. In East 
+Asia and the Pacific, UNICEF supported governments 
+to use Primero to improve case management of 
+gender-based violence and child protection cases in 
+six countries; over 12,000 cases are registered in the 
+system in Cambodia alone. Primero is highly flexible and 
+adaptable to each country’s specific context and needs, 
+and enables government partners and case workers to 
+divert their energy away from manual documentation and 
+administration towards providing the care and support that 
+children in vulnerable situations and their families need. 
+While the digital health field continues to evolve, challenges 
+such as funding constraints, the need for greater 
+capacity, and improving global coordination remains. To 
+address these challenges, UNICEF continues to focus 
+on strengthening partnerships, integrating digital health 
+solutions within PHC systems, and advocating with 
+governments and relevant working groups to ensure that 
+even remote and underserved communities have access 
+to health-care services. UNICEF’s integrated approach 
+to digital transformation of health programmes ensures 
+alignment with UNICEF’s broader health strategy and 
+integrates digital technologies into health programmes. 
+Blek Sophana, the officer in charge at Chreav Health Center uses a digital learning platform in Siem Reap province, 
+Cambodia. This capacity-building measure allows health workers to train at any time and place they choose, and has offline 
+capabilities for areas with low connectivity.
+© UNICEF/UNI786021/Sells
+15
+Global Annual Results Report 2024 | UNICEF
+UNICEF provided support to governments to develop new 
+costed digital health road maps aligned with Gavi’s Full 
+Portfolio Planning processes in the Democratic Republic of 
+the Congo, Malawi, Nigeria and Sierra Leone; and provided 
+ongoing support to implementation of these road maps 
+in Iraq and the United Republic of Tanzania. UNICEF also 
+bolstered digital health systems by improving connectivity 
+and power infrastructure in remote areas, including in 
+Rwanda and Zambia. With UNICEF support, over 20 
+countries were able to scale up digital PHC platforms, 
+including at the community level, with an emphasis 
+on longitudinal care, real-time data analytics, decision 
+support tools, geospatial data and technologies for health 
+campaigns and routine planning.
+UNICEF’s capacity-building efforts focus on strengthening 
+digital literacy and health service provision by providing 
+technical assistance to countries implementing digital 
+training solutions for front-line health workers to deliver 
+high-quality care, and enhancing digital health capacity 
+for government stakeholders. For example, UNICEF in 
+India has partnered with two leading institutions – the 
+International Institute of Health Management and Research 
+New Delhi and the Indian Institute of Technology Bombay 
+– to launch the Digital Health Enterprise Planning course. 
+This course bridges the gap between traditional health 
+care and modern digital advancements and equips health-
+care professionals – including doctors, nurses, health-care 
+administrators, policymakers, national stakeholders, IT 
+professionals and implementing partners – with the skills to 
+support the digital transformation of the health-care sector. 
+As a core member of WHO’s Global Initiative on Digital 
+Health, UNICEF contributed to strategic steering, including 
+at the G20 Leaders’ Summit in Brazil and the launch of the 
+CHDP. Together with WHO, UNICEF co-developed the Big 
+Catch-up monitoring guidance and DHIS2 Big Catch-Up 
+module, providing critical tools for immunization and PHC 
+integration. UNICEF also partnered with WHO to develop 
+the Integrated Campaign Digitalization Toolkit and the Geo-
+enabled Microplanning Digital Adaptation Kit.
+Case study: Adapting health information systems for the Big Catch-Up 
+in Cameroon
+The Big Catch-Up, launched globally in April 2023, aims to address the acute immunization gaps caused by the 
+coronavirus disease 2019 (COVID-19) pandemic, which caused a backslide in immunization coverage globally and 
+increased the vulnerability of children to vaccine-preventable diseases. The government of Cameroon is leading 
+the Big Catch-up initiative to reach zero-dose and under-vaccinated children across the country.
+UNICEF supports these efforts through the Expanded Programme on Immunization (EPI), working closely with 
+the government and other partners like WHO and Gavi. The first round of intensive routine activities in 2024 
+targeted 530,949 zero-dose and under-immunized children across 80 prioritized districts, representing 39 per 
+cent of the target population. UNICEF also supported the government to adapt and use digital health systems 
+(DHIS2) to meet Big Catch-up requirements, such as real-time monitoring of campaign progress, ensuring 
+equitable distribution of vaccines, and allowing health officers to make on-the-spot adjustments, such as 
+reallocating resources or modifying strategies in low-coverage areas.
+Going forward, UNICEF will support the government to further integrate DHIS2, routine immunization data, the 
+Big Catch-Up data, and data from IASO – an innovative, open-source data collection platform with advanced 
+geospatial features – for seamless data management and improved health programme responsiveness. UNICEF 
+and partners will also focus on overcoming challenges like changing health-care worker habits, ensuring 
+continuous vaccine availability and responding to community concerns.
+16
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+Case study: Reaching the unreached with life-saving vaccines through 
+data science and geospatial technologies
+Each year, approximately 6 million of the 20 million children born in West and Central Africa miss out on life-
+saving vaccines during their first year of life. Data inadequacy and inaccuracies in national vaccine coverage data 
+sources can limit immunization programming.
+UNICEF’s Reach the Unreached initiative was launched in 2024 in collaboration with five pilot countries in the 
+region (Cameroon, Côte d’Ivoire, Chad, Guinea and Mali). The initiative aims to improve national vaccine coverage 
+data by pairing efforts to strengthen administrative systems – such as enhancing the quality and timeliness 
+of birth registration – with innovative probability models and alternative data sources and methods – such as 
+machine learning algorithms – to highlight geographic inequities in immunization coverage.
+Using this approach, UNICEF was able to put over 1.1 million unreached children on the map and make an 
+additional, granular source of information available to countries to identify local geographies at risk of being left 
+behind. Additional analyses of the data under this initiative also highlighted the strong links between under-
+immunization and other child rights deprivations, particularly the lack of birth certificates, which are essential for 
+legal identity. These findings highlight an opportunity for UNICEF, governments and stakeholders to use non-
+traditional data sources for a coordinated approach to immunization and birth registration, targeting the same 
+‘unreached’ children.
+The pilot also found that incorporating multiple probability models and data sources brings new challenges, 
+such as potential biases and inconsistencies; highlighting the importance of thoroughly assessing external data 
+sources before integrating them into planning or programming. UNICEF’s Reach the Unreached team is making 
+complementary frontier datasets usable for future programmatic decision-making at a granular level, and to 
+help overcome existing pitfalls, such as assessing the resilience of road networks to external disruptions such 
+as extreme climate events, or political conflicts, and their impact on the accessibility of health care for the most 
+vulnerable populations.
+Health emergency preparedness 
+and response
+Last year, the global landscape for health emergencies 
+remained increasingly complex and unpredictable; 
+with environmental change, conflict, forced population 
+displacement and the ongoing threat of infectious disease 
+outbreaks heightening vulnerabilities worldwide.
+UNICEF collaborates with countries around the world 
+to enhance their preparedness and response capacities 
+for public health emergencies (PHEs). This includes 
+demonstrating global sectoral leadership in the areas 
+of WASH/infection prevention and control (IPC), risk 
+communication and community engagement (RCCE), 
+supply and logistics, and immunization.
+UNICEF helps ensure continued access for children 
+and families to essential services like health, education 
+and child protection during a public health emergency. 
+UNICEF also plays a leadership role in addressing areas of 
+community protection and the multisectoral components of 
+a principled response, such as MHPSS and violence against 
+women and girls.
+In 2024, UNICEF responded to at least one disease 
+outbreak or other PHE in 92 countries, including mpox, the 
+Marburg virus, dengue, diphtheria and cholera. Some of 
+these countries experienced and responded to multiple, 
+often simultaneous, public health threats. Of the 2.79 billion 
+vaccine doses UNICEF delivered in 2024, 652.7 million 
+doses were delivered to support outbreak responses in 39 
+countries. 
+UNICEF also provided support to countries in humanitarian 
+situations such as the State of Palestine, the Sudan, 
+Myanmar, Haiti and Lebanon. Children and families, 
+especially in conflict-affected and low-resource settings, 
+bear the brunt of these emergencies. Weakened health 
+infrastructure and limited access to essential services 
+compound the risks to their health and well-being, affecting 
+immunization rates, nutrition, and maternal and child health.
+UNICEF is working to ensure access to essential 
+health services that improve child and maternal health 
+in humanitarian and fragile situations. Under its Core 
+Commitments for Children in Humanitarian Action (CCCs), 
+UNICEF works towards ensuring high coverage in MNCH 
+services, including immunization, while strengthening 
+health system capacities. In 2024, within humanitarian 
+17
+Global Annual Results Report 2024 | UNICEF
+contexts, 2 million newborns were delivered in UNICEF-
+supported health-care facilities, 8.7 million children 
+benefited from UNICEF-supported curative services to 
+provide integrated management of childhood illnesses, 
+and 24.6 million children were vaccinated against 
+measles. The largest examples of this support at scale 
+include comprehensive, whole-of-country PHC projects 
+in Afghanistan and Yemen, where UNICEF channelled 
+critical resources to maintain functioning health services 
+by bolstering the capacity and reach of national authorities. 
+During 2024, UNICEF provided technical guidance, at-scale 
+programming and emergency response team/surge support 
+to national authorities in the Sudan to deliver national 
+projects – with the World Bank, Global Fund, Gavi, the 
+Vaccine Alliance and other partners – to sustain adequate 
+health coverage for a population forcibly displaced internally 
+and outside the country. Similar efforts have started in Haiti 
+to secure the continuity of mother and child health services 
+and commodities. 
+In Gaza, UNICEF worked intensively alongside in-country 
+partners to adapt delivery of immunization, nutrition, and 
+wider maternal and child health services. Approximately 
+1.46 million doses of the 11 routine immunization antigens 
+were delivered to Gaza in 2024, enough for 76,000 children 
+and women to be vaccinated against preventable illnesses, 
+with critical support from the World Bank, including support 
+for the cold chain. Additionally, UNICEF supported the 
+response for the polio outbreak.
+To fulfil humanitarian–peace–development nexus 
+commitments across various countries in humanitarian 
+crises, UNICEF aims to harness innovative solutions and 
+apply them at scale. During 2024, innovations included 
+expanding child health service packages via private health-
+care providers in Myanmar, increasing opportunities to 
+access services in the Niger by task-shifting injectable 
+immunization activities to community health workers, 
+and supporting disaster risk reduction planning in Malawi. 
+Meanwhile, previous innovations, such as the scale-up of 
+child case management within communities, continued to 
+be a highly adaptive approach to humanitarian and fragile 
+contexts.
+From a global health security perspective, addressing 
+both immediate infectious disease outbreaks and 
+broader systemic weaknesses is crucial. This requires a 
+multisectoral approach to enhance preparedness, response 
+and resilience at all levels, prioritizing the needs of children 
+and families to ensure access to health care, learning and 
+safe spaces, nutrition, protection, and psychosocial support; 
+all of which are essential to safeguard the health, safety 
+and well-being of those most at risk during crises.
+UNICEF has a unique role in influencing the global 
+health architecture to position the best interests of 
+the child at the centre of all efforts to prepare for and 
+respond to future outbreaks and pandemics. In 2024, 
+UNICEF published its Operational Response Framework 
+for Public Health Emergencies (ORF), which outlines a 
+set of organizational priorities and actions needed for a 
+comprehensive multisectoral response during an evolving 
+public health threat. UNICEF also actively engaged member 
+states around the negotiations of the Intergovernmental 
+Negotiating Body to draft the pandemic agreement 
+to ensure due consideration is given to the effects of 
+pandemics on children and the appropriate preparedness 
+and response measures needed.
+UNICEF’s global response to mpox in 2024, aligned with 
+partners, focused on interrupting transmission of the 
+disease in communities, preventing secondary harm 
+to children such as school closures, and supporting 
+preparedness efforts. Through its ORF, UNICEF emphasized 
+coordination, preparedness, technical support, RCCE, 
+WASH/IPC, vaccination and continuity of essential services 
+(focusing on learning) while ensuring children’s protection 
+and MHPSS needs were addressed across the response 
+interventions. UNICEF set up an Incident Management 
+Support Team that enhanced coordination and efficiencies 
+across divisions, and between headquarters and regional 
+offices in responding to public health emergencies, setting 
+a new global standard for UNICEF.
+In Bangladesh, UNICEF continued providing technical 
+support and assistance to the government in its response 
+to the dengue outbreak, which strained an already-
+burdened health system. More than 30,000 children and 
+adults were treated for dengue in UNICEF-supported 
+health-care facilities and over 800 health-care providers 
+were trained to detect, refer and manage dengue cases 
+effectively. UNICEF also supported the Ministry of Health 
+and Family Welfare to develop a national strategy for 
+dengue prevention and control (2024–2030), and will 
+support its implementation.
+Zambia faced concurrent PHEs last year, including one of 
+the worst cholera outbreaks in its history (October 2023 to 
+June 2024). As part of the emergency response, UNICEF 
+supported the Ministry of Health and the Zambia National 
+Public Health Institute to strengthen the country’s outbreak 
+preparedness and response capacities, including its 
+submissions to the Global Cholera Task Force. As a result, 
+UNICEF increased access to essential hygiene, sanitation 
+and drinking water services, providing 3.6 million people 
+with basic drinking water and 2.8 million people with WASH 
+services and supplies.
+To strengthen pandemic preparedness, response and 
+resilience, UNICEF awards from the Pandemic Fund 
+increased from 8 to 21 projects in 2024, with a value 
+of nearly $70 million. UNICEF also worked closely with 
+immunization experts to reflect the needs of fragile and 
+humanitarian settings within Gavi’s new five-year strategy, 
+Gavi 6.0, which aims to improve financial predictability and 
+ensure that immunization programmes remain robust and 
+adaptable, focusing on zero-dose and missed communities.
+18
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+Result Area 2: Immunization as part of primary 
+health care
+Children, including adolescents, and women have access to quality immunization 
+services as part of PHC in development and humanitarian contexts.
+In 2024, UNICEF achieved important milestones in 
+reaching every child with immunization, while responding 
+to significant and expanding outbreaks and crises. UNICEF 
+shifted to implementation of the Big Catch-Up, delivering 
+over 160 million vaccine doses for children who missed out 
+due to the disruption of the COVID-19 pandemic.
+Global immunization coverage remained stable in 2023 – 
+the last year for which data are available – compared to 
+2022; despite reaching fewer children globally compared 
+to 2022. However, the Eastern and Southern Africa, 
+and West and Central Africa, regions each reached an 
+additional 800,000 children with routine immunizations. 
+Those children who miss out on immunization continue to 
+live in communities disproportionately affected by barriers 
+including poverty, crisis, rurality and marginalization. 
+UNICEF expanded innovations and invested in targeted 
+strategies in 2024 to tackle these barriers.
+As the largest buyer of vaccines globally, UNICEF 
+contributed to securing continued access to vaccines in 
+support of routine immunization programmes, preventive 
+campaigns and outbreak responses. In 2024, UNICEF 
+delivered 2.79 billion vaccine doses to 69 countries, of 
+which 652.7 million doses were delivered to support 
+outbreak responses in 39 countries. In addition, vaccine 
+forecast accuracy remained above 98 per cent in 2024.
+Ensuring the safe storage, transport and temperature 
+control of vaccines to preserve efficacy and enable reliable 
+delivery, UNICEF also procured cold chain equipment to 
+a value of $110.8 million, of which solar-powered systems 
+accounted for $66.5 million, for 91 countries. In addition, 
+in-country logistics and installation services related to cold 
+chain equipment amounted to $20.6 million, making a total 
+of $131.4 million for procured cold chain equipment and 
+related services.
+Strengthening systems for 
+immunization and primary  
+health care
+UNICEF targets opportunities from global through to 
+country level to improve the systems and environment 
+supporting delivery of immunization and primary health 
+care.
+UNICEF leveraged the celebration of the 50th anniversary 
+of the Expanded Programme on Immunization (EPI) 
+to document and highlight UNICEF’s global role in 
+immunization and the vital role immunization plays in 
+ensuring every child can survive and thrive. EPI at 50 
+celebrations centred around the Humanly Possible 
+campaign, which achieved 1.2 billion social media 
+impressions and 1,300 mentions in print media. 
+Installations and calls for commitments during the United 
+Nations World Health Assembly achieved commitments 
+related to immunization from representatives of 35 different 
+countries.
+UNICEF successfully advocated with partners – including 
+WHO, through the global Measles and Rubella Partnership3 
+– to remove the threshold of achieving 80 per cent 
+measles-containing vaccine coverage before becoming 
+eligible for rubella-containing vaccine (RCV) introduction 
+support. This has opened the possibility for more countries 
+to seek support in RCV introduction – a key step to 
+addressing preventable miscarriage, fetal death and 
+congenital rubella syndrome (CRS). CRS is a significant 
+global health concern, and the leading vaccine-preventable 
+cause of birth defects worldwide, affecting 100,000 infants 
+each year. In 2024, this change enabled three countries to 
+be approved for RCV introductions.
+In 2024, UNICEF supported 10 countries to develop 
+national immunization strategies (NIS) and 20 countries 
+to cost their NIS. Well-developed and costed NIS are an 
+important step in identifying country immunization priorities 
+and defining needed financing, significantly enhancing 
+strategic and budgetary processes. UNICEF also built the 
+capacity of countries in NIS through workshops held across 
+four regions – East Asia and Pacific, South Asia, Latin 
+America and Caribbean, and Middle East and North Africa – 
+along with in-country trainings for five countries.
+UNICEF’s in-country advocacy resulted in firm 
+commitments from policymakers for new or revised laws 
+or policies to support vaccine affordability and equity in 58 
+countries, and the implementation of a new law or policy to 
+support vaccine affordability and equity in 37 countries.
+In 2024, UNICEF piloted a new model – Actionable Health 
+Analytics for Decision-making (AHEAD) – to use subnational 
+data in three countries to improve implementation and 
+monitoring to reach more zero-dose children. AHEAD uses 
+a collaborative, iterative approach with countries to improve 
+subnational data quality and produce actionable analyses.
+19
+Global Annual Results Report 2024 | UNICEF
+Increasing equitable access to 
+vaccination
+Cumulative coverage for essential child immunization 
+across UNICEF programme countries was maintained in 
+2023. For a third dose of diphtheria, tetanus and pertussis 
+vaccine (DTP3), coverage was stable at 83 per cent in 2023, 
+representing no change from 2022. In sub-Saharan Africa, 
+despite some increases achieved in DTP3 coverage in 
+2023, coverage continues to lag behind 2019, pre-pandemic 
+levels. In Eastern and Southern Africa, DTP3 coverage 
+was 78 per cent in 2023, compared to 80 per cent in 2019. 
+In West and Central Africa, 69 per cent coverage was 
+achieved for DTP3, representing no change from 2022 and 
+remaining below the 72 per cent coverage reported in 2019. 
+UNICEF’s Middle East and North Africa region experienced 
+a substantial fall in coverage, from 88 per cent in 2022 to 
+81 per cent in 2023.
+UNICEF, in partnership with WHO and Gavi, supported 
+implementation of the Big Catch-Up initiative; a global 
+effort to reverse the decline in childhood vaccination and 
+reach the 86 million children who missed out on vaccination 
+due to the disruption of the COVID-19 pandemic. In 
+December 2023, the Gavi Board approved a $290 million 
+envelope to accelerate the implementation of the Big 
+Catch-Up initiative. With partners, UNICEF provided global 
+coordination, technical review and in-country support to 37 
+countries to request support from Gavi under this initiative. 
+In 2024, 35 of these countries were approved and 20 
+countries began implementation, ‘catching up’ 10.6 million 
+doses of essential vaccines for the most vulnerable 
+populations.
+To strengthen programming to reach zero-dose children, 
+UNICEF supported 12 countries to finalize gender analyses 
+and another 12 countries to finalize coverage and equity 
+assessments. In 2024, with UNICEF support, 34 countries 
+began implementing the recommendations from previously 
+conducted gender barrier analyses. This covered a range 
+of activities, including digital health, micro-planning, the 
+Big Catch-Up, implementing life course approaches and 
+vaccine introductions. UNICEF supported programmes 
+and activities that engaged male caretakers and fathers 
+in immunization as actors for change in 49 countries, 
+and engaged women-led organizations and groups in 
+immunization programme delivery in 43 countries.
+Introduction of new vaccines
+Eighteen countries introduced one or more new vaccines 
+in 2023, bringing the cumulative total since 2020 to 69 
+countries.4 UNICEF expanded access to the new malaria 
+vaccine, supporting 17 countries with introductions, 
+delivering 10.4 million doses, and administering 5.4 million 
+6-month old Adan the first child ever to be vaccinated against malaria in Sudan, with her mother Romisa. 
+© UNICEF/UNI674628/Elfatih
+20
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+doses. Expanding access to the malaria vaccine is a crucial 
+step forward in protecting more children against malaria, 
+which caused an estimated 608,000 deaths in 2023, of 
+which 76 per cent were of children under 5 years of age.
+To reach more adolescents with HPV vaccine, UNICEF 
+and partners continued to play an influencing role in 
+shaping the HPV vaccine market, ensuring timely and 
+adequate supply for introductions. In 2024, 37.4 million 
+doses of HPV vaccines were delivered to 50 countries, 
+and new introductions were supported in Mali, Mongolia 
+and Timor Leste. UNICEF supported two countries with 
+routine introductions and two countries with multi-age 
+cohort introductions. In 2024, with UNICEF support, over 
+25 million adolescent girls were vaccinated against HPV, 
+protecting them from future cervical cancer. Globally, there 
+was a 7-percentage point increase in the number of girls 
+reached with the HPV vaccine, from 20 per cent in 2022 to 
+27 per cent in 2023. UNICEF also supported 21 countries 
+with the switch from a two- or three-dose schedule to a 
+single-dose schedule, which is expected to support further 
+expansion of coverage; a key strategy towards achieving 
+the global target of eliminating cervical cancer as a public 
+health problem. In 2024, UNICEF delivered 33 million doses 
+of the HPV vaccine to 38 countries worldwide. 
+In 2024, UNICEF also supported eight countries in the 
+introduction of rubella vaccine.
+Strengthening supply chains
+Strong supply chains ensure vaccines are available where 
+and when they are needed, and that they remain potent 
+until they are administered. To improve visibility of vaccine 
+stock levels at all levels, UNICEF is supporting countries 
+to expand Thrive360, a digital reporting platform. In 2024, 
+UNICEF led the expansion of Thrive360 to an additional 
+1,200 vaccine stores, reaching a total of over 8,000 stores, 
+or 77 per cent of the global target. Excluding new vaccines 
+(malaria, HPV, rabies, cholera, typhoid and COVID-19), 
+average stock-outs reduced by 10.8 per cent across all 
+supply chain levels in 2024. With new vaccines included, 
+stock-outs remained the same as the previous year; 
+however, there is often a period of adjustment expected 
+with new vaccines.
+In 2024, UNICEF supported countries to implement 
+multiple tools towards improving supply chain performance. 
+This included the introduction of the supply chain 
+continuous improvement plan implementation tool (SCIP) 
+to 23 countries. UNICEF developed and operationalized the 
+Forecasting and Supply Planning for All (FSP4All) tool in 15 
+countries, ensuring its availability for their 2025 forecasting 
+and supply planning processes.
+DRIVE
+UNICEF identified distribution challenges as one of 
+the key drivers of stock-outs in countries, with local 
+level stores and health-care facilities most often 
+affected. To address this, UNICEF is implementing 
+Direct Delivery of Routine Immunization Vaccines for 
+Equity (DRIVE). DRIVE is an innovative initiative using 
+social enterprise, private providers and networks 
+of individuals to deliver vaccines to the last mile. 
+UNICEF works with countries to tailor the specific 
+model based on local needs. Through DRIVE, health-
+care facilities can request and receive deliveries 
+of vital commodities as needed, alleviating the 
+burden on health workers to coordinate or undertake 
+deliveries themselves. So far, 12 countries have 
+started planning and implementation. In 2024, three 
+countries (Malawi, Rwanda and Sierra Leone) began 
+implementation, covering over 3,000 service delivery 
+points. In Malawi, 130 delivery partners – individuals 
+making small motorbike deliveries – have delivered 
+approximately 924,000 doses. This supported health 
+workers to vaccinate over 10,000 additional children 
+between July and December 2024, compared to the same period in 2023; and the proportion of outreaches 
+cancelled has fallen from 34 to 3 per cent. DRIVE will be expanded to additional sites and countries in 2025.
+© UNICEF/Malawi/UNI620679
+Francis, a delivery driver for DRIVE, unloads  
+vaccines at a health center in southern Malawi. 
+21
+Global Annual Results Report 2024 | UNICEF
+identified that across 72 countries (including Gavi eligible 
+countries) the cold chain storage gap for all supply chain 
+levels up to 2030 is expected to amount to 8–10 million 
+litres. To support countries to address these gaps, 17,543 
+units of cold chain equipment were procured and installed 
+through UNICEF support. With approximately half of 
+these units being solar powered, UNICEF is supporting 
+increased sustainability and health system resilience 
+through the immunization supply chain. For example, in 
+Somalia, the installation of 379 Solar Direct Drive cold chain 
+units increased the number of health-care facilities with 
+functioning vaccine storage capacity from approximately 
+82 per cent to 96 per cent.
+As the largest buyer of vaccines globally, UNICEF supported 
+national vaccination targets by procuring and delivering 
+routine childhood vaccines, as well as vaccines for outbreak 
+response. In 2024, UNICEF delivered 2.8 billion vaccine 
+doses to 99 countries, including 652.7 million doses 
+for outbreak responses in 39 countries.5 A total of 28 
+different vaccines were delivered. UNICEF also delivered 
+886.2 million syringes for immunizations in 2024, and 
+7.6 million safety boxes. UNICEF delivered $41.4 million 
+worth of safe injection equipment in 2024 to 79 countries.
+Improving demand for quality 
+immunization and primary health 
+services
+UNICEF built country capacity to apply innovative 
+approaches to grow demand for vaccination and address 
+vaccine hesitancy. The number of countries implementing 
+demand promotion strategies to address under-vaccination 
+increased from 90 countries in 2022 to 113 countries in 
+2023. 
+Seventy-eight countries collected behavioural and social 
+data to provide insights into context-specific drivers of 
+vaccine confidence and demand; UNICEF supported 
+10 countries in Africa to strengthen the collection and 
+mainstreaming of this social data into primary health 
+care and emergency response systems. For example, in 
+the Syrian Arab Republic, behavioural data highlighted 
+the costs associated with vaccination as a key barrier to 
+implementation; in response, the Big Catch-Up campaign 
+incorporated adaptations including easing transport costs 
+for caregivers and stationing vaccination teams at other 
+health service points.
+UNICEF leveraged digital platforms to expand social 
+listening and digital engagement approaches; in 2024, a 
+total of 73 countries were supported to implement social 
+listening efforts. Over 1 million young people co-created 
+content on HPV and routine immunization through the 
+FunDoo platform and the Internet of Good Things. A 
+U-Report HPV survey reached 400,000 young U-Reporters 
+in 100 countries.
+In 17 countries, UNICEF undertook capacity-building 
+or supported countries to leverage human-centred 
+design to co-create solutions with communities to reach 
+more vulnerable children with vaccination. UNICEF 
+also supported training of 186,930 health workers on 
+interpersonal communication to help improve interactions 
+and conversations with caregivers on immunization.
+Ending vaccine-preventable 
+childhood diseases
+Important progress was made towards maternal and 
+neonatal tetanus (MNT) elimination in 2024, including 
+Guinea being officially validated for MNT elimination after 
+years of relentless efforts. Of the 59 countries identified 
+as at risk in 2000, only 10 countries have yet to meet this 
+milestone.
+UNICEF ensured the availability of timely technical 
+assistance and support to countries to prepare and deliver 
+high-quality responses and control activities. For example, 
+UNICEF supported global coordination and response to 20 
+countries impacted by the mpox outbreak and 31 countries 
+for reactive cholera campaigns, reaching 35 million people.
+Measles is a highly contagious disease, which can cause 
+large outbreaks with even small declines in vaccination 
+coverage. The proportion of children receiving a first dose of 
+measles vaccine was stable from 2022 to 2023, at 83 per 
+cent. The number of children globally who missed their first 
+dose remained at 22 million. This persistent gap contributed 
+to an increase in the number of large and disruptive 
+measles outbreaks, with 58 countries reporting outbreaks 
+in the 12 months to October 2024. To prevent and respond 
+to outbreaks, in 2024 UNICEF supported the vaccination 
+of 110.4 million children against measles, 24.6 million of 
+whom were in humanitarian crisis settings. UNICEF also 
+delivered 88.8 million doses of measles-containing vaccine 
+to 23 countries for supplementary immunization activities.6
+As a spearheading partner of the Global Polio Eradication 
+Initiative (GPEI), UNICEF continues to play a crucial role 
+in the global effort to end polio by leveraging its expertise 
+in vaccine supply and social and behaviour change 
+(SBC). UNICEF supports countries to implement national 
+immunization days and subnational immunization days 
+with the provision of vaccines and cold chain management, 
+and by engaging communities to build trust, address 
+misinformation and motivate parents to vaccinate their 
+children through strategic SBC approaches.
+In 2024, there were 41 outbreaks of the circulating vaccine-
+derived poliovirus (cVDPV) detected in 30 countries, 
+resulting in 308 children paralysed by polio; 70 per cent of 
+these cases were reported from Nigeria, Ethiopia, Chad 
+and Yemen. Overall, cVDPV cases dropped by 40 per cent 
+compared to 2023. This is largely due to the Democratic 
+Republic of the Congo, which had in 2022 and 2023 the 
+highest number of cVDPV cases among the polio outbreak 
+countries, achieving an 89 per cent decline in cases in 
+22
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+Country Examples (polio)
+Responding to the polio outbreak in Gaza
+Despite immense challenges, humanitarian 
+pauses were secured to respond to the 
+polio outbreak in Gaza. This was the first 
+break in fighting since the beginning of 
+the conflict. The two rounds of vaccination 
+campaigns reached over 559,000 children 
+under 10 years of age with the polio vaccine; 
+in addition, 48,425 children received Vitamin 
+A supplementation during the second round. 
+This life-saving effort was made possible with 
+prompt donor support, which enabled the 
+rapid delivery of vaccines, equipped health 
+workers to navigate dangerous situations, 
+and helped mobilize communities to reach 
+every eligible child. The Gaza polio outbreak 
+response, a collaborative effort of the 
+Palestinian Ministry of Health, WHO, UNICEF, 
+UNRWA and partners on the ground, is an 
+example of what strong partnerships can 
+achieve even amidst conflict and fragile 
+health systems, to prevent an outbreak in 
+one of the world’s most vulnerable regions.
+2024 compared to 2023. Progress against wild polio virus 
+type 1 was not as positive, with the endemic countries 
+of Afghanistan and Pakistan reporting 99 cases in 2024, 
+compared to 12 in 2023.
+To ensure high vaccination coverage and prevent the spread 
+of polio, especially in areas facing outbreaks and operational 
+challenges, national governments with the support of GPEI, 
+conducted 110 vaccination campaigns (supplementary 
+immunization activities) in 2024, targeting over 554 million 
+children to combat polio outbreaks. UNICEF delivered over 
+1.5 billion doses of polio vaccines to 87 countries to support 
+these campaigns.
+UNICEF’s Polio SBC digital community engagement (DCE) 
+– which aimed at managing misinformation and building 
+trust with online communities – achieved some significant 
+results. The DCE’s comprehensive risk analysis of more 
+than 2 million online social listening results in over 40 
+polio-affected countries helped guide strategic and timely 
+response. Evidence-based digital content reached over 
+30 million people, effectively addressing misinformation 
+and boosting vaccine confidence. The DCE measured the 
+impact of campaign exposure by conducting a follow-up 
+survey with the same audiences targeted by digital ad 
+campaigns in Pakistan, Indonesia, Uganda, Kenya, Nigeria 
+and Ghana. The results showed an average 30 per cent 
+increase in vaccination intent, a 14 per cent improvement 
+in vaccine confidence and a 17 per cent rise in support for 
+multi-dose vaccinations.
+© UNICEF/UNI751087/Nateel
+A child receives their polio vaccines in Jabalia north of the 
+Gaza Strip as part of the vaccination campaign in State of 
+Palestine.
+23
+Global Annual Results Report 2024 | UNICEF
+Supporting Madagascar’s campaign to eradicate polio in children
+Madagascar is making significant strides towards polio eradication, thanks to the strong political will and 
+commitment of the government, the dedicated efforts of health workers and crucial donor support. The 
+announcement that 2024 would be the Year of Immunization by the President of Madagascar, the First Lady’s 
+patronage for childhood vaccination, and the support of influencers and youth advocates have spurred the 
+country towards polio eradication and strengthened childhood vaccination efforts. In 2024, UNICEF and GPEI 
+supported the government with two large-scale vaccination campaigns, achieving 99.8 per cent coverage and 
+vaccination of over 12.8 million children under the age of 15. These campaigns, which included door-to-door 
+vaccinations involving over 64,000 vaccination teams and social mobilizers, have been instrumental in reducing 
+the spread of poliovirus. Notably, there have been no cases of circulating vaccine-derived poliovirus type 1 
+(cVDPV1) since September 2023, while there were 16 and 24 cVDPV1 cases in 2022 and 2023, respectively. 
+Continued donor commitment is essential to ensure every child is reached, health systems are strengthened, 
+and polio is eradicated once and for all.
+Engaging communities in the Democratic Republic of the Congo to 
+increase polio vaccination rates 
+Despite challenges such as hard-to-reach 
+areas, security-compromised regions, and 
+limited capacity for outbreak response, the 
+Democratic Republic of the Congo made 
+remarkable progress in 2024. Cases of 
+circulating cVDPV1 were reduced by 91 per 
+cent (from 106 to 10), while cases of cVDPV2 
+declined by 88 per cent (from 120 to 15). 
+This significant decline can be attributed 
+to high-quality vaccination campaigns, 
+which resulted from a combination of high-
+level political oversight, strong ownership 
+and accountability by the government, 
+comprehensive operational plans to reach 
+all children, and a robust communication 
+strategy. A key initiative, the ‘Red Card Against 
+Polio’ campaign, employed a comprehensive 
+approach to engage communities across all 
+26 provinces of the Democratic Republic of 
+the Congo. A mass media strategy leveraged 
+over 100 national television and community 
+radio stations to broadcast accurate 
+information about polio, urging all Congolese 
+to support child vaccination efforts. As the 
+country remains at high risk due to the fragile social and political situation, the programme will implement three 
+subnational campaigns and two national campaigns in 2025 to ensure that every child is vaccinated against polio.
+© UNICEF/UNI551212/Mukama
+Makiese and Madinu both aged 5, after receiving polio 
+vaccination in the Kwango Province of the Democratic 
+Republic of the Congo (DRC).
+24
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+Result Area 3: Fast-track the end of HIV and 
+AIDS
+Children, including adolescents, and pregnant and breastfeeding mothers, have 
+access to interventions that fast-track the end of HIV and AIDS, in development 
+and humanitarian contexts
+UNICEF continued to drive for progress towards global 
+AIDS targets in 2024. Working across 37 priority countries, 
+UNICEF’s HIV programme strives for impact and efficiency 
+in PHC by strengthening linkages between facilities and 
+communities; supporting community systems, including 
+peer-led; strengthening access to quality HIV treatment, 
+prevention and care and sexual and reproductive health and 
+rights (SRHR) services; and ensuring that programmes, 
+especially for adolescent girls, include additional 
+components to enhance young people’s health and well-
+being. UNICEF HIV programmes also leverage school 
+and digital platforms to enhance access to services and 
+information and reduce the risk of acquiring HIV.
+52%
+60%
+95% 99%
+2021
+Value
+2024
+Value
+2025
+Milestone
+2030
+Target
+Target
+Value
+12% INCREASE since 2021
+83% 84%
+95% 99%
+2021
+Value
+2024
+Value
+2025
+Milestone
+2030
+Target
+1% INCREASE since 2021
+Target
+Value
+FIGURE 1: Outcome 1.15: Percentage of children 
+and adolescents living with HIV who receive 
+antiretroviral therapy (UNAIDS, United Nations 
+Development Programme, WHO)
+FIGURE 2: Outcome 1.16: Percentage of 
+HIV-positive women who received antiretroviral 
+therapy during pregnancy and/or at labour and 
+delivery (UNAIDS, WHO)
+25
+Global Annual Results Report 2024 | UNICEF
+Significant gains have been made in the global AIDS 
+response, however, challenges remain. While the 
+percentage of children and adolescents receiving 
+antiretroviral therapy rose slightly in 2024, coverage 
+remained far below acceptable levels, with only 57 per cent 
+of children and 61 per cent of adolescents living with HIV 
+receiving treatment. And the coverage of women receiving 
+antiretroviral therapy at labour/delivery has hovered around 
+84 per cent for over five years.
+Structural and gender-related inequalities also continue 
+to impede progress in the AIDS response. Adolescent 
+girls and young women in sub-Saharan Africa are 
+disproportionately at greater risk of acquiring HIV. Four in 
+five new HIV infections among 15–19-year-olds in sub-
+Saharan Africa, are among girls, and a quarter of HIV 
+pregnant women living globally with HIV are adolescents 
+and young women.
+Eliminating vertical transmission of 
+HIV, syphilis and hepatitis
+UNICEF’s advocacy, data strengthening, technical and 
+other support helped ensure that 84 per cent of pregnant 
+and breastfeeding women living with HIV globally were 
+receiving antiretroviral medicines by the end of 2024 to 
+protect their health and prevent vertical transmission of 
+HIV to their children, up from 49 per cent in 2010. Coverage 
+was even higher in Eastern and Southern Africa, at 95 per 
+cent. Overall, nearly 2.1 million AIDS-related deaths in 
+children were averted between 2000 and 2024.7 In recent 
+years, coverage of antiretroviral therapy among pregnant 
+women has levelled off in most regions (at under 85 per 
+cent) and has declined in West and Central Africa, to just 
+over 50 per cent.
+Globally, 91 of 123 reporting countries had national plans 
+for eliminating both HIV and syphilis,8 including 36 of 37 
+UNICEF HIV priority countries.9 A further 21 countries had 
+a plan for eliminating mother-to-child transmission (EMTCT) 
+of either HIV or syphilis.10 Of the 19 countries and territories 
+certified for EMTCT of HIV and/or syphilis,11 11 are in the 
+Americas; with Belize, Jamaica, and Saint Vincent and the 
+Grenadines the latest countries to receive certification. 
+Two countries in sub-Saharan Africa with a high burden 
+of HIV (Botswana and Namibia) have been certified as 
+being on the path to elimination. UNICEF has advanced 
+decentralized point-of-care antenatal testing to support the 
+triple elimination drive (of HIV, syphilis and Hepatitis B), 
+with testing services rolled out in an increasing number 
+of countries. By 2024, 78 countries were providing dual 
+HIV/syphilis rapid diagnostic tests for pregnant women in 
+antenatal care12 settings.
+Given that one quarter of pregnant women living with 
+HIV are adolescents and young women, improvements 
+in the coverage and quality of antenatal HIV services for 
+adolescent girls and young women remains a priority 
+for UNICEF. Programmatic support to ensure access to 
+quality services included the scale-up of differentiated 
+antenatal care, support for HIV treatment and adherence 
+through peer-led models, and access to quality SRHR 
+services including engaging male partners. For example, in 
+Zimbabwe, UNICEF supported the National Assessment 
+on Adolescent Pregnancies and helped health-care facilities 
+to adapt to provide age-differentiated pregnancy and 
+postpartum care. UNICEF also launched Leveraging the 
+Learning13, a series of briefs, with the first report sharing 
+lessons from HIV programmes to meet the needs of 
+pregnant and parenting adolescents.
+UNICEF supported local capacity by training health workers 
+and government staff in 14 countries in Eastern and 
+Southern Africa in data management, visualization and 
+analysis to identify service gaps to support countries in 
+their deployment of more precise strategies to eliminate 
+paediatric AIDS, including through increased provision 
+of pre-exposure prophylaxis (PrEP) for pregnant and 
+breastfeeding women who are HIV-free, and the use of 
+self-testing for women and their partners. The mentorship 
+model emphasizes South–South and triangular learning, 
+fostering peer-to-peer knowledge-sharing and creating a 
+network of skilled professionals who can sustain progress 
+independently. Studies have shown that capacity-building 
+efforts like these lead to lasting improvements in national 
+health information systems. 
+In 2024, UNICEF’s 
+Middle East and North 
+Africa Regional Office 
+launched The Progress 
+Report and Road Map 
+for the Elimination 
+of Mother-to-Child 
+Transmission of HIV, 
+Syphilis, and Hepatitis 
+B with WHO, at the 
+regional training for 
+paediatric health-care 
+providers and national 
+AIDS programme 
+leads from across 11 
+countries in the region.
+Progress Report and Road Map for the 
+Triple Elimination of  
+Mother-to-Child  
+Transmission of HIV,  
+Syphilis and Hepatitis B 
+in the Middle East and North Africa/ 
+Eastern Mediterranean Region
+26
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+Closing the treatment gap for 
+children and adolescents living  
+with HIV
+Although the coverage and quality of paediatric HIV 
+treatment is improving, large gaps remain for children and 
+adolescents living with HIV. Just over half of children (0–
+14 years) living with HIV globally are receiving antiretroviral 
+treatment. To increase low treatment coverage and reduce 
+AIDS-related mortality among children, UNICEF intensified 
+efforts along the continuum of HIV care, including improved 
+access to testing, treatment and care.
+Wider adoption and integration of point-of-care early infant 
+diagnosis, along with rapidly linking children exposed to HIV 
+to appropriate treatment and care services, is proceeding 
+in dozens of countries, including Cameroon, Mozambique 
+and Uganda. In Nigeria, UNICEF is backing efforts to 
+integrate early infant diagnosis into broader maternal 
+and child health services to help to improve treatment 
+coverage among children. With UNICEF support, 33 of the 
+37 priority countries were implementing comprehensive 
+paediatric HIV treatment interventions as part of PHC 
+services in 2024. To identify undiagnosed children and 
+adolescents living with HIV and link them to life-saving 
+HIV care, UNICEF supported governments and community 
+organizations to promote differentiated HIV testing 
+methods, including outpatient testing, family-based and 
+index testing, and self-testing.
+With partners such as WHO, UNICEF advanced 
+implementation of the Rome Action Plan for paediatric 
+HIV and tuberculosis by supporting over 90 countries to 
+increase the uptake of newer paediatric HIV regimens, 
+including through facilitating national regulatory approvals 
+and long-term agreements with manufacturers to ensure 
+flat pricing for antiretroviral therapy.14
+Reaching adolescents living with HIV with differentiated 
+testing and treatment services remains a priority. New 
+testing strategies are being promoted in several African 
+countries to close the testing gap among older children 
+and adolescents who have been exposed to HIV, including 
+through wider use of outpatient testing, index testing 
+and screening as part of HPV (a virus that causes cervical 
+cancer) vaccination services.
+Efforts to improve poor treatment coverage of around 
+40 per cent for adolescents (aged 15–19 years) living 
+with HIV globally (69 per cent of whom are in Eastern 
+and Southern Africa)15 include using advocacy, technical 
+assistance, the empowerment of adolescents and 
+partnerships such as the Global Alliance to End AIDS in 
+Children16 to reduce missed diagnostic opportunities, 
+HIV-related stigma (including from health-care providers) 
+and legal barriers that hinder the timely diagnoses and 
+treatment of HIV in adolescents.17
+Rebecca Mbaba, 37, a Phlebotomist at the Rivers State University Teaching Hospital, Port Harcourt, Nigeria conducting HIV 
+test on infants, and adolescents to support closing the treatment gap for those living with HIV.© UNICEF/UNI671759/Adesegun
+27
+Global Annual Results Report 2024 | UNICEF
+Preventing new infections among adolescent 
+girls and improving access to sexual and 
+reproductive health and rights
+In 33 of the 37 priority countries, UNICEF provided 
+technical guidance and support to reduce new HIV 
+infections and improve access to quality SRHR services, 
+including access to PrEP and the expanded use of peer- and 
+community-led models of service delivery. Adolescent girls 
+and young women were prioritized in these initiatives.18
+In sub-Saharan Africa, which accounts for four out of 
+five new HIV infections among adolescent girls globally, 
+UNICEF has allocated an additional $5.8 million to reduce 
+new HIV infections and improve SRHR outcomes for 
+adolescent girls and young women in 11 countries, 
+including strengthening youth leadership in these areas.
+UNICEF is working to accelerate access to PrEP for 
+adolescent girls and young women by expanding service 
+delivery channels like pharmacies and peer provider sites, 
+and supporting the roll-out of new, longer-acting products. 
+In South Africa, 73 per cent of adolescent and young 
+mothers started PrEP in peer provider sites, compared 
+to none in non-peer supported sites. In Thailand, UNICEF 
+supported the validation of a national protocol for delivery 
+of oral PrEP to adolescents.19 In the Philippines, UNICEF 
+support has enabled local, multisectoral health-care 
+provider networks working at the subnational level to 
+address teenage pregnancy, adolescent mental health, 
+and HIV and other sexually transmitted infections. In 
+India, adolescent-friendly health clinics have been placed 
+in each district; in the past two years, almost 12 million 
+adolescents across the country have accessed SRHR and 
+HIV services, mental health support, and advice on early 
+and unplanned pregnancies.
+Other strategies prioritize partnering with governments, 
+schools and communities to reduce gender inequality, 
+gender-based violence and discrimination, broaden access 
+to sexual and reproductive health services, and boost 
+girls’ economic prospects; including through the Spotlight 
+Initiative, which has engaged 2.5 million young people 
+with programmes promoting gender-equitable norms and 
+behaviours.
+Cash Plus packages implemented in several countries in 
+Eastern and Southern Africa address income and gender 
+inequalities by bringing together economic support, 
+essential services, behaviour-change support; and linkages 
+to SRHR, nutrition and health interventions. A 2024 
+UNICEF-supported impact evaluation confirmed that Cash 
+Plus programmes increase SRHR and HIV knowledge 
+and service use, facilitate safe transitions to adulthood, 
+and improve mental health and psychosocial outcomes.20 
+Through its HPV Plus approach, currently implemented in 
+21 countries with an institutional investment of $10 million, 
+UNICEF uses the HPV vaccine as an entry-point to 
+strengthen other adolescent health programmes, including 
+SRHR and HIV prevention, and reaching adolescents girls 
+living with HIV.
+In 2024, the Eastern 
+and Southern Africa 
+Regional Office issued 
+a brief on effective 
+peer and community 
+models that support 
+adolescent and young 
+mothers, in order to 
+leverage gains and drive 
+scale-up of successful 
+programmatic 
+interventions in the 
+region and beyond.
+Transforming Futures: Supporting Adolescent and Young Mothers  
+in Eastern and Southern Africa through Peer and Community Models 1
+Transforming Futures:  
+Supporting Adolescent and Young Mothers 
+in Eastern and Southern Africa through Peer 
+and Community Models
+© UNICEF/Lesotho
+In 2024, UNICEF increased diagnostic support 
+to national programmes, delivering 4.1 million 
+HIV rapid diagnostic tests to 21 countries, 
+up from 3.8 million in 2023; and 2.1 million 
+HIV/syphilis combo diagnostics tests to 
+15 countries, up from 1.6 million in 2023. 
+UNICEF also increased support to national 
+treatment programmes, delivering 950,544 
+packs of antiretrovirals (ARVs) to 41 countries, 
+provisioned for an estimated 24,849 adult 
+patients and 48,187 children (weighing 
+10–13.9 kg) for one year of first-line therapy in 
+41 countries. This was up from 880,020 packs 
+of ARVs delivered to 35 countries, provisioned 
+for an estimated 34,790 adult patients and 
+27,097 children (weighing 10–13.9Kg) for 
+one year of first-line therapy in 35 countries. 
+UNICEF’s focus moved from 66 per cent 
+of ARV packs delivered to middle-income 
+countries (chiefly Zimbabwe, Papua New 
+Guinea, the Congo (the), Pakistan & Egypt), 
+down from 85 per cent delivered to middle-
+income countries in 2023 (chiefly, Zimbabwe, 
+South Sudan Papua New Guinea, Chad, 
+Angola, Pakistan and Islamic Republic of Iran).
+28
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+Peer-led and community models are providing adolescents 
+and young mothers living with HIV with mental health 
+and other support, contributing to better HIV and health 
+outcomes. UNICEF supported these models in Botswana, 
+Kenya, Lesotho, Malawi, South Africa, Uganda and 
+Zimbabwe. With local partners, UNICEF harnesses the 
+skills and experience of young mothers living with HIV to 
+help their peers to access and stay on HIV treatment, offer 
+parenting guidance and support, and facilitate access to 
+other health and education services. Other community-
+based efforts draw on the work of youth-led networks as 
+advocates for HIV prevention and SRHR. In the Amhara 
+region in Ethiopia, 15,500 adolescents living with HIV have 
+been supported with retention in care, resulting in over 
+93 per cent viral suppression.
+In high-burden HIV countries facing humanitarian crises, 
+UNICEF supports efforts to ensure access to HIV services 
+continues and ARV treatment disruptions are mitigated. 
+For example, during the 2024 floods in Namibia, UNICEF 
+supported health-care workers to provide HIV and SRHR 
+services to pregnant and breastfeeding women living with 
+HIV, and mental health and psychosocial support services 
+to over 1,000 adolescents and young people in one district. 
+In South Sudan UNICEF – with United Nations agencies 
+and 2gether4SRHR partners – advocated for SRHR and HIV 
+to be incorporated into the national humanitarian response 
+plans and programme implementation.
+Sustaining HIV gains and 
+safeguarding investments
+UNICEF supports governments to maximize results for 
+children from global and domestic HIV investments, 
+increase domestic ownership and financing, work towards 
+integration of HIV services into PHC to drive greater 
+efficiencies, and to absorb peer-led community models of 
+service delivery into more formal community health cadres.
+In 2024, in partnership with UNAIDS, UNICEF compiled 
+the first global consolidated HIV-related data set with 
+age disaggregation for adolescents (aged 15–24 years), 
+including size estimations for over 100 countries. This 
+was featured for the first time in the 2024 global AIDS 
+report: The urgency of now: AIDS at a crossroads. These 
+disaggregated data will deepen understanding of the 
+treatment gap and advance efforts to find and link all 
+adolescents living with HIV to life-saving treatment. In 
+2024, UNICEF led analysis at the global and regional levels 
+of coverage of HIV treatment among adolescents living 
+with HIV.
+In eight priority countries in East and Central Europe in 
+2024 UNICEF generated data-driven EMTCT programming 
+evidence published in The Lancet Regional Health Europe21 
+and in the Information Brief on best practices and common 
+bottlenecks in EMTCT of HIV22, providing critical insights 
+to inform EMTCT programming. UNICEF also remained 
+active in the roll-out of the Paediatric Service Delivery 
+Framework23, which uses age-disaggregated data to 
+identify service-delivery gaps and optimize HIV services for 
+children of different ages in countries such as Côte d’Ivoire, 
+Ethiopia, Kenya, Mozambique, Nigeria and Uganda.
+In 2024, UNICEF continued to support 14 countries in 
+Eastern and Southern Africa pursuing triple EMTCT through 
+a data mentorship programme, in collaboration with 
+IQVIA and the University of Zambia. The programme aims 
+to strengthen national health management information 
+systems, improve data quality and build the analytical skills 
+of government staff working towards EMTCT, through a 
+unique partnership model with the private sector, academia 
+and governments. UNICEF published a report showcasing 
+the mentorship programme’s early successes and 
+highlighting its potential as a blueprint for building data use 
+capacity in other health-care programmes.24
+Working with Partners
+“UNICEF is a strategic and invaluable partner to ViiV Healthcare Positive Action, working across critical regions 
+to ensure that no person living with HIV is left behind. By leveraging its technical expertise, leadership, and 
+commitment to strengthening health systems, UNICEF amplifies our collective efforts to drive sustainable 
+progress in preventing and treating HIV in children, adolescents, and pregnant women. Together, we are 
+making sustainable strides towards meaningful and lasting impact on the ground, underscoring our shared 
+commitment to an HIV-free generation”
+– Djamel Hamadache, DirectorStrategic Partnership and Business Engagement,  
+ViiV Healthcare Positive Action
+29
+Global Annual Results Report 2024 | UNICEF
+Result Area 4: Child and adolescent health and 
+well-being
+Children, including adolescents, benefit from programmes that improve their 
+health and development, including in humanitarian contexts.
+UNICEF remains committed to ensuring the survival and 
+well-being of children worldwide. This involves addressing 
+the evolving health challenges faced by children and 
+adolescents, as well as tackling persistent issues affecting 
+their well-being. UNICEF aims to help every child reach 
+their full potential through a comprehensive, multisectoral 
+approach that spans their entire life course. 
+As part of the ‘thrive agenda’, UNICEF’s programming 
+focuses on activities in the following areas: nurturing 
+care for ECD, promoting cognitive and physical growth, 
+and interventions for NCDs, alongside disability-inclusive 
+health services, adolescent health, environmental health 
+and injury prevention. A key strategy is to prioritize 
+interventions in these areas as part of integrated PHC, 
+across the life course for children and adolescents aged 
+0–19 years, including through the utilization of school, 
+community and digital platforms. These efforts were 
+integrated across health systems and sectors such as 
+education and nutrition, for maximum reach.
+Integrating adolescent health 
+priorities
+In 2024, UNICEF supported the delivery of adolescent 
+health programmes and services through PHC facilities, 
+schools and digital platforms across 44 countries 
+(compared to 27 in 2021), reaching 9,680,000 adolescents. 
+UNICEF focused on strengthening national capacity to 
+implement evidence-based adolescent health strategies, 
+and expanding services through PHC, education, and 
+digital platforms. For example, in Kenya, UNICEF supported 
+the government to strengthen the policy framework 
+for adolescent health and well-being. A Situation of 
+Adolescents Report was completed to inform the 
+development of a National Adolescents and Young People 
+Reproductive Health Policy, along with strategies for 
+implementation. These efforts aimed to strengthen policy 
+coherence, ensure targeted programme delivery, and 
+promote adolescent-responsive services.
+A major achievement in 2024 was the launch of the Global 
+Adolescent Health Measurement (GAMA) Indicators, 
+providing standardized metrics to track adolescent health 
+outcomes. Additionally, UNICEF, WHO and United Nations 
+Educational, Scientific and Cultural Organization (UNESCO) 
+supported the roll-out of the Global School Health Policies 
+and Practices Survey in Eastern and Southern Africa, and in 
+West and Central Africa, strengthening school-based health 
+systems and enabling evidence-based decision-making at 
+scale.
+Through the Global Accelerated Action for the Health of 
+Adolescents (AA-HA!) framework, UNICEF facilitated 
+capacity-building workshops in three regions to help 
+countries scale-up adolescent health programmes. 
+UNICEF also directly supported countries to deliver health 
+promotion and skills-building interventions for adolescents, 
+equipping young people with the knowledge and resources 
+to safeguard their health. For example, in Indonesia these 
+initiatives reached over half a million adolescents in 2024 
+and focused on preventing NCDs, promoting mental health, 
+addressing substance use and expanding HPV vaccination 
+for adolescent girls.
+30
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+Case study: Campaigning for a smoke-free future in East Nusa 
+Tenggara, Indonesia
+Despite national progress in Indonesia in reducing youth smoking rates from 9.1 per cent in 2013 to 7.4 per cent 
+in 2023, regions like East Nusa Tenggara still face challenges. Smoking is still on the rise and remains a risk to 
+both boys and girls.
+In response to these challenges, UNICEF and the Ministry of Health launched the Healthy Youth Without 
+Cigarettes campaign; a collaborative NCD prevention programme. The campaign is designed to combat NCD risk 
+factors like smoking and e-cigarette use among young people and focuses on regions with high smoking rates. 
+From its initial introduction in East Java in 2023, the campaign has expanded to East Nusa Tenggara and South 
+Sulawesi; provinces where smoking and vaping are prevalent in daily life.
+The campaign targets communities with a mix of prevention and support, aiming to reduce the number of 
+children and adolescents smokers, and raise awareness to protect children from risky behaviours. Through 
+educational sessions, health screenings and counselling that is built into schools’ health programmes, and 
+adolescent-friendly health services at local PHC facilities, the campaign has reached over 3,600 students across 
+18 schools, to raise awareness about the dangers of smoking. The campaign also encourages the designation of 
+smoke-free zones.
+With each school visit, the Healthy Youth Without Cigarettes campaign is sparking personal transformation. 
+Inspired by what they learn, students are pledging to quit smoking. They are also becoming advocates, carrying 
+forward the message of a healthier, smoke-free future for East Nusa Tenggara and beyond.
+© UNICEF/2024/Kartika
+A 16 year old student participates in an interactive session as part of a UNICEF supported Healthy Youth Without 
+Cigarettes programme in Indonesia.
+31
+Global Annual Results Report 2024 | UNICEF
+Integrating prevention and 
+management of non-communicable 
+diseases into primary health care
+UNICEF is continuing to support countries to strengthen 
+their health-care systems to address NCDs like type 1 
+diabetes, sickle cell disease and childhood heart conditions. 
+NCDs contribute to hundreds of thousands of preventable 
+child deaths every year. UNICEF interventions include a 
+comprehensive package of care and support for child and 
+adolescent health and well-being, contributing to improved 
+child survival and reduced under-five mortality globally.
+In 2024, UNICEF bolstered efforts in over 30 countries 
+to prevent and manage childhood NCDs, providing direct 
+funding and technical support to seven countries. In several 
+of these nations, UNICEF is driving the expansion of the 
+Package of Essential NCDs (PEN) at PHC levels; and PEN 
+Plus, a strategy for managing severe childhood-onset NCDs 
+at first-level hospitals. These efforts ensure NCD policies 
+and programmes prioritize children by integrating NCD 
+indicators into health management information systems, 
+enhancing health workers’ capacity across various levels for 
+NCD prevention and management, promoting community 
+engagement to raise awareness and combat stigma and 
+discrimination, and supporting patient and peer support 
+groups.
+Successful investment in country-led health programmes 
+begins at the community level. In Zimbabwe, where 
+NCDs account for 55 per cent of the public health system 
+burden, UNICEF supports approximately 20,000 VHWs 
+– the majority of whom are women – to provide health 
+and nutrition services to women and children by visiting 
+homes and community gathering places in rural and remote 
+areas. They are trusted voices who can help promote NCD 
+awareness, dispel misconceptions about NCDs and, when 
+supported by local health-care facilities, deliver ongoing 
+care for children living with NCDs in Zimbabwe. 
+In Malawi, the fight against NCDs is hampered by an 
+inadequate level of knowledge and limited screening for 
+early detection and treatment of diseases, especially in 
+rural areas. With support from USAID, through UNICEF, 
+the Ministry of Health has rolled out community-level NCD 
+interventions, including health workers conducting door-to-
+door screenings that seek to improve detection of NCDs 
+and ensure timely referrals for treatment. To succeed, the 
+screening programme also involves community leaders 
+who help to mobilize their constituents and promote 
+screening services. The programme has led to a remarkable 
+uptick in patients seeking assistance for NCDs. 
+UNICEF co-hosted a first-of-a-kind Childhood NCD 
+workshop,25 which convened 60 child health and NCD 
+policymakers, implementers, professional societies, 
+technical and development partners from eight countries 
+in South Asia. The workshop enabled participants to share 
+experiences and discuss challenges, opportunities and 
+strategies to address and prevent severe childhood-onset 
+NCDs affecting children, adolescents and young adults in 
+the South Asia region – particularly those from populations 
+suffering from high levels of poverty or with limited access 
+to health-care services. Through these global and regional 
+advocacy efforts, UNICEF continues to drive momentum 
+towards ensuring that children’s health remains a priority on 
+the international NCD agenda.
+Private sector engagement and advocacy 
+convenings 
+Recognizing the pivotal role of the private sector in 
+combating NCDs, UNICEF has launched a series of 
+advocacy convenings to foster collaboration and develop a 
+shared agenda for children’s health. These convenings serve 
+as a pathway to develop a shared agenda for children in the 
+lead-up to the UN High-Level Meeting on the Prevention 
+of NCDs and Mental Health in September 2025. Key 
+moments in this journey included:
+• World Health Assembly (May 2024): UNICEF 
+introduced its private sector engagement strategy, 
+emphasizing corporate responsibility in addressing 
+NCDs affecting children.
+• World Health Summit in Berlin (October 2024): 
+Focused discussions on aligning business practices 
+with public health goals, exploring innovative 
+solutions, and committing to long-term investments 
+in child health.
+• Davos (January 2025): High-level dialogues were 
+held to discuss sustainable investments in child-
+centred health solutions, with an emphasis on 
+public–private partnerships to combat NCDs.
+These convenings have been instrumental in building 
+momentum towards the high-level meeting, ensuring 
+that the private sector plays a crucial role in implementing 
+strategies to improve NCD outcomes for children. A 
+follow-up convening is being planned for the World Health 
+Assembly in May 2025, this time with the aim of expanding 
+the conversation to a broader range of non-health focused 
+companies.
+Integrating the prevention and 
+management of injuries into 
+primary health care
+Around the world in 2024, UNICEF supported the 
+implementation of evidence-based interventions aimed at 
+reducing injury risks for children. Injuries are the number-
+one cause of death for children aged 5–19 and the third 
+leading cause of death globally for children aged 1–4 years. 
+UNICEF’s targets for injury prevention programming were 
+met and exceeded in 2024. A total of 20 countries across 
+six regions – five more than the milestone target of 15 – 
+integrated the prevention and management of injuries as 
+part of PHC with UNICEF support.
+32
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+Working with governments and community stakeholders, 
+UNICEF-supported initiatives included road safety 
+enhancements, such as advocating for 30 km/h school 
+zones in countries like China, India, Papua New Guinea, 
+Paraguay, the Philippines, the Republic of Moldova and 
+South Africa, alongside safe school zone assessments. In 
+Bangladesh and Cambodia, swim survival skills training 
+targeted drowning prevention, a critical child survival issue 
+in flood-prone areas. An estimated half a million children 
+and youth globally could be saved each year with the 
+uptake of good practices to improve child survival.
+Enhancing post-crash care for children involved in road traffic 
+accidents in Uganda
+Road traffic injuries are the second leading cause of death among young people aged 5–19 years in Uganda, 
+with the Mukono District identified as a major crash hot spot. Unfortunately, less than 25 per cent of the 
+population have access to emergency medical services (EMS), and many ambulances lack essential equipment 
+and medications, especially for children. There is also a significant absence of protocols for pre-hospital care 
+and limited effective communication systems among dispatchers and ambulance providers, particularly outside 
+Kampala.
+In response, UNICEF is spearheading a programme to enhance post-crash care for children and youth. This 
+initiative focuses on strengthening PHC systems, with local governments playing a crucial role in coordinating 
+integrated health services, including EMS to support 400,000 community members. Actions in progress include 
+24/7 EMS, well-equipped ambulances, a toll-free national emergency number available to 50 million people, 
+an EMS coordination structure at the district level, and building the capacity of trauma emergency units in 
+health-care facilities. UNICEF supported first-aid training for 1,200 first responders and more than 30 trauma 
+management team members in the Mukono District. This post-crash care action aims to reduce post-crash 
+fatalities by 30 per cent by June 2026.
+Integrating early childhood 
+development into primary health 
+care
+UNICEF continued to support countries to adopt 
+multisectoral ECD programmes and interventions; 
+strengthening policies, extending services, and 
+empowering parents and caregivers.
+In 2024, of 114 reporting countries, 87 met the criteria for 
+integrating essential ECD services into PHC systems and 
+programmes, surpassing the target of 70 countries.26 As 
+a result, more than 19.4 million children and their parents 
+and families benefited from UNICEF support for integrated 
+ECD services worldwide. For example, in Iraq, more than 
+1.4 million children benefited from integrated ECD services 
+delivered through 709 PHC platforms, representing 66 per 
+cent of the targeted 1,068 PHC platforms. Similarly, 
+in China, over 1.08 million children aged 0–3 and their 
+caregivers have benefited from ECD services across 
+192 counties in 30 provinces. As part of the screening of 
+children for developmental delays, over 10,000 children 
+were identified as having delays and referred for further 
+assessment and secondary care. Additionally, more than 
+550,000 newborns received postnatal care services, and 
+over 560,000 caregivers – including mothers (pregnant and 
+breastfeeding) – received health education on infant and 
+young child feeding, early stimulation and responsive care.
+Of the reporting countries, more than 80 have continued 
+developing monitoring and early intervention efforts 
+for children with developmental delays and disabilities. 
+For example, in Türkiye, around 6,500 children with 
+developmental delays and disabilities received early 
+childhood intervention services in 2024, and 1,062 
+professionals were trained in developmental monitoring, 
+early identification of delays/disabilities and parental 
+counselling.
+UNICEF also supports climate actions for ECD through 
+sectoral platforms, addressing environmental health 
+risks, promoting healthy diets and food security, and 
+delivering sustainability education and ‘green’ skills in ECD 
+centres. UNICEF-supported climate change interventions 
+have supported parents and caregivers to promote their 
+children’s health and become resilient to environmental 
+shocks. In 2024, more than 70 countries reported 
+supporting climate-smart actions for young children through 
+various platforms, including health, education, gender, 
+social and child protection, and parenting.
+33
+Global Annual Results Report 2024 | UNICEF
+Protecting children’s health from 
+the impact of climate change and 
+environmental degradation
+Environmental hazards continue to threaten 1 in 4 children 
+globally, with some hazards – like lead exposure – being 
+a risk to half of all children in low- and middle-income 
+countries. To reach those most in need, UNICEF’s Healthy 
+Environments for Healthy Children programme expanded 
+to 33 countries, equipping front-line workers, empowering 
+communities and strengthening national and sectoral 
+capacities to safeguard children’s health and well-being 
+against the impacts of climate and environmental threats.27
+A cornerstone of the capacity-building strategy is the 
+UNICEF and WHO e-course on children’s environmental 
+health,28 which has enrolled more than 4,600 learners from 
+over 160 countries in its inaugural year.
+UNICEF has also trained more than 7,750 health workers on 
+children’s environmental health to strengthen health system 
+capacities through in-person training, training-of-trainers 
+modalities and collaborations with local partners.
+Over the past year, UNICEF has reached over 10 million 
+caregivers through targeted awareness programmes with 
+knowledge on environmental threats affecting their children 
+and practical strategies for protection. For example, the 
+B.E.A.T. the Heat risk communication framework,29 was 
+rolled out in countries from Bangladesh to Belize. UNICEF, 
+in collaboration with the Bangladesh Directorate General of 
+Health Services produced and launched a national guideline 
+on addressing heat-related illnesses.30 Building on the 
+urgency highlighted by 2024’s record-breaking heat, more 
+than 230 medical doctors serving Bangladesh’s warmest 
+regions have been trained,31 with plans to scale the training 
+wider to reach the most vulnerable communities. In Belize, 
+more than 20,000 people32 were reached through videos 
+and radio messages on protecting children from heat 
+stress,33 and about 10,000 U-Reporters were engaged on 
+the issue with training provided to 100 youth to encourage 
+action and advocacy.
+At the 2024 United Nations General Assembly, UNICEF 
+and USAID launched the Partnership for a Lead-Free 
+Future (PLF),34 aiming to eliminate childhood poisoning 
+by 2040. This partnership brings together 76 partners 
+including the World Bank, WHO, the United Nations 
+Environment Programme, the Asian Development Bank, 30 
+governments, civil society, private sector and foundations. 
+To help expand country-level capacities and mitigate lead 
+poisoning, a toolkit is being developed by partners to 
+provide a primer on identifying, assessing and mitigating 
+childhood lead exposure. In Georgia, initial assessments 
+demonstrate the profound impact of UNICEF’s sustained 
+support, revealing a remarkable 59 per cent reduction 
+in blood lead levels in children and pregnant women. 
+This significant progress underscores UNICEF’s effective 
+stewardship in providing reliable data, implementing 
+targeted interventions, building local capacity and 
+supporting evidence-based policy development. Building 
+on this success and with dedicated investments, UNICEF 
+“I have learned so much from this course: 
+Introduction to Children’s Environmental 
+Health. I am a Grade 1 educator, Health and 
+Safety Officer as well as Level 3 First Aider 
+at our school. This course helped me to point 
+out specific health issues within the school 
+environment as well as teach parents about 
+certain aspects in their communities that are 
+of concern to their children’s (as well as their 
+own) health.” 
+– Erika Beukes, 50, South Africa
+“I learned so much from the Introduction 
+to Children’s Environmental Health course 
+provided by UNICEF and WHO. This 
+course has enhanced my understanding of 
+environmental factors affecting children’s 
+health. I look forward to applying this 
+knowledge in my community work in Buner, 
+KPK, to promote better health outcomes for 
+children.” 
+– Syed Jawad Ali, 21, Pakistan
+Two young girls taking part in ‘Green Rising’ an 
+initiative aimed at addressing critical challenges like 
+biodiversity loss and environmental degradation in 
+schools and communities in South Africa.
+© UNICEF/UNI713752
+34
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+is committed to expanding this vital support to over 30 
+countries and scaling this approach through the PLF and its 
+partners.
+During COP29, UNICEF supported the high-level party 
+dialogue on ‘The Health Argument for Climate Action’35 
+with the Director-General of the WHO, Dr. Tedros Adhanom 
+Ghebreyesus; the Prime Minister of Spain, Paedro Sánchez; 
+UNICEF’s Deputy Executive Director, Kitty van der Heijsen; 
+and Lucky Andrianirina,36 a youth from Madagascar. UNICEF 
+shared findings from the Threat to Progress report37 on the 
+impact of climate change on children’s health, as well as 
+resources on the emerging threat of plastics to children, 
+and practical tools to combat lead poisoning and wildfire 
+smoke at the event. Interest was high on these issues, 
+with related information on the UNICEF website receiving 
+more than 2.5 million views in July 2024, and the Children’s 
+Environmental Health Collaborative website receiving 
+almost 60,000 views in November, coinciding with COP29 
+event.
+UNICEF also developed children’s environmental health 
+profiles38 for all Member States on children’s exposure to 
+climate and environmental hazards, providing crucial data 
+to help governments prioritize children’s environmental 
+health. UNICEF partnered with the Health Effects Institute 
+to produce the State of the Global Air Report 2024,39 which 
+found air pollution is now the number one environmental 
+risk for children. Almost 2,000 children under five die 
+because of health impacts linked to air pollution. The 
+inequities linked to these health impacts are striking. The 
+air pollution-linked death rate in children under the age 
+of 5 in Africa is 100 times higher than their counterparts 
+in high-income countries. In partnership with the United 
+Nations Environment Programme, UNICEF established a 
+global agenda for clean air and healthy children, laying the 
+groundwork for coordinated action.
+UNICEF has also started drafting a strategy for climate-
+smart health-care facilities, which improves upon the 
+existing WHO framework. In 2024, 66 countries worked 
+on implementing renewable energy solutions in health-
+care facilities, 47 on safe waste management and 27 on 
+building resilience to climate change as well as disaster risk 
+reduction. For example, in Nigeria, 5.3 million vulnerable 
+people benefited from more reliable health services, 
+due to access to clean and reliable energy sources from 
+solarization of primary health centres. UNICEF and partners 
+installed solar power in over 100 health and nutrition 
+facilities in South Sudan, ensuring 24-hour operation, 
+improved health service delivery and access to clean water.
+Reaching children with disabilities
+Through its Disability Inclusion Policy and Strategy 2022–
+2030, UNICEF is committed to reaching children with 
+disabilities through an approach that integrates disability 
+inclusion with health and nutrition programming and 
+strengthens cross-sectoral collaboration.
+In 2023, UNICEF reached 4.7 million children with 
+disabilities, across 145 countries, in development and 
+humanitarian contexts. UNICEF reached 438,000 children 
+with disabilities with life-saving assistive technology 
+and inclusive products, including strengthened efforts 
+globally to scale up assistive technology for children with 
+disabilities who were affected by crises or conflict, such as 
+by including assistive technology products in emergency 
+supply lists. In 2024, 75 per cent of humanitarian action for 
+children appeals included children with disabilities
+In India, UNICEF provided 300,000 children with disabilities 
+with inclusive learning materials. In Lebanon, UNICEF 
+supported 22,000 youth with disabilities with a disability 
+allowance. In Latin America and the Caribbean, UNICEF 
+supported 21 countries to deliver early identification and 
+intervention services for children with disabilities, which 
+is a vital time to ensure access to interventions which can 
+help them reach their full potential.
+UNICEF also strengthened the capacities of young 
+advocates with disabilities and organizations of persons 
+with disabilities to raise their profile as key counterparts  
+in decision-making. More than 10 per cent of UNICEF  
+Youth Advocates are individuals with disabilities 
+championing child rights.
+UNICEF’s strategy also includes a focus on data and 
+statistical analysis of children with disabilities. UNICEF 
+provided 30 countries with support to improve disability 
+assessment and management information systems and 
+provided support to 50 countries to improve disability 
+inclusion in multiple indicator cluster surveys.
+Youa Ya, 7 years old with new assistive walking device 
+in Xiengkhouang Province, Democratic People’s 
+Republic of Lao
+© UNICEF/UNI704482/Phiennachit
+35
+Global Annual Results Report 2024 | UNICEF
+Result Area 5: Mental health and psychosocial 
+well-being
+Children and adolescents, and their caregivers, have access to quality, 
+contextually relevant programmes that promote and protect their mental health 
+and psychosocial well-being across development and humanitarian settings.
+In 2024, UNICEF accelerated the integration of 
+multisectoral mental health and psychosocial support 
+(MHPSS) programmes and policies at the national level, 
+reaffirming its institutional commitment to scaling quality, 
+evidence-informed multisectoral MHPSS programmes 
+globally. Efforts focused on expanding and adapting a suite 
+of evidence-based interventions, strengthening the national 
+and community MHPSS workforce, promoting front-line 
+worker well-being, and advancing the data and evidence 
+ecosystem to inform policy and programming. UNICEF’s 
+multisectoral MHPSS efforts spanned 130 countries and 
+reached an estimated 66.1 million children, adolescents and 
+caregivers globally.
+Education systems emerged as critical entry-points for 
+expanding access to MHPSS services. In 80 countries, 
+UNICEF supported the development and enhancement 
+of national policies and school-based programmes that 
+integrate MHPSS throughout the education sector.
+MHPSS integration in health systems and child protection 
+was similarly prioritized, including through the roll-out of the 
+Inter-Agency Standing Committee (IASC) minimum service 
+package for MHPSS in emergency settings, ensuring 
+delivery of life-saving services to crisis-affected populations.
+UNICEF’s global leadership in advancing multisectoral, 
+evidence-based MHPSS approaches was further recognized 
+through the endorsement of IASC members for UNICEF to 
+assume the global co-Chair of the IASC MHPSS Reference 
+Group in 2025 (handover from WHO to UNICEF).
+Strategic partnerships with the private sector and 
+philanthropic actors – including LEGO, Pinterest, Z Zurich 
+Foundation, Lululemon, Jo Malone London and Sony 
+– provided essential financial and advocacy support, 
+amplifying the scale and impact of global MHPSS initiatives.
+Integrating mental health services 
+into primary health care
+In 2024, UNICEF played a pivotal role in integrating 
+mental health services into PHC systems and expanding 
+access to community-based psychosocial interventions. 
+This included leveraging digital and school platforms to 
+increase accessibility, especially for vulnerable children and 
+adolescents.
+Myo Myo Wai, UNICEF Programme Officer, reads stories to children as part of UNICEF’s Mental Health and Psychosocial 
+Support (MHPSS) activities, Myanmar.
+© UNICEF/UNI791076/Htun
+36
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+As a result, mental health services were scaled in 45 
+countries (up from 39 in 2023), reaching 5.28 million 
+children and adolescents through primary care, school 
+and digital platforms. In Belize, UNICEF supported the 
+first-ever implementation of perinatal mental health 
+services within PHC facilities, which has now been scaled 
+nationally. In India, UNICEF partnered with the Maharashtra 
+Health Department to integrate perinatal mental health 
+screening and service delivery across community settings, 
+primary referral sites, and district hospitals. In Viet Nam, 
+UNICEF supported the Ministry of Education and Training 
+to integrate MHPSS into the national education system, 
+reaching over 2 million adolescents. A new policy mandates 
+full-time school counsellors in all primary and secondary 
+schools. The Open Up and Connect campaign further 
+expanded awareness, reaching over 20 million people. 
+In Brazil, the Pode Falar digital mental health platform 
+connected 114,140 unique users with trained providers, 
+functioning as a national adolescent mental health support 
+system.
+To guide country-level implementation, UNICEF co-
+developed the “Child and Young People’s Mental Health 
+Service Guidance” with WHO. This global tool outlines core 
+standards for mental health services and provides a road 
+map for redesigning or scaling services, with emphasis 
+on co-designing services with children, adolescents 
+and caregivers; building and retaining a trained MHPSS 
+workforce; establishing collaborative care practices; and 
+strengthening data use and accountability in service 
+delivery.
+In response to increased demand for robust, scalable 
+MHPSS programming in low- and middle-income countries, 
+UNICEF played a catalytic role in shaping global standards, 
+fostering collaboration, and accelerating research-to-
+practice translation. UNICEF and the Karolinska Institute 
+co-hosted the Bold Ideas for Brighter Futures Conference, 
+convening over 300 global experts across more than 45 
+countries to share cutting-edge evidence on mental health 
+promotion, early intervention, family and community-based 
+approaches, and ethical data use. In partnership with 
+UNODC, UNICEF convened experts at Wilton Park (United 
+Kingdom’s Foreign, Commonwealth and Development 
+Office) to examine the neurodevelopmental impacts of 
+adversity and trauma in adolescence, resulting in a policy 
+brief with actionable recommendations for youth-focused 
+strategies.
+UNICEF continued to close the data gap on adolescent 
+mental health, through Implementation of the Measuring 
+Mental Health among Adolescents and Young People at 
+the Population Level module in the seventh round of the 
+Multiple Indicator Cluster Surveys (MICS7) across five 
+countries. UNICEF also promoted the GAMA indicators to 
+support use of standardized metrics to track adolescent 
+mental health outcomes and improve national data 
+systems.
+Case study: Advancing Egypt’s mental health and psychosocial well-
+being services for children and youth 
+In 2024, UNICEF and WHO, through their Joint Programme on Child and Adolescent Mental Health, supported 
+Egypt’s Ministry of Health and Population (MOHP) to establish a National Multisectoral Consultative Committee 
+on the mental health, psychosocial well-being, and development of children and adolescents. This committee 
+is led by the MOHP and brings together the Ministries of Youth and Sports, Education and Technical Education, 
+Communications and Information Technology, Social Solidarity, National Councils (for Disability, Human Rights, 
+Mental Health and the Supreme Council for Media Regulation), in addition to Al-Azhar Al-Sharif, the General 
+Authority for Health Care, and the PHC sector.
+UNICEF and partners also accelerated workforce capacity-strengthening efforts to ensure a comprehensive 
+MHPSS response across the continuum of care. This included the training of 117 PHC workers (including 
+physicians and nurses) in four governorates to deliver MHPSS services, identify at-risk cases, and facilitate 
+referrals, while integrating mental health into primary care through Mental Health Gap Action Programme 
+(mhGAP) trainings for providers serving 700,000 children annually. Additionally, awareness campaigns on 
+substance use reached 103,000 individuals across 20 governorates; and 180,000 mental health brochures were 
+developed for youth, distributed via health and community channels. Emergency response initiatives included 
+training ambulance crews in trauma-informed care for crisis-affected children, and adolescent mental health 
+camps promoted peer support. These efforts align with Egypt’s broader health system-strengthening, prioritizing 
+promotion and early detection, community-based care, and multisectoral linkages to improve access to MHPSS 
+services for children and adolescents.
+37
+Global Annual Results Report 2024 | UNICEF
+A multisectoral approach to 
+caregiver mental health
+In 2024, UNICEF strengthened caregiver mental health 
+through cross-sectoral approaches, recognizing that 
+parents’ and caregivers’ well-being is fundamental to 
+children’s development. Of the 63 countries reporting, 
+53 met the organizational benchmark for implementing 
+caregiver MHPSS through at least two sectors (e.g., health, 
+nutrition, child protection); a significant increase from 47 in 
+2023.
+UNICEF continued expanding the Caring for the Caregiver 
+(CFC) package in 23 countries, improving caregivers’ 
+well-being and the quality of nurturing care.40 A new 
+adolescent supplement to the CFC package was published, 
+which is tailored to meet the distinct needs of adolescent 
+caregivers. This equips front-line workers with specialized 
+tools to enhance resilience and well-being among young 
+parents and their children.
+Serbia was one of six countries to validate the CFC 
+package. Serbia has been working closely with the health, 
+education and social welfare sectors to support caregiver 
+mental health and emotional well-being by scaling up CFC 
+in service delivery. In 2024, Serbia accredited CFC in the 
+training package for home-visiting nurses and preschool 
+teachers. It was also included in professional guidance and 
+pre-service curricula for home visiting nurses. In total, 10 
+master trainers and 205 front-line workers reached 30,000 
+caregivers with adequate counselling and parenting support 
+services. Serbia is also engaged in peer learning and 
+knowledge exchange with other countries implementing 
+CFC. This includes capacity-building and mentorship in 
+Montenegro, and hosting a learning visit for Iraq.
+Adolescent girls participating in school-based mental health sessions at a school in Surkhet District in western Nepal. These 
+classes promote mental well-being through a set of socio-emotional learning (SEL) tools aimed at supporting adolescents, 
+young people and their caregivers. The SEL tools were carefully designed by combining global best practices with 
+approaches that have been tested and adapted locally to meet specific community needs.
+© UNICEF/UNI646487/Upadhayay 
+38
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+Health case study 1: Global mpox response 
+Masiri, a mother of six, holds her three-month-old daughter, Beatrice, in her arms outside their home in 
+Mugunga, near Goma, North Kivu province in the Democratic Republic of the Congo on 3 December, 2024.
+In 2024, UNICEF activated a Level 3 Corporate Emergency scale-up across six countries – Burundi, the Central 
+African Republic, the Democratic Republic of the Congo, Kenya, Rwanda, and Uganda – affected by the 
+mpox outbreak. This followed the declaration by the Africa Centres for Disease Control and Prevention of a 
+public health emergency of continental security and the declaration by WHO of a public health emergency of 
+international concern.
+Given how the disease can spread, and its initial disproportionate effects on children, UNICEF’s global mpox 
+response, aligned with partners, focused on breaking active transmission of the disease in communities, 
+preventing secondary harm to children such as school closures, and supporting preparedness efforts.
+Through its Operational Response Fund (ORF), a key mechanism for UNICEF to quickly and effectively respond 
+to humanitarian emergencies, UNICEF provided coordination, preparedness and technical support across a 
+range of programmatic and cross-cutting areas. To ensure children continued learning amidst the mpox outbreak, 
+UNICEF provided immediate guidance and key messages for ministries of education. This included joint 
+messaging with WHO and UNESCO on frequently asked questions by school administrators, teachers and staff 
+on the disease’s signs and symptoms; treatment and vaccination; and general self-care and prevention of mpox.
+UNICEF delivered 148,600 doses of mpox vaccines to four countries, of which 135,500 doses were donations. 
+Two weeks after the WHO declaration of mpox as a public health emergency, an emergency tender for the mpox 
+vaccine was issued and, within one week of its pre-qualification, UNICEF obtained access to 1 million doses. 
+UNICEF also provided early and reliable access to quality-assured mpox diagnostics suitable for use at the point 
+of care, leveraging existing long-term arrangements and robust supplier relationships to ensure availability for 
+77 low- and middle-income countries. In the Democratic Republic of the Congo, which reported approximately 
+67 per cent of all cases in Africa, the detection of a new clade and its spread in neighbouring countries 
+accentuated the need for a coordinated international response. UNICEF 
+and partners helped support the vaccination of over 100,000 adults 
+against mpox in the Democratic Republic of the Congo and reached 
+over 63.5 million people (including over 548,800 mothers and 
+2.5 million children) with health messages related to mpox.
+Throughout 2024, risk communication and community engagement 
+(RCCE) established itself as a vital component to the mpox 
+response, both within UNICEF and among partners. RCCE elements 
+were incorporated into inter-agency plans, guidance and tools, and 
+helped promote clear quality standards, while social listening and 
+quantitative assessments gathered impactful data and increased 
+awareness.
+In Burundi, following the declared mpox outbreak in July 2024, 
+UNICEF leveraged mass communication and community 
+engagement to educate the population on disease prevention 
+and related services. As co-lead of the RCCE pillar of the national 
+Public Health Emergency Operations Center, UNICEF also provided 
+technical and financial support around RCCE to plan, implement and 
+evaluate the mpox response.
+Uganda faced many humanitarian challenges in 2024, including an 
+outbreak of mpox that is ongoing today. UNICEF mobilized support 
+to enhance community-based services and reinforce social service 
+workforce participation in government-led coordination during 
+the outbreak. This effort ensured strong case management and 
+the provision of mental health and psychosocial support to 6,686 
+children, and placed 85 unaccompanied and separated children in 
+alternative care, significantly improving child protection outcomes 
+during a turbulent time.
+Committed to global health security, UNICEF is working to ensure 
+that during public health crises, immediate needs are met while 
+also strengthening systems and resilience, thereby safeguarding 
+vulnerable populations through protection, prevention and support, 
+and always upholding children’s rights.
+© UNICEF/UNI708880/Benekire
+Masiri, holds her daughter, 
+Beatrice, 3 months in her arms 
+outside their home near Goma 
+in the Democratic Republic 
+of the Congo.technology has 
+the potential to strengthen 
+primary health care services for 
+children and their communities; 
+improving data quality, timeliness 
+and use, boosting Village 
+Health Worker productivity and 
+enhancing accountability and 
+trust in the health system.
+39
+Global Annual Results Report 2024 | UNICEF
+Health case study 2: Strengthening community health systems in 
+Zimbabwe through digitized reporting
+Zimbabwe is strengthening its community health system by digitizing VHW reporting. In one district, a DHIS2 
+mobile ‘capture’ app was piloted for VHWs to submit maternal, neonatal and child health data in real time, 
+replacing cumbersome paper forms. This digital intervention aimed to improve data quality and timeliness, and to 
+support better supervision, decision-making and accountability.
+The introduction of the DHIS2 app led to notable gains. VHWs using the app achieved much higher reporting 
+timeliness (75 per cent of monthly reports on time, versus 43 per cent with paper). The system’s built-in 
+validation checks improved data accuracy and completeness by reducing human errors. Health workers 
+noted that having all information on a mobile device made reporting easier and faster, boosting their skills 
+and productivity. In fact, VHWs in the digital pilot worked more hours and conducted more home visits than 
+those using paper, indicating increased productivity. With timely data flowing from villages to the national 
+system, supervisors could see which VHWs had submitted their reports and quickly follow up on any missing 
+submissions. The availability of harmonized community data in one place also improved decision-making: 
+officials could use VHW data to visualize trends, plan interventions and detect unusual disease patterns. These 
+improvements have also begun to foster trust in the health system, as front-line workers see their efforts 
+translated into action and communities benefit from more responsive services.
+The digital reporting intervention proved to be cost-effective despite higher costs. The pilot incurred about $172 
+per VHW in recurrent costs (for devices, training, data) compared to $15 per VHW with the paper system. This 
+investment, however, yielded substantial improvements: the incremental cost-effectiveness ratio was roughly 
+$491 for each percentage point increase 
+in on-time reporting, demonstrating 
+good value for money. Faster reporting 
+and automatic calculations also saved 
+staff time in compiling data, further 
+improving efficiency and accountability 
+in the reporting process.
+Implementing the digital tool at 
+community level came with challenges. 
+Connectivity and power issues 
+sometimes hindered data submission, 
+and limited training for VHWs and 
+their supervisors led to confusion and 
+heavier workloads during the transition 
+(especially due to dual paper-and-digital 
+reporting). Despite these obstacles, 
+VHWs overwhelmingly embraced 
+the new system. Over 80 per cent of 
+VHWs surveyed felt confident using the 
+app for reporting, and almost all were 
+satisfied with it (only 2 per cent reported 
+any dissatisfaction). Many appreciated 
+being equipped with smartphones 
+and felt more recognized as essential 
+health-care providers. Zimbabwe’s 
+experience shows that, with proper 
+support, digital tools can significantly 
+strengthen community health services; 
+improving data quality, timeliness and 
+use, boosting VHW productivity, and 
+enhancing accountability and trust in the 
+health system. 
+©UNICEF/Cameroon/Watanda
+In Zimbabwe, DHIS2 mobile technology has the potential to 
+strengthen primary health care services for children and their 
+communities; improving data quality, timeliness and use, 
+boosting Village Health Worker productivity and enhancing 
+accountability and trust in the health system.
+40
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+HIV case study: Closing the paediatric treatment gap in the United 
+Republic of Tanzania through a family-centred approach 
+Only 66 per cent of children (0–14 years) living with 
+HIV in the United Republic of Tanzania currently 
+have access to antiretroviral treatment. To help 
+close this gap, UNICEF initiated the family-centred 
+approach (FCA) with the Tanzanian government. FCA 
+focuses on reaching the most vulnerable children and 
+adolescents living with HIV, especially in hard-to-reach 
+communities. The initiative goes beyond traditional 
+index testing to locate children who might otherwise 
+be overlooked, particularly those not living with their 
+biological parents. The community-based model 
+trains and enables treatment advocates, who are 
+themselves living with HIV, to work in the community 
+to identify children and adolescents at risk of HIV and 
+link them to testing, treatment and care services. 
+In 2024, an additional 60 treatment advocates were 
+trained, bringing the total to 120 and reaching 40 of 
+57 wards in two high-burden districts in the Mbeya 
+region.
+Treatment advocates play a pivotal role in 
+promoting an integrated family-centred approach, 
+by using HIV testing as an entry-point to deliver 
+comprehensive wellness checks. These include 
+assessing immunization status, providing vitamin 
+A supplementation, de-worming and nutrition 
+screening, and raising awareness about preventing and 
+reporting violence against children. Additionally, the 
+project emphasizes birth registration for children under 
+5 years old. By adopting this integrated approach, 
+the initiative ensures children can more easily access 
+a range of health services, extending beyond HIV 
+epidemic control to support broader health and well-
+being outcomes.
+From July to December 2024, more than 4,400 children 
+were reached in the target districts. Of the 1,320 
+children who were referred for HIV testing, 54 were 
+diagnosed with HIV; all of whom were initiated on 
+treatment within a week of diagnosis. Only 40 per cent 
+of those children diagnosed with HIV were under 5 
+years old, highlighting the need to intensify HIV case 
+detection efforts for children 5 years of age and older. 
+Regardless of HIV status, children were also referred 
+to and accessed various child health and survival 
+interventions including birth registration, immunization 
+and nutrition screening.
+With Global Fund support, the FCA model is now being scaled up in additional districts in the United Republic 
+of Tanzania. To sustain these efforts and achievements, UNICEF is advocating with the government to include 
+treatment advocates as part of the new CHW programme.
+© UNICEF/UNI685,833/Hassam
+Napenda, who is 15 years old, and her mother at 
+their home in Mbeya district, the United Republic 
+of Tanzania. Napenda was born with HIV and 
+diagnosed at the age of 13 after a treatment 
+advocate for the FCA visited her at home. UNICEF, 
+in collaboration with the Ministry of Health and 
+the National Council of People living with HIV and 
+AIDS, helped design FCA with the aim to intensify 
+paediatric case identification, especially for hard-
+to-reach communities and families.
+UNICEF’s Spotlight 
+Report, Knocking 
+on Every Door, 
+showcases the 
+United Republic 
+of Tanzania’s FCA, 
+where dedicated 
+treatment 
+advocates, 
+known as Wakili 
+Tiba, locate and 
+link children and 
+adolescents to life-
+saving treatment, 
+breaking barriers and ensuring no child is left 
+behind.
+The Family-Centred 
+Approach to  
+reaching every child  
+living with HIV
+Spotlight: Tanzania
+KNOCKING ON 
+EVERY DOOR 
+© UNICEF/UNI690,291/Hassam
+39
+Global Annual Results Report 2024 | UNICEF
+Spotlight on the  
+Global Health  
+Thematic Fund 2024
+Children and parents receive health and nutrition 
+services at a UNICEF-supported facility in 
+Umshouka Village in Sinja, Sennar state, Sudan.
+© UNICEF/UNI822513/Dawod
+40
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+1. UNICEF’s Global Health Thematic Fund: Protecting 
+every child’s right to survive and thrive
+Resilient health systems are essential to save lives, secure 
+every child’s future and build the foundations of global 
+health equity. The need for robust systems has never been 
+more urgent, as children grapple with preventable illnesses 
+and unequal access to life-saving care. 
+In 2023, 4.8 million children died before their fifth birthday. 
+Fragile infrastructure, under-resourced workforces and 
+the growing threats of conflict and climate change are 
+widening the divide. From 2020 to 2023, 67 million children 
+missed out on one or more vaccinations due to systemic 
+disruptions, insecurity and declining trust in vaccines. 
+Fewer than half of countries have adequate financing for 
+primary health care. 
+When health systems fail to prioritize children, the cost is 
+not just measured in deaths or disease – it is counted in 
+lost potential, weakened economies and reduced global 
+stability.
+UNICEF and its partners are working to change this. 
+Through the Global Health Thematic Fund, UNICEF is 
+driving systems-level transformation, from primary health 
+care and health worker training to climate-resilient health 
+infrastructure and digital innovation. Flexible funding is 
+the engine behind this momentum. It enables UNICEF to 
+strengthen systems, scale what works, and accelerate 
+equitable health outcomes at every level. 
+Together with partners we are building a future where 
+every child survives and thrives.
+“Sustainable progress in 
+child health depends on 
+strong systems and stronger 
+partnerships. Through thematic 
+funding, our partners are 
+helping drive long-term impact 
+and supporting countries to 
+protect every child’s right to 
+grow up healthy.”    
+Kitty van der Heijden, Deputy Executive 
+Director, Partnerships, UNICEF
+UNICEF works across 12 of the 
+17 Sustainable Development 
+Goals (SDGs) to bring positive 
+change for children. The Global 
+Health Thematic Fund makes vital 
+contributions to SDG 3: Ensure 
+healthy lives and promote  
+well-being for all at all ages.
+© UNICEF/UNI712622
+41
+Global Annual Results Report 2024 | UNICEF
+2. Financial results 
+1 The thematic funding contributions relate to the Strategic Plan 2022–2025.
+Investment catalysing progress  
+for generations
+The remarkable health gains achieved over the past 
+decades have been made possible by partners who 
+invested not only in services but in the systems that 
+sustain them. Strategic, continued investment in health 
+has helped countries build more resilient, inclusive and 
+equitable health systems – laying the foundation for long-
+term impact across generations. 
+In 2024, the Global Health Thematic Fund mobilized  
+US$1.5 million in contributions from committed public and 
+private partners. UNICEF extends sincere thanks to the 
+Government of Luxembourg, and private sector partners, 
+including Kiwanis Distretto Italia San Marino and others 
+who contributed to the Fund, including through National 
+Committees. 
+Top Global Health Thematic Fund partners by contributions received, 20241
+Sector Donor Amount (US$)
+Public Luxembourg 715,647
+Private
+UNICEF Ireland 269,456
+United States Fund for UNICEF 205,795
+Italian Committee for UNICEF – Foundation Onlus 106,757
+Spanish Committee for UNICEF 92,651
+United Kingdom Committee for UNICEF 80,649
+Slovenia Foundation for UNICEF 14,973
+Grand Total 1,485,928
+Note: Numbers may not add up due to rounding.
+In Erdene Sum, Mongolia, a mother from a herding family holds 
+her 2 year-old daughter while the doctor does a check-up.
+© UNICEF/UNI785677
+42
+GOAL AREA 1: CHILD SURVIVAL AND DEVELOPMENT | Every Child Survives and Thrives 
+Why flexible funding matters
+What sets the Global Health Thematic Fund apart is not 
+just where the money goes but how it works. Because 
+contributions are flexible, UNICEF can align with country 
+priorities, scale up proven solutions, respond rapidly 
+to emerging needs and invest in innovation – all while 
+strengthening the systems that make results last. 
+In 2024, UNICEF incurred US$1.6 million in flexible 
+thematic funding expense from the Health Thematic Fund. 
+These investments expanded children’s access to health 
+and immunization services around the world. Every flexible 
+dollar brought UNICEF closer to its goal: ensuring that 
+every child, everywhere, has access to the health services 
+they need not only to survive but to thrive.
+A call to scale what works
+Achieving the SDGs requires more than treating diseases. 
+It demands a global shift towards strengthening health 
+systems, so that every child can access affordable, quality 
+care. The Global Health Thematic Fund is UNICEF’s most 
+strategic mechanism for driving that transformation.  
+We invite more partners to join us. Together, we can 
+scale what works, close the equity gap and build a future 
+where every child survives and thrives. 
+Systems- 
+strengthening 
+42%
+Other
+strategies
+58%
+In 2024, 42 per cent of Global Health 
+thematic funding was spent on strengthening 
+health systems around the world.
+UNICEF expense by programme strategy, 2024
+Note: The category ‘other’ consists of strategies that enable systems-strengthening, including 
+advocacy and communications; social and behaviour change; data and research; digital 
+transformation; innovation; partnerships and engagement; and support to programme delivery. 
+Transparency with 
+Thematic Funding 
+UNICEF has a strong financial 
+transparency record, including for 
+thematic funding. We encourage 
+UNICEF partners to the Global 
+Health Thematic Fund to visit the 
+Transparency Portal and access 
+real-time information on spending 
+in the countries receiving funds.
+Mirwais, a UNICEF-supported community health worker, gives medicine to a family in Toorzai village, Tirinkot District, 
+Uruzgan Province, Afghanistan. Mirwais and his mother have been providing health care to the local population for the last 
+18 years including health, hygiene and nutrition education, ante- and post-natal care and nutrition screening.
+© UNICEF/UNI702586/Naftalin
+43
+Global Annual Results Report 2024 | UNICEF
+3. The footprint of the Global Health Thematic Fund 
+The Global Health Thematic Fund has a truly global reach, 
+with allocations spanning all seven regions. Funding is 
+strategically directed across three interconnected levels:
+• At the country level: Investments support the 
+strengthening of national
+
+[Read 49 of 88 pages, 150,000 characters, TRUNCATED - later sections not included]

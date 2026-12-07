@@ -1,0 +1,14 @@
+{
+  "url": "https://www.who.int/publications/i/item/9789240122482",
+  "title": "World Health Statistics 2026",
+  "org": "who",
+  "cached_at": "2026-12-07T10:13:15Z",
+  "organisation": "WHO",
+  "published": "2026-05-13",
+  "kind": "stats",
+  "reporting_year": "2026",
+  "verification": "listed",
+  "source_document_url": "https://iris.who.int/server/api/core/bitstreams/45189137-2f10-48e1-ae43-91b0d8ddd120/content",
+  "source_bytes": 3652204,
+  "source_sha256": "a3e2d610c749ac7d7eeb87c759bb0090bd0d6956736c31f5269bf1e45459f464"
+}

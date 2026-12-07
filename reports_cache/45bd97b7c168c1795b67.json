@@ -1,0 +1,15 @@
+{
+  "url": "https://www.unep.org/resources/global-environment-outlook-7",
+  "title": "Global Environment Outlook 7 (GEO-7)",
+  "org": "unep",
+  "cached_at": "2026-12-07T10:14:23Z",
+  "organisation": "UNEP",
+  "published": "2025-12-09",
+  "kind": "flagship",
+  "reporting_year": "2025",
+  "verification": "listed",
+  "source_document_url": "https://www.unep.org/en/publications/report/global-environment-outlook-7",
+  "source_bytes": 79835,
+  "source_sha256": "74413b9581f8c6da92a2c69969e24755c9079fe6ff285fcf66e8a18b007dfd78",
+  "needs_pdf": true
+}

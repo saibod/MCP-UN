@@ -1,0 +1,4312 @@
+Report content from https://iris.who.int/server/api/core/bitstreams/be20b8dc-cbfa-42a6-ad17-7679ceb75360/content:
+
+World malaria 
+report 2025
+Addressing the threat of antimalarial  
+drug resistance
+World malaria report 2023
+ISBN 978-92-4-008617-3 (electronic version) 
+ISBN 978-92-4-008618-0 (print version)
+© World Health Organization 2023
+Some rights reserved. This work is available under the Creative Commons Attribution-NonCommercial-
+ShareAlike 3.0 IGO licence (CC BY-NC-SA 3.0 IGO; https://creativecommons.org/licenses/by-nc-sa/3.0/igo). 
+Under the terms of this licence, you may copy, redistribute and adapt the work for non-commercial 
+purposes, provided the work is appropriately cited, as indicated below. In any use of this work, there should 
+be no suggestion that WHO endorses any specific organization, products or services. The use of the WHO 
+logo is not permitted. If you adapt the work, then you must license your work under the same or equivalent 
+Creative Commons licence. If you create a translation of this work, you should add the following disclaimer 
+along with the suggested citation: “This translation was not created by the World Health Organization (WHO). 
+WHO is not responsible for the content or accuracy of this translation. The original English edition shall be 
+the binding and authentic edition”.
+Any mediation relating to disputes arising under the licence shall be conducted in accordance with the 
+mediation rules of the World Intellectual Property Organization  (https://www.wipo.int/amc/en/mediation/
+rules/).
+Suggested citation. World malaria report 2023. Geneva: World Health Organization; 2023. Licence: 
+CC BY-NC-SA 3.0 IGO.
+Cataloguing-in-Publication (CIP) data. CIP data are available at https://apps.who.int/iris.
+Sales, rights and licensing. To purchase WHO publications, see https://apps.who.int/bookorders. To submit 
+requests for commercial use and queries on rights and licensing, see https://www.who.int/copyright.
+Third-party materials. If you wish to reuse material from this work that is attributed to a third party, such as 
+tables, figures or images, it is your responsibility to determine whether permission is needed for that reuse 
+and to obtain permission from the copyright holder. The risk of claims resulting from infringement of any 
+third-party-owned component in the work rests solely with the user.
+General disclaimers. The designations employed and the presentation of the material in this publication 
+do not imply the expression of any opinion whatsoever on the part of WHO concerning the legal status 
+of any country, territory, city or area or of its authorities, or concerning the delimitation of its frontiers or 
+boundaries. Dotted and dashed lines on maps represent approximate border lines for which there may not 
+yet be full agreement.
+The mention of specific companies or of certain manufacturers’ products does not imply that they are 
+endorsed or recommended by WHO in preference to others of a similar nature that are not mentioned. 
+Errors and omissions excepted, the names of proprietary products are distinguished by initial capital letters.
+All reasonable precautions have been taken by WHO to verify the information contained in this publication. 
+However, the published material is being distributed without warranty of any kind, either expressed or 
+implied. The responsibility for the interpretation and use of the material lies with the reader. In no event 
+shall WHO be liable for damages arising from its use.
+Design and layout: Claude Cardot
+Cover design: Lushomo
+Map production: WHO Global Malaria Programme and WHO GIS Centre for Health, DNA/DDI
+Please consult the WHO Global Malaria Programme website for the most up-to-date version of all documents 
+(https://www.who.int/teams/global-malaria-programme).
+Printed in Switzerland
+World malaria 
+report 2025
+Addressing the threat of antimalarial  
+drug resistance
+World malaria report 2025: Addressing the threat of antimalarial drug resistance
+ISBN 978-92-4-011782-2 (electronic version)
+ISBN 978-92-4-011783-9 (print version)
+© World Health Organization 2025
+Some rights reserved. This work is available under the Creative Commons Attribution-NonCommercial-
+ShareAlike 3.0 IGO licence (CC BY-NC-SA 3.0 IGO; https://creativecommons.org/licenses/by-nc-sa/3.0/igo). 
+Under the terms of this licence, you may copy, redistribute and adapt the work for non-commercial 
+purposes, provided the work is appropriately cited, as indicated below. In any use of this work, there should 
+be no suggestion that WHO endorses any specific organization, products or services. The use of the WHO 
+logo is not permitted. If you adapt the work, then you must license your work under the same or equivalent 
+Creative Commons licence. If you create a translation of this work, you should add the following disclaimer 
+along with the suggested citation: “This translation was not created by the World Health Organization (WHO). 
+WHO is not responsible for the content or accuracy of this translation. The original English edition shall be 
+the binding and authentic edition”. 
+Any mediation relating to disputes arising under the licence shall be conducted in accordance with the 
+mediation rules of the World Intellectual Property Organization (http://www.wipo.int/amc/en/mediation/
+rules/).
+Suggested citation. World malaria report 2025: addressing the threat of antimalarial drug resistance. 
+Geneva: World Health Organization; 2025. Licence: CC BY-NC-SA 3.0 IGO.
+Cataloguing-in-Publication (CIP) data. CIP data are available at https://iris.who.int/.
+Sales, rights and licensing. To purchase WHO publications, see https://www.who.int/publications/book-
+orders. To submit requests for commercial use and queries on rights and licensing, see https://www.who.
+int/copyright. 
+Third-party materials. If you wish to reuse material from this work that is attributed to a third party, such as 
+tables, figures or images, it is your responsibility to determine whether permission is needed for that reuse 
+and to obtain permission from the copyright holder. The risk of claims resulting from infringement of any 
+third-party-owned component in the work rests solely with the user.
+General disclaimers. The designations employed and the presentation of the material in this publication 
+do not imply the expression of any opinion whatsoever on the part of WHO concerning the legal status 
+of any country, territory, city or area or of its authorities, or concerning the delimitation of its frontiers or 
+boundaries. Dotted and dashed lines on maps represent approximate border lines for which there may not 
+yet be full agreement.
+The mention of specific companies or of certain manufacturers’ products does not imply that they are 
+endorsed or recommended by WHO in preference to others of a similar nature that are not mentioned. 
+Errors and omissions excepted, the names of proprietary products are distinguished by initial capital letters.
+All reasonable precautions have been taken by WHO to verify the information contained in this publication. 
+However, the published material is being distributed without warranty of any kind, either expressed or 
+implied. The responsibility for the interpretation and use of the material lies with the reader. In no event 
+shall WHO be liable for damages arising from its use. 
+Design and layout: Claude Cardot
+Cover design: Lushomo
+Map production: WHO Malaria and Neglected Tropical Diseases and WHO GIS Centre for Health, DNA/DDI
+iii
+Contents
+Foreword vi
+Acknowledgements ix
+Abbreviations and acronyms xiv
+1.  Introduction 1
+1.1 WHO/MNT priority initiatives 2
+1.2 New and updated guidance 2
+2.  Global trends in the burden of malaria and progress towards GTS milestones 6
+2.1 Global estimates of malaria cases and deaths, 2000–2024 8
+2.2 Global progress towards GTS milestones 12
+2.3 Estimated malaria cases and deaths in the WHO African Region, 2000–2024 18
+2.4  Es timated malaria cases and deaths in the WHO Region of the Americas, 2000–2024 22
+2.5 Estimated malaria cases and deaths in the WHO Eastern Mediterranean Region, 2000–2024 26
+2.6 Estimated malaria cases and deaths in the WHO European Region, 2000–2024 29
+2.7 Estimated malaria cases and deaths in the WHO South-East Asia Region, 2000–2024 30
+2.8 Estimated malaria cases and deaths in the WHO Western Pacific Region, 2000–2024 34
+2.9 Malaria burden in HBHI countries 38
+2.10 Cases and deaths averted since 2000, globally and by WHO region 40
+2.11 Country-reported malaria cases disaggregated by sex 41
+3.  Elimination and prevention of re-establishment 46
+3.1 Progress to elimination 46
+3.2 Malaria elimination and certification 48
+3.3 P. knowlesi disease burden and transmission 52
+3.4 Preventing re-establishment and maintaining malaria free status 52
+4.  Investments in malaria programmes and research 58
+4.1 Funding trends for malaria control and elimination 59
+4.2 Investments in malaria-related R&D 66
+5. Distribution and coverage of malaria prevention, diagnosis and treatment 68
+5.1 Distribution and coverage of ITNs 68
+5.2 Population protected with IRS 72
+5.3 Seasonal malaria chemoprevention (SMC) 73
+5.4 Perennial malaria chemoprevention (PMC) 76
+5.5 Malaria in pregnancy 77
+5.6 Malaria diagnosis and treatment 80
+5.7 Malaria vaccine for the prevention of P. falciparum malaria in children 84
+6. Biological threats to malaria interventions 86
+6.1 Detection of pfhrp2/3 gene deletions 88
+6.2 Antimalarial drug efficacy (2015–2025) 90
+6.3 Insecticide resistance 92
+6.4 Invasive species 95
+7. Antimalarial drug resistance: progress and challenges ahead 98
+7.1 Introduction 98
+7.2 Monitoring antimalarial drug efficacy and resistance 100
+7.3 From conditions to care: how systems shape resistance 104
+7.4 Responding to resistance: lessons and the path forward 109
+7.5 Final outlook 110
+iv
+112
+112
+113
+114
+116
+118
+8. Conclusion
+8.1 Trends in malaria burden 
+8.2 State of malaria interventions 
+8.3 Risks to progress 
+8.4 Opportunities and the path forward
+References
+Annexes 125
+126
+144
+148
+Annex 1 – Data sources and methods 
+Annex 2 –  Number of ITNs distributed through campaigns in malaria endemic 
+countries,  2022–2024 
+Annex 3 – A. WHO African Region, a. West Africa 
+Annex 3 – A. WHO African Region, b. Central Africa 152
+Annex 3 –   A.  WHO African Region, c. Countries with high transmission in east and southern Africa 156
+Annex 3 –   A.  WHO African Region, d. Countries with low transmission in east and southern Africa 160
+Annex 3 –  B. WHO Region of the Americas 164
+Annex 3 –  C. WHO Eastern Mediterranean Region 168
+Annex 3 –  D. WHO South-East Asia Region 172
+Annex 3 –  E. WHO Western Pacific Region 176
+Annex 4 –  A. Policy adoption, 2024 180
+Annex 4 –  B. Antimalarial drug policy in malaria endemic countries and areas, 2024 184
+Annex 4 –  C. Household survey results, 2017–2024, a. Compiled through STATcompiler for the  
+WHO African Region 186
+Annex 4 – D. Malaria endemic countries and areas 190
+Annex 4 – E. Countries and areas certified malaria free by WHO (1955–2025) and countries  
+where malaria never existed or disappeared without specific measures 191
+
+vi
+Foreword
+This year’s edition of the World Malaria Report 
+provides a comprehensive overview of progress, 
+setbacks and emerging threats in the global 
+fight against malaria, with the latest data from 
+80 endemic countries.
+It contains encouraging signs of progress. In 2024, 
+we estimate that more than 170 million cases 
+and one million deaths were prevented, thanks 
+in part to wider use of new tools including dual-
+ingredient nets and WHO-recommended vaccines. 
+As of October 2025, 24 countries have introduced 
+malaria vaccines into their routine immunization 
+programmes. 
+Seasonal malaria chemoprevention has also 
+been expanded and is now being implemented in 
+20 countries, reaching 54 million children in 2024, 
+an increase from about 0.2 million in 2012. Cabo Verde and Egypt were certified malaria-free in 2024, 
+and Georgia, Suriname, and Timor-Leste joined them in 2025.
+This report also highlights how countries are adapting to become less dependent on external aid. 
+In 2024, Ministers of Health from high-burden African countries signed the Yaoundé Declaration, 
+acknowledging their leadership role in scaling up the malaria response in Africa. This has been 
+complemented in 2025 by a commitment by African Heads of State to transition from an aid-dependent 
+health response to greater self-reliance. The Big Push, a multistakeholder approach, provides the 
+framing for global solidarity in support of the political leadership of endemic countries and for aligning 
+domestic and external resources behind evidence-informed, country-owned plans. 
+Despite these positive signals, there are also challenges. In 2024, there were over 280 million estimated 
+cases of malaria globally and more than 600 000 malaria-related deaths, a slight increase from the 
+previous year. These increases were concentrated in  countries affected by conflict and climate change. 
+
+vii
+While some countries, such as those in South-East Asia, remain on track to meet global targets, others, 
+particularly in Africa, continue to experience high transmission and mortality. 
+One of the most pressing challenges is the growing threat of antimalarial drug resistance. Partial 
+resistance to artemisinin has now been confirmed or is suspected in multiple countries across Africa, 
+and there are early signs of declining efficacy of the drugs that are combined with artemisinin. The 
+undetected and unaddressed spread of drug resistance could have devastating consequences, 
+undermining years of progress. At the same time, changes in the genetic make-up of parasites in some 
+locations are undermining the reliability of rapid diagnostic tests, and insecticide resistance is reducing 
+the effectiveness of core vector control tools.  
+Inadequate funding is a further challenge. In 2024, total malaria funding covered only 42% of the 
+amount needed to remain on track toward global targets of reducing the rates of cases and deaths by 
+at least 75% by 2025 compared with 2015.  Sudden and drastic cuts to foreign aid in 2025 have also 
+compounded chronic underinvestment in health systems in many countries. The consequence has 
+been severe disruption in services, shortages of medicines and increased out-of-pocket payments, 
+elevating the risk of malaria morbidity and mortality.    
+None of these challenges are insurmountable. Through the leadership of the most-affected countries, 
+targeted investment and innovative tools, we can address current challenges effectively and make 
+measurable progress toward the goal of a malaria-free world.
+Dr Tedros Adhanom Ghebreyesus
+Director-General
+World Health Organization
+
+ix
+Acknowledgements
+The World Health Organization (WHO) gratefully acknowledges the many experts and agencies who 
+contributed to the planning, development and review of the World malaria report 2025.
+Leadership, coordination and main technical contributions
+The activities related to the formulation of the report began under the department formerly known as 
+WHO’s Global Malaria Programme (GMP) and were later completed under its new name, WHO/Malaria and 
+Neglected Tropical Diseases (MNT).
+The publication of the World malaria report 2025 was coordinated by Arnaud Le Menach, Head of the 
+Strategic Information for Impact Unit and lead author of the report, together with Laura Anderson. The 
+following WHO/MNT staff made significant technical contributions: Amy Barrette, Jane Cunningham, 
+Tamara Ehler, Beatriz Galatas, Didier Leroy, Mwalenga Nghipumbwa, Mujahid Nouredayem, Peter Olumese, 
+Charlotte Rasmussen, Alastair Robb, Silvia Schwarte, Saira Stewart, Ryan Williams and Xiao Hong Li. Laurent 
+Bergeron, Laura Anderson and Corinne Jegouzo provided programmatic support for overall management 
+of the project. The editorial committee for the report comprised Daniel Ngamije, Andrea Bosman, Elkhan 
+Gasimov, Seth Irish and Alastair Robb.
+External experts
+WHO is grateful to the following external experts for their contributions, in collaboration with WHO staff 
+where mentioned:
+ ■ The estimates of Plasmodium falciparum parasite prevalence, P. falciparum case incidence, effective 
+treatment with an antimalarial drug, insecticide-treated mosquito net (ITN) coverage, and coverage of 
+indoor residual spraying of insecticide were produced for sub-Saharan Africa by the Malaria Atlas Project 
+(MAP – led by Peter Gething at Curtin University and The Kids Research Institute, Australia). Daniel 
+Weiss led the production of estimates provided for this report, with contributions from Jailos Lubinda, 
+Adam Saddler, Michael McPhail, Annie Browne, Paulina Dzianach, Hunter Baggen, Sarah Hafsia, Rubi 
+Jayaseelen, Camilo Vargas, Joseph Harris, Jennifer Rozier, Mauricio Van Den Berg, Tasmin Symons, Susan 
+Rumisha, Punam Amratia and Tolu Okitika. MAP is funded by the Gates Foundation (United States of 
+America [USA]) and the National Health and Medical Research Council (Australia). Malaria data acquisition 
+and maps for country and regional profiles were created by the MAP data engineering team, with 
+contributions from Paul Castle, Joseph Harris, Jennifer Rozier, Mauricio Van Den Berg and Camilo Vargas.
+ ■ Patrick Walker (Imperial College London, United Kingdom of Great Britain and Northern Ireland [United 
+Kingdom]) contributed to the analysis of exposure to malaria infection during pregnancy and attributable 
+low birthweight.
+ ■ Matt Gordon (Global Fund to Fight AIDS, Tuberculosis and Malaria [Global Fund], Switzerland) supported 
+the analysis from the Global Fund. Ahmer Akhtar (United Kingdom Foreign, Commonwealth and 
+Development Office) and Stephanie Oum and Adam Wexler (KFF, USA) provided information on financial 
+contributions for malaria control from the United Kingdom and the USA, respectively. Impact Global 
+Health Ltd (Australia) used its G-FINDER data in the analysis of financing for malaria research and 
+development, with Madeleine Kearney and Paul Barnsley contributing material for that section of the 
+report.
+ ■ John Milliner (Milliner Global Associates, USA) provided the information on the number of ITNs delivered 
+by manufacturers. Data were collected by the Alliance for Malaria Prevention Net Mapping Project.
+ ■ Charlotte Eddis (Population Services International [PSI], USA), Jacques Kouakou (PSI, Côte d’Ivoire), 
+Henry Ntuku (PATH, Switzerland) and Junior Voundi (National Malaria Control Program, Cameroon) 
+
+x
+contributed to developing the section on perennial malaria chemoprevention (PMC), in collaboration 
+with countries implementing PMC and with support from the Malaria Consortium and Barcelona Institute 
+for Global Health (ISGlobal).
+ ■ Céline Audibert and André-Marie Tchouatieu (Medicines for Malaria Venture [MMV], Switzerland) and 
+Paul Milligan (London School of Hygiene & Tropical Medicine, United Kingdom) contributed to updating 
+the section on seasonal malaria chemoprevention (SMC) with recent information on implementation. 
+The SMC map was developed by Paul Milligan using data provided to the MMV by national malaria 
+programmes (NMPs) in each country, and with support from Céline Audibert (MMV, Switzerland), Nnenna 
+Ogbulafor and Emmanuel Shekaru (National Malaria Elimination Programme, Nigeria), Christian Rassi 
+(Malaria Consortium, United Kingdom), Issaka Sagara (Malaria Research and Training Center, Mali) and 
+Mady Sissoko (Programme National de Lutte Contre le Paludisme, Mali).
+ ■ Kathleen Strong (WHO Department of Maternal, Newborn, Child and Adolescent Health and Ageing), 
+Bochen Cao (WHO Division of Data, Analytics and Delivery for Impact) and Jamie Perin (Johns Hopkins 
+University, USA) prepared the malaria cause of death fraction and the estimates of malaria mortality in 
+children aged under 5 years, on behalf of the Child and Adolescent Causes of Death Estimation group.
+ ■ The burden estimation analysis used R code and packages written by John Aponte (PATH, Switzerland).
+ ■ Rebecca Thomson (WHO consultant, United Kingdom) contributed to the section on pfhrp2/3 gene 
+deletions.
+ ■ Marian Warsame (WHO consultant, Sweden) and Maya Japaridze (WHO consultant, Georgia) contributed 
+to the chapter on antimalarial drug resistance.
+ ■ Bethanie Pelloquin (WHO consultant, United Kingdom) contributed to the section on insecticide 
+resistance. 
+External reviewers
+WHO is grateful to Justin Cohen (Clinton Health Access Initiative [CHAI], USA), Jaline Gerardin (Northwestern 
+University, USA) and Corine Karema (Quality and Equity Health Care, Rwanda) for the independent review 
+of all chapters and for providing comments for improvement.
+Other WHO technical staff
+The following staff from WHO headquarters, and from WHO regional or country offices, also contributed to 
+the report:
+ ■ Eliane Furrer (WHO Immunization, Vaccines and Biologicals Product and Delivery Research) provided 
+information on the rollout of the malaria vaccine.
+ ■ Bochen Cao, Wahyu Retno Mahanani and Nelly Biondi (WHO Division of Data, Analytics and Delivery for 
+Impact) undertook statistics review.
+ ■ Egle Granziera and Claudia Nannini (WHO Office of the Legal Counsel) provided legal review.
+ ■ Kt Friar (WHO Division of Data, Analytics and Delivery for Impact) undertook map production.
+ ■ Newton Opiyo (WHO Department of Quality Assurance, Norms and Standards) provided overall technical 
+review.
+The following WHO staff in regional and subregional offices assisted in the design of data collection forms; 
+the collection and validation of data; and the review of epidemiological estimates, country profiles, regional 
+profiles and sections:
+ ■ Dorothy Fosah Achu, Victor Alegana, Ebenezer Sheshi Baba, Steve Kubenga Banza and Jackson Sillah 
+(WHO Regional Office for Africa);
+ ■ Dismas Baza, Sharmila Lareef, Koku Mawule Davi, N’goran Raphaël N’dri, Spes Ntabangana, Adiele 
+Onyeze, Dhruv Pandey, Mansour Ranjbar Kahkha and Abderrahmane Kharchi Tfeil (WHO Multi-Country 
+Assignment Teams for Tropical and Vector-Borne Diseases, WHO Regional Office for Africa);
+
+xi
+ ■ Maria Paz Ade, Jean S.F. Alexandre, Janina Chavez, Blanca Escribano, Roberto Montoya and Dennis 
+Navarro Costa (WHO Regional Office for the Americas);
+ ■ Samira Al-Eryani, Lina Azkoul and Ghasem Zamani (WHO Regional Office for the Eastern Mediterranean);
+ ■ Stela Bivol and Machiko Otani (WHO Regional Office for Europe);
+ ■ Risintha Premaratne (WHO Regional Office for South-East Asia); and
+ ■ James Kelley, Pascal Ringwald and Rady Try (WHO Regional Office for the Western Pacific and Mekong 
+Malaria Elimination Programme).
+NMP specialists and WHO country staff
+The following specialists, from NMPs or WHO, collected and reviewed data from malaria endemic and 
+malaria free countries and areas:
+Abdul Ali Ahmadi, Hizbullah Fetrat, Naeem Habib, Ahmad Mureed Muradi, Abdul Basit Noorzai and Naimullah 
+Safi (Afghanistan); Lammali Karima (Algeria); Fernanda Francisco Guimarães (Angola); Teri Ann Joseph 
+(Antigua and Barbuda); Gladys Fattore and Wilmer Marquiño (Argentina); Karine Gevorgyan (Armenia); 
+Cushla Coffey (Australia); Nazifa Mursalova (Azerbaijan); Charlo P. Bain and Sasha Peiris (Bahamas); Habib 
+Jawad and Hasan Shuaib (Bahrain); Md Jahangir Alam, Anupama Hazarika, Md Nazrul Islam and Md Jewel 
+Rana (Bangladesh); Keisha Catlyn (Barbados); Maurice-Mandela Frank and Prabhjot Singh (Barbados and 
+the eastern Caribbean countries); Karaban Inna Alexandrovna (Belarus); Kim Alvaro Bautista and Ana de la 
+Garza (Belize); Julien Codjo Aissan (Benin); Karma Choden, Lobzang Dorji, Tobgyel Drukpa and Rinzin 
+Namgay (Bhutan); Dina Condori Choque, Alex J. Cornejo Pinto, José Luis Laura Rivadeneira, Jorge Luis 
+Medrano Mancilla and María Jesús Sánchez Martínand (Bolivia [Plurinational State of]); Mpho Mogopa 
+(Botswana); Anderson Coutinho da Silva, Ana Carolina Laraia Ciarlini, Sheila Rodovalho and Alexander 
+Vargas (Brazil); Kai Shing Koh (Brunei Darussalam); Sidzabda Christian Bernard Kompaore (Burkina Faso); 
+Nicayenzi Dieudonné and Marcelline Nibakire (Burundi); Antônio Lima Moreira (Cabo Verde); Siv 
+Sovannaroth, Rady Try and Zhang Zaixing (Cambodia); Moïse Hugue René Abomabo and Prosper Laurent 
+Messe Fouda (Cameroon); Jillian Blackmore and Jennifer Izaguirre (Canada); Pascal Bakamba (Central 
+African Republic); Elkoussing Djovouna (Chad); Claudio Marcelo Canales and Javiera Ignacia Fuentes 
+Ceballos (Chile); Zhongdan Chen and Zhang Li (China); Iván Mauricio Cárdenas Cañón, Liliana Jazmín Cortés, 
+Fredy Eberto Lizarazo Lozano, Santiago Nicholls and Jessica María Pedraza Calderón (Colombia); Nassuri 
+Ahamada and Ibrahim Fahad (Comoros); Julde Mauricel Matondo (Congo); Sarah Arce, Verónica Cruz, 
+Rodrigo Marin, Gabriela Rey and Alexander Sánchez Cabo (Costa Rica); Serge Alexis Aimain (Côte d’Ivoire); 
+Susana Borroto, Nidia Hernández López and Carmelo Trujillo Machado (Cuba); Jang Chun II, Yu Dongbao 
+and Kim Jin Ju (Democratic People’s Republic of Korea); Meschac Mutombo (Democratic Republic of the 
+Congo); Abdoulkader Ali Abdou and Samatar Kayad Guelleh (Djibouti); Shalauddin Ahmed (Dominica); Jose 
+Luis Cruz Raposo, Massiel Encarnación, Romeo Montoya and Dianelba Valdez (Dominican Republic); Silvia 
+Cruz, Pablo Andres Muñoz Torres and Ana Sanchez (Ecuador); Alaa Khalel (Egypt); Kelvin Francisco Alfaro 
+Salguero, Ángel M. Álvarez, Iris Leiva, José Eduardo Romero Chevez (El Salvador); Mathilde Riloha Rivas 
+(Equatorial Guinea); Amanuel Kiflemariam and Lemlem Kubrom (Eritrea); Zulisile Zulu (Eswatini); Gudissa 
+Assefa Bayissa and Samson Tadios (Ethiopia); Francky Mubenga and Marie Tournier (French Guiana); 
+Amidath Ondo Balogoun (Gabon); Momodou Kalleh (Gambia); Merab Iosava (Georgia); Keziah L. Malm 
+(Ghana); Alan Estuardo Marroquín Juárez, Tulio Remberto Martínez Vivas, Edwin Antonio Molina Recinos, 
+Fernando Adrián Ramírez Silva, Ricardo Pedro Rosales Arroyo and Gabriela Mirtala Segura Morales 
+(Guatemala); Nouman Diakite (Guinea); Mouhammed Ould Hamed (Guinea-Bissau); Rainier Escalada, 
+Vijailakshmi Foo, Emmanuel Forlack-Allo, Rochelle Johnson and Olivia Valz (Guyana); Joel Alcénor, Darlie 
+Antoine, Marc Aurèle Telfort, Maxon Delly, Vladimyr Dorméus, Madson Germain, Jésula Léveillée and John 
+Ngum (Haiti); Cinthia Contreras, Francisco Medina, Rosa Elena Mejía, Carlos Miranda Pinel and Aida Soto 
+(Honduras); Pranab Jyoti Bhuyan, Tanu Jain and Badri Thapa (India); Herdiana Hasan Basri, Helen Dewi 
+Prameswari and Riskha Tiara Puspadewi (Indonesia); Elham Almasian, Firoozeh Goosheh, Minoo 
+
+xii
+Mashayekhi, Masoumeh Mehranzadeh, Fatemeh Nikpour, Ahmad Raeisi and Omid Zamani (Iran [Islamic 
+Republic of]); Muthanna Ibrahim Abdulkareem (Iraq); Serene Joseph, Dahlia Plunkett and Tyrone Roberts 
+(Jamaica); Yuri Echigoya (Japan); Sa’ed Nserat (Jordan); Zhanna Shapiyeva (Kazakhstan); James Kiarie 
+(Kenya); Hamad Bastaki (Kuwait); J.M. Usubalieva (Kyrgyzstan); Phonephet Butphomvihane and Rita 
+Reyburn (Lao People’s Democratic Republic); Atika Berry (Lebanon); Victor S. Koko (Liberia); Hanan Aghila 
+and Walid Saadawi (Libya); Rabarijaona Ep Ratovo Henintsoa and Urbain Rabibizaka Rasolonirina 
+(Madagascar); Austin Albert Gumbo (Malawi); Deepa Gamage and Zailiza Suli (Malaysia); Sarah Jamal and 
+Ryan Rasheed (Maldives); Aïssata Kone (Mali); Mohamed Ainina Jed (Mauritania); Ambdoul-Bar Idaroussi, 
+Jean-François Lepère and Hassani Youssouf (Mayotte); María Nohemí Colin Soto, Fabián Correa Morales, 
+Laura Flores Cisneros, Mónica Guardo Martínez, Noemí Hernández Jurado, Gabriela Meneses Ruiz, Eric Alexis 
+Piña Castro, Gerardo Reyes Cabrera, María del Rosario Sánchez Arcos, Juan Manuel Serna Velázquez and 
+Diana Vidal Aguirre (Mexico); Vera Lungu (Moldova); Julie Malherbe (Monaco); Sharra Greenaway-Duberry 
+(Montserrat); Souad Bouhout (Morocco); Guidion Novidade Judas Paulo Mathe (Mozambique); Deyer 
+Gopinath, Nwe Ni Linn, Lae Shwesin Myint, Mya Myintzu, Thet Oo and Tet Toe Tun (Myanmar); Martha 
+Katangolo (Namibia); Kenza Bennani, Chandra Bhal Jha, Gokarna Dahal, Prabesh Ghimire, Shashi Kandel 
+and Subhash Lakhe (Nepal); Wendy Idiáquez, Oscar Martin Mesones Lapouble and Leonardo Peralta 
+Canizales (Nicaragua); Mariétou Kailou (Niger); Nnenna Ogbulafor (Nigeria); Dragan Kochinski (North 
+Macedonia); Bader Al Rawahi (Oman); Bilal Ahmad, Sohail Ahmad, Hammad Habib, Inam Kakar, Qutbuddin 
+Kakar, Junahid Khattak, Muhammad Mukhtar, Ayaz Mustafa, Tayyab Rathore, Fazal Rehman, Muhammad 
+Shafique, Adil Shah, Mushtaque Shah, Shahid Ujjan and Munir-Ur-Rehman (Pakistan); Diaa Hujaja (Occupied 
+Palestinian Territories); Lizbeth Cerezo, César E. Díaz Cortéz, Reina De León, Francesco Galli and Carmen 
+Pérez Gonzáles (Panama); John Deli (Papua New Guinea); Martin Acosta, Claudia Huber, Mónica Ramírez, 
+Martha Torales and Maria Beatriz Trinidad (Paraguay); Moisés Apolaya Segura, Carlos Arturo Bartra More, 
+Fernando Chapilliquen, Carmen Cruz Gamboa, Jorge Escobedo, Luz Huerto Santillán, David Abraham Lujan 
+Orellano, Estela Ramirez Montoya, Maria del Carmen Reyna Maurial and Ivy Lorena Talavera (Peru); Bayo 
+Fatunmbi, Jem Mariel Langas and Kate Lopez (Philippines); Mayveliz Rios Vachier (Puerto Rico); Aiman Ali 
+Mohamed Elbourdiny (Qatar); Seon-Young Lee (Republic of Korea); Inna Vladimirovna Trushnikova (Russian 
+Federation); Anastase Muhashyi (Rwanda); Shamanti Labban (Saint Vincent and the Grenadines); Jose 
+Duarte and Anastácio Pires (Sao Tome and Principe); Abuzaid Abdalla Abuzaid, Anwar Ali Alamer, Saeed 
+Jobran Alwagdi, Mohammed Hassan Al-Zahrani, Siham Elamin Habeeb Allah, Abdurhman Mohammed 
+Hakami, Ali Adam Ibrahim, Ibrahim Saeed Mohamed and Tarig Abdelgader Mohamed (Saudi Arabia); 
+Medoune Ndiop (Senegal); Louine Morel (Seychelles); Abdul Mac Falama (Sierra Leone); Eddy Tay Jian How 
+(Singapore); Ross Hutton and John Leaburi (Solomon Islands); Abdi Abdillah, Jamal Amran, Abdikarim 
+Hussein Hassan, Hassan Mukhtar and Fahim Isse Yusuf (Somalia); Ednah R. Baloyi and Ziyanda Fekema 
+(South Africa); Apal Toby Maduot (South Sudan); Champa Aluthweera, Pubudu Chulasiri, Indeewarie 
+Gunaratna, Kumudu Gunasekera, Thiraj Haputhanthri, Jeevanie Harishchandra and Mihirini Hewavitharane 
+(Sri Lanka); Ahmed Abdalgader, Khansa Abdalmunem, Mohammed Abkar, Mariam Adam, Hani Ezeeldeen, 
+Samah Kamaleldeen, Hewida Fathalrhman, Khalid Saboon, Luay Salih and Hamza Sami (Sudan); Hedley 
+Cairo, Marthelise Eersel, Loretta Hardjopawiro and Ye Min Htet (Suriname); Nicole Dhima (Switzerland); Atef 
+Altawil (Syrian Arab Republic); Amrullo Nozimov (Tajikistan); Richard Brown, Auttagorn Junmartong, 
+Jerdsuda Kanjanasuwan, Suravadee Kitchakarn, Woraya Luang On, Bussarakham Sinakhom, Wanna 
+Srisatjarak and Prayuth Sudathip (Thailand); Maria de Fatima Mota, Silvia Guterres, Debashish Kundu, Joana 
+Dircia do Nascinemto, Juliana do Rosario and Raul Sarmento (Timor-Leste); Damdjigle Bigarim (Togo); 
+Pedram Lalla and Stephen Nurse-Findlay (Trinidad and Tobago); Mansouri Abderraouf (Tunisia); Azat Ovezov 
+(Turkmenistan); Sasha Peiris and Sasha Walrond (Turks and Caicos Islands); Ronald Elly Kimuli (Uganda); 
+Shamsideen Babajide Kolawole (United Arab Emirates); Sophie Leinster (United Kingdom); J. Mwatima 
+Suleiman Ali (United Republic of Tanzania); Sally Cossio, Gustavo Gagliano, Elizabeth Jurado and Nataly 
+Rodriguez (Uruguay); Tyo Inna (Uzbekistan); Johnny Nausien and Amandeep Singh (Vanuatu); Dulce Flores, 
+Frankin Hernandez, Rodolfo Mejías, Luz Rodríguez and Gilberto Sambrano (Venezuela [Bolivarian Republic 
+of]); Timothy Finn, Van Thi Thuy Nguyen and Nguyen Xuan Thang (Viet Nam); Rybon Alamodi, Adel Aljasari, 
+Methaq Alssadah, Moamer Badi, Yasser Baheshem and Abdullah Awash (Yemen); Freddie Masaninga 
+(Zambia); and Ottias Tapfumanei (Zimbabwe).
+
+xiii
+Financial contributions
+Funding for the production of this report was gratefully received from the Gates Foundation; the Global 
+Fund; the Government of China through the United Nations Peace and Development Trust Fund, the Ministry 
+for Europe and Foreign Affairs of France; the Spanish Agency for International Development Cooperation; 
+and Unitaid.
+
+xiv
+Abbreviations and acronyms
+ACT  artemisinin-based combination therapy  
+AIDS acquired immunodeficiency syndrome  
+AL artemether–lumefantrine  
+AMFm Affordable Medicines Facility – malaria  
+AMVIRA Accelerating Malaria Vaccine Introduction 
+and Rollout in Africa  
+ANC antenatal care  
+ANC1 first ANC visit  
+AQ amodiaquine  
+AS  artesunate  
+CDC  United States Centers for Disease Control 
+and Prevention  
+COVID-19  coronavirus disease  
+CQ  chloroquine  
+CRS  creditor reporting system  
+DDT  dichloro-diphenyl-trichloroethane  
+DHA  dihydroartemisinin  
+DHS  demographic and health surveys  
+E-2025  malaria eliminating countries for 2025  
+EANMAT  East African Network for Monitoring 
+Antimalarial Treatment  
+EU  European Union  
+FCDO  Foreign, Commonwealth and 
+Development Office  
+Gavi  Gavi, the Vaccine Alliance  
+Global Fund  Global Fund to Fight AIDS, Tuberculosis 
+and Malaria  
+GMP  Global Malaria Programme  
+GMS  Greater Mekong subregion  
+GNI  gross national income  
+GTS  Global technical strategy for malaria 
+2016–2030  
+HANMAT  Horn of Africa Network for Monitoring 
+Antimalarial Treatment  
+HBHI  high burden to high impact  
+HRP2  histidine-rich protein 2  
+HRP3  histidine-rich protein 3  
+iCCM  integrated community case management  
+iDES  integrated drug efficacy surveillance  
+IPTi  intermittent preventive treatment of 
+malaria in infants  
+IPTp  intermittent preventive treatment of 
+malaria in pregnancy  
+IPTp1  first dose of IPTp  
+IPTp2  second dose of IPTp  
+IPTp3  third dose of IPTp  
+IPTp4  fourth dose of IPTp  
+IRS  indoor residual spraying  
+ITN  insecticide-treated mosquito net  
+IVCC  Innovative Vector Control Consortium  
+LLIN  long-lasting insecticidal net  
+MFT  multiple first-line therapies  
+MIS  malaria indicator surveys  
+MME  Mekong Malaria Elimination  
+MNT  Malaria and Neglected Tropical Diseases  
+MQ  mefloquine  
+MVIP  Malaria Vaccine Implementation 
+Programme  
+NMP  national malaria programme  
+ODA  Official Development Assistance  
+OECD  Organisation for Economic Co-operation 
+and Development  
+PAR  person at risk  
+PBO  piperonyl butoxide  
+pfhrp  Plasmodium falciparum histidine-rich 
+protein (gene)  
+PfKelch13 P.  falciparum Kelch13 (gene)  
+PMC  perennial malaria chemoprevention  
+PPQ  piperaquine  
+PQ  primaquine  
+PSI  Population Services International  
+PY  pyronaridine  
+R&D  research and development  
+R21  R21/Matrix-M  
+RDT  rapid diagnostic test  
+RTS,S  RTS,S/AS01  
+SDG  Sustainable Development Goal  
+SMC  seasonal malaria chemoprevention  
+SP  sulfadoxine–pyrimethamine  
+TES  therapeutic efficacy studies  
+UN  United Nations  
+UNICEF  United Nations Children’s Fund  
+United Kingdom  United Kingdom of Great Britain and 
+Northern Ireland  
+United States  United States of America  
+USAID  United States Agency for International 
+Development  
+WHO  World Health Organization  
+WHO-CHOICE  WHO-CHOosing Interventions that are 
+Cost-Effective  
+
+1Introduction
+1
+T
+he world malaria report, published annually by 
+the World Health Organization (WHO), offers an 
+in-depth analysis of trends in malaria control 
+and elimination across the globe. The initial 
+draft was developed by a core team within WHO/Malaria 
+and Neglected Tropical Diseases (MNT) following a thorough 
+data collection, review and analysis process involving 
+staff from the national malaria programmes (NMPs) and 
+WHO at all levels of the Organization. The consolidated 
+draft was shared for engagement with multiple external 
+stakeholders and financial and technical partners. External 
+reviewers contributed to the report, and WHO assessed 
+their declarations of interest; no conflicts were identified. 
+External reviewers also provided feedback, which was 
+used at the discretion of WHO to refine the draft before a 
+comprehensive internal WHO executive clearance process.
+This year’s report draws on 2024 data from 80 malaria 
+endemic countries, including the territory of French 
+Guiana. The report presents trends in malaria morbidity 
+and mortality globally and by region, as well as progress 
+towards the milestones and targets of the WHO Global 
+technical strategy for malaria 2016–2030 (GTS) (1). 
+It tracks investments in malaria programmes and 
+research, advancements and gaps across all intervention 
+areas (including prevention, diagnosis, treatment and 
+elimination) and biological threats. This year, a special 
+chapter focuses on progress and challenges in relation 
+to antimalarial drug resistance, after health leaders from 
+malaria endemic African countries and global partners 
+called for urgent, coordinated action to combat this growing 
+threat at the May 2025 World Health Assembly. A high-level 
+side event at the Health Assembly, led by the Rwanda 
+Ministry of Health and supported by multiple African 
+governments and organizations such as WHO, Medicines 
+for Malaria Venture, the RBM Partnership to End Malaria, 
+and Africa Centres for Disease Control and Prevention, 
+emphasized the need for robust surveillance, timely data 
+sharing and sustainable financing to strengthen malaria 
+response efforts (2).
+Although the focus of this year’s report is on 2024 data, 
+events in 2025 have brought significant disruption to the 
+global health community. Global development assistance 
+for health declined significantly from 2024 to 2025, largely 
+due to reductions in funding from major contributors (3), 
+reflecting strategic shift, competing domestic priorities 
+and broader fiscal pressures. For the past 2 decades, the 
+United States of America (United States) has been the 
+leading government donor to humanitarian response 
+plans, development aid and multilateral development 
+banks, primarily through the United States Agency for 
+International Development (USAID). However, current and 
+proposed cuts in aid from the United States and from other 
+international donors threaten to further undermine malaria 
+control and elimination efforts. While the full financial and 
+programmatic impacts are still being evaluated, these 
+events have caused widespread disruption to health 
+operations around the world. The burden of these setbacks 
+is expected to fall disproportionately on children and 
+younger populations. In response, several countries have 
+stepped forward to help bridge funding gaps, highlighting 
+the importance of domestic leadership, strategic resource 
+allocation and a renewed focus on targeting limited 
+resources where they are most needed. The impact of 
+global development assistance funding is further discussed 
+at the end of the report. This chapter focuses on selected 
+priority initiatives of WHO/MNT, as well as new and updated 
+guidance developed by WHO in the period 2024–2025.
+2
+World malaria report 2025
+1.1 WHO/MNT priority initiatives
+1.1.1 Operational strategy
+In April 2024, WHO/MNT unveiled a new operational strategy 
+describing its technical direction for the period 2024–2030 
+and contribution to the broader GTS. The operational 
+strategy reflects insights gathered through an extensive 
+consultative process, including candid and anonymous 
+feedback from more than 50 stakeholders. It outlines four 
+core objectives:
+ ■ provide technical leadership of the global malaria 
+response
+ ■ develop and disseminate norms and standards
+ ■ stimulate the development and timely introduction of 
+new tools and innovation
+ ■ promote the use of strategic information for impact.
+An annual report (4), published in March 2025, reflects 
+the progress of WHO/Global Malaria Programme (GMP) in 
+advancing these four strategic objectives in 2024. It also 
+describes WHO/GMP’s efforts in providing context-based 
+country support, particularly in high burden to high impact 
+(HBHI) countries and those moving towards elimination. 
+Key 2024 highlights covered in the WHO/GMP annual report 
+include the Malaria Ministerial Conference in Yaoundé, 
+Cameroon; malaria free certifications of Cabo Verde and 
+Egypt; WHO guiding principles to help countries prioritize 
+interventions in resource-constrained settings; and a 
+spotlight on the special topic of equity in the World malaria 
+report 2024 (5).
+1.1.2 Big Push
+Achieving the targets of WHO’s GTS will require stepped-up 
+resources and action in high-burden African countries. In 
+March 2024, WHO and the RBM Partnership to End Malaria 
+convened the Malaria Ministerial Conference in Yaoundé, 
+Cameroon, involving more than 400 stakeholders, to 
+galvanize political will, community engagement and 
+innovation. Ministers of health from 11 countries, which 
+carry two thirds of the global malaria burden, endorsed 
+the Yaoundé Declaration, reaffirming that “no one should 
+die from malaria” and committing to seven priorities: 
+stronger political leadership, data-driven action, effective 
+technical guidance, multisectoral collaboration, resilient 
+health systems, sustainable partnerships and robust 
+accountability. To date, an accountability framework 
+for the Yaoundé Declaration has been developed and 
+communicated to countries. Three countries (Cameroon, 
+Nigeria and Uganda) have developed performance 
+frameworks for the adopted actions, including indicators 
+and processes for monitoring specific outcomes (4).
+Building on the Yaoundé Declaration and the HBHI 
+approach, the Big Push is a collaborative, multistakeholder 
+effort aimed at reinvigorating global malaria control by 
+better aligning the support from global partners with 
+the specific needs of affected countries. This initiative 
+emphasizes the importance of united action to tackle 
+the root causes of malaria, optimize resource allocation, 
+simplify funding processes and accelerate the introduction 
+of new tools. The Big Push has provided further impetus 
+for strong national leadership of the malaria response, 
+championed by high-level political leadership in Africa. 
+Examples include the Ministerial Malaria Champions 
+Initiative. This will be complemented by the “Accra 
+Reset” (6) as African leaders take ownership and control 
+over their own health and development strategies. The 
+Government of Nigeria demonstrated strong leadership 
+by convening other governments, parliamentarians, civil 
+society, the private sector and partners at the Abuja high-
+level meeting in September 2025 (7). The Big Push also 
+builds on the appeal by ministers for international partners 
+to align their resources to support national malaria policies 
+and priorities. Several countries have been developing 
+costed, optimized operational plans, so that the finances of 
+both government and partners are allocated efficiently and 
+equitably. This approach relies on using data to identify the 
+optimal use of funding in resource-constrained settings. The 
+Big Push has provided a forum for strengthening partner 
+harmonization, with particular focus on key technical 
+areas, such as antimalarial drug resistance in Africa. Further 
+partner collaboration is planned to coordinate global 
+advocacy, market shaping and resource mobilization.
+1.2 New and updated guidance
+1.2.1 Consolidated malaria guidelines
+WHO’s evidence-based technical recommendations are a 
+cornerstone of the global response to malaria. Normative 
+guidance supports the translation of evidence into action 
+by aligning countries and partners under one common 
+technical vision and strategic direction.
+In recent years, WHO/MNT has enhanced access to WHO’s 
+global guidance, with a view to optimizing its use at the 
+country level. Notably, WHO/MNT has made a consolidated 
+set of malaria guidelines available on a web-based platform 
+in four languages (English, French, Spanish and Arabic). 
+
+3
+These guidelines are continually revised to reflect new or 
+updated recommendations.
+The latest update to these consolidated guidelines was 
+published on 13 August 2025 (8) and includes includes a new 
+recommendation supporting the use of spatial emanators 
+and an update to add two new insecticides (chlorfenapyr 
+and isocycloseram) to the indoor residual spraying (IRS) 
+recommendation. The previous update, from 30 November 
+2024 (9), includes a revised recommendation on malaria 
+vaccines; new recommendations on the use of near-patient 
+glucose-6-phosphate dehydrogenase (G6PD) tests to guide 
+the treatment of Plasmodium vivax and P. ovale infections; 
+and updated treatment recommendations on the use of 
+primaquine and tafenoquine.
+1.2.2 Other key guidance
+WHO’s Strategy to respond to antimalarial drug resistance 
+in Africa calls for innovative approaches to delay the 
+spread of drug-resistant malaria using currently available 
+drugs (10). One such approach is to extend the lifespan of 
+artemisinin-based combination therapy (ACT) regimens 
+using multiple first-line therapies (MFT). An implementation 
+guide, released in November 2024, provides guidance 
+for malaria programmes on assessing the impact of 
+MFT on resistance and considerations for policy and 
+implementation (11).
+According to the World malaria report 2024, malaria 
+parasites with P. falciparum histidine-rich protein 2 (pfhrp2) 
+gene deletions had been identified in 42 countries as of 
+2024. Such parasites undermine the accuracy of rapid 
+diagnostic tests (RDTs) that target the histidine-rich protein 
+2 (HRP2) antigen, threatening the lives of people with 
+malaria. In December 2024, WHO published the second 
+edition of a response plan to pfhrp2 gene deletions (12), 
+drawing upon country experiences and modelling to predict 
+the evolution of this challenge to global malaria control.
+In June 2025, WHO convened a technical consultation to 
+review and provide feedback on the ACTwatch Lite toolkit 
+and methodology developed by Population Services 
+International (PSI) (13). ACTwatch Lite is a streamlined 
+malaria market study designed to generate timely and 
+actionable data on the availability, price and sales volumes 
+of antimalarial medicines and RDTs in the private sector 
+at the retail and wholesale levels. Building on the original 
+ACTwatch methodology (implemented between 2008 and 
+2017), it leverages technological solutions to reduce both 
+the time and resources required for study implementation. 
+The methodology was piloted in Benin, Cameroon and 
+Nigeria from 2023 to 2024, resulting in the development of 
+a toolkit to guide future country-led implementation.
+In July 2025, WHO released its first global guidance on 
+preventing the re-establishment of malaria (14) – a vital 
+resource for countries that have succeeded in eliminating 
+the disease or are approaching that milestone. Although 
+relevant to all malaria free countries (where there is no 
+continuing local mosquito-borne malaria transmission), the 
+guidance is targeted to countries in tropical and subtropical 
+zones, where the risk of re-establishment is highest.
+In August 2025, WHO released Malaria control in 
+emergencies: field manual (15), a practical resource for 
+humanitarian actors, health professionals and policy-
+makers, for responding to malaria in crisis-affected settings. 
+Although relevant to all humanitarian contexts, the manual 
+is targeted to areas where emergencies disrupt health 
+systems and increase the risk of malaria outbreaks. It 
+provides guidance on assessing risk, targeting populations 
+in situations of vulnerability, planning and implementing 
+prevention and treatment interventions, case management, 
+vector control, and integrating malaria response with 
+broader humanitarian activities.
+In September 2025, WHO’s Strategic Advisory Group of 
+Experts on Immunization (SAGE) and the Malaria Policy 
+Advisory Group (MPAG) reviewed the results of the RTS,S/
+AS01 (RTS,S) malaria vaccine case–control study (16). 
+The study (2021–2025) used the surveillance platforms 
+established during the Malaria Vaccine Implementation 
+Programme (MVIP) and was designed specifically to assess 
+the value of the fourth vaccine dose, the incremental 
+benefit of four doses over three doses, and the occurrence 
+of rebound of severe malaria cases if a child received only 
+three doses. The case–control study showed that a four-
+dose schedule reduced cases of severe malaria by about 
+54% throughout the study period, and the fourth dose 
+provided a 30% incremental effectiveness above three 
+doses in reducing severe malaria. There was no evidence 
+of rebound among children who missed the fourth dose. 
+SAGE and MPAG concluded that the four-dose schedule 
+provides higher protection against clinical and severe 
+malaria than the three-dose schedule in moderate to high 
+transmission areas and that the recommendation for a four-
+dose schedule should be retained. Where the delivery of the 
+fourth dose may temporarily not be possible (e.g. in fragile, 
+conflict-affected and vulnerable settings), children  will still 
+benefit from three doses until obstacles to the delivery of 
+the fourth dose are resolved. SAGE and MPAG also expressed 
+support for WHO’s recommendation that countries align 
+the timing of the fourth dose with the timing of other 
+vaccines and, where appropriate, other health interventions 
+administered in the second year of life, thereby reducing the 
+additional delivery burden. In 2025, up to eight additional 
+countries were expected to introduce the malaria vaccine 
+into their childhood immunization programmes, while 
+several others planned to expand implementation to 
+additional areas of moderate to high transmission. These 
+combined efforts are projected to increase the annual 
+1 | Introduction
+
+4
+World malaria report 2025
+target population for malaria vaccination across the African 
+continent to more than 10 million children.
+The second edition of Malaria surveillance, monitoring 
+and evaluation: a reference manual was published in 
+September 2025 (17). The manual provides comprehensive 
+guidance on making malaria surveillance a core 
+intervention across all transmission settings. Specifically, 
+it provides guidance on data collection, reporting, analysis 
+and use across diverse transmission settings. It promotes 
+integration of surveillance into health information systems 
+and offers tools to monitor drug and insecticide resistance 
+and to detect and effectively respond to outbreaks. Practical 
+tools, indicators and case studies support implementation, 
+while proposed solutions address gaps in data quality, case 
+detection and preparedness to advance elimination and 
+sustain malaria free status.
+In October 2025, WHO released Guidance on establishing a 
+national malaria data repository (18), a practical guide to 
+help countries and partners build national repositories that 
+consolidate malaria data across routine and non-routine 
+systems, ranging from health facility cases and deaths to 
+interventions, entomology, climate, surveys and other 
+sources to improve analysis and decision-making. Aimed at 
+NMPs, subnational authorities, partners, technical experts 
+and donors, the document outlines a phased approach 
+from planning and governance through system set-up, 
+iterative module integration, training and oversight. It 
+includes readiness assessments to gauge feasibility or 
+strengthen existing repositories and provides templates for 
+work planning, budgeting, data auditing and integration 
+workshops that countries can adapt to local needs. The 
+guidance emphasizes governance, standardized malaria 
+modules and indicators, capacity-building and long-term 
+sustainability to ensure data quality and effective data use.
+In October 2025, WHO released Subnational tailoring of 
+malaria strategies and interventions: reference manual 
+(19), a practical guide for tailoring malaria strategies to 
+the local context. The manual, targeted at NMPs, partners, 
+subnational authorities, technical experts and funders, 
+helps countries use local data and contextual information 
+to select appropriate interventions, allocate resources 
+efficiently and develop evidence-informed, country-owned 
+plans. It provides guidance on stratification, modelling, 
+cost–effectiveness analysis and alignment with broader 
+health strategies. It also offers practical criteria and case 
+examples to support implementation and strengthen 
+national capacity.
+
+2
+Global trends 
+in the burden of malaria 
+and progress towards 
+GTS milestones
+6
+This chapter presents the number of clinical malaria cases and deaths estimated to 
+have occurred between 2000 and 2024, and the malaria case incidences and mortality 
+rates. These estimates were used to track progress towards meeting GTS milestones 
+for incidence and mortality and to compute the number of cases and deaths averted, 
+globally and by WHO region, since 2000.
+T
+he methods used to estimate the burden of 
+malaria cases and deaths depend on the quality 
+of the national surveillance systems and the 
+availability of data over time (see Annex 1). 
+Most of the global malaria burden is accounted for by 
+countries in sub-Saharan Africa with moderate to high 
+transmission (Fig. 2.1); however, these countries generally 
+have less robust surveillance systems. Case estimates for 
+these countries are calculated using an approach that 
+transforms modelled community parasite prevalence 
+into case incidence. Each year, population estimates 
+are updated in line with United Nations (UN) population 
+estimates (20). Malaria deaths for these countries are 
+estimated from country-specific annual cause of death 
+fractions (21) for malaria that are applied to the annual 
+estimates of all-cause mortality in children aged under 
+5 years (22).
+For countries with adequate surveillance systems, either 
+reported national indigenous cases are used without 
+adjustments or cases are estimated by adjusting reported 
+cases for rates of treatment seeking, testing and reporting. 
+Where adjustments are applied to reported cases, malaria 
+deaths are estimated by applying species-specific case 
+fatality rates to the estimated number of P. falciparum and 
+P. vivax cases.
+For the years 2020–2022, estimates for both cases and 
+deaths included the impact of disruptions to essential 
+malaria services during the coronavirus disease (COVID-19) 
+pandemic (as reported by countries through the WHO global 
+pulse surveys on continuity of essential health services 
+during the pandemic) (23).
+72 | Global trends in the burden of malaria and progress towards GTS milestones
+Fig. 2.1. Estimated number of malaria cases per country and area in 2024 Source: WHO database.
+Nigeria
+~68 466 000
+Uganda
+~13 216 000
+Ethiopia
+~12 437 000
+Mozambique
+~10 220 000
+Angola
+~9 809 000
+United Republic of Tanzania
+~9 374 000
+Côte d’Ivoire
+~8 557 000
+Mali
+~8 475 000
+Democratic Republic 
+of the Congo
+~35 175 000
+Burkina Faso
+~8 324 000
+Niger
+~8 249 000
+Madagascar
+~8 165 000
+Cameroon
+~7 586 000
+Ghana
+~6 740 000
+Malawi
+~6 378 000
+Zambia
+~5 380 000
+Benin
+~5 123 000
+Sudan
+~4 957 000
+Burundi
+~4 424 000
+Guinea
+~4 221 000
+Kenya
+~4 186 000
+French Guiana
+~250
+Ecuador
+~380
+Nepal
+37
+Republic of Korea
+~640
+Mexico
+~270
+Dominican Republic
+~1200
+Costa Rica
+~240
+Botswana
+~340
+Lao People’s
+Democratic Republic
+~540
+Viet Nam
+~240
+Eswatini
+~190
+Sao Tome
+and Principe
+~7100
+Iran
+(Islamic Republic of)
+~2000
+South Africa
+~740
+Cabo Verde
+19
+Panama
+~11 000
+Namibia
+~17 000
+Honduras
+~2300
+Vanuatu
+~4000
+Bangladesh
+~16 000
+Guatemala
+~2900
+Cambodia
+~320
+Thailand
+~7900
+Philippines
+~24 000
+Comoros
+~54 000
+Haiti
+~91 000
+Democratic People’s
+Republic of Korea
+~5200
+Nicaragua
+~6400
+Bolivia
+(Plurinational State of)
+~22 000
+Gabon
+~475 000
+Equatorial Guinea
+~431 000
+Guinea-Bissau
+~242 000
+Gambia
+~208 000
+Eritrea
+~362 000
+Mauritania
+~360 000
+Colombia
+~178 000
+Afghanistan
+~585 000
+Zimbabwe
+~149 000
+Guyana
+~32 000
+Peru
+~44 000
+Djibouti
+~40 000
+Venezuela
+(Bolivarian Republic of)
+~111 000
+Brazil
+~162 000
+Solomon Islands
+~182 000
+Chad
+~4 139 000
+South Sudan
+~3 035 000
+India
+~2 007 000
+Central African Republic
+~1 833 000
+Papua New Guinea
+~1 605 000
+Congo
+~1 400 000
+Indonesia
+~631 000
+Somalia
+~1 013 000
+Liberia
+~967 000
+Rwanda
+~1 100 000
+Pakistan
+~3 155 000
+Sierra Leone
+~2 443 000
+Togo
+~2 372 000
+Yemen
+~1 363 000
+Myanmar
+~702 000
+Senegal
+~681 000
+●  WHO African Region
+●  WHO Region of the Americas
+●  WHO Eastern Mediterranean Region
+●  WHO South-East Asia Region
+●  WHO Western Pacific Region
+282 million malaria cases estimated 
+globally in 2024
+WHO: World Health Organization.
+8
+World malaria report 2025
+2.1 Global estimates of malaria cases and deaths, 2000–2024
+Globally in 2024, there were an estimated 282 million 
+malaria cases (Table 2.1) in 80 malaria endemic countries 
+(including the territory of French Guiana) (Fig. 2.2), an 
+increase of about 9 million cases (3%) compared with 
+2023. Three countries – Ethiopia (+2.9 million), Madagascar 
+(+1.9 million) and Yemen (+378 000) – accounted for 58% 
+of the estimated case increase from 2023 to 2024. 
+Between 2000 and 2015, although the trend in case 
+numbers fluctuated, there was a slight decrease overall of 
+about 3.8%, from 239 million to 230 million cases, across 
+the 108 countries that were malaria endemic in 2000. Since 
+2015, malaria cases have increased by 22.6%. Of the regions 
+that showed an increase (the WHO South-East Asia Region 
+showed a decrease), most of this increase was observed 
+in the WHO African Region (88%) and the WHO Eastern 
+Mediterranean Region (12%). The estimated increase is 
+multifactorial, varies according to each country’s specific 
+context and can partially be explained by an increase 
+in population growth. In recent years, several countries 
+have experienced increased conflict (e.g. Ethiopia and 
+Yemen (24)) or extreme climate events (e.g. Madagascar 
+(25)), which have also contributed to this trend by 
+disrupting health services and delivery of interventions. As 
+surveillance systems strengthen and coverage expands – as 
+seen in many high-burden countries – an increase in the 
+number of reported cases is also expected.
+Table 2.1. Global estimated malaria cases and deaths, 2000–2024a Source: WHO estimates.
+Year
+Number of cases (000) Number of deaths
+Point Lower bound Upper  bound % P. vivax Point Lower bound Upper bound
+2000 239 000 224 000 258 000 6.4% 864 000 833 000 904 000
+2001 246 000 230 000 268 000 7.2% 873 000 840 000 916 000
+2002 244 000 228 000 265 000 6.7% 840 000 809 000 881 000
+2003 249 000 232 000 272 000 7.2% 811 000 781 000 854 000
+2004 251 000 232 000 280 000 7.5% 806 000 770 000 863 000
+2005 251 000 233 000 276 000 7.6% 767 000 734 000 815 000
+2006 245 000 227 000 269 000 6.2% 771 000 739 000 818 000
+2007 240 000 222 000 262 000 5.7% 747 000 717 000 790 000
+2008 238 000 221 000 258 000 5.3% 708 000 679 000 745 000
+2009 243 000 225 000 265 000 5.2% 715 000 683 000 762 000
+2010 245 000 226 000 269 000 5.3% 693 000 659 000 744 000
+2011 238 000 220 000 259 000 5.3% 655 000 625 000 696 000
+2012 233 000 217 000 255 000 5.0% 610 000 583 000 651 000
+2013 228 000 213 000 247 000 4.0% 583 000 554 000 625 000
+2014 225 000 209 000 243 000 3.1% 579 000 546 000 632 000
+2015 230 000 214 000 249 000 2.8% 578 000 543 000 635 000
+2016 232 000 216 000 251 000 2.8% 576 000 542 000 634 000
+2017 240 000 223 000 259 000 2.5% 574 000 540 000 638 000
+2018 238 000 221 000 258 000 2.3% 575 000 536 000 649 000
+2019 240 000 221 000 261 000 2.1% 567 000 527 000 649 000
+2020 251 000 229 000 278 000 1.5% 621 000 575 000 736 000
+2021 254 000 232 000 283 000 1.5% 601 000 558 000 716 000
+2022 259 000 235 000 288 000 2.1% 598 000 554 000 722 000
+2023 273 000 248 000 304 000 3.1% 598 000 550 000 725 000
+2024 282 000 256 000 313 000 3.5% 610 000 561 000 738 000
+P. vivax: Plasmodium vivax; WHO: World Health Organization.
+a Estimated cases and deaths are shown with 95% upper and lower confidence intervals.
+9
+2 | Global trends in the burden of malaria and progress towards GTS milestones
+Fig. 2.2. Countries and areas with indigenous cases in 2000 and their status by 2024a,b Source: 
+WHO database.
+■ Certified malaria free after 2000
+■  One or more indigenous cases
+■  Zero indigenous cases (>3 years) in 2024
+■  No malaria
+■  Not applicable
+WHO: World Health Organization.
+a Malaysia has a significant number of indigenous malaria cases caused by Plasmodium knowlesi infection.
+b Countries and areas with zero indigenous cases for at least 3 consecutive years are considered to have eliminated malaria. In 2024, Malaysia reported zero indigenous cases caused by human Plasmodium species for the seventh 
+consecutive year, Saudi Arabia reported zero indigenous cases for the fourth consecutive year, and Bhutan reported zero indigenous cases for the third consecutive year, ending the malaria epidemic. Timor-Leste and Suriname were 
+both certified malaria free in 2025.
+10
+World malaria report 2025
+In 2024, five countries – Nigeria (24.3%), the Democratic 
+Republic of the Congo (12.5%), Uganda (4.7%), Ethiopia 
+(4.4%) and Mozambique (3.6%) – accounted for almost half 
+of all cases (Fig. 2.3c).
+Malaria case incidence declined by 25.6% between 2000 
+and 2015, from 79.4 to 59.0 per 1000 population at risk. 
+Between 2015 and 2024, the incidence increased by 8.5% 
+(Fig. 2.3a). In 2024, malaria case incidence was 64.0 per 
+1000 population at risk, representing a 2% increase from 
+62.7 per 1000 population at risk in 2023 (Fig. 2.3a). The 
+increase in incidence was mainly driven by year-on-year 
+rises between 2023 and 2024 in Rwanda (43.8%), Yemen 
+(34.3%), Madagascar (27.7%) and Ethiopia (26.7%).
+Globally in 2024, there were an estimated 610 000 malaria 
+deaths (Table 2.1), an increase of 12 000 compared with 
+2023. Three countries – Madagascar (+4900), Ethiopia 
+(+3800) and Yemen (+932) – accounted for 85% of the 
+increase from 2023 to 2024. Between 2000 and 2015, 
+Fig. 2.3. Global trends in a) malaria case incidence (cases per 1000 population at risk) and 
+b) mortality rate (deaths per 100 000 population at risk), 2000–2024; and c) distribution of 
+malaria cases and d) deaths, by country, 2024 Source: WHO estimates.
+a)
+100
+80
+60
+40
+20
+0
+Malaria cases per 1000 population at risk
+2000 2005 20152010 2022 202420232021
+64.0
+60.3
+62.7
+60.059.0
+79.4
+■ Confidence interval
+35
+30
+25
+20
+15
+10
+5
+0
+Malaria deaths per 100 000 population at risk
+2000 2005 20152010 2022 202420232021
+13.8
+13.9
+13.8
+14.214.9
+28.6
+■ Confidence interval
+b)
+WHO: World Health Organization.
+11
+2 | Global trends in the burden of malaria and progress towards GTS milestones
+Nigeria, 24.3%
+Uganda, 4.7%
+Democratic Republic 
+of the Congo, 12.5% 
+Niger, 2.9%
+Mozambique, 3.6%
+Ethiopia, 4.4%
+United Republic of Tanzania, 3.3% Burkina Faso, 3.0%
+Angola, 3.5% Madagascar, 2.9%
+Ghana, 2.4%
+Mali, 3.0%
+Cameroon, 2.7%
+Pakistan, 1.1%
+Benin, 1.8%
+Others, 4.2%
+Côte d’Ivoire, 3.0%
+Kenya, 1.5%
+Burundi, 1.6%
+South Sudan, 1.1%
+Sudan, 1.8%
+Zambia, 1.9%
+Chad, 1.5%
+Togo, 0.8%
+India, 0.7%
+Central African Republic, 0.7%
+Papua New Guinea, 0.6%
+Sierra Leone, 0.9%
+Malawi, 1.2%
+Rwanda, 0.6%
+Malawi, 2.3%
+Guinea, 1.5%
+Guinea, 1.7%
+Nigeria, 30.3%
+Madagascar, 3.4%
+Democratic Republic
+of the Congo, 11.1%
+Kenya, 1.9%
+Ethiopia, 3.7%
+Angola, 2.7%
+Mali, 2.3%
+Chad, 2.3%
+Mozambique, 2.9%
+Ghana, 1.9%
+Uganda, 2.7%
+Côte d’Ivoire, 1.8%
+Burkina Faso, 2.7%
+Benin, 1.6%
+Niger, 5.8%
+United Republic of Tanzania, 4.3%
+Sierra Leone, 1.1%
+Sudan, 2.1%
+Zambia, 1.4%
+India, 0.6%
+Liberia, 0.6%
+Togo, 0.6%
+Burundi, 1.0%
+Central African Republic, 0.8%
+South Sudan, 1.1%
+Others, 3.9%
+Cameroon, 1.9%
+malaria deaths declined by 33.1% from 864 000 to 578 000. 
+Between 2015 and 2024, deaths increased by 5.5%, with 
+more than one-third of the increase occurring between 
+2023 and 2024. In 2024, four countries – Nigeria (30.3%), the 
+Democratic Republic of the Congo (11.1%), the Niger (5.8%) 
+and the United Republic of Tanzania (4.3%) – accounted 
+for just over half of all malaria deaths globally (Fig. 2.3d). 
+Nigeria accounted for 38.6% of global malaria deaths in 
+children aged under 5 years.
+The malaria mortality rate almost halved between 2000 
+and 2015, from 28.6 to 14.9 per 100 000 population at 
+risk. Since 2015 the decline has slowed, decreasing by a 
+further 7.4% over the past 9 years (Fig. 2.3b). The increase 
+in the estimated number of deaths, despite the decline in 
+mortality rates over recent years, primarily reflects the 
+impact of population growth. The mortality rate remained 
+unchanged in 2024 compared with 2023, at 13.8 per 
+100 000 population at risk (Fig. 2.3b).
+c)
+d)
+12
+World malaria report 2025
+80
+60
+40
+20
+0
+Malaria cases per 1000 population at risk
+20292028202720262025202420232022202120202019201820172016201520142013201220112010 2030
+■  Current estimates of global case incidence (WMR 2025)
+■ ■  GTS milestones (baseline of 2015)   
+■ ■  Forecasted trend if current trajectory is maintained    
+60.0
+35.4
+18.0
+64.464.0
+59.0
+14.8
+66.8
+5.9
+a)
+2.2 Global progress towards GTS milestones
+The GTS calls for a reduction in malaria case incidence and 
+mortality rate (compared with a 2015 baseline) of at least 
+40% by 2020, 75% by 2025 and 90% by 2030 (Table 2.2) 
+(26). Despite considerable progress since 2000, the 
+ambitious GTS 2020 targets for morbidity and mortality 
+were not achieved globally in 2024 (Fig. 2.4). The GTS 
+and Sustainable Development Goal (SDG) 2025 and 2030 
+targets for malaria morbidity and mortality are unlikely to 
+be met (Fig. 2.4). The 2024 malaria incidence of 64 cases 
+per 1000 population at risk is 3.5 times higher than the 
+18 cases per 1000 population at risk needed to reach the 
+target (Fig. 2.4a). Malaria incidence increased by 8.5% 
+from 2015 to 2024. Malaria deaths per 100 000 population 
+at risk decreased from 14.9 in 2015 to 13.8 in 2024 (three 
+Table 2.2. Goals, milestones and targets for the GTS
+Goals
+Milestone Target
+2020 2025 2030
+1. Reduce malaria mortality rates globally 
+compared with 2015 At least 40% At least 75% At least 90%
+2. Reduce malaria case incidence globally 
+compared with 2015 At least 40% At least 75% At least 90%
+3. Eliminate malaria from countries in which 
+malaria was transmitted in 2015 At least 10 countries At least 20 countries At least 35 countries
+4. Prevent re-establishment of malaria in all 
+countries that are malaria free
+Re-establishment 
+prevented
+Re-establishment 
+prevented
+Re-establishment 
+prevented
+GTS: Global technical strategy for malaria 2016–2030.
+Fig. 2.4. Comparison of global progress in malaria a) case incidence and b) mortality rate 
+considering two scenarios: current trajectory maintained (blue) and GTS targets achieved 
+(green) Source: WHO estimates.
+GTS: Global technical strategy for malaria 2016–2030; WHO: World Health Organization; WMR: World malaria report.
+13
+2 | Global trends in the burden of malaria and progress towards GTS milestones
+times the target of 4.5 deaths per 100 000 in 2024). If this 
+trajectory continues for incidence and mortality, by 2030, 
+incidence will be 11 times higher than the target of 5.9 per 
+1000 population at risk and mortality will be almost nine 
+times higher than the target of 1.5 per 100 000 (Fig. 2.4b).
+Fig. 2.5, Fig. 2.6 and Table 2.3 present progress in all 
+countries considered to be malaria endemic in 2015. 
+Countries were ranked into eight categories to assess 
+progress towards the GTS targets for malaria case incidence 
+and mortality rate in 2024 from the 2015 baseline:
+ ■ on track (zero malaria cases);
+ ■ on track (decrease of 70% or more), where 70% 
+represents the estimated reduction from 2015 to 2024 
+required to be on track, considering the GTS targets of 
+2020 (40% reduction) and 2025 (75% reduction);
+ ■ decrease by between 25% and less than 70%;
+ ■ decrease by less than 25%;
+ ■ less than 5% increase or decrease;
+ ■ increase by less than 25%;
+ ■ increase by between 25% and less than 70%; and
+ ■ increase by 70% or more.
+Of the 93 countries that were malaria endemic (including 
+the territory of French Guiana) in 2015, 10 countries have 
+been certified malaria free since 2015: Algeria, Azerbaijan, 
+Belize, Cabo Verde, China, El Salvador, Sri Lanka, Suriname, 
+Tajikistan and Timor-Leste. A total of 21 countries (22.6%), 
+including those that are certified malaria free, met the 
+GTS morbidity milestone for 2024, having achieved a 
+reduction of 70% or more in case incidence or reporting 
+zero malaria cases. A further 34 countries (36.5%) made 
+progress in reducing malaria case incidence but by less 
+than the expected target (decrease between 5% and 
+70%). Thirty countries (32.3%) experienced increased case 
+incidence, including 18 countries (19.4%) experiencing an 
+increase of 70% or more in 2024 compared with 2015. In 
+eight countries (8.6%), malaria case incidence in 2024 was 
+similar to that of 2015.
+Thirty-five countries (37.6%) that were malaria endemic 
+in 2015 met the GTS mortality milestone for 2024, with 29 
+of them reporting zero malaria deaths (including those 
+that have been certified malaria free). An additional 
+38 countries (40.9%) achieved reductions in the mortality 
+rate, but progress was below the 70% target. In three 
+countries, malaria mortality rates remained at the same 
+level in 2024 as in 2015 (3.2%), whereas rates increased 
+in 17 countries (18.3%), among which 12 countries had 
+increases of 70% or more.
+GTS: Global technical strategy for malaria 2016–2030; WHO: World Health Organization; WMR: World malaria report.
+20
+15
+10
+5
+0
+Malaria deaths per 100 000 population at risk
+20292028202720262025202420232022202120202019201820172016201520142013201220112010 2030
+■  Current estimates of global mortality rate (WMR 2025)
+■ ■  GTS milestones (baseline of 2015)   
+■ ■  Forecasted trend if current trajectory is maintained    
+4.5
+13.713.8
+8.9
+14.814.9
+3.7
+13.2
+1.5
+b)
+14
+World malaria report 2025
+Fig. 2.5. Map of malaria endemic countries (including the territory of French Guiana) showing 
+progress towards the GTS 2025 malaria case incidence milestone of at least 70% reduction by 
+2024 from a 2015 baselinea,b Source: WHO estimates.
+■  On track (zero malaria cases)
+■  On track (decrease by 70% or more)
+■  Decrease by between 25% and 70%
+■  Decrease by between 5% and 25%
+■  No increase or decrease since 2015
+■  Increase by between 5% and 25%
+■  Increase by between 25% and 70%
+■  Increase by 70% or more
+■  Certified malaria free after 2015
+■  Non-endemic prior to 2015
+■  Not applicable
+GTS: Global technical strategy for malaria 2016–2030; WHO: World Health Organization.
+a Countries that experienced reductions of 70% or more in 2024 are considered to be on track to meet the GTS 2025 targets because 70% represents the estimated expected reduction for 2024 between the GTS targets of 2020 (40%) and 
+2025 (75%).
+b The following countries that were non-endemic in 2015 have since been certified: Argentina (2019), Egypt (2024), Georgia (2025), Kyrgyzstan (2016) and Uzbekistan (2018).
+15
+2 | Global trends in the burden of malaria and progress towards GTS milestones
+■  On track (zero malaria deaths)
+■  On track (decrease by 70% or more)
+■  Decrease by between 25% and 70%
+■  Decrease by between 5% and 25%
+■  No increase or decrease since 2015
+■  Increase by between 5% and 25%
+■  Increase by between 25% and 70%
+■  Increase by 70% or more
+■  Certified malaria free after 2015
+■  Non-endemic prior to 2015
+■  Not applicable
+Fig. 2.6. Map of malaria endemic countries (including the territory of French Guiana) 
+showing progress towards the GTS 2025 malaria mortality rate milestone of at least 70% 
+reduction by 2024 from a 2015 baselinea,b,c Source: WHO estimates.
+GTS: Global technical strategy for malaria 2016–2030; WHO: World Health Organization.
+a Countries that experienced reductions of 70% or more in 2024 are considered to be on track to meet the GTS 2025 targets because 70% represents the estimated expected reduction for 2024 between the GTS targets of 2020 (40%) and 
+2025 (75%).
+ᵇ The following countries that were non-endemic in 2015 have since been certified: Argentina (2019), Egypt (2024), Georgia (2025), Kyrgyzstan (2016) and Uzbekistan (2018).
+ᶜ Mexico and Sao Tome and Principe reported zero indigenous malaria deaths in 2015 and one indigenous malaria death in 2024, which significantly inflates the percentage increase in these countries.
+16
+World malaria report 2025
+On track Decrease or no change in incidence Increase in incidence 
+WHO Region Certified  malaria free Zero or ≥70% decrease 25–<70% decrease 5–<25% decrease No change 5–<25% increase 25–<70% increase ≥70% increase
+African Algeria
+Cabo Verde
+Rwanda
+South Africa
+Zimbabwe
+Botswana
+Equatorial Guinea
+Eswatini
+Gambia
+Ghana
+Guinea
+Liberia
+Senegal
+Togo
+Benin
+Burkina Faso
+Central African Republic
+Kenya
+Mali
+Mauritania
+Mozambique
+Namibia
+Niger
+Sierra Leone
+South Sudan
+Uganda
+Cameroon
+Chad
+Congo
+Gabon
+Nigeria
+United Republic of 
+Tanzania
+Burundi
+Côte d’Ivoire
+Democratic Republic 
+of the Congo
+Ethiopia
+Guinea-Bissau
+Malawi
+Zambia
+Angola Comoros
+Eritrea
+Madagascar
+Sao Tome and Principe
+Americas Belize
+El Salvador
+Suriname
+Ecuador
+French Guiana
+Guatemala
+Honduras
+Mexico
+Peru
+Venezuela (Bolivarian 
+Republic of)
+Brazil Dominican Republic
+Guyana
+Bolivia (Plurinational 
+State of)
+Colombia
+Costa Rica
+Haiti
+Nicaragua
+Panama
+Eastern 
+Mediterranean
+Saudi Arabia Somalia Afghanistan Djibouti
+Iran (Islamic Republic 
+of) 
+Pakistan
+Sudan
+Yemen
+South-East Asia Sri Lanka
+Timor-Leste
+Bhutan
+India
+Nepal
+Bangladesh
+Democratic People’s 
+Republic of Korea
+Thailand
+Myanmar
+Western Pacific China Cambodia
+Lao People’s 
+Democratic 
+Republic
+Malaysia
+Viet Nam
+Indonesiaa Philippines Republic of Korea Papua New Guinea Solomon Islands
+Vanuatu
+GTS: Global technical strategy for malaria 2016–2030; WHO: World Health Organization.
+a As of 27 May 2025, Indonesia has been reassigned to the WHO Western Pacific Region (resolution WHA78.25, https://apps.who.int/gb/ebwha/pdf_files/WHA78/A78_R25-en.pdf).
+Table 2.3a. Progress towards GTS 2025 milestone for reduction in malaria incidence by 70% in 
+2024 Source: WHO estimates.
+17
+2 | Global trends in the burden of malaria and progress towards GTS milestones
+On track Decrease or no change in incidence Increase in mortality 
+WHO Region Certified  malaria free Zero or ≥70% decrease 25–<70% decrease 5–<25% decrease No change 5–<25% increase 25–<70% increase ≥70% increase
+African Algeria
+Cabo Verde
+Botswana
+Eswatini
+South Africa
+Zimbabwe
+Burkina Faso
+Cameroon
+Ghana
+Guinea
+Mali
+Mozambique
+Senegal
+Sierra Leone
+Togo
+Benin
+Burundi
+Chad
+Congo
+Côte d’Ivoire
+Democratic Republic of the Congo
+Equatorial Guinea
+Ethiopia
+Gabon
+Gambia
+Guinea-Bissau
+Kenya
+Liberia
+Malawi
+Mauritania
+Namibia
+Niger
+Nigeria
+Rwanda
+South Sudan
+Uganda
+United Republic of Tanzania
+Zambia
+Angola
+Central African 
+Republic
+Comoros
+Eritrea
+Madagascar
+Sao Tome and 
+Principe
+Americas Belize
+El Salvador
+Suriname
+Costa Rica
+Dominican Republic
+Ecuador
+French Guiana
+Guatemala
+Honduras
+Nicaragua
+Panama
+Peru Venezuela (Bolivarian Republic of) Guyana Brazil
+Colombia
+Bolivia (Plurinational 
+State of)
+Haiti
+Mexico
+Eastern 
+Mediterranean
+Saudi Arabia
+Iran (Islamic Republic 
+of)
+Somalia Afghanistan Djibouti
+Pakistan
+Sudan
+Yemen
+South-East 
+Asia
+Sri Lanka
+Timor-Leste
+Bangladesh
+Bhutan
+Democratic People’s 
+Republic of Korea
+India
+Thailand
+Myanmar
+Nepal
+Western Pacific China Cambodia
+Lao People’s 
+Democratic Republic
+Malaysia
+Republic of Korea
+Vanuatu
+Viet Nam
+Indonesiaa
+Philippines
+Papua New Guinea Solomon Islands
+GTS: Global technical strategy for malaria 2016–2030; WHO: World Health Organization.
+a As of 27 May 2025, Indonesia has been reassigned to the WHO Western Pacific Region (resolution WHA78.25, https://apps.who.int/gb/ebwha/pdf_files/WHA78/A78_R25-en.pdf).
+Table 2.3b. Progress towards GTS 2025 milestone for reduction in malaria mortality by 70% in 2024 
+Source: WHO estimates.
+18
+World malaria report 2025
+2.3 Estimated malaria cases and deaths in the WHO African Region, 2000–2024
+In 2024, there were 265 million malaria cases in the WHO 
+African Region (Table 2.4), which accounted for 94% 
+of cases globally. Five countries – Nigeria (25.8%), the 
+Democratic Republic of the Congo (13.3%), Uganda (5.0%), 
+Ethiopia (4.7%) and Mozambique (3.9%) – accounted for 
+just over half of all cases in the region (Fig. 2.7c).
+Between 2000 and 2015, there was an estimated malaria 
+case increase of 5.4%, from 203 million to 214 million 
+cases, and cases increased by an additional 23.8% 
+between 2015 and 2024. From 2023 to 2024, the number 
+of cases increased by 9 million (3.5%). The countries with 
+the largest increases in cases between 2023 and 2024 
+were Ethiopia (+2.9 million), Madagascar (+1.9 million), 
+the Democratic Republic of the Congo (+762 000), Angola 
+(+420 000) and Rwanda (+351 000). From 2023 to 2024, 
+Zimbabwe reduced cases by 76.6% (–487 000). There 
+was a decline in incidence of 31.3% between 2000 and 
+2015, but incidence has since remained stable. In 2024, 
+case incidence was 237.6 per 1000 population at risk, 
+Table 2.4. Estimated malaria cases and deaths in the WHO African Region, 2000–2024a  
+Source: WHO estimates.
+Year
+Number of cases (000) Number of deaths
+Point Lower bound Upper  bound % P. vivax Point Lower bound Upper bound
+2000 203 000 189 000 220 000 0.0% 804 000 781 000 834 000
+2001 211 000 195 000 229 000 0.9% 815 000 789 000 851 000
+2002 211 000 195 000 229 000 0.9% 786 000 761 000 819 000
+2003 215 000 198 000 236 000 1.1% 758 000 733 000 792 000
+2004 216 000 197 000 244 000 1.2% 751 000 722 000 803 000
+2005 215 000 198 000 237 000 0.8% 712 000 686 000 755 000
+2006 215 000 197 000 237 000 1.0% 723 000 695 000 766 000
+2007 213 000 196 000 234 000 1.0% 704 000 677 000 742 000
+2008 212 000 196 000 230 000 0.8% 666 000 641 000 700 000
+2009 217 000 200 000 238 000 1.0% 673 000 646 000 716 000
+2010 219 000 200 000 241 000 1.1% 650 000 620 000 698 000
+2011 215 000 198 000 237 000 1.4% 618 000 592 000 658 000
+2012 213 000 197 000 233 000 1.5% 578 000 552 000 616 000
+2013 212 000 196 000 230 000 1.2% 556 000 526 000 598 000
+2014 209 000 194 000 227 000 0.7% 550 000 518 000 601 000
+2015 214 000 198 000 233 000 0.6% 550 000 517 000 605 000
+2016 215 000 199 000 234 000 0.4% 546 000 513 000 602 000
+2017 225 000 208 000 244 000 0.3% 548 000 513 000 608 000
+2018 225 000 208 000 244 000 0.2% 552 000 514 000 624 000
+2019 227 000 209 000 249 000 0.3% 545 000 505 000 626 000
+2020 239 000 217 000 266 000 0.3% 598 000 553 000 711 000
+2021 242 000 219 000 270 000 0.3% 577 000 535 000 691 000
+2022 245 000 221 000 273 000 0.5% 573 000 530 000 698 000
+2023 256 000 231 000 286 000 1.1% 567 000 520 000 694 000
+2024 265 000 238 000 296 000 1.7% 579 000 531 000 706 000
+P. vivax: Plasmodium vivax; WHO: World Health Organization.
+a Estimated cases and deaths are shown with 95% upper and lower confidence intervals.
+19
+2 | Global trends in the burden of malaria and progress towards GTS milestones
+representing an increase of less than 1% compared with 
+2023 (235.5 per 1000 population at risk) (Fig. 2.7a). The 
+countries that saw the biggest increases in incidence 
+were Rwanda (43.8%), Madagascar (27.7%) and Ethiopia 
+(26.7%). The estimated incidence in the Democratic 
+Republic of the Congo declined slightly (1%), but the 
+number of cases increased marginally due to population 
+growth.
+In Rwanda, the increase in malaria incidence can 
+be attributed to multiple factors, including climatic 
+variations such as rising temperatures, increased 
+humidity and heavier rainfall, along with resistance to 
+antimalarial drugs, vector resistance to insecticides, 
+and changes in mosquito biting behaviour that may 
+reduce the effectiveness of existing control measures. 
+Furthermore, reduced coverage of integrated vector 
+control interventions due to funding constraints may 
+have contributed to the resurgence, particularly in 
+areas that previously received multiple vector control 
+interventions. Likewise in Ethiopia, the increase in malaria 
+cases can be attributed to multiple factors, including 
+suboptimal implementation or disruption of malaria 
+prevention and control interventions in conflict-affected 
+regions, systemic health service delivery challenges, 
+Fig. 2.7. Trends in a) malaria case incidence (cases per 1000 population at risk) and b) mortality 
+rate (deaths per 100 000 population at risk), 2000–2024; and c) malaria cases by country in the 
+WHO African Region, 2024a Source: WHO estimates.
+237.6
+234.6
+231.4
+235.5243.2
+354.1
+400
+320
+240
+160
+80
+0
+Malaria cases per 1000 population at risk
+2000
+2005
+2015
+2010
+2022
+2024
+2023
+2021
+■ Confidence interval 150
+100
+50
+0
+Malaria deaths per 100 000 population at risk
+2000
+2005
+2015
+2010
+2024
+2023
+2022
+2021
+51.9
+52.2
+55.9
+54.1
+62.5
+140.1
+■ Confidence interval
+a)
+Nigeria
+Democratic Republic of the Congo
+Uganda
+Ethiopia
+Mozambique
+Angola
+United Republic of Tanzania
+Côte d’Ivoire
+Mali
+Burkina Faso
+Niger
+Madagascar
+Cameroon
+Ghana
+Malawi
+Zambia
+Benin
+Burundi
+Guinea
+Kenya
+Chad
+South Sudan
+Sierra Leone
+Togo
+Central African Republic
+Congo
+Rwanda
+Liberia
+Senegal
+Gabon
+Equatorial Guinea
+Eritrea
+Mauritania
+Guinea-Bissau
+Gambia
+Zimbabwe
+Comoros
+Namibia
+Sao Tome and Principe
+South Africa
+Botswana
+Eswatini
+60 000
+50 000
+40 000
+30 000
+10 000
+5 000
+0
+70 000
+Number of malaria cases (000)
+15 000
+c)
+b)
+WHO: World Health Organization.
+a Algeria and Cabo Verde have been certified malaria free.
+20
+World malaria report 2025
+and the influence of climate variability and change. In 
+Madagascar, the observed increase in malaria incidence 
+is driven by a combination of ecological, operational 
+and epidemiological determinants (25). Extreme weather 
+events have created favourable breeding habitats for 
+Anopheles vectors, while simultaneously damaging 
+infrastructure and constraining access to health services. 
+The long-lasting insecticidal nets (LLINs) distributed in 
+2021 have exceeded their effective lifespan, with the 
+subsequent replacement campaign delayed until late 
+2024, leading to diminished vector control efficacy. 
+LLIN use remains below target levels, and expanded 
+community outreach activities have increased detection 
+of asymptomatic infections.
+In 2024, there were 579 000 malaria deaths in the WHO 
+African Region (Table 2.4), which accounted for 95% 
+of malaria deaths globally. Three countries – Nigeria 
+(31.9%), the Democratic Republic of the Congo (11.7%) 
+and the Niger (6.1%) – accounted for half of all deaths in 
+the region. Just over 75% of all deaths in the region are of 
+children aged under 5 years.
+In the region, after a decline in malaria deaths of almost 
+one third from 2000 to 2015, this downward trend reversed 
+between 2015 and 2024, when overall deaths rose by 5%. 
+From 2023 to 2024, the number of estimated deaths rose 
+by nearly 12 000, with over 75% of this increase occurring 
+in Ethiopia and Madagascar, where deaths increased by 
+20.4% and 30.9%, respectively. In contrast, Zimbabwe had 
+a large reduction (76.6%) in estimated deaths from 2023 
+to 2024. Between 2000 and 2015, the mortality rate more 
+than halved, from 140 to 62.5 per 100 000 population at risk. 
+Since 2015, this decline has slowed, decreasing by only an 
+Fig. 2.8. Comparison of progress in malaria a) case incidence and b) mortality rate in the WHO 
+African Region considering two scenarios: current trajectory maintained (blue) and GTS targets 
+achieved (green) Source: WHO estimates.
+300
+250
+200
+150
+100
+50
+0
+Malaria cases per 1000 population at risk
+20292028202720262025202420232022202120202019201820172016201520142013201220112010 2030
+■  Current estimates of regional case incidence (WMR 2025)
+■ ■  GTS milestones (baseline of 2015)   
+■ ■  Forecasted trend if current trajectory is maintained    
+237.8
+145.9
+74.1
+236.8237.6243.2
+60.8
+232.5
+24.3
+a)
+GTS: Global technical strategy for malaria 2016–2030; WHO: World Health Organization; WMR: World malaria report.
+21
+2 | Global trends in the burden of malaria and progress towards GTS milestones
+additional 17%. The mortality rate declined slightly in 2024, 
+to 51.9 per 100 000 population at risk, compared with 2023 
+(52.2 per 100 000 population at risk) (Fig. 2.7b). 
+Since 2015, the rate of progress in both cases and deaths 
+has stalled in several countries in the region with moderate 
+to high transmission. This situation was made worse, 
+especially in sub-Saharan Africa, by extreme weather 
+events caused by climate change and by humanitarian 
+emergencies. Analysis of progress towards meeting 
+GTS 2025 targets shows that, in 2024, the WHO African 
+Region was off track for both the malaria morbidity and 
+mortality milestones. The estimated incidence in 2024 
+was more than three times higher than the GTS target of 
+74.1 estimated cases per 1000 population at risk, and the 
+mortality rate was 2.7 times higher than the GTS target 
+of 19 estimated deaths per 100 000 population at risk 
+(Fig. 2.8). Algeria and Cabo Verde have been certified 
+malaria free. Rwanda, South Africa and Zimbabwe are 
+all on track to meet the 2025 milestone of at least a 75% 
+reduction in malaria case incidence, despite the number 
+of cases increasing from 2023 to 2024. Although not on 
+track, a further 21 countries (47.7%) achieved reductions 
+in malaria case incidence in 2024 compared with 2015 
+(Fig. 2.5, Table 2.3a). The Comoros, Eritrea, Madagascar 
+and Sao Tome and Principe have had increases in case 
+incidence of 70% or more since 2015.
+Botswana, Eswatini, South Africa and Zimbabwe all met 
+the GTS mortality target, with either zero estimated malaria 
+deaths or a decrease in mortality of 70% or more in 2024 
+compared with 2015 (Fig. 2.6, Table 2.3b). A further 
+32 countries (72.7%) had reductions in mortality rates, 
+but by less than the 70% target. The Comoros, Eritrea, 
+Madagascar and Sao Tome and Principe had increases in 
+the mortality rate of 70% or more since 2015.
+GTS: Global technical strategy for malaria 2016–2030; WHO: World Health Organization; WMR: World malaria report.
+100
+90
+80
+70
+60
+50
+40
+30
+20
+10
+0
+Malaria deaths per 100 000 population at risk
+20292028202720262025202420232022202120202019201820172016201520142013201220112010 2030
+■  Current estimates of regional mortality rate (WMR 2025)
+■ ■  GTS milestones (baseline of 2015)   
+■ ■  Forecasted trend if current trajectory is maintained    
+19.0
+50.951.9
+37.5
+59.4
+62.5
+15.6
+46.1
+6.2
+b)
+22
+World malaria report 2025
+2.4  Estimated malaria cases and deaths in the WHO Region of the Americas,  
+2000–2024
+Between 2000 and 2015, there was a decrease of 63.8% 
+in malaria cases in the WHO Region of the Americas, from 
+1.6 million to 573 000 cases (Table 2.5). The downward 
+trend was reversed between 2015 and 2024, with an 
+increase of 15.7%. In 2024, there were 663 000 malaria 
+cases in 16 endemic countries (including the territory of 
+French Guiana) in the region (Fig. 2.9c), which accounted 
+for less than 1% of cases globally. The Bolivarian Republic 
+of Venezuela, Brazil and Colombia accounted for more 
+than 75% of all cases in the region. Four countries and 
+territories had fewer than 500 estimated cases: Costa 
+Rica (240), Ecuador (380), French Guiana (246) and Mexico 
+(266). Almost two thirds of all cases in the region were 
+due to P. vivax. From 2023 to 2024, there was an increase 
+of 15.9% in the number of estimated malaria cases. This 
+recent increase in cases was mainly driven by increases 
+in Haiti (+68 000, 238.8%), Colombia (+31 000, 21.3%), 
+Peru (+14 500, 49.9%) and the Plurinational State of 
+Bolivia (+7600, 55%). A smaller increase of just over 1000 
+estimated cases was seen in Panama, continuing an 
+upward trend seen since 2018. The Bolivarian Republic 
+of Venezuela had a significant reduction in estimated 
+cases, by 17.9% (about 24 000 cases). Between 2000 and 
+2015, malaria case incidence in the region declined by 
+Table 2.5. Estimated malaria cases and deaths in the WHO Region of the Americas, 2000–2024a 
+Source: WHO estimates.
+Year
+Number of cases (000) Number of deaths
+Point Lower bound Upper  bound % P. vivax Point Lower bound Upper bound
+2000 1 583 1 429 1 753 71.5% 946 788 1 162
+2001 1 297 1 173 1 434 67.3% 838 706 1 046
+2002 1 183 1 078 1 300 67.9% 763 619 972
+2003 1 159 1 066 1 261 68.5% 734 592 940
+2004 1 147 1 069 1 234 69.5% 709 568 922
+2005 1 273 1 201 1 356 70.3% 685 538 900
+2006 1 097 1 031 1 173 68.3% 584 443 792
+2007 989 906 1 073 70.2% 504 382 694
+2008 696 643 761 71.1% 468 321 703
+2009 688 635 753 70.5% 461 319 684
+2010 818 744 902 70.9% 499 351 726
+2011 615 569 672 68.9% 464 320 672
+2012 585 545 634 68.9% 430 307 610
+2013 576 530 629 65.0% 472 338 652
+2014 475 444 511 69.8% 348 259 451
+2015 573 531 620 70.1% 390 287 502
+2016 688 637 749 67.3% 529 379 690
+2017 946 879 1 031 73.9% 666 447 903
+2018 929 861 1 014 78.1% 573 384 772
+2019 897 826 984 77.2% 509 338 700
+2020 651 603 706 68.4% 408 288 540
+2021 580 540 626 71.5% 333 246 436
+2022 528 491 568 72.6% 342 262 431
+2023 572 525 622 72.0% 332 256 419
+2024 663 597 739 63.1% 504 340 743
+P. vivax: Plasmodium vivax; WHO: World Health Organization.
+a Estimated cases and deaths are shown with 95% upper and lower confidence intervals.
+23
+2 | Global trends in the burden of malaria and progress towards GTS milestones
+70.4% from 13.5 to 4.0 per 1000 population at risk. Since 
+2015, incidence has remained relatively stable, with a 
+slight increase of 7.5%. From 2023 to 2024, malaria case 
+incidence increased by 16.2% from 3.7 to 4.3 per 1000 
+population at risk (Fig. 2.9a).
+In several countries of the region, increases in malaria 
+cases observed in 2024 were due to a combination of 
+environmental, social and operational factors. In the 
+Plurinational State of Bolivia, transmission rose over the 
+past few years in the municipality of Riberalta, where 
+nearly half the country’s cases were reported, driven 
+by rapid periurban population growth and increased 
+population movement (linked to economic activities) in 
+geographically challenging areas for access to diagnosis 
+and treatment. In Colombia, an increase in case numbers 
+was noted in the context of environmental conditions 
+associated with the El Niño phenomenon, gold-mining 
+activities in remote areas, and broader diagnostic 
+coverage through community health workers. In Haiti, 
+the departments of Grand’Anse and Sud, which account 
+for 88% of the country’s malaria cases, recorded sharp 
+increases in cases. These increases occurred in a context 
+of ongoing sociopolitical crisis, population displacement, 
+roadblocks, shortages of medicines and health personnel, 
+limited diagnostic and treatment options, and reduced 
+use of mosquito nets in high-burden communities where 
+there has also been intense population movement in 
+periurban areas. In Peru, increased transmission occurred 
+in the Loreto region, where 14 districts account for 83% 
+of all malaria in the country, and five districts account for 
+WHO: World Health Organization.
+a Argentina, Belize, El Salvador, Paraguay and Suriname have been certified malaria free.
+Fig. 2.9. Trends in a) malaria case incidence (cases per 1000 population at risk) and b) mortality 
+rate (deaths per 100 000 population at risk), 2000–2024; and c) malaria cases by country in the 
+WHO Region of the Americas, 2024a Source: WHO estimates.
+15
+12
+9
+6
+3
+0
+Malaria cases per 1000 population at risk
+2000
+2005
+2015
+2010
+2024
+2023
+2022
+2021
+■ Confidence interval
+3.7
+3.5
+3.8 4.34.0
+13.5 1.0
+0.8
+0.6
+0.4
+0.2
+0
+Malaria deaths per 100 000 population at risk
+2000
+2005
+2015
+2010
+2024
+2023
+2022
+2021
+■ Confidence interval
+0.3
+0.2
+0.20.20.3
+0.8
+a)
+Suriname
+Costa Rica
+Honduras
+French Guiana
+Mexico
+Panama
+Dominican
+Republic
+Ecuador
+Guatemala
+Bolivia
+(Plurinational
+State of)
+Peru
+Nicaragua
+Haiti
+Guyana
+Colombia
+Venezuela
+(Bolivarian
+Republic of)
+Brazil
+100
+50
+0
+200
+Number of malaria cases (000)
+150
+c)
+b)
+24
+World malaria report 2025
+88% of P. falciparum cases. The increase was observed in 
+Amazonian districts with dispersed Indigenous Peoples, 
+border areas and limited access to health services, 
+where gold mining and other economic activities have 
+intensified. In Panama, rising malaria transmission was 
+observed along population movement routes, primarily 
+affecting local communities that face diagnostic and 
+treatment challenges.
+As in other Amazonian countries, malaria transmission in 
+the Bolivarian Republic of Venezuela remains influenced 
+by occupational risk factors, such as gold mining, and by 
+the challenges of providing services to Indigenous Peoples 
+in hard-to-reach areas. In recent years, however, the 
+country has expanded the network of community-based 
+diagnosis and treatment centres, particularly in remote 
+areas of the Bolívar and Amazonas states, which together 
+accounted for 68% of all reported malaria cases in 2024. 
+This intervention has improved access to RDTs and timely 
+treatment, contributing to a reduction in malaria cases.
+In the region, malaria deaths more than halved between 
+2000 and 2015, but this downward trend was reversed 
+between 2015 and 2024, with an increase of 29.2%. In 2024, 
+there were an estimated 504 deaths (Table 2.5). There 
+were zero indigenous malaria deaths reported in half the 
+countries and areas (Costa Rica, the Dominican Republic, 
+Ecuador, French Guiana, Guatemala, Honduras, Nicaragua 
+and Panama). Children aged under 5 years accounted for 
+less than 25% of all deaths in the region. From 2023 to 
+2024, deaths increased in Haiti almost fourfold, which led 
+to an overall increase of 172 deaths in the region.
+The malaria mortality rate in 2024 was 0.3 per 
+100 000 population at risk (Fig. 2.9b). Mortality more than 
+GTS: Global technical strategy for malaria 2016–2030; WHO: World Health Organization; WMR: World malaria report.
+Fig. 2.10. Comparison of progress in malaria a) case incidence and b) mortality rate in the WHO 
+Region of the Americas considering two scenarios: current trajectory maintained (blue) and 
+GTS targets achieved (green) Source: WHO estimates.
+8
+6
+4
+2
+0
+Malaria cases per 1000 population at risk
+20292028202720262025202420232022202120202019201820172016201520142013201220112010 2030
+2.4
+4.3 4.3 4.2
+1.0
+4.0 3.9
+0.4
+■  Current estimates of regional case incidence (WMR 2025)
+■ ■  GTS milestones (baseline of 2015)   
+■ ■  Forecasted trend if current trajectory is maintained
+a)
+1.2
+25
+2 | Global trends in the burden of malaria and progress towards GTS milestones
+halved between 2000 and 2015, but the 2024 mortality 
+rate remained similar to the rate seen in 2015, despite 
+fluctuations in the intervening years.
+The WHO Region of the Americas did not achieve the 
+GTS 2020 milestones for malaria morbidity or mortality 
+and, in 2024, case incidence and mortality rate were both 
+off GTS 2025 targets. Incidence in 2024 was 3.5 times 
+higher than the target of 1.2 per 1000 population at risk, 
+and mortality was three times higher than the target of 
+0.1 malaria deaths per 100 000 population at risk (Fig. 2.10).
+For countries that were endemic in 2015, El Salvador, Belize 
+and Suriname were certified malaria free in 2021, 2023 and 
+2025, respectively. No other countries in the region are on 
+track to meet the GTS 2025 targets (Fig. 2.5, Table 2.3a). 
+The Bolivarian Republic of Venezuela, Brazil, Ecuador, 
+French Guiana, Guatemala, Honduras, Mexico and Peru all 
+had a reduction in incidence of between 5% and 70%. All 
+other countries had an increase in incidence. The following 
+countries had an increase of more than 70%: Colombia, 
+Costa Rica, Haiti, Nicaragua, Panama and the Plurinational 
+State of Bolivia.
+There are few malaria deaths in the WHO Region of the 
+Americas, and changes in 2024 relative to the GTS 2015 
+baseline should be interpreted with caution. For example, 
+although the mortality rate in Haiti, Mexico and the 
+Plurinational State of Bolivia has increased by 70% or more 
+(Fig. 2.6 and Table 2.3b), the estimated number of deaths 
+in 2024 were 234, 1 and 12 (reported), respectively.
+GTS: Global technical strategy for malaria 2016–2030; WHO: World Health Organization; WMR: World malaria report.
+0.5
+0.4
+0.3
+0.2
+0.1
+0
+Malaria deaths per 100 000 population at risk
+20292028202720262025202420232022202120202019201820172016201520142013201220112010 2030
+■  Current estimates of regional mortality rate (WMR 2025)
+■ ■  GTS milestones (baseline of 2015)   
+■ ■  Forecasted trend if current trajectory is maintained
+0.3
+0.3
+0.2
+0.3
+0.1
+0.3
+0.1
+0.3
+0.0
+b)
+26
+World malaria report 2025
+2.5 Estimated malaria cases and deaths in the WHO Eastern Mediterranean Region, 
+2000–2024
+In 2024, there were 11.1 million malaria cases in seven 
+endemic countries in the WHO Eastern Mediterranean 
+Region (Table 2.6), which accounted for 3.9% of cases 
+globally. The Sudan accounted for most of the estimated 
+malaria cases in this region (44.6%), followed by Pakistan, 
+Yemen, Somalia, Afghanistan, Djibouti and the Islamic 
+Republic of Iran (Fig. 2.11c). More than one quarter of 
+all cases in the region were due to P. vivax. Iraq, Morocco, 
+Oman and the Syrian Arab Republic last reported 
+indigenous malaria cases in 2008, 2004, 2007 and 2004, 
+respectively.
+Between 2000 and 2015, there was a decrease in cases of 
+37.1%, from 7 million to 4.4 million. This downward trend 
+reversed between 2015 and 2024, when overall cases 
+rose by 152.3%. From 2023 to 2024, there was a decline 
+of 4.3% in the estimated number of malaria cases. This 
+recent decline in cases was mainly driven by a reduction 
+in Pakistan of 1.1 million cases (26.4%). In Pakistan, the 
+largest increase in cases and deaths occurred between 
+2021 and 2023 as a result of a malaria outbreak caused 
+by flooding, which initially affected more than 30 million 
+people. The flooding damaged more than 1000 health 
+Table 2.6. Estimated malaria cases and deaths in the WHO Eastern Mediterranean Region, 
+2000–2024a Source: WHO estimates.
+Year
+Number of cases (000) Number of deaths
+Point Lower bound Upper  bound % P. vivax Point Lower bound Upper bound
+2000 7 000 5 600 11 200 25.4% 14 000 8 800 25 200
+2001 7 200 5 700 12 100 25.4% 14 500 9 100 26 600
+2002 6 900 5 400 11 600 26.5% 13 600 8 700 26 000
+2003 6 500 5 200 11 000 27.3% 12 700 8 100 24 800
+2004 5 300 4 300 8 900 23.2% 10 800 6 800 20 500
+2005 5 500 4 400 9 600 20.6% 11 500 7 200 22 400
+2006 5 500 4 300 10 100 18.6% 11 800 7 300 24 400
+2007 4 700 3 800 6 400 22.1% 9 800 6 300 14 700
+2008 3 700 2 900 5 100 26.8% 7 200 4 600 10 800
+2009 3 600 2 800 5 300 27.5% 7 100 4 600 11 200
+2010 4 500 3 400 6 500 27.3% 8 900 5 700 13 700
+2011 4 600 3 500 6 600 37.7% 8 100 5 200 11 900
+2012 4 400 3 300 6 200 31.6% 8 100 5 200 11 900
+2013 4 200 3 300 5 600 32.6% 7 700 5 000 11 000
+2014 4 000 3 200 5 000 28.6% 7 700 4 800 11 100
+2015 4 400 3 600 5 600 26.8% 8 700 5 400 12 600
+2016 5 300 4 500 6 400 28.4% 10 300 6 500 14 800
+2017 5 600 4 800 6 700 25.7% 11 300 6 900 16 300
+2018 5 800 4 800 7 100 21.1% 12 100 7 200 18 100
+2019 5 800 4 500 7 600 16.1% 12 700 7 400 20 400
+2020 5 700 4 300 7 800 12.4% 13 100 7 400 21 700
+2021 6 200 4 600 8 400 9.8% 14 400 8 200 23 900
+2022 8 500 6 700 10 900 23.9% 17 300 10 600 26 800
+2023 11 600 9 200 14 900 27.4% 22 800 13 800 35 800
+2024 11 100 8 700 14 500 26.3% 22 100 12 900 35 200
+P. vivax: Plasmodium vivax; WHO: World Health Organization.
+a Estimated cases and deaths are shown with 95% upper and lower confidence intervals.
+27
+2 | Global trends in the burden of malaria and progress towards GTS milestones
+facilities in the country, resulting in lack of access to health 
+care for millions of people in affected districts (27). The 
+Government of Pakistan, supported by WHO and partners, 
+implemented a coordinated public health response 
+to the malaria outbreak, focusing on restoring access 
+to diagnosis, treatment and vector control. Targeted 
+interventions, including the distribution of insecticide-
+treated mosquito nets (ITNs), expanded screening of 
+suspected cases and prompt treatment of confirmed 
+cases, contributed to the reduction in malaria incidence 
+seen in 2024. Increases in estimated malaria cases were 
+seen in Afghanistan (37.8%) and Yemen (38.3%). Increases 
+in all these countries may be linked to factors such as 
+poor use of, or lack of access to, bed nets; conflict (24, 28) 
+and security issues limiting access to diagnostics and 
+treatment; and displacement of non-immune populations 
+from non-endemic areas to areas of medium to high risk 
+of transmission. 
+Between 2000 and 2015, malaria case incidence in the 
+region declined by 55.2%, from 20.1 to 9.0 per 1000 
+population at risk. Since 2015, however, incidence has 
+increased by 112.2%. From 2023 to 2024, malaria case 
+incidence declined by 5.9%, from 20.3 to 19.1 per 1000 
+population at risk (Fig. 2.11a). 
+Malaria deaths decreased by nearly 37.9% between 2000 
+and 2015, but this downward trend was reversed between 
+2015 and 2024, with an increase of 154%. In 2024, there 
+Pakistan Saudi ArabiaDjiboutiAfghanistanYemenSudan Somalia Iran
+(Islamic Republic of)
+2000
+3000
+1000
+0
+4000
+5000
+Number of malaria cases (000)
+0
+Fig. 2.11. Trends in a) malaria case incidence (cases per 1000 population at risk) and b) mortality 
+rate (deaths per 100 000 population at risk), 2000–2024; and c) malaria cases by country in the 
+WHO Eastern Mediterranean Region, 2024a Source: WHO estimates.
+19.1
+15.1
+11.2
+20.3
+9.0
+20.1
+40
+30
+20
+10
+0
+Malaria cases per 1000 population at risk
+2000
+2005
+2015
+2010
+2024
+2023
+2022
+2021
+■ Confidence interval 8
+6
+4
+2
+0
+Malaria deaths per 100 000 population at risk
+2000
+2005
+2015
+2010
+2024
+2023
+2022
+2021
+3.84.0
+3.1
+2.6
+1.8
+4.0
+■ Confidence interval
+a)
+c)
+b)
+WHO: World Health Organization.
+a Saudi Arabia is no longer considered a malaria endemic country, with zero indigenous cases reported for at least 4 consecutive years.
+28
+World malaria report 2025
+were an estimated 22 100 malaria deaths (Table 2.6). The 
+Sudan accounted for 57.5% of all deaths in the region; about 
+89% of cases in the Sudan are due to P. falciparum, which is 
+responsible for almost all malaria-related fatalities and has 
+a higher case fatality rate than P. vivax. Children aged under 
+5 years accounted for 36.4% of all deaths. From 2023 to 
+2024, there was an overall decrease of 700 deaths. This was 
+mainly due to a decrease of almost 2000 estimated deaths in 
+Pakistan, while Yemen (+932), the Sudan (+189), Afghanistan 
+(+68) and Somalia (+37) each saw an increase in estimated 
+deaths. Between 2000 and 2015, the malaria mortality rate 
+declined by 55%, from 4.0 to 1.8 per 100 000 population at 
+risk, followed by an increase of 111% since 2015 to 3.8 per 
+100 000 population at risk in 2024. However, from 2023 to 
+2024, the mortality rate declined by 5% (Fig. 2.11b).
+Since 2015, there has been an increase in malaria 
+case incidence and mortality rate in the WHO Eastern 
+Mediterranean Region, and the region is now off track to reach 
+both the GTS 2025 targets. In 2024, the estimated incidence 
+was seven times higher than the GTS target of 2.7 estimated 
+cases per 1000 population at risk, and the mortality rate 
+was 7.6 times higher than the GTS target of 0.5 estimated 
+deaths per 100 000 population at risk (Fig. 2.12). Saudi 
+Arabia reported zero indigenous malaria cases for the fourth 
+consecutive year in 2024, ending the malaria epidemic in 
+that country. All other countries in the region were off track, 
+with increases in case incidence and mortality rate of 70% or 
+more in Djibouti, Pakistan, the Sudan and Yemen (Fig 2.5, 
+Fig 2.6, Table 2.3). There was an increase of between 25% 
+and 70% in incidence and mortality rate in Afghanistan, 
+Fig. 2.12. Comparison of progress in malaria a) case incidence and b) mortality rate in the WHO 
+Eastern Mediterranean Region considering two scenarios: current trajectory maintained (blue) 
+and GTS targets achieved (green)  Source: WHO estimates.
+25
+20
+15
+10
+5
+0
+Malaria cases per 1000 population at risk
+20292028202720262025202420232022202120202019201820172016201520142013201220112010 2030
+■  Current estimates of regional case incidence (WMR 2025)
+■ ■  GTS milestones (baseline of 2015)   
+■ ■  Forecasted trend if current trajectory is maintained    
+a)
+9.0
+10.6
+5.4
+19.1
+2.7
+2.2
+20.6
+0.9
+21.4
+GTS: Global technical strategy for malaria 2016–2030; WHO: World Health Organization; WMR: World malaria report.
+29
+2 | Global trends in the burden of malaria and progress towards GTS milestones
+and it is estimated that there was no change in incidence or 
+mortality rate in Somalia. Despite having no indigenous cases 
+for 4 consecutive years between 2018 and 2021, the Islamic 
+Republic of Iran reported 1439 confirmed cases in 2022, 
+2528 confirmed cases in 2023, and 2034 confirmed cases in 
+2024 (locally acquired cases, including both indigenous and 
+introduced cases). The Islamic Republic of Iran has now seen 
+more than a 70% increase in malaria case incidence since 
+2015. The upsurge in cases in neighbouring Pakistan was 
+a contributing factor to this increase in cases, particularly 
+along the border area where there is frequent movement of 
+people. Other contributing factors include lack of funding 
+and difficulties in procuring commodities (29). Reduced 
+resources resulted in the lack of, or delays in, diagnosis and 
+treatment, in addition to difficulties in effectively carrying out 
+case investigation and classification. As a result, it was not 
+possible to accurately distinguish between indigenous and 
+introduced cases.
+Zero malaria deaths have been reported in Saudi Arabia 
+since 2000, and zero indigenous malaria deaths have been 
+reported in the Islamic Republic of Iran since 2009.
+2.6 Estimated malaria cases and deaths in the WHO European Region, 2000–2024
+Since 2015, the WHO European Region has been free of 
+malaria. The last country to report an indigenous malaria 
+case was Tajikistan in 2014. Throughout the period  
+2000–2024, no malaria deaths were reported in the WHO 
+European Region.
+5
+4
+3
+2
+1
+0
+Malaria deaths per 100 000 population at risk
+20292028202720262025202420232022202120202019201820172016201520142013201220112010 2030
+■  Current estimates of regional mortality rate (WMR 2025)
+■ ■  GTS milestones (baseline of 2015)   
+■ ■  Forecasted trend if current trajectory is maintained    
+0.5
+4.1
+3.8
+1.1
+2.4
+1.8
+0.4
+4.2
+0.2
+b)
+GTS: Global technical strategy for malaria 2016–2030; WHO: World Health Organization; WMR: World malaria report.
+30
+World malaria report 2025
+2.7 Estimated malaria cases and deaths in the WHO South-East Asia Region,  
+2000–2024
+In 2024, there were 2.7 million malaria cases in six endemic 
+countries in the WHO South-East Asia Region (Table 2.7), 
+which accounted for less than 1% of cases globally. India 
+accounted for 73.3% of all cases in the region (Fig. 2.13c). 
+More than half of all cases in the region were due to P. vivax.
+Between 2000 and 2015, there was a decrease in cases 
+of 64.8%, from 23.6 million to 8.3 million. This decline 
+continued between 2015 and 2024, with a further reduction 
+in cases of 67.5%. There was no change in the estimated 
+number of malaria cases from 2023 to 2024. Despite there 
+Table 2.7. Estimated malaria cases and deaths in the WHO South-East Asia Region, 2000–2024a 
+Source: WHO estimates.
+Year
+Number of cases (000) Number of deaths
+Point Lower bound Upper  bound % P. vivax Point Lower bound Upper bound
+2000 23 600 18 900 29 500 47.4% 36 500 19 900 57 000
+2001 23 700 19 200 29 800 50.4% 35 100 19 400 54 200
+2002 21 900 17 400 27 800 49.7% 32 900 17 900 51 200
+2003 22 900 18 100 29 000 52.3% 32 900 18 100 51 400
+2004 24 900 19 600 32 200 51.6% 36 200 19 400 56 800
+2005 25 900 19 800 34 600 53.7% 36 300 19 400 58 600
+2006 19 400 15 000 25 800 51.2% 28 400 15 100 46 000
+2007 18 200 14 200 23 900 48.7% 27 200 14 500 44 000
+2008 18 300 14 100 23 900 46.6% 28 300 15 200 44 800
+2009 17 600 13 700 23 100 44.2% 28 100 15 000 45 300
+2010 17 000 13 600 21 400 44.0% 27 100 14 800 42 000
+2011 13 900 11 300 17 300 45.0% 21 900 12 100 33 600
+2012 11 600 9 500 14 200 47.1% 17 700 10 000 26 900
+2013 8 300 6 700 10 100 46.0% 12 800 6 800 19 900
+2014 8 300 6 800 10 000 34.2% 15 000 7 600 23 700
+2015 8 300 6 900 10 000 33.5% 15 200 7 600 24 000
+2016 8 100 6 400 10 100 34.7% 14 600 7 200 23 800
+2017 6 000 4 800 7 400 37.3% 10 500 5 200 16 900
+2018 4 500 3 200 5 900 51.7% 6 500 3 200 10 700
+2019 3 800 2 500 5 100 53.6% 5 300 2 500 8 900
+2020 3 400 2 200 4 800 37.1% 6 000 2 600 10 500
+2021 3 600 2 200 5 300 40.8% 6 000 2 600 10 900
+2022 2 500 2 000 4 400 51.8% 3 500 1 900 6 000
+2023 2 700 2 100 5 400 53.0% 3 800 2 100 6 700
+2024 2 700 2 100 5 100 52.4% 3 900 2 000 6 600
+P. vivax: Plasmodium vivax; WHO: World Health Organization.
+a Estimated cases and deaths are shown with 95% upper and lower confidence intervals.
+31
+2 | Global trends in the burden of malaria and progress towards GTS milestones
+being no change at a regional level, there was a decline 
+in cases in Bangladesh (21.0%), Myanmar (17.2%) and 
+Thailand (14.1%), while estimated cases increased in the 
+Democratic People’s Republic of Korea (65.6%), India 
+(11.1%) and Nepal (146.7%; from 15 to 37 cases). In India, 
+most districts reported reductions, although localized 
+outbreaks occurred. The increase in Nepal’s estimated 
+malaria cases may be linked to its proximity and porous 
+border with India, which can affect malaria elimination 
+efforts. In 2024, malaria case incidence remained the same 
+as for 2023, at 1.9 per 1000 population at risk (Fig. 2.13a). 
+Between 2000 and 2015, and between 2015 and 2024, there 
+were large decreases in incidence of 71.7% and 69.4%, 
+respectively.
+In 2024, there were 3900 malaria deaths (Table 2.7), with 
+India accounting for 88.7% of all deaths in the region. Just 
+under a quarter of all malaria deaths in the region were 
+ThailandIndia BhutanNepalDemocratic 
+People’s
+Republic of Korea
+BangladeshMyanmar
+500
+1500
+1000
+20
+10
+0
+2000
+Number of malaria cases (000)
+30
+0
+Fig. 2.13. Trends in a) malaria case incidence (cases per 1000 population at risk) and b) mortality 
+rate (deaths per 100 000 population at risk), 2000–2024; and c) malaria cases by country in the 
+WHO South-East Asia Region, 2024a Source: WHO estimates.
+35
+30
+25
+20
+15
+10
+5
+0
+Malaria cases per 1000 population at risk
+2000
+2005
+2015
+2010
+2024
+2023
+2022
+2021
+1.9
+1.7
+2.5 1.9
+6.2
+21.9
+■ Confidence interval
+ 6
+5
+4
+3
+2
+1
+0
+Malaria deaths per 100 000 population at risk
+/two.tnum/zero.tnum/zero.tnum/zero.tnum
+/two.tnum/zero.tnum/zero.tnum/five.tnum
+/two.tnum/zero.tnum/one.tnum/five.tnum
+/two.tnum/zero.tnum/one.tnum/zero.tnum
+/two.tnum/zero.tnum/two.tnum/four.tnum
+/two.tnum/zero.tnum/two.tnum/three.tnum
+/two.tnum/zero.tnum/two.tnum/two.tnum
+/two.tnum/zero.tnum/two.tnum/one.tnum
+0.30.30.2 0.4
+1.1
+3.4
+■ Confidence interval
+a)
+c)
+b)
+WHO: World Health Organization.
+a Bhutan is no longer considered a malaria endemic country, with zero indigenous cases reported for at least 3 consecutive years. Timor-Leste and Sri Lanka have been 
+certified malaria free.
+32
+World malaria report 2025
+in children aged under 5 years. Between 2000 and 2015, 
+deaths declined by nearly 60%, and this downward trend 
+accelerated from 2015 to 2024, with a further reduction 
+of 74%. Between 2000 and 2015, and between 2015 and 
+2024, the mortality rate declined by 67.6% and 72.7%, 
+respectively. The malaria mortality rate remained similar 
+from 2023 to 2024 (Fig. 2.13b).
+The WHO South-East Asia Region met the GTS 2020 
+milestones for both malaria mortality and morbidity 
+(Fig. 2.14) and remains on track to meet the GTS 2025 
+targets and the GTS 2030 target for mortality. Sri Lanka and 
+Timor-Leste were certified as malaria free in 2016 and 2025, 
+respectively, and Bhutan has reported zero malaria cases 
+since 2022. Both India and Nepal are on track to meet the 
+GTS: Global technical strategy for malaria 2016–2030; WHO: World Health Organization; WMR: World malaria report.
+Fig. 2.14. Comparison of progress in malaria a) case incidence and b) mortality rate in the WHO 
+South-East Asia Region considering two scenarios: current trajectory maintained (blue) and 
+GTS targets achieved (green)  Source: WHO estimates.
+15
+10
+5
+0
+Malaria cases per 1000 population at risk
+20292028202720262025202420232022202120202019201820172016201520142013201220112010 2030
+■  Current estimates of regional case incidence (WMR 2025)
+■ ■  GTS milestones (baseline of 2015)   
+■ ■  Forecasted trend if current trajectory is maintained    
+a)
+3.7
+2.4
+1.9
+1.6
+1.9
+6.2
+0.8
+0.6
+1.6
+33
+2 | Global trends in the burden of malaria and progress towards GTS milestones
+GTS target for reductions in incidence by 75% in 2025, with 
+reductions of 70% or more in 2024 (Fig. 2.5, Table 2.3a). 
+Bangladesh, the Democratic People’s Republic of Korea 
+and Thailand had reductions in incidence of 25–70%, 
+while Myanmar had an increase of 70% or more. Increases 
+in cases in Myanmar are due to the political and social 
+instability in the country (30).
+In 2024, zero malaria deaths were reported in Bhutan and 
+the Democratic People’s Republic of Korea. Bangladesh, 
+India and Thailand are on track to meet the GTS target 
+for mortality, with a reduction in mortality rate of 70% or 
+more, and Myanmar and Nepal had reductions of between 
+25% and 70% (Fig. 2.6, Table 2.3b).
+2.5
+2.0
+1.5
+1.0
+0.5
+0
+Malaria deaths per 100 000 population at risk
+20292028202720262025202420232022202120202019201820172016201520142013201220112010 2030
+■  Current estimates of regional mortality rate (WMR 2025)
+■ ■  GTS milestones (baseline of 2015)   
+■ ■  Forecasted trend if current trajectory is maintained    
+b)
+0.3
+0.3
+0.3
+0.4
+0.7
+1.1
+0.2 0.1
+0.1
+GTS: Global technical strategy for malaria 2016–2030; WHO: World Health Organization; WMR: World malaria report.
+34
+World malaria report 2025
+2.8 Estimated malaria cases and deaths in the WHO Western Pacific Region,  
+2000–2024
+In 2024, there were 2.4 million malaria cases in nine 
+endemic countries in the WHO Western Pacific Region 
+(Table 2.8), which accounted for less than 1% of cases 
+globally. Papua New Guinea accounted for more than 
+half the estimated malaria cases in this region (65.6%), 
+followed by Indonesia (25.8%) and Solomon Islands (7.4%) 
+(Fig. 2.15c). Four countries had fewer than 1000 estimated 
+cases: Cambodia (322), the Lao People’s Democratic 
+Republic (538), the Republic of Korea (640) and Viet Nam 
+(239). More than one quarter of all cases in the region were 
+due to P. vivax.
+Between 2000 and 2015, there was a decrease in cases of 
+42.1%, from 3.9 million to 2.3 million. This decline slowed to 
+7.1% between 2015 and 2024. There was an 8.6% increase in 
+the estimated number of malaria cases from 2023 to 2024. 
+This recent increase in cases was mainly driven by increases 
+in Indonesia (+121 000, 23.7%), Papua New Guinea (+75 700, 
+5.0%) and the Philippines (+8200, 53%). Reductions in cases 
+were seen in all other countries in the region.
+Between 2000 and 2015, malaria case incidence declined 
+by 48.9%, from 4.5 to 2.3 per 1000 population at risk, but 
+Table 2.8. Estimated malaria cases and deaths in the WHO Western Pacific Region, 2000–2024a 
+Source: WHO estimates.
+Year
+Number of cases (000) Number of deaths
+Point Lower bound Upper  bound % P. vivax Point Lower bound Upper bound
+2000 3 947 2 884 5 207 28.3% 8 200 5 300 12 400
+2001 3 635 2 629 4 839 31.4% 7 200 4 600 11 000
+2002 3 366 2 457 4 498 32.6% 6 300 3 900 9 700
+2003 3 548 2 614 4 673 31.8% 6 700 4 200 10 400
+2004 3 789 2 673 5 165 33.1% 7 000 4 100 11 400
+2005 3 489 2 518 4 682 37.2% 6 100 3 700 9 700
+2006 3 849 2 864 5 060 36.2% 6 800 4 300 10 500
+2007 3 100 2 222 4 200 35.3% 5 600 3 200 8 900
+2008 2 942 2 120 3 992 35.4% 5 300 3 000 8 500
+2009 3 510 2 497 4 749 33.1% 6 500 3 700 10 500
+2010 3 668 2 953 4 543 33.7% 6 700 4 000 10 000
+2011 3 233 2 648 3 965 34.5% 5 900 3 500 8 700
+2012 3 495 2 642 4 866 34.4% 6 300 3 500 10 300
+2013 3 286 2 612 4 109 27.7% 6 400 3 700 10 000
+2014 3 177 2 488 4 089 35.1% 5 700 3 400 8 800
+2015 2 286 1 953 2 680 34.9% 4 100 2 600 5 900
+2016 2 559 2 147 3 025 30.3% 4 800 2 900 7 200
+2017 2 323 1 889 2 850 31.2% 4 400 2 600 6 600
+2018 2 155 1 699 2 702 33.2% 3 900 2 200 6 200
+2019 2 087 1 644 2 584 31.7% 3 900 2 200 6 100
+2020 2 149 1 687 2 658 29.5% 4 100 2 300 6 500
+2021 1 845 1 460 2 259 32.8% 3 400 1 900 5 400
+2022 2 398 1 884 2 957 29.1% 4 600 2 500 7 200
+2023 2 255 1 779 2 766 31.0% 4 200 2 400 6 700
+2024 2 448 1 951 2 981 28.7% 4 700 2 600 7 400
+P. vivax: Plasmodium vivax; WHO: World Health Organization.
+a Estimated cases and deaths are shown with 95% upper and lower confidence intervals.
+35
+2 | Global trends in the burden of malaria and progress towards GTS milestones
+incidence has remained relatively stable since 2015. From 
+2023 to 2024, malaria case incidence increased by 9.5%, 
+from 2.1 to 2.3 per 1000 population at risk (Fig. 2.15a). 
+The increase in malaria in Papua New Guinea coincides 
+with delayed vector control interventions, stock-outs of 
+diagnostics and treatment, limited access to services in 
+remote areas, and climate-related increases in vector 
+breeding sites. Malaria case trends in Indonesia are 
+primarily observed in remote eastern provinces, such as 
+Papua and West Papua, that are influenced by population 
+mobility, limited access to health services and variations in 
+vector control coverage, within a context of increased and 
+extensive active case detection activities. In the Philippines, 
+localized malaria outbreaks (particularly in Palawan and 
+conflict-affected areas) occur in the context of forest-
+related transmission, gaps in health service delivery and 
+incomplete surveillance among mobile populations and 
+Indigenous Peoples.
+In 2024, there were a total of 4700 malaria deaths in the 
+region, representing an 11.9% increase compared with 
+2023 (Table 2.8). Papua New Guinea accounted for 78.2% 
+of all deaths in the region; about 77% of cases in Papua New 
+Guinea are due to P. falciparum. Children aged under 5 years 
+accounted for 40.0% of all deaths in the region. From 2023 
+to 2024, there was an overall increase of nearly 500 deaths 
+due to increases in Indonesia, Papua New Guinea and 
+the Philippines. The number of deaths halved between 
+2000 and 2015, but this downward trend was reversed 
+Fig. 2.15. Trends in a) malaria case incidence (cases per 1000 population at risk) and b) mortality 
+rate (deaths per 100 000 population at risk), 2000–2024; and c) malaria cases by country in the 
+WHO Western Pacific Region, 2024a,b Source: WHO estimates.
+WHO: World Health Organization.
+a Malaysia is no longer considered a malaria endemic country, with zero non-zoonotic indigenous cases reported for at least 3 consecutive years.
+b As of 27 May 2025, Indonesia has been reassigned to the WHO Western Pacific Region (resolution WHA78.25,  
+https://apps.who.int/gb/ebwha/pdf_files/WHA78/A78_R25-en.pdf).
+7
+6
+5
+4
+3
+2
+1
+0
+Malaria cases per 1000 population at risk
+2000
+2005
+2015
+2010
+2024
+2023
+2022
+2021
+2.32.3
+2.1
+1.8
+2.3
+4.5
+■ Confidence interval 1.5
+1.0
+0.5
+0
+Malaria deaths per 100 000 population at risk
+2000
+2005
+2015
+2010
+2024
+2023
+2022
+2021
+0.4
+0.40.4
+0.4
+0.3
+0.9
+■ Confidence interval
+a)
+Papua
+New Guinea
+Lao People’s
+Democratic 
+Republic
+Republic
+of Korea
+Vanuatu CambodiaPhilippinesSolomon
+Islands
+Indonesia Malaysia
+500
+0
+2000
+1500
+1000
+Number of malaria cases (000)
+Viet Nam
+0
+c)
+b)
+36
+World malaria report 2025
+between 2015 and 2024, with an increase of 14.6%. There 
+have been zero reported malaria deaths in the Republic 
+of Korea and Vanuatu since 2012, Cambodia since 2018 
+and Viet Nam since 2019. Cambodia and the Lao People’s 
+Democratic Republic both reported zero malaria deaths in 
+2024. No indigenous deaths due to human malaria have 
+been reported in Malaysia since 2018; however, a small 
+number of P. knowlesi malaria deaths have been reported 
+every year since then, with three deaths occurring in 
+2024. The mortality rate halved between 2000 and 2015 
+but has remained unchanged since, despite fluctuations 
+between 2015 and 2024, and was estimated at 0.4 per 
+100 000 population at risk in 2024 (Fig. 2.15b).
+The WHO Western Pacific Region did not achieve the 
+GTS 2020 milestones for malaria morbidity or mortality, 
+and case incidence and mortality rate in 2024 were both 
+off GTS targets. Incidence was three times higher than the 
+target of 0.7 per 100 population at risk, and mortality was 
+four times higher than the target of 0.1 malaria deaths per 
+100 000 population at risk (Fig. 2.16).
+The lack of reduction in malaria case incidence and 
+mortality rate is mainly due to an increase of between 25% 
+and 70% in cases and deaths in Papua New Guinea, which 
+accounts for most of the malaria burden in the region 
+(Fig. 2.15c). Increases of 70% or more in case incidence 
+were estimated in Solomon Islands, which also accounts 
+Fig. 2.16. Comparison of progress in malaria a) case incidence and b) mortality rate in the WHO 
+Western Pacific Region considering two scenarios: current trajectory maintained (blue) and 
+GTS targets achieved (green)  Source: WHO estimates.
+4
+3
+2
+1
+0
+Malaria cases per 1000 population at risk
+20292028202720262025202420232022202120202019201820172016201520142013201220112010 2030
+2.3
+2.1
+1.4
+2.3
+0.7
+2.3
+0.6
+2.0
+0.2
+a)
+■  Current estimates of regional case incidence (WMR 2025)
+■ ■  GTS milestones (baseline of 2015)   
+■ ■  Forecasted trend if current trajectory is maintained
+GTS: Global technical strategy for malaria 2016–2030; WHO: World Health Organization; WMR: World malaria report.
+37
+2 | Global trends in the burden of malaria and progress towards GTS milestones
+for a large proportion of cases in the region, and Vanuatu, 
+for which trends should be interpreted with caution due to 
+the low number of cases. In 2015, Vanuatu was affected by 
+a major cyclone that severely disrupted malaria diagnostic 
+services and care seeking. As a result, it is likely that 
+malaria cases in 2015 were underestimated. This confounds 
+assessment of progress towards the GTS targets relative to a 
+2015 baseline for Vanuatu.
+China was certified malaria free in 2021, and Malaysia 
+reported zero malaria cases caused by human Plasmodium 
+species for the seventh consecutive year in 2024. Decreases 
+in case incidence of 70% or more occurred in Cambodia, 
+the Lao People’s Democratic Republic and Viet Nam, while 
+Indonesia and the Philippines each had a decrease of 
+between 25% and 70% (Fig. 2.5, Table 2.3a). There was 
+no difference in incidence between 2015 and 2024 in the 
+Republic of Korea.
+Most countries in the region are on track to meet the 
+GTS 2025 target for mortality, with zero reported malaria 
+deaths (Cambodia, the Lao People’s Democratic Republic, 
+Malaysia, the Republic of Korea, Vanuatu and Viet Nam). 
+Indonesia and the Philippines had a reduction of between 
+25% and 70% (Fig. 2.6, Table 2.3b). Increases in mortality 
+were estimated to have occurred in Papua New Guinea 
+(increase of between 25% and 70%) and Solomon Islands 
+(increase of 70% or more).
+GTS: Global technical strategy for malaria 2016–2030; WHO: World Health Organization; WMR: World malaria report.
+0.8
+0.6
+0.4
+0.2
+0
+Malaria deaths per 100 000 population at risk
+20292028202720262025202420232022202120202019201820172016201520142013201220112010 2030
+■  Current estimates of regional mortality rate (WMR 2025)
+■ ■  GTS milestones (baseline of 2015)   
+■ ■  Forecasted trend if current trajectory is maintained
+0.4 0.4
+0.1
+0.4
+0.2
+0.4
+0.1
+0.4
+0.0
+b)
+38
+World malaria report 2025
+2.9 Malaria burden in HBHI countries
+The HBHI initiative focuses on four key pillars: political 
+will, strategic use of data, improved technical guidance 
+and strong coordination. These efforts are supported by 
+two enabling environments: integrated health systems 
+and multisectoral action. HBHI is country-led, prioritizes 
+tailored interventions and aims to reduce malaria-related 
+deaths swiftly.
+Launched in 2018 by WHO and the RBM Partnership, 
+the HBHI initially supported 11 high-burden countries 
+(Burkina Faso, Cameroon, the Democratic Republic of the 
+Congo, Ghana, India, Mali, Mozambique, the Niger, Nigeria, 
+Uganda and the United Republic of Tanzania). These 
+countries accounted for 70% of estimated global malaria 
+cases and 71% of deaths in 2017, before they joined the 
+initiative (31). The Sudan joined the group in 2022, but 
+its full implementation has been hindered by conflict 
+since early 2023, diverting all resources and focus to the 
+unprecedented emergency response that has displaced 
+millions of people as internally displaced persons and 
+refugees. India officially exited the HBHI group in 2024 due 
+Fig. 2.17. Estimated malaria a) cases and b) deaths in the 11 current HBHI countries, 2000–2024 
+Source: WHO estimates.
+a) b) a) b)
+a) b) a) b)
+40
+30
+20
+10
+0
+120
+90
+60
+30
+0
+Democratic Republic of the Congo
+10
+8
+6
+4
+2
+0
+25
+20
+15
+10
+5
+0
+Mali
+8
+6
+4
+2
+0
+40
+30
+20
+10
+0
+Niger
+5
+4
+3
+2
+1
+0
+14
+12
+10
+8
+6
+4
+2
+0
+Sudan
+10
+8
+6
+4
+2
+0
+50
+40
+30
+20
+10
+0
+Burkina Faso
+10
+8
+6
+4
+2
+0
+20
+15
+10
+5
+0
+Ghana
+12
+10
+8
+6
+4
+2
+0
+50
+40
+30
+20
+10
+0
+Mozambique
+80
+60
+40
+20
+0
+250
+200
+150
+100
+50
+0
+Nigeria
+8
+6
+4
+2
+0
+20
+15
+10
+ 0
+Cameroon
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+Cases (million)
+Deaths (000)
+Cases (million)
+Deaths (000)
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+Cases (million)
+Deaths (000)
+Cases (million)
+Deaths (000)
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+Cases (million)
+Deaths (000)
+Cases (million)
+Deaths (000)
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+Cases (million)
+Deaths (000)
+Cases (million)
+Deaths (000)
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+Cases (million)
+Deaths (000)
+Cases (million)
+Deaths (000)
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+Cases (million)
+Deaths (000)
+12
+9
+6
+3
+0
+50
+40
+30
+20
+10
+0
+United Republic of Tanzania
+15
+12
+9
+6
+3
+0
+50
+40
+30
+20
+10
+0
+Uganda
+HBHI: high burden to high impact; WHO: World Health Organization.
+39
+2 | Global trends in the burden of malaria and progress towards GTS milestones
+to significant progress in reducing malaria incidence and 
+mortality in its high-endemic states.
+In 2024, the 11 HBHI countries (excluding India, and 
+including the Sudan) were responsible for 64% of global 
+malaria cases and 68% of deaths. Since 2017, the year 
+before the inception of the HBHI initiative, estimated 
+malaria cases in these 11 countries increased by 20%, 
+from 151 million to 181 million in 2024. Malaria incidence 
+slightly decreased from 266 to 264 estimated cases per 
+1000 population at risk from 2017 to 2024, meaning that the 
+increase in number of cases is primarily due to population 
+growth.
+Between 2017 and 2024, estimated malaria deaths 
+increased by 3.8%, from 400 000 to 415 000 deaths, while 
+the mortality rate decreased by 13.8%, from 70.3 to 
+60.6 estimated deaths per 100 000 population at risk. Deaths 
+peaked at 444 000 in 2020 and remained high at 423 000 in 
+2021, before decreasing again (Fig. 2.17).
+Key challenges include limited access to quality health care, 
+ongoing conflicts and emergencies, insufficient funding 
+and suboptimal coverage of implementation capacity for 
+interventions.
+a) b) a) b)
+a) b) a) b)
+40
+30
+20
+10
+0
+120
+90
+60
+30
+0
+Democratic Republic of the Congo
+10
+8
+6
+4
+2
+0
+25
+20
+15
+10
+5
+0
+Mali
+8
+6
+4
+2
+0
+40
+30
+20
+10
+0
+Niger
+5
+4
+3
+2
+1
+0
+14
+12
+10
+8
+6
+4
+2
+0
+Sudan
+10
+8
+6
+4
+2
+0
+50
+40
+30
+20
+10
+0
+Burkina Faso
+10
+8
+6
+4
+2
+0
+20
+15
+10
+5
+0
+Ghana
+12
+10
+8
+6
+4
+2
+0
+50
+40
+30
+20
+10
+0
+Mozambique
+80
+60
+40
+20
+0
+250
+200
+150
+100
+50
+0
+Nigeria
+8
+6
+4
+2
+0
+20
+15
+10
+ 0
+Cameroon
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+Cases (million)
+Deaths (000)
+Cases (million)
+Deaths (000)
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+Cases (million)
+Deaths (000)
+Cases (million)
+Deaths (000)
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+Cases (million)
+Deaths (000)
+Cases (million)
+Deaths (000)
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+Cases (million)
+Deaths (000)
+Cases (million)
+Deaths (000)
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+Cases (million)
+Deaths (000)
+Cases (million)
+Deaths (000)
+2010
+2005
+2000
+2015
+2020
+2024
+2010
+2005
+2000
+2015
+2020
+2024
+Cases (million)
+Deaths (000)
+12
+9
+6
+3
+0
+50
+40
+30
+20
+10
+0
+United Republic of Tanzania
+15
+12
+9
+6
+3
+0
+50
+40
+30
+20
+10
+0
+Uganda
+HBHI: high burden to high impact; WHO: World Health Organization.
+40
+World malaria report 2025
+2.10 Cases and deaths averted since 2000, globally and by WHO region
+Cases and deaths averted over the period 2000–2024 were 
+calculated by comparing the current annual estimated 
+burden of malaria with the malaria case incidence and 
+mortality rate from 2000, assuming that, as a comparison, 
+they remained constant throughout the same period (see 
+Annex 1). The analysis showed that 2.3 billion malaria cases 
+and 14 million malaria deaths were averted globally in the 
+period 2000–2024. Most of the cases (75.8%) and deaths 
+(93.3%) averted were in the WHO African Region, followed 
+by the South-East Asia Region (16.4% of cases and 4.3% 
+of deaths averted) (Fig. 2.18, Fig. 2.19). In 2024 alone, 
+more than 170 million cases and 1 million deaths were 
+averted globally. In addition to malaria interventions and 
+overall improvements in health systems and infrastructure, 
+cases and deaths could also have been averted by other 
+factors that modify malaria transmission or disease, such 
+as improvements in socioeconomic status, malnutrition, 
+infrastructure, housing and urbanization.
+AFR: WHO African Region; AMR: WHO Region of the Americas; EMR: WHO Eastern Mediterranean Region; EUR: WHO European Region; SEAR: WHO South-East Asia Region; 
+WHO: World Health Organization; WPR: WHO Western Pacific Region.
+b)
+Cases (million) Deaths (000)
+2 000
+1 500
+1 000
+500
+0
+400
+300
+200
+100
+0
+120
+100
+80
+60
+40
+20
+0
+60
+50
+40
+30
+20
+10
+0
+25
+20
+15
+10
+5
+0
+2 500
+2 000
+1 500
+1 000
+500
+0
+1.0
+0.8
+0.6
+0.4
+0.2
+0
+14 000
+12 000
+10 000
+8 000
+6 000
+4 000
+2 000
+0
+600
+500
+400
+300
+200
+100
+0
+200
+150
+100
+50
+0
+140
+120
+100
+80
+60
+40
+20
+0
+15
+10
+5
+0
+14 000
+12 000
+10 000
+8 000
+6 000
+4 000
+2 000
+0
+AFR
+SEAR
+EMR
+WPR
+AMR
+World
+EUR
+2018
+2019
+2020
+2021
+2022
+2023
+2024
+2017
+2016
+2015
+2014
+2013
+2012
+2011
+2010
+2009
+2008
+2007
+2006
+2005
+2004
+2003
+2002
+2001
+2000
+AFR
+SEAR
+EMR
+WPR
+AMR
+World
+2018
+2019
+2020
+2021
+2022
+2023
+2024
+2017
+2016
+2015
+2014
+2013
+2012
+2011
+2010
+2009
+2008
+2007
+2006
+2005
+2004
+2003
+2002
+2001
+2000
+Fig. 2.18. Cumulative number of a) malaria cases and b) malaria deaths averted, globally and 
+by WHO region, 2000–2024 Source: WHO estimates.
+a)
+41
+2 | Global trends in the burden of malaria and progress towards GTS milestones
+AFR, 93.3%
+SEAR, 4.3%
+EMR, 1.4%
+WPR, 0.9%
+AMR, 0.1%
+AFR, 75.8%, 1 763 470
+SEAR, 16.4%, 382 127
+EMR, 4.4%, 103 083
+AMR, 1.1%, 24 682
+WPR, 2.3%, 530 283
+EUR, 0.0%, 901
+2.11 Country-reported malaria cases disaggregated by sex 
+The World malaria report 2024, under the theme of 
+addressing inequity in the global malaria response, 
+highlighted the importance of going beyond aggregate data 
+to better understand who is most affected by malaria, why 
+inequities persist and how data disaggregation supports 
+equitable programming. 
+Historically, the data collection tools used for the world 
+malaria report primarily focused on female populations, 
+particularly pregnant women and girls, while data on male 
+populations were often not collected. The inclusion of sex-
+disaggregated data enables a more comprehensive picture 
+of malaria epidemiology, by helping to identify who is at risk 
+and why. Examining and understanding these differences in 
+malaria burden, alongside qualitative evidence, sheds light 
+on the gender dimensions of vulnerability to the disease 
+and access to care. Overlapping biological, social, structural 
+and environmental factors – such as indigeneity, disability 
+or living in hard-to-reach areas – disproportionately shape 
+b)
+a)
+Fig. 2.19. Percentage of a) malaria cases, with absolute number (in thousands) and b) malaria 
+deaths averted, by WHO region, 2000–2024 Source: WHO estimates.
+AFR: WHO African Region; AMR: WHO Region of the Americas; EMR: WHO Eastern Mediterranean Region; EUR: WHO European Region; SEAR: WHO South-East Asia Region; 
+WHO: World Health Organization; WPR: WHO Western Pacific Region.
+42
+World malaria report 2025
+malaria risk among different population groups. Sex-
+disaggregated data can reveal different vulnerabilities 
+related to gender inequities. For example, adolescent 
+girls may face increased vulnerability due to biological 
+factors, such as pregnancy, coupled with social factors, 
+such as limited access to malaria prevention measures, 
+while also encountering barriers to quality care because 
+of economic constraints, remoteness and harmful gender 
+norms. Similarly, men may be at higher malaria risk due to 
+being engaged in traditionally male-dominated occupations 
+that involve outdoor or night-time work. Such insights, 
+generated from both disaggregated and qualitative data, 
+enable for better tailoring of malaria interventions and 
+ensuring inclusive responses that can better identify and 
+address inequities through targeted intervention rollout.
+The World malaria report 2025 report takes a step forward 
+by, for the first time, presenting country-reported malaria 
+cases disaggregated by sex (Fig. 2.20). The capacity to 
+report this data varies considerably across WHO regions: 
+45% of countries in the African Region, 86% in the Eastern 
+Mediterranean Region (with Somalia being the only country 
+unable to disaggregate), 75% in the Western Pacific Region, 
+and all countries in both the South-East Asia Region and 
+Region of the Americas are able to disaggregate data by sex. 
+Key system-related constraints to comprehensive reporting 
+remain. These include non-standardized data collection 
+tools that lack dedicated fields for sex, optional rather than 
+mandatory data capture for sex, digital reporting platforms 
+not configured to record sex-disaggregated data, and early 
+data aggregation within surveillance systems that results 
+in loss of disaggregation. Despite these gaps, the 2025 
+analyses provide the first opportunity to assess differences 
+in malaria burden between females and males in country-
+reported data.
+2.11.1 Regional overview of sex-disaggregated 
+malaria data, 2024
+WHO African Region: In this region, completeness of sex-
+disaggregated malaria data remains limited. Among all 
+reported malaria cases, 76.5% were not disaggregated by 
+sex. Among cases that were sex-disaggregated, 57.1% were 
+female and 42.9% were male, with a median proportion 
+of female cases of 49.5% across reporting countries. The 
+lowest proportion of female cases was observed in the 
+United Republic of Tanzania (Zanzibar) (24.4%), while the 
+highest was reported in South Sudan (64.0%).
+WHO Region of the Americas: In this region, a total of 
+95.9% of malaria cases were disaggregated by sex and 4.1% 
+were not. Among disaggregated cases, 40.8% were female 
+and 59.2% were male, with a median proportion of female 
+cases of 41.5% across reporting countries. The lowest 
+proportion of female cases was observed in the Dominican 
+Republic (28.8%), while the highest was recorded in 
+Nicaragua (47.7%).
+WHO Eastern Mediterranean Region: In this region, 96.9% 
+of reported malaria cases were disaggregated by sex, while 
+3.1% were not. Among classified cases, 44.8% were female 
+and 52.6% were male, with a median proportion of female 
+cases of 44.8% across reporting countries. The lowest 
+proportions of female cases were reported in Djibouti 
+(32.6%) and the Islamic Republic of Iran (12.9%), while the 
+highest was observed in the Sudan (52.2%).
+WHO South-East Asia Region: In this region, all reported 
+malaria cases were disaggregated by sex, demonstrating 
+strong data completeness across the region. Among 
+reported cases, 39.1% were female and 60.9% were male, 
+with a median proportion of female cases of 34.9%. The 
+lowest proportion of female cases was reported in Nepal 
+(7.5%), while the highest was recorded in India (42.7%).
+WHO Western Pacific Region: In this region, a total of 
+58.2% of malaria cases were not disaggregated by sex, 
+reflecting ongoing reporting limitations in countries. Among 
+disaggregated cases, 44.3% were female and 55.7% were 
+male, with a median proportion of female cases of 40.9% 
+across reporting countries. The lowest proportion of female 
+cases was reported in the Republic of Korea (16.3%), while 
+the highest was observed in Solomon Islands (54.3%).
+43
+2 | Global trends in the burden of malaria and progress towards GTS milestones
+Fig. 2.20. Sex-disaggregated malaria cases, by WHO region and country or area, 2024a Source: WHO 
+estimates.
+Benin
+Botswana
+Burundi
+Cameroon
+Chad
+Comoros
+Equatorial Guinea
+Eswatini
+Ethiopia
+Gabon
+Gambia
+Ghana
+Guinea-Bissau
+Mauritania
+Namibia
+Sao Tome and Principe
+Senegal
+South Africa
+South Sudan
+Uganda
+United Republic of Tanzania (Mainland)
+United Republic of Tanzania (Zanzibar)
+Zimbabwe
+■ Female   ■ Male    ■ Unknown
+80%60%40%20%0 100%
+55.4% 44.6%
+36.6% 63.4%
+55.2% 44.8%
+46.7% 33.5% 19.8%
+58.2% 41.8%
+44.6% 55.4%
+14.3% 13.1% 72.6%
+45.6% 54.4%
+35.6% 64.4%
+56.9% 43.1%
+45.9% 52.7% 1.4%
+57.8% 42.2%
+51.7% 46.4% 1.9%
+53.8% 45.4% 0.8%
+43.6% 56.4%
+35.9% 64.1%
+64.0% 36.0%
+59.4% 40.6%
+55.1% 44.9%
+24.4% 75.6%
+46.7% 53.3%
+32.4% 46.4% 21.2%
+3.1%37.5% 59.4%
+WHO African Region
+44
+World malaria report 2025
+Afghanistan
+Djibouti
+Iran (Islamic Republic of)
+Pakistan
+Somalia
+Sudan
+Yemen
+■ Female   ■ Male    ■ Unknown
+80%60%40%20%0 100%
+41.5% 43.1% 15.4%
+32.6% 60.0% 7.4%
+12.9% 87.1%
+42.0% 55.0% 3.0%
+52.2% 47.6% 0.2%
+100%
+46.3% 53.7%
+WHO Eastern Mediterranean Region
+Bolivia (Plurinational State of)
+Brazil
+Colombia
+Costa Rica
+Dominican Republic
+Ecuador
+French Guiana
+Guatemala
+Guyana
+Haiti
+Honduras
+Mexico
+Nicaragua
+Panama
+Peru
+Venezuela (Bolivarian Republic of)
+■ Female   ■ Male    ■ Unknown
+80%60%40%20%0 100%
+38.9% 61.1%
+35.0% 51.8% 13.2%
+43.2% 56.8%
+34.9% 65.1%
+28.8% 71.2%
+45.9% 54.1%
+30.8% 69.2%
+38.8% 61.2%
+46.9% 53.1%
+44.3% 55.7%
+44.0% 56.0%
+33.4% 66.6%
+47.7% 51.3% 1.0%
+42.7% 57.3%
+44.0% 55.7% 0.3%
+36.0% 64.0%
+WHO Region of the Americas
+45
+2 | Global trends in the burden of malaria and progress towards GTS milestones
+Bangladesh
+Democratic People’s Republic of Korea
+India
+Myanmar
+Nepal
+Thailand
+■ Female   ■ Male    ■ UnknownWHO South-East Asia Region
+80%60%40%20%0 100%
+34.5% 65.5%
+38.7% 61.3%
+42.7% 57.3%
+7.5% 92.5%
+35.5% 64.5%
+30.3% 69.7%
+Cambodia
+Indonesia
+Lao People’s Democratic Republic
+Philippines
+Republic of Korea
+Solomon Islands
+Viet Nam
+■ Female   ■ Male    ■ Unknown
+80%60%40%20%0 100%
+19.7% 79.2% 1.1%
+41.7% 58.3%
+40.9% 59.1%
+42.9% 57.1%
+54.3% 45.7%
+16.3% 83.7%
+21.8% 78.2%
+WHO Western Pacific Region
+WHO: World Health Organization.
+a As of 27 May 2025, Indonesia has been reassigned to the WHO Western Pacific Region (resolution WHA78.25, https://apps.who.int/gb/ebwha/pdf_files/WHA78/A78_
+R25-en.pdf).
+Fig. 3.1. Number of countries that were malaria endemic in 2000 and had fewer than 10, 100, 
+1000 and 10 000 indigenous malaria cases, 2000–2024 Sources: NMP reports and WHO estimates.
+50
+40
+30
+20
+10
+0
+Number of countries
+2005 20102000 2015 2020 2024
+■  Fewer than 10 000   ■ Fewer than 1000   ■ Fewer than 100   ■ Fewer than 10   
+26
+4647
+37
+6
+9
+17
+27
+35
+40
+46
+13
+16
+25
+36
+2423
+24
+27
+33
+20
+4
+6
+11
+NMP: national malaria programme; WHO: World Health Organization.
+46
+3.1 Progress to elimination
+Progress towards malaria elimination has continued in 
+2024, with more countries achieving and maintaining 
+zero indigenous cases. A total of 80 countries (including 
+the territory of French Guiana) remained endemic in 2024 
+– a decrease from 108 in 2000 and 82 in 2023 – following 
+Suriname and Bhutan reporting zero indigenous cases for 
+3 consecutive years. The number of countries reporting 
+fewer than 1000 cases increased from 35 in 2023 to 37 
+in 2024, while those reporting fewer than 10 000 cases 
+declined from 47 to 46 (Fig. 3.1). Overall, from 2000 to 
+2024, the steady increase in the number of countries falling 
+below each threshold demonstrates sustained global 
+progress in reducing malaria. However, progress slowed 
+between 2015 and 2024, as the number of countries 
+reporting fewer than 1000 or 10 000 cases remained 
+nearly unchanged over this period, indicating that many 
+countries have reached a plateau despite continued efforts 
+to advance elimination.
+As malaria elimination advances globally, the experiences 
+of different countries reveal both momentum and fragility 
+of progress. In the Greater Mekong subregion (GMS), 
+several countries are nearing elimination. Through the 
+WHO Mekong Malaria Elimination (MME) programme, 
+covering the six countries in the GMS – Cambodia, China 
+(Yunnan Province), the Lao People’s Democratic Republic, 
+Myanmar, Thailand and Viet Nam – notable strides have 
+3
+Elimination and prevention  
+of re-establishment
+been made towards achieving elimination of all species 
+of human malaria by 2030. The GMS countries are also 
+intensifying efforts to eliminate indigenous transmission 
+of P. falciparum by 2025, driven by the pressing threat of 
+multidrug-resistant strains.
+Between 2015 and 2024, the GMS recorded a 36.8% 
+reduction in indigenous malaria cases and an 88.8% 
+reduction in indigenous P. falciparum cases. China was 
+certified malaria free in 2021, while several other countries 
+have reported substantial declines between 2015 and 
+2024: Cambodia (99.5%), the Lao People’s Democratic 
+Republic (99.1%) and Viet Nam (97.4%) (Fig. 3.2).
+Myanmar, however, continues to bear the highest malaria 
+burden in the GMS, accounting for 95.5% of all indigenous 
+malaria cases and 97.7% of indigenous P. falciparum 
+cases. Despite this, Myanmar achieved a 17.1% decline 
+in indigenous malaria cases and a 58.1% decline in 
+P. falciparum cases from 2023 to 2024. Thailand, after 
+several years of steady decline, has seen a gradual increase 
+in indigenous cases since 2021. In 2024, the country 
+reported a 14.6% decrease in total indigenous malaria 
+cases but a 34.5% increase in indigenous P. falciparum 
+cases, with transmission concentrated along the border 
+with Myanmar.
+473 | Elimination and prevention of re-establishment
+Fig. 3.2. Total indigenous malaria and P. falciparum cases in endemic countries in the GMS, 
+2015–2024 Source: NMP reports.
+GMS: Greater Mekong subregion; NMP: national malaria programme; P. falciparum: Plasmodium falciparum.
+Data from 2023 for China are not available.
+■ Total indigenous malaria cases   ■ P. falciparum indigenous malaria cases
+250
+200
+150
+100
+50
+0
+202020192018201720162015 2021 2022
+Number of malaria cases (000)
+Myanmar
+2023 2024
+Number of malaria cases (000)
+202020192018201720162015 2021 2022 2023 2024
+100
+80
+60
+40
+20
+0
+Cambodia
+202020192018201720162015 2021 2022 2023 2024
+Number of malaria cases (000)
+40
+32
+24
+16
+8
+0
+Lao People’s Democratic Republic
+202020192018201720162015 2021 2022 2023 2024
+Number of malaria cases (000)
+15
+12
+9
+6
+3
+0
+Thailand
+202020192018201720162015 2021 2022 2023 2024
+10
+8
+6
+4
+2
+0
+Number of malaria cases (000)
+Viet Nam
+202020192018201720162015 2021 2022 2023 2024
+40
+32
+24
+16
+8
+0
+China
+0
+0
+0
+0
+0
+0
+0
+Number of malaria cases 0
+0
+0
+0
+0
+0
+48
+World malaria report 2025
+3.2 Malaria elimination and certification
+Between 2000 and 2024, a total of 26 countries that were 
+malaria endemic in 2000 achieved 3 consecutive years 
+of zero indigenous malaria cases. By 2024, 17 of these 
+countries were certified malaria free, and in 2025 an 
+additional three countries have been certified malaria free 
+(Fig. 3.3). Certification of malaria elimination is the official 
+recognition by WHO of a country’s malaria free status. It is 
+granted when a country has proven, beyond reasonable 
+doubt, that local transmission of all human malaria 
+parasites has been interrupted nationwide for at least 
+3 consecutive years and that a fully functional surveillance 
+and response system is in place to prevent re-establishment 
+of indigenous transmission (32).
+In 2024, Cabo Verde and Egypt were the two countries 
+certified malaria free (33). By mid-2025, a total of 
+47 countries and one territory had achieved malaria free 
+status, with Georgia, Suriname and Timor-Leste all being 
+certified malaria free in 2025 (33).
+Although they have not yet submitted their applications 
+for certification, Bhutan has reported 3 consecutive years 
+without indigenous cases, Saudi Arabia has sustained 
+4 years, and Malaysia achieved 7 years without human 
+malaria transmission by the end of 2024. Türkiye, the only 
+country in the WHO European Region yet to be certified, 
+has formally submitted its application, and an increasing 
+number of countries have expressed interest in pursuing 
+certification in the future.
+3.2.1 Georgia
+After nearly a century of sustained effort, Georgia has 
+officially been certified malaria free in 2025. During the 
+1920s, it was estimated that nearly one third of the Georgian 
+population was affected, predominantly by P. vivax. The 
+expansion of large-scale mosquito control operations 
+by 1940, combined with wider access to diagnosis and 
+treatment, led to a decline in malaria cases. However, the 
+disruption caused by the Second World War, including 
+population displacement and pressure on health systems, 
+sparked a resurgence (34). In the decades after the war, 
+Georgia mounted an intensive elimination programme 
+using new medicines, insecticide spraying and strong 
+Fig. 3.3. Countries and areas eliminating malaria and certified malaria free since 2000a,b,c  
+Sources: Country reports and WHO. 
+Kazakhstan Malaysia Bhutan
+Syrian Arab Republic
+United Arab Emirates (2000) Armenia (2008)
+Morocco (2007)
+Turkmenistan (2007)
+Maldives
+Kyrgyzstan (2013)
+Sri Lanka (2015)
+El Salvador (2019)
+China (2019)
+Egypt (2000)
+Cabo Verde (2021)
+Timor-Leste (2023)
+Suriname (2024)
+Georgia (2012)
+Algeria (2016)
+Argentina (2013)
+Azerbaijan (2015)
+Tajikistan (2017)
+Belize (2021)
+Iraq Oman
+Türkiye Saudi Arabia
+Uzbekistan (2013)
+Paraguay (2014)
+2000 2020201520102005 2025
+WHO: World Health Organization.
+a Countries in blue are not yet certified and are placed on the year that they attained 3 consecutive years of zero indigenous cases. 
+b Countries in green are placed on the year that they were certified as malaria free, with the year that they attained 3 consecutive years of zero indigenous cases given 
+in parentheses. 
+c Maldives was certified in 2015; however, it was already malaria free before 2000.
+49
+3 | Elimination and prevention of re-establishment
+entomological monitoring. These efforts progressively 
+halted transmission of P. falciparum (by 1953), P. malariae 
+(by 1960) and P. vivax (by 1970) (34, 35).
+The country remained malaria free for several decades; 
+however, in 2002, transmission reappeared, with 474 cases 
+reported. In 2005, Georgia joined nine other countries in the 
+WHO European Region in signing the Tashkent Declaration, 
+renewing its commitment to malaria elimination. With 
+reinforced interventions, including the use of newer 
+medicines, insecticide spraying and robust entomological 
+surveillance, incidence declined sharply, and the last locally 
+acquired case was detected in 2009. By 2015, Georgia had 
+reported zero indigenous malaria cases, paving the way for 
+its eventual certification (34).
+3.2.2 Suriname
+Suriname has become the first country in the Amazon 
+basin to achieve malaria free certification, following nearly 
+70 years of malaria control efforts (36). Situated on the 
+north-eastern coast of South America and bordered by 
+Brazil, French Guiana and Guyana, about 90% of the country 
+is covered by rainforest. Population mobility – driven by 
+economic activities, such as gold mining, and cultural 
+practices, such as visiting relatives in remote communities – 
+facilitates the movement of people across malaria endemic 
+areas, posing significant challenges for malaria control.
+Malaria control activities in the country began in the 
+1950s in the coastal region, where dichloro-diphenyl-
+trichloroethane (DDT) spraying and antimalarial treatment 
+eliminated the disease by the 1960s. Although the country’s 
+coastal region has remained malaria free since 1968, efforts 
+later shifted to the forested interior, particularly within 
+the Maroon and Amerindian village communities. In 1974, 
+malaria control activities were decentralized through 
+the primary health care system, training local workers to 
+provide diagnosis and treatment.
+Transmission persisted, particularly in mining areas. Gold 
+mining, often involving travel between malaria endemic 
+areas, drove malaria cases to record highs, peaking at more 
+than 15 000 cases in 2001 – the highest level ever reported 
+in the Americas (36). Between 2000 and 2015, indigenous 
+malaria cases declined from 11 361 to 81 cases, shifting 
+the focus from Indigenous populations to high-risk mobile 
+populations in mining areas (36). Renewed momentum 
+came in 2005 with Global Fund support, which expanded 
+diagnostic capacity through microscopy and RDTs, 
+particularly among mobile and high-risk populations (37). 
+Artemisinin-based treatments with primaquine were also 
+introduced in Suriname and neighbouring countries under 
+the Amazon Malaria Initiative, while prevention among 
+high-risk groups was strengthened through the distribution 
+of ITNs (37).
+To reach these populations – many of whom were migrants 
+from neighbouring endemic countries – Suriname 
+established the Malaria Service Deliverer network. This is 
+a network of community workers recruited directly from 
+mining communities to provide free malaria diagnosis, 
+treatment and prevention interventions. This model, 
+alongside the national taskforces and Malaria Elimination 
+Fund, and cross-border collaborations with Brazil and 
+French Guiana played a critical role in closing access gaps 
+in hard-to-reach areas (36, 38).
+Through providing universal access to care (regardless of 
+legal status), deploying an extensive network o
+
+[Read 65 of 212 pages, 149,998 characters, TRUNCATED - later sections not included]

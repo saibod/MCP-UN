@@ -1,0 +1,14 @@
+{
+  "url": "https://www.who.int/publications/i/item/9789240117822",
+  "title": "World Malaria Report 2025",
+  "org": "who",
+  "cached_at": "2026-12-07T10:13:18Z",
+  "organisation": "WHO",
+  "published": "2025-12-04",
+  "kind": "stats",
+  "reporting_year": "2025",
+  "verification": "listed",
+  "source_document_url": "https://iris.who.int/server/api/core/bitstreams/be20b8dc-cbfa-42a6-ad17-7679ceb75360/content",
+  "source_bytes": 11487690,
+  "source_sha256": "d912be0b1b0c0b57dac872f2c4f256c440f4552ecc5089752b41e376d63e565a"
+}

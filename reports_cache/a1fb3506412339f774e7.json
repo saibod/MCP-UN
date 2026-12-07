@@ -1,0 +1,15 @@
+{
+  "url": "https://reliefweb.int/report/venezuela-bolivarian-republic/rmrp-2026-regional-refugee-and-migrant-response-plan-rmrp",
+  "title": "RMRP 2026: Regional Refugee and Migrant Response Plan (Venezuela)",
+  "org": "unhcr",
+  "cached_at": "2026-12-07T10:10:08Z",
+  "organisation": "UNHCR / IOM (R4V)",
+  "published": "2025-12",
+  "kind": "appeal",
+  "reporting_year": "2026",
+  "verification": "listed",
+  "landing_url": "https://rmrp.r4v.info/",
+  "source_bytes": 130431,
+  "source_sha256": "fe482117e179e4300a2ddeca1f6d3d25a8bf2868a9a3d217316315261a8bdb15",
+  "needs_pdf": true
+}

@@ -28,5 +28,395 @@
         "title": "Practical solutions to address immense needs: UNOPS Annual Report 2025 (news)"
       }
     ]
-  }
+  },
+  "run_at": "2026-12-07T10:14:49Z",
+  "cached_this_run": [
+    "unfpa-108",
+    "unhcr-005",
+    "unhcr-008",
+    "unhcr-032",
+    "unhcr-033",
+    "unhcr-034",
+    "unhcr-035",
+    "unhcr-036",
+    "unhcr-037",
+    "unhcr-038",
+    "unhcr-039",
+    "unhcr-040",
+    "unhcr-041",
+    "unhcr-042",
+    "un-043",
+    "unicef-049",
+    "unicef-051",
+    "unicef-052",
+    "unicef-053",
+    "unicef-054",
+    "unicef-055",
+    "unicef-056",
+    "unicef-057",
+    "unicef-058",
+    "unicef-059",
+    "unicef-060",
+    "unicef-061",
+    "unicef-062",
+    "unicef-063",
+    "unicef-064",
+    "unicef-065",
+    "unicef-066",
+    "unicef-067",
+    "who-073",
+    "who-074",
+    "who-075",
+    "who-076",
+    "who-077",
+    "who-078",
+    "who-079",
+    "who-080",
+    "who-081",
+    "who-082",
+    "who-083",
+    "who-084",
+    "unep-093",
+    "unep-094",
+    "unep-095",
+    "unfpa-102",
+    "unfpa-103",
+    "unfpa-105",
+    "unfpa-106",
+    "unfpa-107",
+    "unfpa-114",
+    "unfpa-115",
+    "unops-118",
+    "unops-119",
+    "unhcr-021",
+    "who-072",
+    "who-088",
+    "who-089",
+    "who-090",
+    "who-091",
+    "unep-101",
+    "un-044",
+    "unhcr-047",
+    "unhcr-048",
+    "unicef-050",
+    "unicef-068",
+    "unicef-069",
+    "unicef-070",
+    "unicef-071",
+    "who-085",
+    "who-086",
+    "who-087",
+    "who-092",
+    "unep-096",
+    "unep-097",
+    "unep-098",
+    "unep-099",
+    "unep-100",
+    "unfpa-104",
+    "unfpa-110",
+    "unfpa-111",
+    "unfpa-112",
+    "unfpa-113",
+    "unops-120",
+    "unops-121",
+    "unops-122",
+    "unops-123",
+    "unops-124",
+    "unops-125",
+    "unops-127"
+  ],
+  "needs_pdf": [
+    {
+      "id": "unhcr-036",
+      "url": "https://data.unhcr.org/en/documents/details/124662",
+      "title": "Regional Refugee Response for the Ukraine Situation 2022-2026: From emergency response to solutions"
+    },
+    {
+      "id": "unhcr-041",
+      "url": "https://reliefweb.int/report/venezuela-bolivarian-republic/rmrp-2026-regional-refugee-and-migrant-response-plan-rmrp",
+      "title": "RMRP 2026: Regional Refugee and Migrant Response Plan (Venezuela)"
+    },
+    {
+      "id": "unhcr-042",
+      "url": "https://rmrp.r4v.info/rmrp-2025-2026/",
+      "title": "RMRP 2025-2026"
+    },
+    {
+      "id": "un-043",
+      "url": "https://bangladesh.un.org/en/291459-2025-26-joint-response-plan-rohingya-humanitarian-crisis-bangladesh",
+      "title": "Rohingya Humanitarian Crisis: 2025-26 Joint Response Plan"
+    },
+    {
+      "id": "unicef-051",
+      "url": "https://www.unicef.org/appeals",
+      "title": "Humanitarian Action for Children: all country and regional appeals"
+    },
+    {
+      "id": "unicef-056",
+      "url": "https://www.unicef.org/ukraine/en/press-releases/unicef-calls-sustained-funding-meet-childrens-critical-humanitarian-needs-ukraine",
+      "title": "HAC 2026: Ukraine appeal (press release)"
+    },
+    {
+      "id": "unicef-061",
+      "url": "https://www.unicef.org/reports/global-annual-results-2024",
+      "title": "Global Annual Results Report 2024"
+    },
+    {
+      "id": "who-083",
+      "url": "https://www.who.int/about/accountability/results/who-results-report-2024-2025-eob",
+      "title": "WHO Results Report 2024-2025: End of biennium (2025 results)"
+    },
+    {
+      "id": "unep-093",
+      "url": "https://www.unep.org/resources/annual-report-2025",
+      "title": "UNEP Annual Report 2025"
+    },
+    {
+      "id": "unep-094",
+      "url": "https://www.unep.org/resources/annual-report-2024",
+      "title": "UNEP Annual Report 2024"
+    },
+    {
+      "id": "unep-095",
+      "url": "https://www.unep.org/en/publication-series/uneps-annual-reports",
+      "title": "UNEP Annual Reports (series page)"
+    },
+    {
+      "id": "who-072",
+      "url": "https://www.unicef.org/press-releases/global-childhood-vaccination-holds-steady-yet-over-14-million-infants-remain",
+      "title": "Global childhood vaccination coverage 2024 (WUENIC release)"
+    },
+    {
+      "id": "unicef-050",
+      "url": "https://www.unicef.org/press-releases/unicef-calls-urgent-investment-life-saving-services-children-global-humanitarian",
+      "title": "HAC 2026 launch press release"
+    },
+    {
+      "id": "unicef-068",
+      "url": "https://www.unicef.org/press-releases/more-400-million-children-globally-live-poverty-missing-out-least-two-daily-needs",
+      "title": "The State of the World's Children 2025: Ending Child Poverty"
+    },
+    {
+      "id": "unicef-071",
+      "url": "https://www.unicef.org/press-releases/fast-facts-30-years-life-saving-therapeutic-food-children-yet-millions-more-still",
+      "title": "Fast facts: 30 years of therapeutic food (RUTF)"
+    },
+    {
+      "id": "who-092",
+      "url": "https://www.who.int/news/item/24-04-2024-global-immunization-efforts-have-saved-at-least-154-million-lives-over-the-past-50-years",
+      "title": "Global immunization efforts have saved at least 154 million lives over 50 years"
+    },
+    {
+      "id": "unep-096",
+      "url": "https://unep.org/en/publications/report/emissions-gap-report-2026",
+      "title": "Emissions Gap Report 2026: The Point of Return"
+    },
+    {
+      "id": "unep-097",
+      "url": "https://www.unep.org/resources/emissions-gap-report-2025-target",
+      "title": "Emissions Gap Report 2025: Off Target"
+    },
+    {
+      "id": "unep-098",
+      "url": "https://www.unep.org/resources/adaptation-gap-report-2025-running-empty",
+      "title": "Adaptation Gap Report 2025: Running on Empty"
+    },
+    {
+      "id": "unep-099",
+      "url": "https://www.unep.org/resources/global-environment-outlook-7",
+      "title": "Global Environment Outlook 7 (GEO-7)"
+    },
+    {
+      "id": "unep-100",
+      "url": "https://wedocs.unep.org/bitstream/handle/20.500.11822/45275/Food-Waste-Index-2024-key-messages.pdf?sequence=8",
+      "title": "Food Waste Index Report 2024: key messages"
+    },
+    {
+      "id": "unfpa-104",
+      "url": "https://www.unfpa.org/press/unfpa-funding-cuts-undermine-maternal-health-systems-worldwide-putting-millions-risk",
+      "title": "HAO 2026 launch press release"
+    }
+  ],
+  "failed": [
+    {
+      "id": "unhcr-022",
+      "url": "https://www.unhcr.org/global-trends-report-2023",
+      "title": "Global Trends: Forced Displacement in 2023",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-001",
+      "url": "https://www.unhcr.org/node/31878",
+      "title": "Global Appeal 2027",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-003",
+      "url": "https://www.unhcr.org/sites/default/files/2025-12/global-appeal-2026.pdf",
+      "title": "Global Appeal 2026",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-004",
+      "url": "https://www.unhcr.org/sites/default/files/2025-12/Syria%20situation%20overview%20-%20Global%20Appeal%202026.pdf",
+      "title": "Global Appeal 2026: Syria situation overview",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-006",
+      "url": "https://www.unhcr.org/sites/default/files/2025-06/Global-appeal-2025-Regional-overviews.pdf",
+      "title": "Global Appeal 2025: Regional overviews",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-007",
+      "url": "https://reporting.unhcr.org/sites/default/files/2025-02/Global%20Appeal%202025%20-%20Areas%20of%20Work.pdf",
+      "title": "Global Appeal 2025: Impact, focus, outcome and enabling areas",
+      "reason": "redirected to a bot-check page (webarchive.archive.unhcr.org)"
+    },
+    {
+      "id": "unhcr-010",
+      "url": "https://www.unhcr.org/sites/default/files/2026-06/global-report-2025-outcome-area-access-to-territory-registration.pdf",
+      "title": "Global Report 2025: Access to territory, registration and documentation",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-011",
+      "url": "https://www.unhcr.org/sites/default/files/2026-06/global-report-2025-outcome-area-education_0.pdf",
+      "title": "Global Report 2025: Education (outcome area)",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-012",
+      "url": "https://www.unhcr.org/sites/default/files/2026-06/global-report-2025-situation-overview-afghanistan.pdf",
+      "title": "Global Report 2025: Afghanistan situation overview",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-013",
+      "url": "https://www.unhcr.org/sites/default/files/2026-06/global-report-2025-situation-overview-syria.pdf",
+      "title": "Global Report 2025: Syria situation overview",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-014",
+      "url": "https://www.unhcr.org/sites/default/files/2026-06/global-report-2025-situation-overview-ukraine.pdf",
+      "title": "Global Report 2025: Ukraine situation overview",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-015",
+      "url": "https://www.unhcr.org/sites/default/files/2026-06/global-report-2025-situation-overview-venezuela.pdf",
+      "title": "Global Report 2025: Venezuela situation overview",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-017",
+      "url": "https://www.unhcr.org/sites/default/files/2025-07/global-report-2024.pdf",
+      "title": "Global Report 2024",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-018",
+      "url": "https://www.unhcr.org/sites/default/files/2025-06/global-report-2024-executive-summry-VF.pdf",
+      "title": "Global Report 2024: Executive summary",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-019",
+      "url": "https://www.unhcr.org/sites/default/files/2025-03/Global%20Report%202023%20Consolidated%20PDF%20v5.pdf",
+      "title": "Global Report 2023 (consolidated)",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-025",
+      "url": "https://www.unhcr.org/system/files/protected-files/2026-06/projected-global-resettlement-needs-2027.pdf",
+      "title": "Projected Global Resettlement Needs 2027",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-026",
+      "url": "https://www.unhcr.org/publications/2026-projected-global-resettlement-needs-pgrn",
+      "title": "Projected Global Resettlement Needs 2026",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-029",
+      "url": "https://www.unhcr.org/sites/default/files/2026-01/unhcr-2025-emergencies-and-protracted-crises-impact-report.pdf",
+      "title": "2025 Impact Report: Response to New Emergencies and Protracted Crises",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-024",
+      "url": "https://www.unhcr.org/media/81893",
+      "title": "Mid-Year Trends 2025",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-002",
+      "url": "https://www.unhcr.org/node/31900",
+      "title": "Briefing note: UNHCR launches $7.1 billion Global Appeal for 2027",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-016",
+      "url": "https://www.unhcr.org/sites/default/files/2026-06/item-5-b-ppt-presentation-96-sc.pdf",
+      "title": "Global Report 2025: Standing Committee presentation",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-027",
+      "url": "https://www.unhcr.org/sites/default/files/2025-08/refugee-education-report-2025.pdf",
+      "title": "Refugee Education Report 2025: The Unbreakable Promise",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-028",
+      "url": "https://www.acnur.org/mx/sites/es-mx/files/docs/default/2026-10/annual-education-report-2026.pdf",
+      "title": "Education Report 2026: Pathways to the Future",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-030",
+      "url": "https://www.unhcr.org/sites/default/files/2025-07/unhcr-on-the-brink-report-july-2025.pdf",
+      "title": "On the brink: the devastating toll of aid cuts on people forced to flee",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-031",
+      "url": "https://www.unhcr.org/sites/default/files/2025-10/a-80-12-english.pdf",
+      "title": "Report of the High Commissioner to the General Assembly (A/80/12)",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-045",
+      "url": "https://www.unhcr.org/sites/default/files/2026-01/UNHCR%20Syria%20Operational%20Update%20-December%202025.pdf",
+      "title": "Syria Operational Update, December 2025",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-046",
+      "url": "https://www.unhcr.org/sites/default/files/docs/default/2026-07/unhcr-returns-to-syria-regional-update-April-May-2026_0.pdf",
+      "title": "Returns to Syria: regional update April-May 2026",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unfpa-109",
+      "url": "https://digitallibrary.un.org/record/4083696",
+      "title": "State of World Population 2025: The Real Fertility Crisis",
+      "reason": "HTTP 202: a bot-check page (AWS WAF challenge) instead of the document"
+    },
+    {
+      "id": "unops-126",
+      "url": "https://content.unops.org/publications/UNOPS-as-is_EN.pdf",
+      "title": "UNOPS as is (factsheet)",
+      "reason": "HTTP 403 (login or access restricted)"
+    },
+    {
+      "id": null,
+      "url": "https://www.unhcr.org/sites/default/files/2026-06/global-report-2025.pdf",
+      "title": "UNHCR Global Report 2025",
+      "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    }
+  ]
 }

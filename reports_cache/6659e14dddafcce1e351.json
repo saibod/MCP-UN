@@ -1,0 +1,15 @@
+{
+  "url": "https://www.unep.org/resources/annual-report-2025",
+  "title": "UNEP Annual Report 2025",
+  "org": "unep",
+  "cached_at": "2026-12-07T10:12:29Z",
+  "organisation": "UNEP",
+  "published": "2026-02-10",
+  "kind": "results",
+  "reporting_year": "2025",
+  "verification": "listed",
+  "source_document_url": "https://www.unep.org/en/publications/report/annual-report-2025",
+  "source_bytes": 85006,
+  "source_sha256": "61d2aa08c8970a84e90c8258f34eec4b6d435bd29c35bb6bda901a3f38fb6164",
+  "needs_pdf": true
+}

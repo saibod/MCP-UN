@@ -1,0 +1,14 @@
+{
+  "url": "https://www.unicef.org/appeals",
+  "title": "Humanitarian Action for Children: all country and regional appeals",
+  "org": "unicef",
+  "cached_at": "2026-12-07T10:10:19Z",
+  "organisation": "UNICEF",
+  "published": "2026-12-06",
+  "kind": "appeal",
+  "reporting_year": "2026",
+  "verification": "listed",
+  "source_bytes": 271587,
+  "source_sha256": "4c360722b56a57ac39d86defd44074c1d4c37f6655b6ad2744877e99b25f7ab8",
+  "needs_pdf": true
+}

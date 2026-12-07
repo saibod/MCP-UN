@@ -1,0 +1,14 @@
+{
+  "url": "https://www.unicef.org/press-releases/global-childhood-vaccination-holds-steady-yet-over-14-million-infants-remain",
+  "title": "Global childhood vaccination coverage 2024 (WUENIC release)",
+  "org": "who",
+  "cached_at": "2026-12-07T10:13:10Z",
+  "organisation": "WHO / UNICEF",
+  "published": "2025-07-15",
+  "kind": "stats",
+  "reporting_year": "2024",
+  "verification": "listed",
+  "source_bytes": 226136,
+  "source_sha256": "675a8adc7d995755d46aa57b10b5b001f2618d23245401e425e810cc17faa88d",
+  "needs_pdf": true
+}
