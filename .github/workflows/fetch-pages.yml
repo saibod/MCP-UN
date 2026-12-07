@@ -51,7 +51,10 @@ jobs:
               open(f"data/fetched/{name}.txt", "w").write(text)
               json.dump({"url": u, "final_url": str(r.url), "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "status": r.status_code}, open(f"data/fetched/{name}.json", "w"), indent=2)
           PY
+      - name: Print the text (readable from the run log)
+        run: for f in data/fetched/*.txt; do echo "=== $f"; cat "$f"; done
       - name: Commit
+        continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
