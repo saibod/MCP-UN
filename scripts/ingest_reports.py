@@ -141,6 +141,8 @@ def failure_kind(resp, original):
     if resp.status_code >= 400:
         return f"HTTP {resp.status_code}"
     final = urlparse(str(resp.url))
+    if any(w in (final.path + final.query).lower() for w in ("turnstile", "challenge", "captcha")):
+        return f"redirected to a bot-check page ({final.hostname})"
     if resp.history and final.path in ("", "/") and urlparse(original).path not in ("", "/"):
         return f"redirected to a home page ({resp.url})"
     if resp.history and any(w in final.path.lower() for w in ("login", "signin", "sso")):

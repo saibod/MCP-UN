@@ -1,5 +1,5 @@
 # Runs scripts/fetch_datacommons.py on a GitHub runner (Data Commons is
-# reachable from there) and hands the snapshot back as an artifact.
+# reachable from there) and commits the snapshot back to this branch.
 #   fetch     -> data/datacommons/ (observations, sources, validation report)
 #   discover  -> prints the variables with data for a place, matching keywords
 # DC_BASE_URL defaults to the UN Data Commons instance the site's connector
@@ -23,8 +23,9 @@ on:
         required: false
         default: "https://unsd-datacommons.gcp.un-icc.cloud/core/api/v2"
 
+# Writes its result back to this branch as one commit (nothing is deployed).
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   run:
@@ -40,11 +41,13 @@ jobs:
           DC_BASE_URL: ${{ github.event.inputs.base_url }}
           DC_API_KEY: ${{ secrets.DC_API_KEY }}
         run: python3 scripts/fetch_datacommons.py ${{ github.event.inputs.command }} ${{ github.event.inputs.args }}
-      - name: Hand back the snapshot
+      - name: Commit the result to this branch
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: datacommons
-          path: data/datacommons/
-          if-no-files-found: ignore
-          retention-days: 7
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/datacommons/
+          if git diff --cached --quiet; then echo "Nothing new to commit."; exit 0; fi
+          git commit -m "Data Commons snapshot (automated, scripts/fetch_datacommons.py)"
+          for i in 1 2 3; do git pull --rebase origin "${{ github.ref_name }}" && git push origin "HEAD:${{ github.ref_name }}" && exit 0; sleep 5; done
+          exit 1

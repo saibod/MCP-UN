@@ -18,8 +18,9 @@ concurrency:
   group: ingest-reports
   cancel-in-progress: false
 
+# Writes its result back to this branch as one commit (nothing is deployed).
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   fetch:
@@ -41,13 +42,13 @@ jobs:
           else
             python3 scripts/ingest_reports.py fetch
           fi
-      - name: Hand back the cache
+      - name: Commit the result to this branch
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: reports-cache
-          path: |
-            reports_cache/
-            reports_catalog.json
-            data/reports/ingest_report.json
-          retention-days: 7
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports_cache/ reports_catalog.json data/reports/ingest_report.json
+          if git diff --cached --quiet; then echo "Nothing new to commit."; exit 0; fi
+          git commit -m "Cache official UN reports (automated, scripts/ingest_reports.py)"
+          for i in 1 2 3; do git pull --rebase origin "${{ github.ref_name }}" && git push origin "HEAD:${{ github.ref_name }}" && exit 0; sleep 5; done
+          exit 1
