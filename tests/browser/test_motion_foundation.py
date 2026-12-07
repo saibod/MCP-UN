@@ -61,8 +61,9 @@ SCAN_JS = """() => {
     if (el.closest && el.closest('.leaflet-container')) continue;
     for (const pseudo of [null, '::before', '::after']) {
       const cs = getComputedStyle(el, pseudo);
-      const label = (el.id ? '#' + el.id : (el.className && el.className.toString ? '.' + el.className.toString().trim().split(/\\s+/)[0] : el.nodeName)) + (pseudo || '');
-      out.push({ label, cls: (el.className && el.className.toString ? el.className.toString() : ''), tp: cs.transitionProperty, td: cs.transitionDuration, tf: cs.transitionTimingFunction,
+      const klass = (el.getAttribute && el.getAttribute('class')) || '';  // SVG elements too
+      const label = (el.id ? '#' + el.id : (klass ? '.' + klass.trim().split(/\\s+/)[0] : el.nodeName)) + (pseudo || '');
+      out.push({ label, cls: klass, tp: cs.transitionProperty, td: cs.transitionDuration, tf: cs.transitionTimingFunction,
                  an: cs.animationName, ad: cs.animationDuration, af: cs.animationTimingFunction, inline: el.getAttribute('style') || '' });
     }
   }
@@ -129,6 +130,8 @@ async def main():
                 allowed = {"transform", "opacity"}
                 if "xsection-body" in r["cls"].split():
                     allowed.add("grid-template-rows")  # decision A (matched by class: many panels also carry an id)
+                if "ds-intro-arrow-line" in r["cls"]:
+                    allowed.add("stroke-dashoffset")  # the intro arrow draws itself (MOTION.md section 14, like decision M)
                 if prop not in allowed:
                     bad_prop.add(f"{r['label']} {prop}")
             if r["an"] != "none":

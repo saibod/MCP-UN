@@ -43,8 +43,17 @@ async def main():
         record("the two columns are a radiogroup for assistive technology", group_role == "radiogroup", group_role)
 
         # ---------------- the explanation ----------------
-        # Since 7 December 2026 the explanation sits under the chat (.cb-about).
-        intro = await page.eval_on_selector(".cb-about", "el => el.textContent.replace(/\\s+/g, ' ').trim()")
+        # Since December 2026 the explanation is in the "How does this work?"
+        # window (like Browse sources), opened from a button under the chat.
+        await page.click("#chatHowBtn")
+        await page.wait_for_timeout(200)
+        how = await page.evaluate("[document.getElementById('howOverlay').hidden, document.activeElement.id]")
+        record("'How does this work?' opens its window and moves focus into it", how == [False, "howClose"], how)
+        intro = await page.eval_on_selector("#howModal .cb-about", "el => el.textContent.replace(/\\s+/g, ' ').trim()")
+        await page.keyboard.press("Escape")
+        await page.wait_for_timeout(200)
+        closed = await page.evaluate("[document.getElementById('howOverlay').hidden, document.activeElement.id]")
+        record("Escape closes it and returns focus to the button", closed == [True, "chatHowBtn"], closed)
         sentences = len(re.findall(r"[.!?](?:\s|$)", intro))
         record("the intro explains how it works, what it is based on and how to use it",
                "AI model" in intro and "UNHCR and UNOPS" in intro and "official UN websites" in intro
@@ -71,12 +80,14 @@ async def main():
             nums: document.querySelectorAll('#tab-chat .ds-num').length,
             details: document.querySelectorAll('#tab-chat details').length,
             order: (() => { const all = [...document.querySelectorAll('#tab-chat *')];
-                return [all.indexOf(document.getElementById('cbIntro-h')), all.indexOf(document.getElementById('question')), all.indexOf(document.querySelector('.chat-boards-row')),
-                        all.indexOf(document.getElementById('activeBadge')), all.indexOf(document.getElementById('chatSourceSelector'))]; })(),
+                return [all.indexOf(document.getElementById('cbIntro-h')), all.indexOf(document.getElementById('question')), all.indexOf(document.getElementById('chatThread')),
+                        all.indexOf(document.getElementById('chatSourceSelector')), all.indexOf(document.querySelector('.chat-boards-row')),
+                        all.indexOf(document.getElementById('activeBadge'))]; })(),
             text: document.getElementById('tab-chat').textContent })""")
         record("the Mid-Year Trends block is gone: no figures in the Chat", not gone["midYear"] and gone["nums"] == 0, gone["nums"])
         o = gone["order"]
-        record("the question comes first: heading, Ask box, Recently asked, people asking now, then the sources", o[0] < o[1] < o[2] < o[3] < o[4], o)
+        record("the question comes first: heading, Ask box, the conversation, then straight away the sources, then Recently asked and people asking now",
+               o[0] < o[1] < o[2] < o[3] < o[4] < o[5], o)
         record("nothing in the Chat is hidden behind a toggle", gone["details"] == 0, gone["details"])
         record("the Chat repeats no Dashboard figure", "117.8" not in gone["text"])
 

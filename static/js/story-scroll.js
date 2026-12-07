@@ -50,6 +50,18 @@
       var root = el.closest('.ds-hero') || el.parentNode;
       var data = readJSON(root, '.ds-tl-data') || [];
       root.classList.add('ds-tl-live');
+      // The stage is only as tall as its content, so the lines after the
+      // chart ("1 in 70…", the sources) follow right under it instead of a
+      // screen further down: the track gives back the empty part of a screen.
+      var stage = el.querySelector('.ds-tl-stage');
+      var fit = function () {
+        var h = stage ? stage.offsetHeight : 0;
+        if (h > 0) el.style.marginBottom = -Math.max(0, (window.innerHeight || 800) - h) + 'px';
+      };
+      fit();
+      window.addEventListener('resize', fit, { passive: true });
+      var dash = document.getElementById('tab-dashboard');
+      if (dash && typeof MutationObserver === 'function') new MutationObserver(fit).observe(dash, { attributes: true, attributeFilter: ['class'] });
       return {
         data: data, root: root,
         bars: all(el, '.ds-tl-bar').map(function (g) { return { g: g, rect: g.querySelector('.ds-tl-rect'), ring: g.querySelector('.ds-tl-ring') }; }),
@@ -168,8 +180,10 @@
       });
       // 4. ...and a magnifier glides over the pile to find the plate (0.75 to 1).
       var q = ease(seg(p, 0.75, 0.97));
-      st.lens.style.opacity = f2(smooth(seg(p, 0.72, 0.78)));
-      lensAt(st.svg, st.lens, lerp(380, st.lx, q), lerp(70, st.ly, q));
+      if (!st.svg.__lensHover) { // the visitor's pointer holds the magnifier
+        st.lens.style.opacity = f2(smooth(seg(p, 0.72, 0.78)));
+        lensAt(st.svg, st.lens, lerp(380, st.lx, q), lerp(70, st.ly, q));
+      }
       if (st.lbl) st.lbl.style.opacity = f2(smooth(seg(p, 0.95, 1)));
       if (st.glass) st.glass.style.opacity = f2(smooth(seg(p, 0.9, 1)));
     }
@@ -262,8 +276,10 @@
       });
       st.coins.forEach(function (c, i) { c.style.opacity = f2(smooth(seg(p, 0.6 + i * 0.015, 0.64 + i * 0.015))); });
       var q = ease(seg(p, 0.74, 0.96));
-      st.lens.style.opacity = f2(smooth(seg(p, 0.7, 0.76)));
-      lensAt(st.svg, st.lens, lerp(210, st.lx, q), lerp(150, st.ly, q));
+      if (!st.svg.__lensHover) { // the visitor's pointer holds the magnifier
+        st.lens.style.opacity = f2(smooth(seg(p, 0.7, 0.76)));
+        lensAt(st.svg, st.lens, lerp(210, st.lx, q), lerp(150, st.ly, q));
+      }
       if (st.lbl) st.lbl.style.opacity = f2(smooth(seg(p, 0.95, 1)));
     }
   };
@@ -325,6 +341,36 @@
     }
   };
 
+  // ---------- the magnifier becomes the pointer (desktop) ----------
+  // Over a drawing with a magnifier, the mouse pointer turns into the
+  // magnifier: the lens follows the pointer and enlarges whatever is under it
+  // (the plate, the coins, the weapons). Leaving the drawing hands the lens
+  // back to the scroll. Not on touch screens, not under reduced motion.
+  function loupes() {
+    if (REDUCED || !window.matchMedia || !window.matchMedia('(pointer: fine)').matches) return;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-scene] .ds-lens'), function (lens) {
+      var svg = lens.ownerSVGElement, host = svg && svg.closest('[data-scene]');
+      if (!svg || typeof svg.createSVGPoint !== 'function') return;
+      svg.classList.add('ds-loupe');
+      var move = function (e) {
+        var m = svg.getScreenCTM();
+        if (!m) return;
+        var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+        var q = pt.matrixTransform(m.inverse());
+        svg.__lensHover = true;
+        lens.style.opacity = '1';
+        lensAt(svg, lens, q.x, q.y);
+      };
+      svg.addEventListener('pointerenter', move);
+      svg.addEventListener('pointermove', move);
+      svg.addEventListener('pointerleave', function () {
+        svg.__lensHover = false;
+        var it = host && host.__sceneItem;
+        if (it && it.state) { try { it.scene.render(it.el, it.p == null ? 1 : it.p, it.state); } catch (e) {} }
+      });
+    });
+  }
+
   // ---------- the engine ----------
   var items = [], queued = false;
   function progress(it) {
@@ -362,6 +408,7 @@
       draw(it, progress(it));
       if (io) io.observe(el);
     });
+    try { loupes(); } catch (e) { console.warn('Magnifier pointer skipped:', e); }
     // The rain behind the tents loops only while it can be seen.
     if (io) {
       var rain = new IntersectionObserver(function (es) {

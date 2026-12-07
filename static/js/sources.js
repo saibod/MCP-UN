@@ -41,8 +41,31 @@ function closeSourceLibrary() {
   if (sourceLibLastFocused && typeof sourceLibLastFocused.focus === 'function') sourceLibLastFocused.focus();
 }
 
+// ---------- "How does this work?" (Chat): the same kind of window ----------
+let howLastFocused = null;
+function howTrapKeydown(e) {
+  if (e.key === 'Escape') { e.preventDefault(); closeHowItWorks(); return; }
+  if (e.key === 'Tab') { e.preventDefault(); document.getElementById('howClose').focus(); } // one control inside
+}
+function openHowItWorks(triggerEl) {
+  howLastFocused = triggerEl || document.activeElement;
+  document.getElementById('howOverlay').hidden = false;
+  document.addEventListener('keydown', howTrapKeydown);
+  document.getElementById('howClose').focus();
+}
+function closeHowItWorks() {
+  document.getElementById('howOverlay').hidden = true;
+  document.removeEventListener('keydown', howTrapKeydown);
+  if (howLastFocused && typeof howLastFocused.focus === 'function') howLastFocused.focus();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('sourceLibClose').addEventListener('click', closeSourceLibrary);
+  const how = document.getElementById('howOverlay');
+  if (how) {
+    document.getElementById('howClose').addEventListener('click', closeHowItWorks);
+    how.addEventListener('click', (e) => { if (e.target.id === 'howOverlay') closeHowItWorks(); });
+  }
   document.getElementById('sourceLibOverlay').addEventListener('click', (e) => {
     if (e.target.id === 'sourceLibOverlay') closeSourceLibrary();
   });

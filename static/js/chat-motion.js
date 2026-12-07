@@ -158,7 +158,7 @@
     }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
   }
   watchPanel('officialPanel', null);
-  // The working set holds the question box and the conversation: only the
-  // parts above them arrive; the box itself never moves.
-  watchPanel('workingSetPanel', ['.chat-boards-row']);
+  // The working set's question box and conversation never move; its boards
+  // (below the source switch) arrive.
+  watchPanel('workingSetExtras', ['.chat-boards-row']);
 })();

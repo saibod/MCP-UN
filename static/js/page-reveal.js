@@ -99,9 +99,12 @@
       // asked, then the live count, then everything else as one block.
       var taglines = Array.prototype.slice.call(panel.querySelectorAll('.container > .cb-intro'));
       taglines.forEach(function (el) { reveal(el, 2 * STEP, RISE_SM); });
-      var steps = ['.chat-boards-row', '.chat-active-row']
+      // The source switch now sits straight under the conversation
+      // (December 2026), so it comes first, then Recently asked, then the
+      // live count and anything else.
+      var steps = ['#chatSourceSelector', '.chat-boards-row']
         .map(function (s) { return panel.querySelector(s); }).filter(Boolean);
-      var below = ['.cb-about', '#chatSourceSelector']
+      var below = ['.chat-active-row', '.cb-actions']
         .map(function (s) { return panel.querySelector(s); }).filter(Boolean);
       return steps.concat([below]);
     }

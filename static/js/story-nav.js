@@ -35,7 +35,14 @@
   btns.forEach(function (b) {
     b.addEventListener('click', function () {
       var t = document.getElementById(b.getAttribute('data-target'));
-      if (t) t.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
+      if (!t) return;
+      t.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
+      // Chapters off screen skip layout (content-visibility), so the first
+      // jump can land short once the chapters it passed are drawn at their
+      // real height: check again when the scroll has ended.
+      var fix = function () { if (Math.abs(t.getBoundingClientRect().top) > 4) t.scrollIntoView({ behavior: 'auto', block: 'start' }); };
+      if ('onscrollend' in window) window.addEventListener('scrollend', fix, { once: true });
+      else setTimeout(fix, 900);
     });
   });
 

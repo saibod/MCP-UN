@@ -490,8 +490,8 @@ stays), 198 flags (one by one as you scroll, then the grid), the weapons pile
 
 | | Value |
 |---|---|
-| Dotted navigation (desktop, ≥ 900px) | dots grow to 1.3 on hover or focus over `--motion-fast`; the label slides in `--rise-sm` and fades over `--motion-fast`; the line fills with the scroll (scaleY); appears over `--motion-base` |
-| Chat page load (section 7, question first) | the title with the header (140ms); the Ask box never animates; Recently asked 210ms; the live count 280ms; anything else on the first screen 350ms |
+| Dotted navigation (desktop, ≥ 900px) | on the **left** of the page (Saber, December 2026); dots grow to 1.3 on hover or focus over `--motion-fast`; the label slides in from the left by `--rise-sm` and fades over `--motion-fast`; the line fills with the scroll (scaleY); appears over `--motion-base` |
+| Chat page load (section 7, question first) | the title with the header (140ms); the Ask box never animates; *updated December 2026:* the source switch, now straight under the conversation, 210ms; Recently asked 280ms; the live count and anything else on the first screen 350ms. The explanation of how the chat works is in a "How does this work?" window, like Browse sources |
 | Thinking messages | five, at random, every 4.5s after the first 8s; fade out `--motion-fast`, in `--motion-base` |
 | Colour | data marks stay `--un-blue`; coins in `--data-1` (orange never marks data); the lit windows keep `--accent1` (decision P, confirmed by Saber 6 December 2026) |
 
@@ -535,3 +535,18 @@ stamp pressed, every station lit, every number final, the greeting fixed on
 **To confirm with Saber:** the 12ms letter step and the 1.1s equaliser
 rhythm reuse existing values because the briefs gave none; the stamps' small
 overshoot is the brief's "scale bounce".
+
+## 14. Dashboard and Chat details (December 2026)
+
+From Saber's notes after the About release. Sections 1–13 still apply.
+
+| Element | Movement | Values (source) |
+|---|---|---|
+| Intro arrow (Dashboard) | a hand-drawn arrow with one loop, from the intro's first line up to Saber's portrait, in the empty margin left of the text; it draws itself once when the intro is on screen, then blinks while it is on screen | draws over `--motion-slow` on `--ease-out` (`stroke-dashoffset`, like a chart drawing in); arrowhead fades in over `--motion-fast` after it; blinks on the live dot's **1.6s** rhythm, `--ease-in-out`, opacity 1 → 0.25; colour `--accent-dynamic` (the portrait's ring). Desktop only (≥ 900px, with room in the margin). Reduced motion: drawn, no blink |
+| Intro text | larger: the lead line up to 3.5rem, the two lines up to 1.75rem | type only, nothing moves |
+| Hero sources | the sticky stage is only as tall as its content, so "1 in 70…", "Fewer, not few." and the sources follow right under the chart | no new motion |
+| Magnifier as the pointer | over the plate and the weapons pile, the mouse pointer becomes the magnifier: the lens follows the pointer and enlarges what is under it; leaving the drawing hands the lens back to the scroll | follows the pointer directly, no easing; desktop with a fine pointer only; none under reduced motion |
+| Side dots | moved to the left (section 12) | as section 12 |
+
+**To confirm with Saber:** the arrow's blink reuses the live dot's rhythm,
+and its colour is the theme accent, because the notes gave neither.

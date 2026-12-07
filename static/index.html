@@ -1317,6 +1317,12 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 @keyframes cb-shine-txt { 0% { transform: translateX(22%); } 30%, 100% { transform: translateX(-100%); } }
 .chat-active-row { margin: 0 0 2rem; }
 .cb-about { border-top: 1px solid var(--rule); padding-top: 2rem; margin-top: 0.5rem; }
+.how-modal { max-width: 640px; }
+.how-modal .cb-about { border-top: 0; padding-top: 0; margin-top: 0.4rem; }
+.cb-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.4rem; }
+.cb-actions .browse-sources-btn.browse-sources-inline { margin: 0; }
+#workingSetExtras { margin-top: 2rem; }
+#workingSetExtras[hidden] { display: none; }
 .cb-intro { padding-bottom: 0.5rem; }
 .cb-lead { font-size: 1.05rem; line-height: 1.65; color: var(--text); max-width: 68ch; margin: 0.9rem 0 0; }
 .cb-sources { border-top: 1px solid var(--rule); padding-top: 2.5rem; }
@@ -1589,14 +1595,30 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .ds-caveat.ds-span-full { margin: 0; }
 .ds-video.ds-span-full, .ds-person.ds-span-full { margin-top: 0; }
 /* Intro: Saber's voice, line by line. */
-.ds-intro { max-width: 52ch; }
+.ds-intro { max-width: none; padding: 3rem 0 1.5rem; }
+.ds-intro .ds-intro-lead { font-size: clamp(1.9rem, 4.6vw, 3.5rem); line-height: 1.12; letter-spacing: -0.02em; max-width: 24ch; }
+.ds-intro .ds-intro-line { font-size: clamp(1.2rem, 2.4vw, 1.75rem); line-height: 1.45; max-width: 46ch; margin-top: 1rem; }
+/* The arrow from the intro to the portrait (intro-arrow.js, MOTION.md section 14). */
+#tab-dashboard { position: relative; }
+.ds-intro-arrow { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 2; }
+.ds-intro-arrow-line, .ds-intro-arrow-head { fill: none; stroke: var(--accent-dynamic); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.ds-intro-arrow-line { stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--motion-slow) var(--ease-out); }
+.ds-intro-arrow-head { opacity: 0; transition: opacity var(--motion-fast) var(--ease-out) var(--motion-slow); }
+.ds-intro-arrow.is-drawn .ds-intro-arrow-line { stroke-dashoffset: 0; }
+.ds-intro-arrow.is-drawn .ds-intro-arrow-head { opacity: 1; }
+.ds-intro-arrow.is-blinking .ds-intro-arrow-g { animation: ds-arrow-blink 1.6s var(--ease-in-out) infinite; animation-delay: var(--motion-slow); }
+@keyframes ds-arrow-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) {
+  .ds-intro-arrow-line, .ds-intro-arrow-head { transition: none; }
+  .ds-intro-arrow.is-blinking .ds-intro-arrow-g { animation: none; }
+}
 .ds-intro-line + .ds-intro-line { margin-top: 0.4rem; }
 /* Hero: the slow timeline. With the scene running, the track is tall and
    the stage stays put while the years advance (about 40% of a screen each). */
 .ds-tl { padding: 1.5rem 0 2.5rem; }
 .ds-tl-stage { display: grid; gap: 0.6rem; align-content: center; }
 .ds-tl.ds-tl-live .ds-tl-track { height: calc(100svh + 11 * 40svh); }
-.ds-tl.ds-tl-live .ds-tl-stage { position: sticky; top: 0; height: 100svh; padding: 4.5rem 0 1.5rem; box-sizing: border-box; }
+.ds-tl.ds-tl-live .ds-tl-stage { position: sticky; top: 0; padding: 4.5rem 0 0.5rem; box-sizing: border-box; align-content: start; }
 .ds-tl-head { display: grid; gap: 0.35rem; }
 .ds-tl-count { margin: 0.2rem 0 0; display: flex; align-items: baseline; gap: 0.8rem; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
 .ds-tl-year { font-family: var(--font-mono); font-size: clamp(1rem, 2.4vw, 1.4rem); color: var(--muted); letter-spacing: 0.06em; }
@@ -1723,18 +1745,18 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .ds-src-notebox { background: var(--quiet-surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem; }
 .ds-src-notebox .ds-src-h { margin-top: 0; }
 /* The dotted navigation on the right (desktop). */
-.ds-dotnav { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); z-index: 20; opacity: 0; pointer-events: none;
+.ds-dotnav { position: fixed; left: 18px; top: 50%; transform: translateY(-50%); z-index: 20; opacity: 0; pointer-events: none;
   transition: opacity var(--motion-base) var(--ease-out); }
 .ds-dotnav.is-shown { opacity: 1; pointer-events: auto; }
 .ds-dotnav ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; position: relative; }
-.ds-dotnav-line { position: absolute; right: 9px; top: 8px; bottom: 8px; width: 2px; background-image: radial-gradient(circle, var(--border) 1px, transparent 1.2px); background-size: 2px 6px; }
+.ds-dotnav-line { position: absolute; left: 9px; top: 8px; bottom: 8px; width: 2px; background-image: radial-gradient(circle, var(--border) 1px, transparent 1.2px); background-size: 2px 6px; }
 .ds-dotnav-fill { position: absolute; inset: 0; background: var(--accent-dynamic); opacity: 0.55; transform-origin: top center; transform: scaleY(0); }
-.ds-dot-btn { position: relative; display: flex; align-items: center; justify-content: flex-end; width: 20px; height: 20px; padding: 0; border: 0; background: none; cursor: pointer; }
+.ds-dot-btn { position: relative; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: 0; background: none; cursor: pointer; }
 .ds-dot-mark { width: 10px; height: 10px; border-radius: 50%; background: var(--panel); box-shadow: 0 0 0 2px var(--border); transition: transform var(--motion-fast) var(--ease-out); }
 .ds-dot-btn.is-current .ds-dot-mark { background: var(--accent-dynamic); box-shadow: 0 0 0 2px var(--accent-dynamic); }
 .ds-dot-btn:hover .ds-dot-mark, .ds-dot-btn:focus-visible .ds-dot-mark { transform: scale(1.3); }
-.ds-dot-label { position: absolute; right: 28px; white-space: nowrap; font-size: 0.78rem; color: var(--text); background: var(--panel); border: 1px solid var(--border);
-  border-radius: 999px; padding: 0.2rem 0.65rem; opacity: 0; transform: translateX(var(--rise-sm)); pointer-events: none;
+.ds-dot-label { position: absolute; left: 28px; white-space: nowrap; font-size: 0.78rem; color: var(--text); background: var(--panel); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0.2rem 0.65rem; opacity: 0; transform: translateX(calc(-1 * var(--rise-sm))); pointer-events: none;
   transition: opacity var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out); }
 .ds-dot-btn:hover .ds-dot-label, .ds-dot-btn:focus-visible .ds-dot-label { opacity: 1; transform: none; }
 @media (max-width: 899px) { .ds-dotnav { display: none; } }
@@ -2035,6 +2057,10 @@ a.ab-btn:active { transform: scale(0.97); }
   a.ab-btn:active, .ab-music-card:active { transform: none; }
 }
 
+/* The magnifier is the pointer over its drawing (story-scroll.js). */
+.ds-loupe { cursor: none; }
+.ds-loupe .ds-lens { pointer-events: none; }
+
 /* ---------- Press feedback (MOTION.md decision G) ----------
    Every pressable control dips to 97% the moment it is pressed, not on
    release, on every device. It sits at the end of the stylesheet so it wins
@@ -2122,7 +2148,18 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
     </div>
 
     <div id="chatThread"></div>
+    </div><!-- /#workingSetPanel -->
 
+    <!-- Where the answers come from, straight under the conversation. The two
+         columns are the switch that chooses which source answers: Saber MCP
+         Chat (left, the default) or Official UN System (right, the UN's own
+         Data Commons). See static/js/chat-sources.js. -->
+    <div id="chatSourceSelector" class="cb-sources"></div>
+
+    <div id="officialPanel" hidden></div>
+
+    <!-- The rest of the working set: shown and hidden with #workingSetPanel. -->
+    <div id="workingSetExtras">
     <div class="chat-boards-row">
       <div class="board board-recent" id="recentBoard">
         <div class="board-label">Recently Asked and Worth Asking</div>
@@ -2142,23 +2179,14 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
         <span id="activeBadgeText">Estimated people asking now: —</span>
       </span>
     </div>
-    </div><!-- /#workingSetPanel -->
+    </div><!-- /#workingSetExtras -->
 
-    <section class="cb-about" aria-label="How the chat works">
-      <p class="cb-lead">Ask a question in everyday language about refugees, asylum, displacement or UNOPS projects, or about what UNICEF, WHO, UNEP and UNFPA report in their official publications, and get an answer built from official UN sources. Behind the chat, an AI model does the searching and reading for you: it queries the live UNHCR and UNOPS data, searches the reports kept on this site, and only when those are not enough does it read pages from a short list of official UN websites.</p>
-      <p class="cb-lead">Every answer names where its figures come from, which year they describe and what they leave out, so you can always check them yourself. Follow-up questions keep the context of the conversation, so you can narrow down by country, year or population as you go.</p>
-    </section>
-
-    <!-- Where the answers come from. The two columns are the switch that
-         chooses which source answers: Saber MCP Chat (left, the default, the
-         chat at the top of the page) or Official UN System (right) (the UN's own Data Commons,
-         client-side only, so no server cost). See static/js/chat-sources.js. -->
-    <div id="chatSourceSelector" class="cb-sources"></div>
-
-    <div id="officialPanel" hidden></div>
 
     <p class="cost-note">Built mainly from public UNHCR and UNOPS repositories, combining cached reports, live APIs and data I have cross checked through my work on this project. AI helps retrieve and explain the material, but mistakes can still happen. If you spot one, please <a href="mailto:saibo.mj@outlook.com?subject=Possible%20data%20issue%20on%20the%20UN%20data%20explorer" aria-label="Report a possible data error by email">flag it</a> and I'll update it as soon as possible. Follow up questions keep the recent conversation context.</p>
-    <button type="button" class="browse-sources-btn browse-sources-inline" id="chatBrowseSourcesBtn" onclick="openSourceLibrary(this)">Browse sources</button>
+    <div class="cb-actions">
+      <button type="button" class="browse-sources-btn browse-sources-inline" id="chatHowBtn" onclick="openHowItWorks(this)">How does this work?</button>
+      <button type="button" class="browse-sources-btn browse-sources-inline" id="chatBrowseSourcesBtn" onclick="openSourceLibrary(this)">Browse sources</button>
+    </div>
   </div>
 </section>
 
@@ -2259,6 +2287,19 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
   <p class="site-disclaimer">A personal prototype by Saber. Built with public UN sources, Claude Code, Codex and Kimi. Not an official UN product and not endorsed by any UN agency.</p>
 </footer>
 
+<div class="source-lib-overlay how-overlay" id="howOverlay" hidden>
+  <div class="source-lib-modal how-modal" role="dialog" aria-modal="true" aria-labelledby="howTitle" id="howModal">
+    <div class="source-lib-head">
+      <h2 class="heading-dotted" id="howTitle">How does this work?</h2>
+      <button type="button" class="source-lib-close" id="howClose" aria-label="Close: how does this work">&times;</button>
+    </div>
+    <div class="cb-about">
+      <p class="cb-lead">Ask a question in everyday language about refugees, asylum, displacement or UNOPS projects, or about what UNICEF, WHO, UNEP and UNFPA report in their official publications, and get an answer built from official UN sources. Behind the chat, an AI model does the searching and reading for you: it queries the live UNHCR and UNOPS data, searches the reports kept on this site, and only when those are not enough does it read pages from a short list of official UN websites.</p>
+      <p class="cb-lead">Every answer names where its figures come from, which year they describe and what they leave out, so you can always check them yourself. Follow-up questions keep the context of the conversation, so you can narrow down by country, year or population as you go.</p>
+    </div>
+  </div>
+</div>
+
 <div class="source-lib-overlay" id="sourceLibOverlay" hidden>
   <div class="source-lib-modal" role="dialog" aria-modal="true" aria-labelledby="sourceLibTitle" id="sourceLibModal">
     <div class="source-lib-head">
@@ -2320,6 +2361,7 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
 <!-- Scroll-driven scenes and the chapter dots (MOTION.md section 12). -->
 <script src="/static/js/story-scroll.js"></script>
 <script src="/static/js/story-nav.js"></script>
+<script src="/static/js/intro-arrow.js"></script>
 <!-- Chat entrances (batch 6d). Before the inline script so it is already
      watching when the first "Recently asked" list is fetched; it reads the
      inline script's motionMs() and TW_STAGGER_MS only later, in callbacks. -->

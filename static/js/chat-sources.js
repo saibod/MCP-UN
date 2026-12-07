@@ -55,7 +55,7 @@
       id: 'working',
       name: 'Saber MCP Chat',
       kind: 'Resources and APIs',
-      blurb: 'The chatbot below. It is connected to the live UNHCR and UNOPS data APIs, and to a library of over 130 official reports from UNHCR, UNICEF, WHO, UNEP, UNFPA and UNOPS: appeals, annual and results reports, Global Trends, World Health Statistics and flagship reports, each taken from the agency’s own site. Long documents that are hard to find and slow to read become something you can simply ask, in everyday language.'
+      blurb: 'The chatbot above. It is connected to the live UNHCR and UNOPS data APIs, and to a library of over 130 official reports from UNHCR, UNICEF, WHO, UNEP, UNFPA and UNOPS: appeals, annual and results reports, Global Trends, World Health Statistics and flagship reports, each taken from the agency’s own site. Long documents that are hard to find and slow to read become something you can simply ask, in everyday language.'
     }
   };
 
@@ -86,7 +86,7 @@
           '</button>';
       }).join('') +
       '</div>' +
-      '<p class="ds-line cb-under" data-ds-reveal>Saber MCP Chat is selected to start with: it is the chat at the top of this page. Switch to Official UN System at any time to browse the UN’s own charts instead.</p>';
+      '<p class="ds-line cb-under" data-ds-reveal>Saber MCP Chat is selected to start with: it is the chat just above. Switch to Official UN System at any time to browse the UN’s own charts instead.</p>';
     wireSelector(host);
     showLiveStatus();
     showArchiveStatus();
@@ -144,6 +144,8 @@
     });
     var w = byId('workingSetPanel'), o = byId('officialPanel');
     if (w) w.hidden = id !== 'working';
+    var x = byId('workingSetExtras');
+    if (x) x.hidden = id !== 'working';
     if (o) o.hidden = id !== 'official';
     if (id === 'official') { ensureDataCommons(); loadLive(); }
   }

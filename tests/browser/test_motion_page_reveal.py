@@ -126,6 +126,10 @@ async def main():
                story["below"] > 0 and story["pendingBelow"] == story["below"] and story["hiddenBelow"] == story["below"], story)
         record("item 5: no story block on the first screen is left waiting", story["pendingOnScreen"] == 0, story)
         await page.evaluate("document.getElementById('dsDelivers').scrollIntoView({block: 'start'})")
+        # Chapters off screen skip layout (content-visibility), so the first
+        # jump can land short; the dot navigation checks again, and so do we.
+        await page.wait_for_timeout(80)
+        await page.evaluate("document.getElementById('dsDelivers').scrollIntoView({block: 'start'})")
         # Figures take their turn, one focus at a time (MOTION.md 10-11).
         await page.wait_for_timeout(5000)
         revealed = await page.evaluate("""() => { const b = [...document.querySelectorAll('#dsDelivers [data-ds-reveal]')]
@@ -142,11 +146,13 @@ async def main():
         first = await page.evaluate("window.__firstFrame")
         delay_of = lambda prefix: sorted(a["delay"] for a in by_label(anims, prefix))
         record("chat: the intro at 140ms, with the title", delay_of(".cb-intro") == [140], delay_of(".cb-intro"))
-        # Question first (MOTION.md section 12): Recently asked at 210ms, the
-        # live count at 280ms, anything else on the first screen at 350ms.
-        record("chat: Recently asked at 210ms", delay_of(".chat-boards-row") == [210], delay_of(".chat-boards-row"))
-        below = delay_of(".chat-top-status") + delay_of(".cb-about") + delay_of("#chatSourceSelector")
-        record("chat: the live count at 280ms, anything below it on the first screen at 350ms", set(below) <= {280, 350}, below)
+        # Question first (MOTION.md section 12, updated December 2026): the
+        # source switch straight under the conversation at 210ms, Recently
+        # asked at 280ms, the live count and anything else at 350ms.
+        record("chat: the source switch at 210ms", delay_of("#chatSourceSelector") == [210], delay_of("#chatSourceSelector"))
+        record("chat: Recently asked at 280ms", delay_of(".chat-boards-row") in ([280], []), delay_of(".chat-boards-row"))
+        below = delay_of(".chat-top-status") + delay_of(".cb-actions")
+        record("chat: the live count and anything below it on the first screen at 350ms", set(below) <= {350}, below)
         ask = [a for a in anims if a["label"] in (".input-box", "#question", "#askBtn")]
         record("chat: the Ask box never animates", ask == [], ask)
         record("chat: the question box and thread are never animated",

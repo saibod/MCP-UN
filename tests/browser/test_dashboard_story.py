@@ -203,6 +203,10 @@ async def main():
                before["heroLabel"] == "117.8 million" and await page.evaluate(
                    "!document.querySelector('#dsHero .odo') || document.querySelector('#dsHero .odo').getAttribute('aria-hidden') === 'true'"), before)
         # A figure still waiting below the fold (4.4M, chapter 4), scrolled into view.
+        # Chapters off screen skip layout (content-visibility), so a first jump
+        # can land short once the chapters it passed are drawn: jump again.
+        await page.evaluate("document.querySelector('#dsHomeNotSafe .ds-fig').scrollIntoView({block: 'center'})")
+        await page.wait_for_timeout(60)
         await page.evaluate("document.querySelector('#dsHomeNotSafe .ds-fig').scrollIntoView({block: 'center'})")
         early = await page.evaluate("""() => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(() => {
             const f = document.querySelector('#dsHomeNotSafe .ds-fig');
