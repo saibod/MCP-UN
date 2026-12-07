@@ -339,7 +339,7 @@ while something moves.
 | Inside a figure | number, line, visual, meta, **80ms** apart |
 | Lists (origins, the delivery strip) | item by item, **120ms** apart |
 | Big headlines | line by line, each sliding up from behind a mask (`translateY(100%) → 0`) |
-| Pinned chapter titles | desktop (≥ 1024px): sticky on the left while the figures scroll past; never on mobile |
+| Chapter layout | *Updated 7 December 2026 (Step 1 of the v2 brief):* bento cards, 3 or 2 per row on desktop, 2 on tablet, 1 on phones; the chapter title sits above its cards (no longer pinned on the left) |
 | Parallax | big numbers only, at most **40px** of drift across the viewport; desktop only |
 | Hand-off | a leaving chapter fades to **0.4**, scroll-linked |
 
@@ -435,3 +435,58 @@ flag-icons (MIT), outlines from Natural Earth (public domain).
   where a figure is on record; neutral tiles where no list of countries is).
 - Every drawing has an `aria-label` saying in words what it shows.
 - Reduced motion, or no JavaScript: the final frame, already drawn.
+
+## 12. Scroll-driven scenes, bento cards and the v2 details (7 December 2026)
+
+From Saber's "motion-v2" brief and answers (7 December 2026). Sections 1–11
+still apply; where this section differs, it wins for the elements it names.
+
+### Bento cards
+
+| | Value |
+|---|---|
+| Grid | 6 columns on desktop (cards span 2, 3 or 6), 2 on tablet (≤ 1023px), 1 on phones (≤ 640px); gap 1.25rem (1rem on phones); reading order = source order |
+| Card | `--panel` background, 1px `--border`, radius 16px |
+| Hover | lift `--lift` (2px) over `--motion-fast` on `--ease-out`; the border glow (`--accent-dynamic` 1px and `--glow-color`) is a separate layer whose **opacity** fades in, so only transform and opacity animate. No lift under reduced motion |
+
+### Scroll-driven scenes (Saber: "when you scroll down it advances, and scroll up it rewinds")
+
+The newer illustrations have no timer and no replay button. Each is drawn as
+a function of one number from 0 to 1: how far the reader has scrolled
+through it. Implemented in `static/js/story-scroll.js`.
+
+| | Value |
+|---|---|
+| Progress | from the moment the scene's top is at **85%** of the viewport to when it reaches **15%** (70% of a screen of scrolling) |
+| The slow one (Saber asked for it) | the 2015–2025 timeline: a sticky stage over a track **100% + 11 × 40%** of the viewport tall, about 40% of a screen of scrolling per year |
+| Curves | a cubic ease-out (no overshoot) for things arriving; smoothstep for fades. Scroll replaces the springs here, so nothing can overshoot a value |
+| Counters | count with the scroll, never above the published value and never below the previous year's |
+| Reduced motion, no JavaScript, any error | the final frame (p = 1), already drawn |
+| Kept as they were (section 11) | 58% map, Syria arcs, under 3% (unchanged, card made larger), host bars, tents to houses, the two vaccine scenes |
+
+Scenes: the timeline (bar rises, year, count, a milestone ring widening once
+from the bar's top, the year's UNHCR caption; the final 117.8 million lands
+in Doto in `--un-blue`), 1 in 8 / 1 in 4 (dotted people appear, one turns
+blue), the way home (paths draw, walkers move, counters rise per country),
+the plate (fills, shrinks to size, the pile grows, a magnifier finds it),
+smallpox (the line draws; shaded part labelled "illustration"), the money
+circle (one loop back to Pay; expertise arrives, is shared, leaves; the ring
+stays), 198 flags (one by one as you scroll, then the grid), the weapons pile
+(rows build, coins, magnifier), funding (people receive a coin), the Sahel
+(three pins drop).
+
+### Ambient loops added by the brief
+
+| | Value | Off screen / reduced motion |
+|---|---|---|
+| Rain behind the tents | two layers of thin diagonal lines, `translate` loops of 1.4s and 2.2s, **linear** (it shows time, like decision D); three mist patches drifting ±12% over 16–21s, `--ease-in-out`; low opacity (0.10–0.16) | paused off screen; none under reduced motion |
+| "Ask the UN's data." | a light sweep across the letters only, 2.7s every 9s, `--ease-in-out`, transform only | none under reduced motion |
+| Donate button | its glow breathes (decision J's 4s, 0.85 → 1 opacity rhythm) | none under reduced motion |
+
+### Other details
+
+| | Value |
+|---|---|
+| Dotted navigation (desktop, ≥ 900px) | dots grow to 1.3 on hover or focus over `--motion-fast`; the label slides in `--rise-sm` and fades over `--motion-fast`; the line fills with the scroll (scaleY); appears over `--motion-base` |
+| Thinking messages | five, at random, every 4.5s after the first 8s; fade out `--motion-fast`, in `--motion-base` |
+| Colour | data marks stay `--un-blue`; coins in `--data-1` (orange never marks data); the lit windows keep `--accent1` (decision P, confirmed by Saber 6 December 2026) |

@@ -86,7 +86,7 @@
           '</button>';
       }).join('') +
       '</div>' +
-      '<p class="ds-line cb-under" data-ds-reveal>Saber MCP Chat is selected to start with, and the chat is right below. Switch to Official UN System at any time to browse the UN’s own charts instead.</p>';
+      '<p class="ds-line cb-under" data-ds-reveal>Saber MCP Chat is selected to start with: it is the chat at the top of this page. Switch to Official UN System at any time to browse the UN’s own charts instead.</p>';
     wireSelector(host);
     showLiveStatus();
     showArchiveStatus();

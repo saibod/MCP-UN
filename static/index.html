@@ -409,7 +409,10 @@ html[data-initial-tab="about"] #tab-about { display: block; }
 .long-wait-note {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 0.82rem; color: var(--muted); margin-top: 0.4rem;
+  transition: opacity var(--motion-base) var(--ease-out);
 }
+.long-wait-note.is-leaving { opacity: 0; transition: opacity var(--motion-fast) var(--ease-in-out); }
+@media (prefers-reduced-motion: reduce) { .long-wait-note, .long-wait-note.is-leaving { transition: opacity var(--motion-fast) linear; } }
 
 /* Visually hidden but available to assistive technology. Used for text that
    only makes sense when announced (a year button's "no verified value"
@@ -1293,7 +1296,28 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .ds-src-h { font-size: 0.95rem; margin: 1.75rem 0 0.6rem; }
 /* Chat blocks. */
 .cb-intro { padding: 1.5rem 0 2.5rem; }
-.cb-title { font-size: clamp(2rem, 7vw, 3.6rem); margin-bottom: 1rem; }
+/* "Ask the UN's data.": larger, so it takes fewer lines, with a slow light
+   sweep across the letters only. A bright copy of the heading sits in a
+   narrow window; the window slides right while the copy slides left by the
+   same distance, so the letters stay put and only the light travels.
+   Transform only; every 9s; none under reduced motion. */
+.cb-title { font-size: clamp(2.3rem, 8.4vw, 5.6rem); line-height: 1.05; margin-bottom: 1.25rem; }
+.cb-shine { position: relative; }
+.cb-shine-win { position: absolute; top: 0; bottom: 0; left: 0; width: 22%; overflow: hidden; pointer-events: none; user-select: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent); mask-image: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent);
+  transform: translateX(-100%); }
+.cb-shine-txt { position: absolute; top: 0; left: 0; width: 454.5455%; color: #ffffff; text-shadow: 0 0 18px rgba(255, 255, 255, 0.45); transform: translateX(22%); }
+:root[data-theme="light"] .cb-shine-txt { color: var(--accent-dynamic); text-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .cb-shine-win { animation: cb-shine-win 9s var(--ease-in-out) 1.2s infinite; }
+  .cb-shine-txt { animation: cb-shine-txt 9s var(--ease-in-out) 1.2s infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .cb-shine-win { display: none; } }
+@keyframes cb-shine-win { 0% { transform: translateX(-100%); } 30%, 100% { transform: translateX(455%); } }
+@keyframes cb-shine-txt { 0% { transform: translateX(22%); } 30%, 100% { transform: translateX(-100%); } }
+.chat-active-row { margin: 0 0 2rem; }
+.cb-about { border-top: 1px solid var(--rule); padding-top: 2rem; margin-top: 0.5rem; }
+.cb-intro { padding-bottom: 0.5rem; }
 .cb-lead { font-size: 1.05rem; line-height: 1.65; color: var(--text); max-width: 68ch; margin: 0.9rem 0 0; }
 .cb-sources { border-top: 1px solid var(--rule); padding-top: 2.5rem; }
 .cb-cols.src-switch { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
@@ -1782,31 +1806,23 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
       </div>
       <h1>UN MCP Chat</h1>
     </div>
-    <div class="chat-top-status">
-      <span class="active-badge" id="activeBadge" title="Estimated from anonymous activity during the past five minutes.">
-        <span class="active-dot"></span>
-        <span id="activeBadgeText">Estimated people asking now: —</span>
-      </span>
-    </div>
   </div>
 
   <div class="container">
-    <!-- Block 1: intro -->
+    <!-- Block 1: the question first (Step 16): heading, Ask box, the
+         conversation, then Recently asked, then the live count. -->
     <section class="cb-intro" aria-labelledby="cbIntro-h">
-      <h2 class="ds-head cb-title" id="cbIntro-h">Ask the UN&rsquo;s data.</h2>
-      <p class="cb-lead">Ask a question in everyday language about refugees, asylum, displacement or UNOPS projects, or about what UNICEF, WHO, UNEP and UNFPA report in their official publications, and get an answer built from official UN sources. Behind the chat, an AI model does the searching and reading for you: it queries the live UNHCR and UNOPS data, searches the reports kept on this site, and only when those are not enough does it read pages from a short list of official UN websites.</p>
-      <p class="cb-lead">Every answer names where its figures come from, which year they describe and what they leave out, so you can always check them yourself. Follow-up questions keep the context of the conversation, so you can narrow down by country, year or population as you go.</p>
+      <h2 class="ds-head cb-title cb-shine" id="cbIntro-h">Ask the UN&rsquo;s data.<span class="cb-shine-win" aria-hidden="true"><span class="cb-shine-txt">Ask the UN&rsquo;s data.</span></span></h2>
     </section>
 
-    <!-- Where the answers come from. The two columns are the switch that
-         chooses which source answers: Saber MCP Chat (left, the default, the
-         chat right below) or Official UN System (right) (the UN's own Data Commons,
-         client-side only, so no server cost). See static/js/chat-sources.js. -->
-    <div id="chatSourceSelector" class="cb-sources"></div>
-
-    <div id="officialPanel" hidden></div>
-
     <div id="workingSetPanel">
+    <div class="input-box">
+      <input type="text" id="question" placeholder="Ask about displacement, asylum, demographics or UNOPS projects…" onkeypress="if(event.key==='Enter') ask()">
+      <button class="new-chat-btn" onclick="newChat()" title="Clear conversation and start fresh">New chat</button>
+      <button id="askBtn" onclick="ask()">Ask the data</button>
+    </div>
+
+    <div id="chatThread"></div>
 
     <div class="chat-boards-row">
       <div class="board board-recent" id="recentBoard">
@@ -1821,15 +1837,26 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
       </div>
     </div>
 
-    <div id="chatThread"></div>
-
-    <div class="input-box">
-      <input type="text" id="question" placeholder="Ask about displacement, asylum, demographics or UNOPS projects…" onkeypress="if(event.key==='Enter') ask()">
-      <button class="new-chat-btn" onclick="newChat()" title="Clear conversation and start fresh">New chat</button>
-      <button id="askBtn" onclick="ask()">Ask the data</button>
+    <div class="chat-top-status chat-active-row">
+      <span class="active-badge" id="activeBadge" title="Estimated from anonymous activity during the past five minutes.">
+        <span class="active-dot"></span>
+        <span id="activeBadgeText">Estimated people asking now: —</span>
+      </span>
     </div>
-
     </div><!-- /#workingSetPanel -->
+
+    <section class="cb-about" aria-label="How the chat works">
+      <p class="cb-lead">Ask a question in everyday language about refugees, asylum, displacement or UNOPS projects, or about what UNICEF, WHO, UNEP and UNFPA report in their official publications, and get an answer built from official UN sources. Behind the chat, an AI model does the searching and reading for you: it queries the live UNHCR and UNOPS data, searches the reports kept on this site, and only when those are not enough does it read pages from a short list of official UN websites.</p>
+      <p class="cb-lead">Every answer names where its figures come from, which year they describe and what they leave out, so you can always check them yourself. Follow-up questions keep the context of the conversation, so you can narrow down by country, year or population as you go.</p>
+    </section>
+
+    <!-- Where the answers come from. The two columns are the switch that
+         chooses which source answers: Saber MCP Chat (left, the default, the
+         chat at the top of the page) or Official UN System (right) (the UN's own Data Commons,
+         client-side only, so no server cost). See static/js/chat-sources.js. -->
+    <div id="chatSourceSelector" class="cb-sources"></div>
+
+    <div id="officialPanel" hidden></div>
 
     <p class="cost-note">Built mainly from public UNHCR and UNOPS repositories, combining cached reports, live APIs and data I have cross checked through my work on this project. AI helps retrieve and explain the material, but mistakes can still happen. If you spot one, please <a href="mailto:saibo.mj@outlook.com?subject=Possible%20data%20issue%20on%20the%20UN%20data%20explorer" aria-label="Report a possible data error by email">flag it</a> and I'll update it as soon as possible. Follow up questions keep the recent conversation context.</p>
     <button type="button" class="browse-sources-btn browse-sources-inline" id="chatBrowseSourcesBtn" onclick="openSourceLibrary(this)">Browse sources</button>
@@ -3278,6 +3305,14 @@ async function settleStatusToIdle(statusEl) {
 }
 
 const NO_CONFIDENT_ANSWER_TEXT = "I could not verify that answer in the connected United Nations sources. Try adding a country, year, agency or programme, or explore the official links below.";
+// The thinking check-ins (Saber approved the tone: dry, honest, short).
+const THINKING_MESSAGES = [
+  'Checking the official source. Guessing would be quicker.',
+  'Reading the report, not skimming it.',
+  'Matching the year. Figures from different years do not mix.',
+  'Double-checking the figure before it reaches you.',
+  'Still checking. Fabricating a number would be faster, but considerably worse.'
+];
 const FETCH_FAILED_TEXT = "The data service didn't answer this time. Please try again in a moment. Adding a country or year may also help.";
 
 async function ask() {
@@ -3314,13 +3349,27 @@ async function ask() {
   // so it can never fire for a completed, failed or already-superseded
   // request, never restarts, and there is only ever one such timer per
   // request (a plain local variable, not shared state).
+  // Five dry, honest check-ins rotate at random (never the same one twice
+  // in a row), each fading out over --motion-fast and in over
+  // --motion-base. The rotation stops with the request, in `finally`.
+  let longWaitRotation = null;
   const longWaitTimer = setTimeout(() => {
     const thinkingEl = statusEl.querySelector('.thinking-status:not(.ready):not(.error)');
     if (!thinkingEl || thinkingEl.querySelector('.long-wait-note')) return;
     const note = document.createElement('div');
     note.className = 'long-wait-note';
-    note.textContent = 'Still checking. Fabricating a number would be faster, but considerably worse.';
+    note.setAttribute('aria-live', 'polite');
+    let last = Math.floor(Math.random() * THINKING_MESSAGES.length);
+    note.textContent = THINKING_MESSAGES[last];
     thinkingEl.appendChild(note);
+    longWaitRotation = setInterval(() => {
+      if (!note.isConnected) { clearInterval(longWaitRotation); return; }
+      let next = Math.floor(Math.random() * (THINKING_MESSAGES.length - 1));
+      if (next >= last) next++;
+      last = next;
+      note.classList.add('is-leaving');
+      setTimeout(() => { note.textContent = THINKING_MESSAGES[next]; note.classList.remove('is-leaving'); }, 160);
+    }, 4500);
   }, 8000);
 
   try {
@@ -3385,6 +3434,7 @@ async function ask() {
     contentEl.innerHTML = `<p style="color:var(--danger-text)">${FETCH_FAILED_TEXT}</p>`;
   } finally {
     clearTimeout(longWaitTimer);
+    clearInterval(longWaitRotation);
     btn.disabled = false;
     answerTurn.scrollIntoView({ behavior: PREFERS_REDUCED_MOTION ? 'auto' : 'smooth', block: 'end' });
   }
