@@ -41,8 +41,12 @@ async def main():
         await page.wait_for_timeout(500)
         definition_font = await page.eval_on_selector("#dashStory .ds-line", "el => getComputedStyle(el).fontFamily")
         record("story lines do NOT use Doto", "Doto" not in definition_font, definition_font)
-        number_font = await page.eval_on_selector("#dashStory .ds-num", "el => getComputedStyle(el).fontFamily")
+        # The one exception (Saber's v2 brief, 7 December 2026): the
+        # timeline's final 117.8 million lands in Doto.
+        number_font = await page.eval_on_selector("#dashStory .ds-num:not(.ds-tl-final)", "el => getComputedStyle(el).fontFamily")
         record("big numbers do NOT use Doto (readable figures)", "Doto" not in number_font, number_font)
+        final_font = await page.eval_on_selector("#dashStory .ds-tl-final", "el => getComputedStyle(el).fontFamily")
+        record("...except the timeline's final number, which lands in Doto", "Doto" in final_font, final_font)
 
         # Multilingual intro rotator must not use Doto (no Arabic/CJK glyphs in Doto)
         intro_font = await page.eval_on_selector(".intro-text", "el => getComputedStyle(el).fontFamily")

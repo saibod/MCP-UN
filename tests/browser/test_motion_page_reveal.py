@@ -142,12 +142,13 @@ async def main():
         first = await page.evaluate("window.__firstFrame")
         delay_of = lambda prefix: sorted(a["delay"] for a in by_label(anims, prefix))
         record("chat: the intro at 140ms, with the title", delay_of(".cb-intro") == [140], delay_of(".cb-intro"))
-        record("chat: the two source options at 210 and 280ms", delay_of(".src-opt") == [210, 280], delay_of(".src-opt"))
-        below = delay_of(".chat-boards-row")
-        # The boards arrive with the page only if they are on the first screen
-        # (with the longer intro they are below it on desktop); either way,
-        # whatever arrives below the columns arrives together at 350ms.
-        record("chat: anything below the columns on the first screen arrives together at 350ms", set(below) <= {350}, below)
+        # Question first (MOTION.md section 12): Recently asked at 210ms, the
+        # live count at 280ms, anything else on the first screen at 350ms.
+        record("chat: Recently asked at 210ms", delay_of(".chat-boards-row") == [210], delay_of(".chat-boards-row"))
+        below = delay_of(".chat-top-status") + delay_of(".cb-about") + delay_of("#chatSourceSelector")
+        record("chat: the live count at 280ms, anything below it on the first screen at 350ms", set(below) <= {280, 350}, below)
+        ask = [a for a in anims if a["label"] in (".input-box", "#question", "#askBtn")]
+        record("chat: the Ask box never animates", ask == [], ask)
         record("chat: the question box and thread are never animated",
                not [a for a in anims if a["label"] in ("#question", "#askBtn", "#chatThread", ".input-box")], [a["label"] for a in anims])
         record("chat: the question box is fully visible and usable in the first frame",

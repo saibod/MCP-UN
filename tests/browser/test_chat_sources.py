@@ -43,7 +43,8 @@ async def main():
         record("the two columns are a radiogroup for assistive technology", group_role == "radiogroup", group_role)
 
         # ---------------- the explanation ----------------
-        intro = await page.eval_on_selector(".cb-intro", "el => el.textContent.replace(/\\s+/g, ' ').trim()")
+        # Since 7 December 2026 the explanation sits under the chat (.cb-about).
+        intro = await page.eval_on_selector(".cb-about", "el => el.textContent.replace(/\\s+/g, ' ').trim()")
         sentences = len(re.findall(r"[.!?](?:\s|$)", intro))
         record("the intro explains how it works, what it is based on and how to use it",
                "AI model" in intro and "UNHCR and UNOPS" in intro and "official UN websites" in intro
@@ -70,10 +71,12 @@ async def main():
             nums: document.querySelectorAll('#tab-chat .ds-num').length,
             details: document.querySelectorAll('#tab-chat details').length,
             order: (() => { const all = [...document.querySelectorAll('#tab-chat *')];
-                return [all.indexOf(document.getElementById('chatSourceSelector')), all.indexOf(document.querySelector('.chat-boards-row')), all.indexOf(document.getElementById('question'))]; })(),
+                return [all.indexOf(document.getElementById('cbIntro-h')), all.indexOf(document.getElementById('question')), all.indexOf(document.querySelector('.chat-boards-row')),
+                        all.indexOf(document.getElementById('activeBadge')), all.indexOf(document.getElementById('chatSourceSelector'))]; })(),
             text: document.getElementById('tab-chat').textContent })""")
         record("the Mid-Year Trends block is gone: no figures in the Chat", not gone["midYear"] and gone["nums"] == 0, gone["nums"])
-        record("the chat follows the source columns directly", gone["order"][0] < gone["order"][1] < gone["order"][2], gone["order"])
+        o = gone["order"]
+        record("the question comes first: heading, Ask box, Recently asked, people asking now, then the sources", o[0] < o[1] < o[2] < o[3] < o[4], o)
         record("nothing in the Chat is hidden behind a toggle", gone["details"] == 0, gone["details"])
         record("the Chat repeats no Dashboard figure", "117.8" not in gone["text"])
 

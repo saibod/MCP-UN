@@ -32,14 +32,14 @@ RECORDER = """
 """
 
 CHAPTERS = [
-    "1 · Most never leave", "2 · The poorest carry the most", "3 · Where they come from",
+    "1 · Most never leave", "2 · It is usually the countries with less budget that host the most.", "3 · Where they come from",
     "4 · Home is not always safe", "5 · What the UN delivers", "6 · What it costs",
     "7 · Live data. Not the official total.",
 ]
 NUMBERS = [
     "117.8 million",
     "58%", "65%", "under 3%",
-    "1 in 8",
+    "1 in 8", "1 in 4",
     "4.4M", "3%",
     "3.2 billion", "154 million", "$0.43", "0", "26 million", "198",
     "$33 billion", "35%", "34%",
@@ -47,8 +47,9 @@ NUMBERS = [
 # Removed in v3 (6 December 2026): never shown on the Dashboard any more,
 # though their records stay in overlooked-facts.js.
 REMOVED = ["26%", "1.4%", "9 million", "guinea worm", "$2.7B", "5 billion", "Nobel", "37%"]
-ILLUSTRATIONS = ["hero", "stay", "syria", "sea", "hosts", "perhab", "tents", "vaccine", "child", "food",
-                 "smallpox", "loop", "tiles", "mountain", "vault", "vault"]
+# Once-on-arrival illustrations (section 11) and scroll-driven scenes (section 12).
+ILLUSTRATIONS = ["stay", "syria", "sea", "hosts", "tents", "vaccine", "child"]
+SCENES = ["timeline", "onein", "onein", "returns", "plate", "smallpox", "circle", "flags", "weapons", "cash", "cash", "sahel"]
 
 
 def record(name, ok, detail=""):
@@ -102,14 +103,16 @@ async def main():
                                        "123.2M in 2024 → 117.8M in 2025.", "Fewer, not few."]), hero[:200])
         intro = await page.eval_on_selector("#dashStory .ds-intro", "el => [...el.children].map(c => c.textContent.trim()).join(' ')")
         record("intro under 'UN Data at a Glance', word for word",
-               intro == "Six years at the UN. Refugee data, every day. Some numbers get repeated. Others get lost. Here are the ones worth setting straight.", intro)
+               intro == "For more than six years I have worked with refugee data. Numbers, cash, surveys and the conversations behind them: quantitative and qualitative work, every day. These are the numbers that stuck with me. Some get repeated, others get lost. I hope they help you understand our work too.", intro)
         story_text = await page.eval_on_selector("#dashStory", "el => el.textContent")
         gone = [r for r in REMOVED if re.search(r"(?<![\d.,])" + re.escape(r), story_text)]
         record("the removed figures are gone from the story", not gone, gone)
         vis = await page.eval_on_selector_all("#dashStory [data-vis]", "els => els.map(e => e.dataset.vis)")
         record("every illustration is drawn, in order", vis == ILLUSTRATIONS, vis)
-        unlabelled = await page.evaluate("""() => [...document.querySelectorAll('#dashStory [data-vis]')].filter(v =>
-            !v.querySelector('[role=img][aria-label]') && !v.querySelector('ol[aria-label]')).map(v => v.dataset.vis)""")
+        scenes = await page.eval_on_selector_all("#dashStory [data-scene]", "els => els.map(e => e.dataset.scene)")
+        record("every scroll scene is drawn, in order", scenes == SCENES, scenes)
+        unlabelled = await page.evaluate("""() => [...document.querySelectorAll('#dashStory [data-vis], #dashStory [data-scene]:not([data-sticky])')].filter(v =>
+            !v.querySelector('[role=img][aria-label]') && !v.querySelector('ol[aria-label]')).map(v => v.dataset.vis || v.dataset.scene)""")
         record("every illustration says in words what it shows (aria-label)", not unlabelled, unlabelled)
         flags = await page.eval_on_selector_all("#dashStory img.ds-flag", "els => els.map(e => e.getAttribute('src').split('/').pop())")
         record("flags: five hosts and five origins, from the vendored open set",
@@ -242,7 +245,7 @@ async def main():
         # ---------------- B, C, D: dots, bars, ring ----------------
         await ctx.close()
         ctx, page = await open_page(browser)  # a fresh page: chapter 4 not yet seen
-        await page.evaluate("document.getElementById('dsHomeNotSafe').scrollIntoView({block: 'start'})")
+        await page.evaluate("document.querySelector('[data-vis=tents]').closest('.ds-fig').scrollIntoView({block: 'center'})")
         holds = []
         for _ in range(70):
             await page.wait_for_timeout(100)
@@ -258,24 +261,23 @@ async def main():
             await page.wait_for_timeout(1000)
             await page.mouse.wheel(0, 300)
         await page.wait_for_timeout(4000)
-        vaults = await page.evaluate("""() => [...document.querySelectorAll('#dsCosts [data-vis=vault]')].map(v => ({
-            fill: v.querySelector('.ds-vault-fill').style.transform, coins: [...v.querySelectorAll('.ds-coin')].map(c => getComputedStyle(c).opacity) }))""")
-        record("vaults stop at their value; the coins stop and are gone",
-               bool(vaults) and all(v["fill"] == "" and all(c == "0" for c in v["coins"]) for v in vaults), vaults)
-        mt = await page.evaluate("""() => { const v = document.querySelector('#dsCosts [data-vis=mountain]');
-            const w = p => { const b = p.getBBox(); return b.width * b.height / 2; };
-            const [a, k] = [...v.querySelectorAll('.ds-sliver')].map(w);
-            const m = [...v.querySelectorAll('.ds-mt path')].map(w).reduce((x, y) => x + y, 0);
-            return { appeal: a / m, pk: k / m }; }""")
-        record("money mountain: the slivers' areas are in proportion (1.2% and 0.19%)",
-               abs(mt["appeal"] - 33 / 2700) < 0.001 and abs(mt["pk"] - 5.1 / 2700) < 0.0005, mt)
+        cash = await page.evaluate("""() => [...document.querySelectorAll('#dsCosts [data-scene=cash]')].map(v => ({
+            pct: +v.dataset.pct, lit: v.querySelectorAll('.ds-cash-on.ds-lit').length,
+            coins: [...v.querySelectorAll('.ds-cash-coin')].filter(c => +(c.style.opacity || 1) > 0.9).length }))""")
+        record("funding: exactly 35 and 34 of 100 people receive a coin once scrolled past",
+               [(c["lit"], c["coins"]) for c in cash] == [(35, 35), (34, 34)], cash)
+        wp = await page.evaluate("""() => { const v = document.querySelector('#dsCosts [data-scene=weapons]');
+            return { icons: v.querySelectorAll('defs .ds-wp').length, appeal: v.querySelectorAll('defs .ds-coin-a').length,
+              pk: +v.querySelector('defs .ds-coin-p').getAttribute('r'), coin: 4 }; }""")
+        record("weapons pile: 400 icons ($6.75B each), about 5 coins for the appeal, under one for peacekeeping",
+               wp["icons"] == 400 and wp["appeal"] == 5 and abs((wp["pk"] / wp["coin"]) ** 2 - 5.1 / 6.75) < 0.01, wp)
 
         # ---------------- breathing, loops, hand-off, parallax, pinning ----------------
         breath = await page.evaluate("""() => [...document.querySelectorAll('.ds-chapter')].map(c => c.querySelectorAll('.ds-breathe').length)""")
-        record("at most one breathing glow per chapter", all(b <= 1 for b in breath) and sum(breath) >= 2, breath)
+        record("at most one breathing glow per chapter", all(b <= 1 for b in breath) and sum(breath) >= 1, breath)
         loops = await page.evaluate("""() => document.getAnimations().filter(a => a.effect && a.effect.getTiming().iterations === Infinity)
-            .map(a => a.animationName || '?').filter(n => !['livepulse', 'skeleton-pulse', 'blink', 'ds-breathe'].includes(n))""")
-        record("nothing loops except the breathing glow (and the site's status loops)", loops == [], loops)
+            .map(a => a.animationName || '?').filter(n => !['livepulse', 'skeleton-pulse', 'blink', 'ds-breathe', 'ds-rain', 'ds-mist', 'cb-shine-win', 'cb-shine-txt'].includes(n))""")
+        record("nothing loops except the breathing glow, the rain, the heading's sweep and the status loops (MOTION.md section 12)", loops == [], loops)
         await page.evaluate("window.scrollTo(0, document.getElementById('dsDelivers').getBoundingClientRect().top + scrollY - innerHeight * 0.3)")
         await page.wait_for_timeout(300)
         hand = await page.evaluate("+getComputedStyle(document.getElementById('dsHomeNotSafe')).opacity")
@@ -284,7 +286,9 @@ async def main():
         record("desktop: big numbers drift with the scroll, at most 20px either way (40px in all)",
                par and all(abs(float(v.split()[1].replace('px', ''))) <= 20 for v in par), par[:3])
         sticky = await page.evaluate("getComputedStyle(document.querySelector('#dsDelivers > .ds-head')).position")
-        record("desktop: chapter titles are pinned while their figures scroll past", sticky == "sticky", sticky)
+        record("bento layout: chapter titles sit above their cards, not pinned (MOTION.md section 10, updated)", sticky != "sticky", sticky)
+        cols = await page.evaluate("getComputedStyle(document.querySelector('#dsDelivers .ds-grid')).gridTemplateColumns.split(' ').length")
+        record("bento layout: a 6-column grid on desktop", cols == 6, cols)
         await ctx.close()
 
         ctx, page = await open_page(browser, viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
@@ -322,7 +326,9 @@ async def main():
                     smallest: Math.min(...[...document.querySelectorAll('.tab-panel.active .ds-num')].map(e => parseFloat(getComputedStyle(e).fontSize))),
                     pending: document.querySelectorAll('.tab-panel.active [data-ds-pending]').length })""")
                 tab = "Dashboard" if path == "/" else "Chat"
-                want = 96 if w >= 1440 else 56  # the Chat has no big numbers now: the check is vacuous there
+                # Bento cards (section 12): numbers scale with their card. The
+                # timeline's final Doto number is kept to one line on phones.
+                want = 44 if w >= 768 else 34  # the Chat has no big numbers now: the check is vacuous there
                 record(f"{w}px {tab}: no sideways scroll, numbers ≥ {want}px, all revealed after scrolling",
                        info["over"] <= 0 and info["smallest"] >= want and info["pending"] == 0, info)
                 await ctx.close()

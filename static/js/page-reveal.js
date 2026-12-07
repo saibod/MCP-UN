@@ -94,14 +94,16 @@
   // an element or a list of elements that arrive together.
   function contentSteps(panel) {
     if (panel.id === 'tab-chat') {
-      // MOTION.md section 7, exactly: the intro with the title; the two
-      // source columns one step apart; everything below them as one block.
+      // MOTION.md section 7 in the question-first order (section 12): the
+      // title with the header; the Ask box never animates; then Recently
+      // asked, then the live count, then everything else as one block.
       var taglines = Array.prototype.slice.call(panel.querySelectorAll('.container > .cb-intro'));
       taglines.forEach(function (el) { reveal(el, 2 * STEP, RISE_SM); });
-      var options = Array.prototype.slice.call(panel.querySelectorAll('#chatSourceSelector .src-opt'));
-      var below = ['.chat-boards-row']
+      var steps = ['.chat-boards-row', '.chat-active-row']
         .map(function (s) { return panel.querySelector(s); }).filter(Boolean);
-      return options.concat([below]);
+      var below = ['.cb-about', '#chatSourceSelector']
+        .map(function (s) { return panel.querySelector(s); }).filter(Boolean);
+      return steps.concat([below]);
     }
     var container = panel.querySelector('.container');
     return container ? Array.prototype.slice.call(container.children) : [];

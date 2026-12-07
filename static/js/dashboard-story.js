@@ -510,13 +510,13 @@
   // (fast), then all together. The list is the Ozone Secretariat's own.
   function flagsScene(parties) {
     var tiles = parties.map(function (p, i) {
-      return '<li class="ds-fl" data-i="' + i + '"><img src="/static/flags/fi/' + p.flag + '.svg" alt="" width="24" height="18" loading="lazy" decoding="async"></li>';
+      return '<li class="ds-fl" data-i="' + i + '" title="' + esc(p.name) + '"><img src="/static/flags/fi/' + p.flag + '.svg" alt="" width="24" height="18" loading="lazy" decoding="async"></li>';
     }).join('');
     var label = 'The flags of the 198 Parties to the Montreal Protocol (197 states and the European Union), shown one by one, then all together.';
     return scene('flags', '<div class="ds-fl-stage" role="img" aria-label="' + esc(label) + '">' +
       '<div class="ds-fl-one" aria-hidden="true"><img class="ds-fl-big" alt="" width="160" height="120"><span class="ds-fl-name"></span><span class="ds-fl-count"></span></div>' +
       '<ul class="ds-fl-grid" aria-hidden="true">' + tiles + '</ul></div>' +
-      '<details class="ds-fl-list"><summary>The 198 Parties</summary><p>' + parties.map(function (p) { return esc(p.name); }).join(' · ') + '</p></details>' +
+      '<ul class="sr-only" aria-label="The 198 Parties">' + parties.map(function (p) { return '<li>' + esc(p.name) + '</li>'; }).join('') + '</ul>' +
       '<script type="application/json" class="ds-fl-data">' + JSON.stringify(parties.map(function (p) { return [p.name, p.flag]; })).replace(/</g, '\\u003c') + '</script>',
       'ds-vis-flags');
   }

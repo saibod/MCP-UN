@@ -88,7 +88,7 @@ async def main():
         record("the pill lands exactly on the new tab", rest["dx"] < 1 and rest["dw"] < 1 and rest["dy"] < 1, rest)
         record("at rest the tab has its own fill again and the pill is hidden",
                not state["sliding"] and state["pillOpacity"] == "0" and state["fill"] not in ("rgba(0, 0, 0, 0)", "transparent"), state)
-        running = await page.evaluate("document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.target && !a.effect.target.classList.contains('active-dot')).length")
+        running = await page.evaluate("document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.target && !a.effect.target.classList.contains('active-dot') && !a.effect.target.closest('.cb-shine')).length")  # the heading's light sweep loops by design (MOTION.md section 12)
         record("everything holds still once the switch has settled", running == 0, running)
         await ctx.close()
 

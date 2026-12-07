@@ -377,6 +377,16 @@
       if (panel && typeof MutationObserver === 'function') new MutationObserver(onScroll).observe(panel, { attributes: true, attributeFilter: ['class'] });
     }
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
-  else start();
+  // Whatever goes wrong while starting, every scene keeps its final frame
+  // (it is already drawn) and no error escapes.
+  function safeStart() {
+    try { start(); }
+    catch (e) {
+      console.warn('Story scenes shown at their final frame:', e);
+      items.forEach(function (it) { try { it.scene.render(it.el, 1, it.state); } catch (e2) {} });
+      Array.prototype.forEach.call(document.querySelectorAll('.ds-tl-live'), function (el) { el.classList.remove('ds-tl-live'); });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', safeStart, { once: true });
+  else safeStart();
 })();

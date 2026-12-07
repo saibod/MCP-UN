@@ -1302,7 +1302,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
    same distance, so the letters stay put and only the light travels.
    Transform only; every 9s; none under reduced motion. */
 .cb-title { font-size: clamp(2.3rem, 8.4vw, 5.6rem); line-height: 1.05; margin-bottom: 1.25rem; }
-.cb-shine { position: relative; }
+.cb-shine { position: relative; overflow: hidden; }
 .cb-shine-win { position: absolute; top: 0; bottom: 0; left: 0; width: 22%; overflow: hidden; pointer-events: none; user-select: none;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent); mask-image: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent);
   transform: translateX(-100%); }
@@ -1540,6 +1540,10 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
    Several cards per row: 3 (thirds) or 2 (halves) on desktop, 2 on tablet,
    1 on phones. Source order is reading order, on every width. */
 #tab-dashboard .container { max-width: 1200px; }
+/* Chapters off screen are not styled or painted until they come near, so a
+   theme switch only repaints what is visible (the drawings hold thousands
+   of small shapes). The placeholder height keeps the scrollbar steady. */
+#dashStory .ds-chapter { content-visibility: auto; contain-intrinsic-size: auto 1400px; }
 .ds-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
 .ds-grid > * { grid-column: 1 / -1; min-width: 0; }
 .ds-grid > .ds-span-half { grid-column: span 3; }

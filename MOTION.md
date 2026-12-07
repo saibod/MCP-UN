@@ -447,6 +447,7 @@ still apply; where this section differs, it wins for the elements it names.
 |---|---|
 | Grid | 6 columns on desktop (cards span 2, 3 or 6), 2 on tablet (≤ 1023px), 1 on phones (≤ 640px); gap 1.25rem (1rem on phones); reading order = source order |
 | Card | `--panel` background, 1px `--border`, radius 16px |
+| Big numbers | scale with their card (container units): at least 44px on tablet and desktop; on phones the timeline's final Doto number may go down to 34px so it stays on one line |
 | Hover | lift `--lift` (2px) over `--motion-fast` on `--ease-out`; the border glow (`--accent-dynamic` 1px and `--glow-color`) is a separate layer whose **opacity** fades in, so only transform and opacity animate. No lift under reduced motion |
 
 ### Scroll-driven scenes (Saber: "when you scroll down it advances, and scroll up it rewinds")
@@ -462,6 +463,8 @@ through it. Implemented in `static/js/story-scroll.js`.
 | Curves | a cubic ease-out (no overshoot) for things arriving; smoothstep for fades. Scroll replaces the springs here, so nothing can overshoot a value |
 | Counters | count with the scroll, never above the published value and never below the previous year's |
 | Reduced motion, no JavaScript, any error | the final frame (p = 1), already drawn |
+| What changes | transform, opacity and stroke-dashoffset, plus SVG attributes that only place a shape (a walker's `translate`, the magnifier's centre `cx`/`cy`): paint only, never page layout |
+| Off screen | a scene redraws only while near the viewport; chapters off screen skip style and paint (`content-visibility: auto`), so a theme switch stays instant |
 | Kept as they were (section 11) | 58% map, Syria arcs, under 3% (unchanged, card made larger), host bars, tents to houses, the two vaccine scenes |
 
 Scenes: the timeline (bar rises, year, count, a milestone ring widening once
@@ -488,5 +491,6 @@ stays), 198 flags (one by one as you scroll, then the grid), the weapons pile
 | | Value |
 |---|---|
 | Dotted navigation (desktop, ≥ 900px) | dots grow to 1.3 on hover or focus over `--motion-fast`; the label slides in `--rise-sm` and fades over `--motion-fast`; the line fills with the scroll (scaleY); appears over `--motion-base` |
+| Chat page load (section 7, question first) | the title with the header (140ms); the Ask box never animates; Recently asked 210ms; the live count 280ms; anything else on the first screen 350ms |
 | Thinking messages | five, at random, every 4.5s after the first 8s; fade out `--motion-fast`, in `--motion-base` |
 | Colour | data marks stay `--un-blue`; coins in `--data-1` (orange never marks data); the lit windows keep `--accent1` (decision P, confirmed by Saber 6 December 2026) |

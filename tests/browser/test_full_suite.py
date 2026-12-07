@@ -288,7 +288,7 @@ async def main():
         rm = await page.evaluate("""() => ({ odo: document.querySelectorAll('.odo').length,
             nums: [...document.querySelectorAll('#dashStory .ds-num')].map(e => e.textContent) })""")
         record("reduced motion: every number shows its exact final text, nothing rolls",
-               rm["odo"] == 0 and "117.8 million" in [n.strip() for n in rm["nums"]] and "3.2 billion" in rm["nums"] and len(rm["nums"]) == 16, rm["odo"])
+               rm["odo"] == 0 and "117.8 million" in [n.strip() for n in rm["nums"]] and "3.2 billion" in rm["nums"] and len(rm["nums"]) == 17, rm["odo"])
         await page.close()
 
         # ---------------- Chapter 4: the UNHCR video, one full-width element ----------------
@@ -337,7 +337,7 @@ async def main():
         story = await page.evaluate("""() => ({ nums: document.querySelectorAll('#dashStory .ds-num').length,
             video: (document.getElementById('returnedVideoGrid') || {}).innerHTML.length,
             sources: (document.getElementById('dashSources') || {}).innerHTML.length })""")
-        record("Chart.js blocked: the whole story, video and sources still render", story["nums"] == 16 and story["video"] > 0 and story["sources"] > 0, story)
+        record("Chart.js blocked: the whole story, video and sources still render", story["nums"] == 17 and story["video"] > 0 and story["sources"] > 0, story)
         await page.close()
 
         # ---------------- Dashboard recovery: data/animation separation ----------------
@@ -385,7 +385,7 @@ async def main():
         blocked_source_links = await page.eval_on_selector_all("#dashStory .ds-meta a[href*='unhcr.org']", "els => els.length")
         record("motion file blocked: source links still present", blocked_source_links > 0, blocked_source_links)
         blocked_values = await page.eval_on_selector_all("#dashStory .ds-num", "els => els.map(e => e.getAttribute('aria-label') || e.textContent)")
-        record("motion file blocked: every figure shows its final value", "3.2 billion" in blocked_values and len(blocked_values) == 16, blocked_values[:3])
+        record("motion file blocked: every figure shows its final value", "3.2 billion" in blocked_values and len(blocked_values) == 17, blocked_values[:3])
         record("motion file blocked: no uncaught page errors", errors == [], errors)
         await page.close()
 
