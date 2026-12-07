@@ -43,7 +43,10 @@ async def main():
 
         # honest gap: the four "attached" documents that don't exist
         unavail_text = await page.eval_on_selector("#sourceLibUnavailable", "el => el.textContent")
-        record("Global Appeal 2026 honestly flagged as unavailable", "Global Appeal 2026" in unavail_text, unavail_text[:300])
+        # Global Appeal 2026 joined the library with the 127-report catalogue
+        # (December 2026): a real entry now, so no longer listed as missing.
+        record("Global Appeal 2026 is a real library entry, not listed as unavailable",
+               "Global Appeal 2026" in groups_text and "Global Appeal 2026" not in unavail_text, unavail_text[:300])
         record("Commentary on the Refugee Convention honestly flagged as unavailable", "Commentary on the Refugee Convention" in unavail_text)
         record("Refworld RSD catalogue honestly flagged as unavailable", "Refworld" in unavail_text)
         record("unavailable entries carry a reason, not a fabricated link", "reason" not in unavail_text.lower() or "does not exist" in unavail_text.lower() or "no catalog" in unavail_text.lower())
@@ -56,12 +59,14 @@ async def main():
         record("live connector status shown in source library", "connector" in status_text.lower(), status_text[:200])
 
         # search-inside-document
-        search_input = await page.query_selector(".source-search-row input")
+        # Inside the Global Trends report, which certainly mentions refugees.
+        gt_card = page.locator(".source-card", has_text="Global Trends: Forced Displacement in 2025").first
+        search_input = await gt_card.locator(".source-search-row input").element_handle() if await gt_card.count() else None
         if search_input:
             await search_input.fill("refugee")
             await search_input.press("Enter")
             await page.wait_for_timeout(600)
-            results_text = await page.eval_on_selector(".source-search-results", "el => el.textContent")
+            results_text = await gt_card.locator(".source-search-results").text_content() or ""
             record("search-inside-document returns real excerpts", len(results_text) > 0 and "refugee" in results_text.lower(), results_text[:200])
         else:
             record("search-inside-document control present", False, "no .source-search-row input found")

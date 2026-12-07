@@ -38,7 +38,6 @@
     "unhcr-033",
     "unhcr-034",
     "unhcr-035",
-    "unhcr-036",
     "unhcr-037",
     "unhcr-038",
     "unhcr-039",
@@ -126,11 +125,6 @@
     "unops-127"
   ],
   "needs_pdf": [
-    {
-      "id": "unhcr-036",
-      "url": "https://data.unhcr.org/en/documents/details/124662",
-      "title": "Regional Refugee Response for the Ukraine Situation 2022-2026: From emergency response to solutions"
-    },
     {
       "id": "unhcr-041",
       "url": "https://reliefweb.int/report/venezuela-bolivarian-republic/rmrp-2026-regional-refugee-and-migrant-response-plan-rmrp",
@@ -413,10 +407,16 @@
       "reason": "HTTP 403 (login or access restricted)"
     },
     {
-      "id": null,
+      "id": "unhcr-009 (already in the library before the merge)",
       "url": "https://www.unhcr.org/sites/default/files/2026-06/global-report-2025.pdf",
       "title": "UNHCR Global Report 2025",
       "reason": "HTTP 403: the site's bot protection (Cloudflare) refused automated access"
+    },
+    {
+      "id": "unhcr-036",
+      "url": "https://data.unhcr.org/en/documents/details/124662",
+      "title": "Regional Refugee Response for the Ukraine Situation 2022-2026: From emergency response to solutions",
+      "reason": "the page says 'Document is not available' (checked 7 December 2026)"
     }
   ]
 }

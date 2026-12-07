@@ -231,6 +231,8 @@ async def fetch(limit=None):
                 failed.append({"id": rec.get("catalogue_id"), "url": url, "title": rec["title"], "reason": f"larger than the {main.MAX_PDF_BYTES // 2**20}MB limit ({len(data) // 2**20}MB)"})
                 continue
             text, err = main._extract_report_text(pdf_url, data, ctype)
+            if not err and len(text) < 600 and any(w in text.lower() for w in ("not available", "not found", "error page", "page not found")):
+                err = "the page says the document is not available"
             if err:
                 failed.append({"id": rec.get("catalogue_id"), "url": url, "title": rec["title"], "reason": err})
                 print("FAIL", url, err)
