@@ -185,8 +185,11 @@
     var rows = dcLive.indicators.map(function (ind) {
       var v = ind.values.filter(function (x) { return x.place === place; })[0];
       if (!v) return '';
+      // The import's own name, without its path prefix (the full
+      // identifier stays on hover).
+      var name = String(v.import_name || '').split('/').pop().replace(/_/g, ' ') || v.provenance_url;
       var src = v.provenance_url ?
-        '<a href="' + esc(v.provenance_url) + '" target="_blank" rel="noopener">' + esc(v.import_name || v.provenance_url) + '</a>' : esc(v.import_name || '');
+        '<a href="' + esc(v.provenance_url) + '" target="_blank" rel="noopener" title="' + esc(v.import_name) + '">' + esc(name) + '</a>' : esc(name);
       return '<li class="dc-live-row"><span class="dc-live-label">' + esc(ind.label) + '</span>' +
         '<span class="dc-live-value">' + esc(fmtValue(v.value)) + '</span>' +
         '<span class="dc-live-src">' + esc(v.place) + ' · ' + esc(v.date) + ' · Source: ' + src + '</span></li>';
