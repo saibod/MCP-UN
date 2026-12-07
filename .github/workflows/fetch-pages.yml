@@ -1,0 +1,62 @@
+# Saves official pages (HTML or PDF text) into data/fetched/ so their exact
+# content can be checked and cited, for sites not reachable from the
+# development environment. Manual only; commits to this branch.
+name: Fetch official pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "Space-separated official URLs"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install httpx pypdf beautifulsoup4
+      - name: Fetch
+        env:
+          URLS: ${{ github.event.inputs.urls }}
+        run: |
+          python3 - <<'PY'
+          import os, re, io, time, hashlib, json, httpx
+          from bs4 import BeautifulSoup
+          from pypdf import PdfReader
+          os.makedirs("data/fetched", exist_ok=True)
+          ua = "SaberUNDataBot/1.0 (+https://saber-mejaat-mcp-ai-un.fly.dev)"
+          for u in os.environ["URLS"].split():
+              time.sleep(2)
+              name = re.sub(r"[^a-z0-9]+", "-", u.lower().split("//", 1)[-1])[:80] + "-" + hashlib.sha256(u.encode()).hexdigest()[:8]
+              try:
+                  r = httpx.get(u, headers={"User-Agent": ua}, follow_redirects=True, timeout=60)
+              except Exception as e:
+                  print("FAIL", u, e); continue
+              print(r.status_code, u, "->", r.url)
+              if r.status_code != 200:
+                  continue
+              if r.content[:5] == b"%PDF-":
+                  text = "\n".join((p.extract_text() or "") for p in PdfReader(io.BytesIO(r.content)).pages)
+              else:
+                  open(f"data/fetched/{name}.html", "wb").write(r.content)
+                  text = BeautifulSoup(r.text, "html.parser").get_text("\n", strip=True)
+              open(f"data/fetched/{name}.txt", "w").write(text)
+              json.dump({"url": u, "final_url": str(r.url), "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "status": r.status_code}, open(f"data/fetched/{name}.json", "w"), indent=2)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/fetched/
+          if git diff --cached --quiet; then echo "Nothing fetched."; exit 0; fi
+          git commit -m "Fetched official pages (automated)"
+          for i in 1 2 3; do git pull --rebase origin "${{ github.ref_name }}" && git push origin "HEAD:${{ github.ref_name }}" && exit 0; sleep 5; done
+          exit 1
