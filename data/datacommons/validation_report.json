@@ -1,0 +1,35 @@
+{
+ "fetched_at": "2026-12-07T10:08:30Z",
+ "observations_per_variable": {
+  "Count_Person": 3801,
+  "Amount_EconomicActivity_GrossDomesticProduction_Nominal": 1993,
+  "Amount_EconomicActivity_GrossDomesticProduction_Nominal_PerCapita": 1523,
+  "LifeExpectancy_Person": 1917,
+  "undata/sdg/SM_POP_REFG_OR": 676,
+  "worldBank/SH_IMM_MEAS": 1096,
+  "worldBank/SH_IMM_IDPT": 1104,
+  "worldBank/SH_DYN_MORT": 1607,
+  "worldBank/SP_DYN_IMRT_IN": 1607,
+  "worldBank/SH_STA_WAST_ZS": 195,
+  "undata/sdg/SN_ITK_DEFC": 592,
+  "worldBank/SE_PRM_NENR": 573,
+  "worldBank/DT_ODA_ALLD_CD": 1250
+ },
+ "empty_variables": [],
+ "removed_variables": {
+  "worldBank/SM_POP_REFG": "Refugees by country of asylum: no data on the UN instance under this ID, and its UNHCR series exist only split by origin, age and sex (a total would have to be computed here). The chatbot gets these counts from UNHCR's own API.",
+  "worldBank/MS_MIL_XPND_CD": "Military expenditure (current US$): no military expenditure series on the UN instance.",
+  "worldBank/MS_MIL_XPND_GD_ZS": "Military expenditure (% of GDP): no military expenditure series on the UN instance."
+ },
+ "replaced_variables": {
+  "worldBank/SM_POP_REFG_OR": "undata/sdg/SM_POP_REFG_OR (UNHCR via the Global SDG Database; a rate per 100,000 people, not a count)",
+  "worldBank/SN_ITK_DEFC_ZS": "undata/sdg/SN_ITK_DEFC (FAO via the Global SDG Database)"
+ },
+ "refused_places": {
+  "country/GRC": {
+   "variables": 13,
+   "reason": "The instance's firewall answered 403 to every request naming this place; nothing was fetched for it."
+  }
+ },
+ "hint": "Replace empty variables with DCIDs found via: fetch_datacommons.py discover <entity> <keywords>"
+}

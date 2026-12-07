@@ -1,0 +1,131 @@
+{
+ "4655208836981694294": {
+  "provenanceUrl": "https://databank.worldbank.org/source/subnational-population",
+  "measurementMethod": "WorldBankSubnationalPopulationEstimate",
+  "observationPeriod": "P1Y",
+  "provenanceId": "dc/base/Subnational_Demographics_Stats"
+ },
+ "10698073729588027636": {
+  "provenanceUrl": "https://uganda.opendataforafrica.org/",
+  "observationPeriod": "P1Y",
+  "provenanceId": "dc/base/Uganda_Census"
+ },
+ "9674656028615575584": {
+  "provenanceUrl": "https://ec.europa.eu/eurostat/databrowser/view/demo_r_gind3/default/table?lang=en",
+  "measurementMethod": "EurostatRegionalStatistics",
+  "provenanceId": "dc/base/EurostatData_Demographic_Balance_Crude_Rates"
+ },
+ "12850099660527362240": {
+  "provenanceUrl": "https://www.wikidata.org/wiki/Wikidata:Main_Page",
+  "measurementMethod": "WikidataPopulation",
+  "provenanceId": "dc/base/WikidataPopulation"
+ },
+ "17272542113939416525": {
+  "provenanceUrl": "https://data-explorer.oecd.org/vis?fs[0]=Topic%2C0%7CRegional%252C%20rural%20and%20urban%20development%23GEO%23&pg=40&fc=Topic&bp=true&snb=117&df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_POP_5Y&df[ag]=OECD.CFE.EDS&df[vs]=2.0&dq=A.......&to[TIME_PERIOD]=false&vw=tb&pd=%2C",
+  "measurementMethod": "OECDRegionalStatistics",
+  "observationPeriod": "P1Y",
+  "provenanceId": "dc/base/OECDRegionalDemography_Population"
+ },
+ "18369491376878146239": {
+  "provenanceUrl": "https://datatopics.worldbank.org/world-development-indicators/",
+  "observationPeriod": "P1Y",
+  "provenanceId": "dc/base/WorldDevelopmentIndicators"
+ },
+ "10857976057613654929": {
+  "provenanceUrl": "https://ethiopia.opendataforafrica.org/data/#menu=topic",
+  "provenanceId": "dc/base/EthiopiaStatistics"
+ },
+ "1417995204881462489": {
+  "provenanceId": "dc/base/statistics_poland"
+ },
+ "1046171295029399636": {
+  "provenanceUrl": "https://egypt.opendataforafrica.org",
+  "observationPeriod": "P1Y",
+  "provenanceId": "dc/base/Egypt_Census"
+ },
+ "15654919452212647061": {
+  "provenanceUrl": "https://stat.gov.pl/en/databases/",
+  "provenanceId": "dc/base/Poland_Census"
+ },
+ "1326990430012756142": {
+  "provenanceUrl": "https://www.insee.fr/en/statistiques/8333211?sommaire=8333329",
+  "provenanceId": "dc/base/France_Demographics"
+ },
+ "2888133989113838311": {
+  "provenanceUrl": "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table?lang=en",
+  "measurementMethod": "EurostatRegionalStatistics",
+  "observationPeriod": "P1Y",
+  "unit": "NationalCurrency",
+  "provenanceId": "dc/base/EurostatData_GDP"
+ },
+ "8535402560764839853": {
+  "provenanceUrl": "https://datatopics.worldbank.org/world-development-indicators/",
+  "observationPeriod": "P1Y",
+  "unit": "USDollar",
+  "provenanceId": "dc/base/WorldDevelopmentIndicators"
+ },
+ "8803571151922513392": {
+  "provenanceUrl": "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table?lang=en",
+  "measurementMethod": "EurostatRegionalStatistics",
+  "observationPeriod": "P1Y",
+  "unit": "Euro",
+  "provenanceId": "dc/base/EurostatData_GDP"
+ },
+ "10786846041639869937": {
+  "provenanceUrl": "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table?lang=en",
+  "measurementMethod": "EuroBaseYear2020",
+  "observationPeriod": "P1Y",
+  "unit": "PurchasingPowerStandard",
+  "provenanceId": "dc/base/EurostatData_GDP"
+ },
+ "3158016105507979934": {
+  "provenanceUrl": "https://egypt.opendataforafrica.org",
+  "observationPeriod": "P1Y",
+  "unit": "EGP",
+  "provenanceId": "dc/base/Egypt_Census"
+ },
+ "17310021153417057128": {
+  "provenanceUrl": "https://data-explorer.oecd.org/vis?df[ds]=DisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_LIFE_EXP&df[ag]=OECD.CFE.EDS&df[vs]=2.0&dq=A.......&pd=%2C&to[TIME_PERIOD]=false&vw=tb",
+  "measurementMethod": "OECDRegionalStatistics",
+  "observationPeriod": "P1Y",
+  "unit": "Year",
+  "provenanceId": "dc/base/OECDRegionalDemography_LifeExpectancy"
+ },
+ "8027911949465806975": {
+  "provenanceUrl": "https://datatopics.worldbank.org/world-development-indicators/",
+  "unit": "Year",
+  "provenanceId": "dc/base/WorldDevelopmentIndicators"
+ },
+ "3277002664679928740": {
+  "provenanceUrl": "https://unstats.un.org/sdgs/dataportal",
+  "observationPeriod": "P1Y",
+  "unit": "undata/UNIT_MEASURE-RATIO_COUNT_PER_100000_COUNT_POP",
+  "provenanceId": "undata/p/SDG"
+ },
+ "13199811277726765833": {
+  "provenanceUrl": "https://databank.worldbank.org/source/world-development-indicators",
+  "measurementMethod": "WorldBank_WDI_CSV",
+  "observationPeriod": "P1Y",
+  "provenanceId": "dc/base/WorldBankDatasets"
+ },
+ "1830646474141239531": {
+  "provenanceUrl": "https://databank.worldbank.org/source/world-development-indicators",
+  "measurementMethod": "WorldBank_WDI_CSV",
+  "observationPeriod": "P1Y",
+  "unit": "Percent",
+  "provenanceId": "dc/base/WorldBankDatasets"
+ },
+ "3722936608695937273": {
+  "provenanceUrl": "https://unstats.un.org/sdgs/dataportal",
+  "observationPeriod": "P1Y",
+  "unit": "Percent",
+  "provenanceId": "undata/p/SDG"
+ },
+ "14651043320882170264": {
+  "provenanceUrl": "https://databank.worldbank.org/source/world-development-indicators",
+  "measurementMethod": "WorldBank_WDI_CSV",
+  "observationPeriod": "P1Y",
+  "unit": "USDollar",
+  "provenanceId": "dc/base/WorldBankDatasets"
+ }
+}
