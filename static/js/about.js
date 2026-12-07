@@ -1,320 +1,683 @@
-// ===================== About tab: intro, Career, Resources =====================
-// Loads after index.html's inline script (escapeHtml, xsectionHtml,
-// setExpandableOpen, openExpandableAndFocus, tryOpenHashExpandable,
-// PREFERS_REDUCED_MOTION are all defined there and used here).
+// ===================== About tab: sections 0 to 7 =====================
+// Saber's "Rewrite the About tab" brief (December 2026). This file holds the
+// words and builds the page; static/js/about-motion.js adds the movement
+// (MOTION.md section 13). Every count on this page is read from the same
+// data the chat and the Dashboard use - /api/sources (reports_catalog.json
+// and reports_cache/), the Dashboard's own source list
+// (window.DASHBOARD_SOURCES, from dashboard-story.js), /api/dashboard-stats
+// and /api/datacommons - and a counter whose data is missing is hidden.
+// Agency names are plain text: no agency images of any kind on this tab.
+//
+// Loads after index.html's inline script (escapeHtml, PREFERS_REDUCED_MOTION).
 
-function internalLink(id, label) {
-  return `<button type="button" class="about-link-internal" data-target="${id}">${escapeHtml(label)}</button>`;
-}
-function toolLink(id, label) {
-  return `<button type="button" class="about-link-internal about-link-tool" data-tool-target="${id}">${escapeHtml(label)}</button>`;
-}
-function externalLink(url, label) {
-  return `<a class="ext-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}<span class="ext-indicator" aria-hidden="true">&#8599;</span></a>`;
-}
-
-// ---------- Intro copy (exact text; only the named places/projects are wrapped as links) ----------
-const ABOUT_INTRO_HTML = `
-  <p>Hello, I'm Saber.</p>
-  <p>I was born in ${internalLink('roots', 'Tunisia')}, grew up between Italy and France, and studied in ${internalLink('eduLyon', 'Lyon')}, ${internalLink('uToronto', 'Toronto')}, ${internalLink('cbs', 'Copenhagen')} and ${internalLink('taiwan', 'Taiwan')}. Most of what I know came from moving between people, places and slightly overambitious digital projects.</p>
-  <p>For more than six years at ${internalLink('unhcr', 'UNHCR')}, I worked across information management, data, CRM, knowledge management, business intelligence and AI. The point was never technology for its own sake. It was helping colleagues find, understand and use information more easily.</p>
-  <p>Outside the job title box, I mentor learners through ${internalLink('redi', 'ReDI School')}. I am also the kind of technology enthusiast who tests software and hardware for fun, gets overly invested in open source projects, and will happily spend an evening adjusting a sound system.</p>
-  <p>I travel whenever I can. I spent the first three months of this year in Taiwan, studying Mandarin and looking for wild hot springs. I also continue to collect bruises at ${internalLink('bjj', 'BJJ tournaments')} with varying levels of dignity.</p>
-  <p>Music is another side of the story. I work with ${externalLink('https://on.soundcloud.com/TkCxhBABopUuaZk90C', 'Comperi')} through ${externalLink('https://youtube.com/@internationalmattermusic?si=GASdqYt905y2pNkl', 'International Matters')}. Comperi is genuinely super talented. I quite literally borrow his ears and skills, and together we bring music from all over the world to you. Have a listen. There is probably something in there that your algorithm forgot to recommend.</p>
-  <p>${internalLink('vibeCoding', 'This dashboard')} is a personal experiment built with public UN sources, ${toolLink('claude-code', 'Claude Code')}, ${toolLink('openai-codex', 'Codex')} and ${toolLink('kimi-k26', 'Kimi K2.6')}. It is not an official UN product. It is my way of making serious data easier to explore, adding a little hot sauce, and sharing some of the people and projects that inspired the build.</p>
-  <p>If you want the longer version, open a chapter below or download my CV. If you want the even longer version, message me. I have been reliably informed that I enjoy talking, cough cough, yapping, about technology.</p>
-`;
-
-// ---------- Career, Side Quests and Places That Taught Me Things ----------
-const CAREER_ENTRIES = [
-  { id: 'roots', date: 'The beginning', title: 'Tunisia, Italy and France', org: 'Roots',
-    desc: "Born in Tunisia and raised between Italy and France. Several cultures, several languages, and probably the reason I rarely believe one perspective tells the whole story.", links: [] },
-  { id: 'eduLyon', date: '2013 to 2017', title: 'Bachelor of Business Administration', org: 'IAE Lyon School of Management, Universite Jean Moulin Lyon 3',
-    desc: "Studied business, management and international work before discovering that most organizational problems eventually become spreadsheet problems.",
-    links: [{ label: 'Visit IAE Lyon', url: 'https://iae.univ-lyon3.fr/' }] },
-  { id: 'uToronto', date: 'During the bachelor programme', title: 'Exchange year', org: 'University of Toronto',
-    desc: "An exchange year in Toronto that added Canada to the map and strengthened an interest in international environments, languages and how organizations work across cultures.",
-    links: [{ label: 'Visit the University of Toronto', url: 'https://www.utoronto.ca/' }] },
-  { id: 'china', date: '2017', title: 'International Sales Consultant', org: 'Yohi Brothers',
-    desc: "Worked in China on international sales and business development, learning quickly that curiosity and listening travel better than a perfect slide deck.", links: [] },
-  { id: 'cbs', date: '2017 to 2019', title: 'Master of Science', org: 'Copenhagen Business School',
-    desc: "Studied strategy, organization and digital business in Copenhagen, which eventually became home.",
-    links: [{ label: 'Visit Copenhagen Business School', url: 'https://www.cbs.dk/' }] },
-  { id: 'gavdi', date: '2018', title: 'Assistant Consultant', org: 'GAVDI',
-    desc: "Worked with digital systems and consulting, one of the early stops on the road toward data, CRM and organizational technology.", links: [] },
-  { id: 'cbsDigitalAnalyst', date: '2018 to 2019', title: 'Digital Analyst', org: 'Copenhagen Business School',
-    desc: "Worked on digital analysis while completing the master programme. A useful lesson in studying transformation while also being asked to help deliver it.", links: [] },
-  { id: 'chromologics', date: '2019', title: 'Business Developer', org: 'Chromologics',
-    desc: "Supported business development in a science driven startup, translating technical ideas into language that customers and partners could actually use.",
-    links: [{ label: 'Visit Chromologics', url: 'https://chromologics.com/' }] },
-  { id: 'taiwan', date: '2019 and recent return', title: 'Mandarin learner and guest lecturer', org: 'Tunghai University',
-    desc: "Studied Mandarin in Taiwan and later returned as a guest speaker, introducing AI concepts to nontechnical audiences of approximately 30 to 60 people. I also returned for the first three months of this year to continue studying Mandarin and search for wild hot springs.",
-    links: [{ label: 'Visit Tunghai University', url: 'https://eng.thu.edu.tw/' }] },
-  { id: 'unhcr', date: '2020 to 2026', title: 'Information Management Officer', org: 'UNHCR',
-    desc: "Worked across data, CRM, knowledge management, Power BI and responsible AI adoption. Supported Salesforce related work across more than 30 offices and delivered more than 200 sessions in English, French and Italian.",
-    links: [{ label: 'Visit UNHCR', url: 'https://www.unhcr.org/' }] },
-  { id: 'redi', date: '2020 to present', title: 'Career Coach and Mentor', org: 'ReDI School of Digital Integration',
-    desc: "Mentored more than 15 women with refugee backgrounds as they built confidence, technology skills and paths into the labour market. The mentees did the hard work. I mainly asked questions and occasionally fixed a CV margin.",
-    links: [{ label: 'Explore ReDI career support', url: 'https://www.redi-school.org/our-career-support' }] },
-  { id: 'masterZ', date: '2022', title: 'Diploma in Blockchain and Digital Assets', org: 'Master Z',
-    desc: "Explored blockchain and digital assets, including the useful parts, the complicated parts and the parts that required far too many diagrams.", links: [] },
-  { id: 'innovationFellowship', date: '2023 to 2024', title: 'UNHCR Innovation Fellow', org: 'UNHCR Innovation Fellowship',
-    desc: "Selected as one of approximately 100 fellows globally for an action oriented programme focused on practical innovation, experimentation and people centred problem solving.",
-    links: [{ label: 'Explore the Innovation Fellowship', url: 'https://www.unhcr.org/innovation/unhcr-innovation-fellowship' }] },
-  { id: 'boxing', date: 'Through 2023', title: 'Boxing and Fitness Coach', org: 'UN City Gym, Copenhagen',
-    desc: "Coached boxing and fitness sessions for colleagues. It turns out explaining footwork and explaining a dashboard require surprisingly similar levels of patience.", links: [] },
-  { id: 'bjj', date: 'Ongoing side quest', title: 'Competitor, learner and collector of very specific bruises', org: 'Brazilian Jiu Jitsu and MMA',
-    desc: "Trained across France, Canada, Taiwan and Denmark, with the occasional BJJ tournament to keep confidence at a healthy level.", links: [] },
-  { id: 'intlMatters', date: 'Ongoing side project', title: 'Music from around the world', org: 'International Matters with Comperi',
-    desc: "Music is one of the places I go when dashboards have used enough of my brain for the day. I work on International Matters with Comperi, who is genuinely super talented. I quite literally borrow his ears and skills. Together we dig through sounds, ideas and music from around the world, then bring our favourites to you. Have a listen and let your ears travel a little.",
-    music: true,
-    links: [
-      { label: 'Listen to International Matters', url: 'https://youtube.com/@internationalmattermusic?si=GASdqYt905y2pNkl' },
-      { label: 'Discover Comperi on SoundCloud', url: 'https://on.soundcloud.com/TkCxhBABopUuaZk90C' },
-    ] },
-  { id: 'vibeCoding', date: 'Current experiment', title: 'Saber UN MCP', org: 'Personal open source project',
-    desc: "A personal prototype using public UN material. Vibe coded with Claude Code, refined with Codex, and connected to Kimi K2.6 for focused chat and data retrieval.",
-    links: [
-      { label: 'Open the temporary live website', url: 'https://outside-ochre.vercel.app/' },
-      { label: 'View the GitHub repository', url: 'https://github.com/saibod/MCP-UN' },
-    ] },
-];
-
-function renderCareerList() {
-  const el = document.getElementById('careerList');
-  el.innerHTML = CAREER_ENTRIES.map(entry => {
-    const head = `
-      <span class="career-head-grid">
-        <span class="career-date">${escapeHtml(entry.date)}</span>
-        <span class="career-title">${escapeHtml(entry.title)}</span>
-        <span class="career-org">${escapeHtml(entry.org)}</span>
-      </span>`;
-    const linksHtml = entry.links.length
-      ? `<div class="career-links">${entry.links.map(l => externalLink(l.url, l.label)).join('')}</div>`
-      : '';
-    const waveform = entry.music
-      ? `<div class="waveform" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => `<span style="height:${6 + ((i * 37) % 16)}px"></span>`).join('')}</div>`
-      : '';
-    const body = `<p>${escapeHtml(entry.desc)}</p>${waveform}${linksHtml}`;
-    return xsectionHtml(entry.id, head, body);
-  }).join('');
-}
-
-// ---------- CV download ----------
-const CV_PATH = '/static/cv/saber-mejaat-cv.pdf';
-// TODO(saber): add the actual CV file at static/cv/saber-mejaat-cv.pdf (or
-// update CV_PATH here) - the button below checks for it and only enables
-// itself once that file is actually present, so it never links to nothing.
-async function initCvButton() {
-  const btn = document.getElementById('cvDownloadBtn');
-  if (!btn) return;
-  try {
-    const r = await fetch(CV_PATH, { method: 'HEAD' });
-    if (r.ok) {
-      btn.href = CV_PATH;
-      btn.removeAttribute('aria-disabled');
-      btn.setAttribute('download', '');
-      btn.textContent = 'Download CV';
-    } else {
-      throw new Error('CV not found');
-    }
-  } catch (e) {
-    btn.removeAttribute('href');
-    btn.setAttribute('aria-disabled', 'true');
-    btn.textContent = 'CV coming soon';
-    btn.title = 'No public CV file is published yet.';
-    console.warn('About: CV file not found at', CV_PATH, '- see the TODO in static/js/about.js');
+(function () {
+  'use strict';
+  var esc = typeof escapeHtml === 'function' ? escapeHtml : function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  };
+  function ext(url, label, cls) {
+    return '<a class="' + (cls || 'ext-link') + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) +
+      '<span class="ext-indicator" aria-hidden="true">&#8599;</span></a>';
   }
-}
 
-// ---------- Open Repositories, Borrowed Brains and Other Rabbit Holes ----------
-const RESOURCE_CATEGORIES = [
-  ['all', 'All'],
-  ['un-data', 'UN and humanitarian data'],
-  ['reproducible', 'Reproducible analysis'],
-  ['humanitarian-ai', 'Humanitarian AI'],
-  ['build-tools', 'Build tools'],
-  ['creative', 'Creative Side Projects'],
-];
+  // ---------- 0 · Hero ----------
+  // The departure-board greeting (about-motion.js flips through these).
+  // TODO(Saber): please check the Mandarin and Arabic lines with a native
+  // speaker before they go anywhere official.
+  var GREETINGS = [
+    { text: "Hello, I'm Saber", lang: 'en', dir: 'ltr' },
+    { text: 'Ciao a tutti, sono Saber', lang: 'it', dir: 'ltr' },
+    { text: "Salut tout le monde, c'est Saber", lang: 'fr', dir: 'ltr' },
+    { text: '大家好，我是 Saber', lang: 'zh', dir: 'ltr' }, // TODO(Saber): check the Mandarin
+    { text: 'مرحبا، أنا صابر', lang: 'ar', dir: 'rtl' }      // TODO(Saber): check the Arabic
+  ];
+  window.ABOUT_GREETINGS = GREETINGS;
 
-const RESOURCE_ENTRIES = [
-  // Core organizations
-  { id: 'unhcr-github', name: 'UNHCR GitHub', creator: 'UNHCR', category: 'un-data', url: 'https://github.com/unhcr',
-    desc: 'Official public UNHCR repositories, including humanitarian tools, data visualization experiments and reusable code.' },
-  { id: 'unhcr-dataviz', name: 'UNHCR Dataviz', creator: 'UNHCR', category: 'un-data', url: 'https://github.com/unhcr-dataviz',
-    desc: 'Themes, templates and visualization tools for presenting UNHCR data consistently.' },
-  { id: 'unhcr-hf', name: 'UNHCR on Hugging Face', creator: 'UNHCR', category: 'un-data', url: 'https://huggingface.co/unhcr',
-    desc: 'A place to explore public models, datasets and experiments connected to the UNHCR community.' },
-  { id: 'unops-github', name: 'UNOPS GitHub', creator: 'UNOPS', category: 'un-data', url: 'https://github.com/UNOPS',
-    desc: 'Public UNOPS repositories, including digital services and climate related technical projects.' },
-  { id: 'legoupil-github', name: 'Edouard Legoupil on GitHub', creator: 'Edouard Legoupil', category: 'un-data', url: 'https://github.com/Edouard-Legoupil',
-    desc: 'A large collection of reproducible humanitarian data, visualization and AI experiments built from years of UN data work.' },
-  { id: 'legoupil-hf', name: 'Edouard Legoupil on Hugging Face', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://huggingface.co/edouardlgp',
-    desc: 'Humanitarian AI experiments covering job classification, survey analysis, retrieval and proposal drafting.' },
-  { id: 'legoupil-site', name: "Edouard's project site", creator: 'Edouard Legoupil', category: 'un-data', url: 'https://edouard-legoupil.github.io/',
-    desc: 'A practical index of humanitarian data science projects, tutorials and experiments.' },
-  // Data exploration
-  { id: 'unhcrviz', name: 'Data Literacy and Data Storytelling', creator: 'Edouard Legoupil', category: 'reproducible', url: 'https://edouard-legoupil.github.io/unhcrviz/',
-    desc: 'Turns UNHCR statistics into clearer, reusable charts and data stories.' },
-  { id: 'progres-analysis', name: 'Registration Database Analysis', creator: 'Edouard Legoupil', category: 'reproducible', url: 'https://github.com/Edouard-Legoupil/proGres-analysis',
-    desc: 'Analysis patterns for understanding registration data while keeping reproducibility in view.' },
-  { id: 'riddle', name: 'Riddle', creator: 'Edouard Legoupil', category: 'reproducible', url: 'https://edouard-legoupil.github.io/riddle/',
-    desc: 'Tools for parsing and exploring structured data repositories.' },
-  { id: 'activityinfo-quality', name: 'Activity Response Monitoring Data Quality', creator: 'Edouard Legoupil', category: 'reproducible', url: 'https://edouard-legoupil.github.io/ActivtityInfoQuality/',
-    desc: 'Checks the quality of response monitoring data before small issues become very large spreadsheets.' },
-  // Survey projects
-  { id: 'kobocruncher', name: 'Kobocruncher', creator: 'Edouard Legoupil', category: 'reproducible', url: 'https://edouard-legoupil.github.io/kobocruncher/',
-    desc: 'Turns XLSForm survey structures into organized and reproducible analysis reports.' },
-  { id: 'high-frequency-checks', name: 'High Frequency Checks', creator: 'Edouard Legoupil', category: 'reproducible', url: 'https://edouard-legoupil.github.io/HighFrequencyChecks/',
-    desc: 'Finds survey quality issues while data collection is still happening.' },
-  { id: 'xlsform-util', name: 'XLSForm Utility', creator: 'UNHCR Americas', category: 'reproducible', url: 'https://unhcr-americas.github.io/XlsFormUtil',
-    desc: 'Reviews questionnaire encoding before the form reaches the field.' },
-  { id: 'survey-designer', name: 'Survey Designer', creator: 'UNHCR Americas', category: 'reproducible', url: 'https://unhcr-americas.github.io/surveyDesigner',
-    desc: 'Generates contextualized XLSForm questionnaires from a shared master reference.' },
-  // Composite indicators
-  { id: 'a2sit', name: 'Admin Level Two Severity Index', creator: 'UNHCR Guatemala', category: 'reproducible', url: 'https://unhcr-guatemala.github.io/A2SIT/',
-    desc: 'A reproducible approach to building geographic severity indicators.' },
-  { id: 'vuln-score', name: 'Vulnerability Score Calibration', creator: 'UNHCR Americas', category: 'reproducible', url: 'https://unhcr-americas.github.io/VulnerabilityScoreCalibration/',
-    desc: 'Tools for testing and calibrating household vulnerability scores.' },
-  // Community development
-  { id: 'unhcrverse', name: 'UNHCRverse', creator: 'UNHCR', category: 'reproducible', url: 'https://unhcrverse.github.io/unhcrverse/index.html',
-    desc: 'An ecosystem of reusable packages and tools for UNHCR related data work.' },
-  { id: 'humanitarian-user-group', name: 'Humanitarian User Group', creator: 'Community', category: 'reproducible', url: 'https://humanitarian-user-group.github.io/',
-    desc: 'Tutorials and community resources for using R in humanitarian contexts.' },
-  { id: 'graveler', name: 'Graveler', creator: 'Edouard Legoupil', category: 'reproducible', url: 'https://edouard-legoupil.github.io/graveler/',
-    desc: 'A starter structure for building humanitarian dashboards quickly and consistently.' },
-  { id: 'reproducibility', name: 'Reproducibility for Humanitarian Analysis', creator: 'UNHCR Americas', category: 'reproducible', url: 'https://github.com/unhcr-americas/reproducibility',
-    desc: 'A practical introduction to making humanitarian analysis easier to repeat, review and trust.' },
-  // Agentic AI
-  { id: 'proposal-drafter', name: 'Proposal Drafter', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://github.com/Edouard-Legoupil/proposal_drafter',
-    desc: 'An experiment using agents to support project proposal drafting.' },
-  { id: 'causal-layer', name: 'Causal Layer Analysis', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://github.com/Edouard-Legoupil/CausalLayerAnalysis',
-    desc: 'Explores how agents can support structured analysis of underlying causes and assumptions.' },
-  { id: 'excom76', name: 'Meeting Summarisation', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://github.com/Edouard-Legoupil/excom76',
-    desc: 'An experiment in turning long meetings into structured, useful summaries.' },
-  { id: 'ai-app-template', name: 'AI Application Template', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://github.com/Edouard-Legoupil/ai_app_template',
-    desc: 'A starter repository for testing AI application ideas without rebuilding every button from zero.' },
-  // Language models and data interpretation
-  { id: 'unhcr-reports-explorer', name: 'UNHCR Reports Explorer', creator: 'Matheus Hardt', category: 'humanitarian-ai', url: 'https://matheus-hardt.github.io/unhcrreports',
-    desc: 'Explores forced displacement statistics with support from language models.' },
-  { id: 'iati-analysis', name: 'IATI Analysis', creator: 'Edouard Legoupil', category: 'un-data', url: 'https://edouard-legoupil.github.io/iati/',
-    desc: 'Makes aid transparency data easier to explore and explain.' },
-  { id: 'fts-analysis', name: 'OCHA Financial Tracking Analysis', creator: 'Edouard Legoupil', category: 'un-data', url: 'https://edouard-legoupil.github.io/ftsAnalysis/',
-    desc: 'Tools for exploring humanitarian funding data from the OCHA Financial Tracking Service.' },
-  // Hugging Face Spaces
-  { id: 'hf-job-classification', name: 'Job Classification', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://huggingface.co/spaces/edouardlgp/Job_Classification',
-    desc: 'Extracts job classifications and skills from a PDF.' },
-  { id: 'hf-proposal-fr', name: 'Proposal Drafter in French', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://huggingface.co/spaces/edouardlgp/proposal_drafter_fr',
-    desc: 'A French language experiment for drafting humanitarian financial proposals.' },
-  { id: 'hf-rag-pleias', name: 'RAG with Pleias', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://huggingface.co/spaces/edouardlgp/Rag_with_Pleias',
-    desc: 'An experiment combining retrieval and language models for grounded answers.' },
-  { id: 'hf-offline-survey', name: 'Offline Survey Analysis', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://huggingface.co/spaces/edouardlgp/offline_data_analysis',
-    desc: 'Explores privacy conscious analysis of sensitive survey data in an offline environment.' },
-  { id: 'hf-proposal-drafter', name: 'Proposal Drafter Space', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://huggingface.co/spaces/edouardlgp/proposal_drafter',
-    desc: 'A CrewAI experiment for supporting proposal development.' },
-  // Build tools and inspiration
-  { id: 'face-looker', name: 'Face Looker', creator: 'kylan02', category: 'build-tools', url: 'https://github.com/kylan02/face_looker',
-    desc: "The open source inspiration for Saber's cursor following portrait and its many carefully directed glances." },
-  { id: 'claude-code', name: 'Claude Code', creator: 'Anthropic', category: 'build-tools', url: 'https://code.claude.com/docs/en/overview',
-    desc: 'The coding assistant used for much of the original vibe coding adventure.' },
-  { id: 'openai-codex', name: 'OpenAI Codex', creator: 'OpenAI', category: 'build-tools', url: 'https://developers.openai.com/codex',
-    desc: 'A coding agent used to inspect, refine and test the application.' },
-  { id: 'kimi-k26', name: 'Kimi K2.6', creator: 'Moonshot AI', category: 'build-tools', url: 'https://platform.kimi.com/docs/guide/kimi-k2-6-quickstart',
-    desc: 'The active language model for focused chat and data retrieval in this prototype.' },
-  { id: 'kimi-k3', name: 'Kimi K3', creator: 'Moonshot AI', category: 'build-tools', url: 'https://platform.kimi.com/docs/introduction',
-    desc: 'A newer Moonshot model included as a reference. It is not the active production model for this application.' },
-  { id: 'xirp', name: 'Xirp by Spotify', creator: 'Spotify', category: 'build-tools', url: 'https://xirp.spotify.com/',
-    desc: 'A vendor neutral environment for moving between coding agents while keeping project context.' },
-  // Creative Side Projects (rendered with the music-card treatment)
-  { id: 'intlmatters-resource', name: 'International Matters', creator: 'Saber and Comperi', category: 'creative', url: 'https://youtube.com/@internationalmattermusic?si=GASdqYt905y2pNkl',
-    desc: 'A musical side project bringing together sounds, mixes and discoveries from different parts of the world.', linkLabel: 'Listen on YouTube', music: true },
-  { id: 'comperi-resource', name: 'Comperi', creator: 'Comperi', category: 'creative', url: 'https://on.soundcloud.com/TkCxhBABopUuaZk90C',
-    desc: 'A seriously talented musical collaborator whose ears and skills I shamelessly borrow whenever the mix needs saving.', linkLabel: 'Listen on SoundCloud', music: true, collaborator: true },
-  { id: 'vercel-resource', name: 'Temporary live website', creator: 'Saber', category: 'creative', url: 'https://outside-ochre.vercel.app/',
-    desc: "The current public version of Saber's UN data and report explorer.", linkLabel: 'Open the live project', music: true },
-];
+  // ---------- 1 · What I'm trying to do ----------
+  var STATIONS = [
+    { key: 'pdfs', icon: '📚', name: 'PDFs', line: 'The UN publishes brilliant data. Mostly in 200-page PDFs.' },
+    { key: 'pipes', icon: '🔌', name: 'Pipes', line: 'Some of it is live. Most people never find the door.' },
+    { key: 'think', icon: '🧠', name: 'Thinking', line: 'An AI model fetches and reads. It does not make things up.' },
+    { key: 'answer', icon: '💬', name: 'Answer', line: 'You get the number, the year, and where it came from.' }
+  ];
+  var PRINCIPLES = [
+    ['🧾', 'Official sources only.', "UN agencies' own sites, reports and APIs."],
+    ['🔍', 'Every number shows its receipt.', 'Source, year, and what it leaves out.'],
+    ['🙅', "AI fetches, it doesn't invent.", "If the data isn't there, the chat says so."]
+  ];
 
-let activeResourceFilter = 'all';
+  // ---------- 2 · The story so far ----------
+  var BEATS = [
+    ['Roots.', 'Born in Tunisia, grew up between Italy and France. Three languages at the dinner table, sometimes in one sentence.'],
+    ['Studies.', 'Lyon, Toronto, Copenhagen, Taiwan. Most of what I know came from moving between people, places and slightly overambitious digital projects.'],
+    ['The UN years.', 'More than six years at UNHCR across information management, data, CRM, knowledge management, business intelligence and AI. The point was never technology for its own sake. It was helping colleagues find, understand and use information, faster.'],
+    ['Off the clock.', 'I mentor learners at ReDI School. I test software and hardware for fun, get overly invested in open source, and will happily spend an evening adjusting a sound system that already sounded fine.'],
+    ['Lately.', 'The first three months of this year in Taiwan: Mandarin classes and a search for wild hot springs. Also still collecting bruises at BJJ tournaments, with varying levels of dignity.']
+  ];
+  // The route, in order. Only the place names are claimed.
+  var STOPS = ['Tunisia', 'Italy', 'France (Lyon)', 'Toronto', 'Copenhagen', 'Taiwan'];
 
-function renderResourceFilters() {
-  const el = document.getElementById('resourceFilters');
-  el.innerHTML = RESOURCE_CATEGORIES.map(([key, label]) => `
-    <button type="button" class="resource-filter-btn${key === activeResourceFilter ? ' active' : ''}" data-filter="${key}" aria-pressed="${key === activeResourceFilter}">${escapeHtml(label)}</button>
-  `).join('');
-  el.querySelectorAll('.resource-filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      activeResourceFilter = btn.dataset.filter;
-      renderResourceFilters();
-      renderResourceGrid();
+  // ---------- 3 · Boarding passes (wording unchanged) ----------
+  var LANES = [['all', 'All'], ['study', 'Study'], ['work', 'Work'], ['un', 'UN'], ['side', 'Side quests']];
+  var LANE_LABEL = { study: 'Study', work: 'Work', un: 'UN', side: 'Side quest' };
+  var PASSES = [
+    { id: 'roots', when: 'The beginning', role: 'Roots', where: 'Tunisia, Italy and France', lane: 'side', links: [] },
+    { id: 'eduLyon', when: '2013 to 2017', role: 'Bachelor of Business Administration', where: 'IAE Lyon School of Management, Université Jean Moulin Lyon 3', lane: 'study',
+      links: [{ label: 'Visit IAE Lyon', url: 'https://iae.univ-lyon3.fr/' }] },
+    { id: 'uToronto', when: 'During the bachelor programme', role: 'Exchange year', where: 'University of Toronto', lane: 'study',
+      links: [{ label: 'Visit the University of Toronto', url: 'https://www.utoronto.ca/' }] },
+    { id: 'china', when: '2017', role: 'International Sales Consultant', where: 'Yohi Brothers', lane: 'work', links: [] },
+    { id: 'cbs', when: '2017 to 2019', role: 'Master of Science', where: 'Copenhagen Business School', lane: 'study',
+      links: [{ label: 'Visit Copenhagen Business School', url: 'https://www.cbs.dk/' }] },
+    { id: 'gavdi', when: '2018', role: 'Assistant Consultant', where: 'GAVDI', lane: 'work', links: [] },
+    { id: 'cbsDigitalAnalyst', when: '2018 to 2019', role: 'Digital Analyst', where: 'Copenhagen Business School', lane: 'work', links: [] },
+    { id: 'chromologics', when: '2019', role: 'Business Developer', where: 'Chromologics', lane: 'work',
+      links: [{ label: 'Visit Chromologics', url: 'https://chromologics.com/' }] },
+    { id: 'taiwan', when: '2019 and recent return', role: 'Mandarin learner and guest lecturer', where: 'Tunghai University', lane: 'study',
+      links: [{ label: 'Visit Tunghai University', url: 'https://eng.thu.edu.tw/' }] },
+    { id: 'unhcr', when: '2020 to 2026', role: 'Information Management Officer', where: 'UNHCR', lane: 'un',
+      links: [{ label: 'Visit UNHCR', url: 'https://www.unhcr.org/' }] },
+    { id: 'redi', when: '2020 to present', role: 'Career Coach and Mentor', where: 'ReDI School of Digital Integration', lane: 'side',
+      links: [{ label: 'Explore ReDI career support', url: 'https://www.redi-school.org/our-career-support' }] },
+    { id: 'masterZ', when: '2022', role: 'Diploma in Blockchain and Digital Assets', where: 'Master Z', lane: 'study', links: [] },
+    { id: 'innovationFellowship', when: '2023 to 2024', role: 'UNHCR Innovation Fellow', where: 'UNHCR Innovation Fellowship', lane: 'un',
+      links: [{ label: 'Explore the Innovation Fellowship', url: 'https://www.unhcr.org/innovation/unhcr-innovation-fellowship' }] },
+    { id: 'boxing', when: 'Through 2023', role: 'Boxing and Fitness Coach', where: 'UN City Gym, Copenhagen', lane: 'side', links: [] },
+    { id: 'bjj', when: 'Ongoing side quest', role: 'Competitor, learner and collector of very specific bruises', where: 'Brazilian Jiu Jitsu and MMA', lane: 'side', links: [] },
+    { id: 'intlMatters', when: 'Ongoing side project', role: 'Music from around the world', where: 'International Matters with Comperi', lane: 'side',
+      links: [{ label: 'Listen to International Matters', url: 'https://youtube.com/@internationalmattermusic?si=GASdqYt905y2pNkl' },
+              { label: 'Discover Comperi on SoundCloud', url: 'https://on.soundcloud.com/TkCxhBABopUuaZk90C' }] },
+    { id: 'vibeCoding', when: 'Current experiment', role: 'Saber UN MCP', where: 'Personal open source project', lane: 'side',
+      links: [{ label: 'Open the temporary live website', url: 'https://outside-ochre.vercel.app/' },
+              { label: 'View the GitHub repository', url: 'https://github.com/saibod/MCP-UN' }] }
+  ];
+  window.ABOUT_PASSES = PASSES;
+  // TODO(Saber): add the CV file at static/cv/saber-mejaat-cv.pdf (or change
+  // CV_PATH). The last boarding pass checks for it and becomes a download
+  // link only once the file is really there.
+  var CV_PATH = '/static/cv/saber-mejaat-cv.pdf';
+
+  // ---------- 4 · The other soundtrack ----------
+  var YT = 'https://youtube.com/@internationalmattermusic?si=GASdqYt905y2pNkl';
+  var SC = 'https://on.soundcloud.com/TkCxhBABopUuaZk90C';
+
+  // ---------- 5 · The receipts ----------
+  var LIVE_PIPES = [
+    { key: 'unhcr', name: 'UNHCR Refugee Statistics API', text: 'Refugees, asylum, IDPs, stateless, demographics, solutions. Free, no key.', host: 'api.unhcr.org', url: 'https://api.unhcr.org/' },
+    { key: 'unops', name: 'UNOPS projects via IATI Datastore', text: 'Published aid-activity records for UNOPS (reporting org XM-DAC-41114).', host: 'datastore.iati.cloud', url: 'https://datastore.iati.cloud/' },
+    { key: 'dc', name: 'UN System Data Commons', text: "Official indicators from the UN's own data platform. No AI, no curation: the UN's charts as published.", host: '', url: '' }
+  ];
+  var CREDITS = [
+    ['Leaflet', 'https://leafletjs.com/'],
+    ['© OpenStreetMap contributors', 'https://www.openstreetmap.org/copyright'],
+    ['© CARTO basemap', 'https://carto.com/attributions'],
+    ['Natural Earth outlines (public domain)', 'https://www.naturalearthdata.com/'],
+    ['flag-icons (MIT licence)', 'https://github.com/lipis/flag-icons'],
+    ['Chart.js', 'https://www.chartjs.org/'],
+    ['Original illustrations drawn for this site', '']
+  ];
+  // The build crew. These used to be the "Build tools" cards in section 6.
+  // TODO(Saber): check the Kimi model. main.py defaults KIMI_MODEL to
+  // "kimi-k2.6"; if the README says kimi-k3, one of the two is out of date.
+  var CREW = [
+    { name: 'Claude Code', by: 'Anthropic', url: 'https://code.claude.com/docs/en/overview', text: 'Did most of the original vibe coding. Very patient with my 2 a.m. ideas.' },
+    { name: 'OpenAI Codex', by: 'OpenAI', url: 'https://developers.openai.com/codex', text: 'Inspected, refined and tested. The second pair of eyes.' },
+    { name: 'Kimi K2.6', by: 'Moonshot AI', url: 'https://platform.kimi.com/docs/guide/kimi-k2-6-quickstart', text: "The model behind the chat today. Fetches and reads, doesn't invent." },
+    { name: 'Kimi K3', by: 'Moonshot AI', url: 'https://platform.kimi.com/docs/introduction', text: 'On the bench as a reference. Not the active model.' },
+    { name: 'Xirp', by: 'Spotify', url: 'https://xirp.spotify.com/', text: 'For hopping between coding agents without losing the plot.' },
+    { name: 'Face Looker', by: 'kylan02', url: 'https://github.com/kylan02/face_looker', text: 'Why my portrait keeps staring at your cursor.' }
+  ];
+
+  // ---------- 6 · Borrowed brains and other rabbit holes (every card kept) ----------
+  var RESOURCE_CATEGORIES = [
+    ['all', 'All'],
+    ['un-data', 'UN and humanitarian data'],
+    ['reproducible', 'Reproducible analysis'],
+    ['humanitarian-ai', 'Humanitarian AI'],
+    ['creative', 'Creative Side Projects']
+  ];
+  var RESOURCE_ENTRIES = [
+    { id: 'unhcr-github', name: 'UNHCR GitHub', creator: 'UNHCR', category: 'un-data', url: 'https://github.com/unhcr',
+      desc: 'Official public UNHCR repositories, including humanitarian tools, data visualization experiments and reusable code.' },
+    { id: 'unhcr-dataviz', name: 'UNHCR Dataviz', creator: 'UNHCR', category: 'un-data', url: 'https://github.com/unhcr-dataviz',
+      desc: 'Themes, templates and visualization tools for presenting UNHCR data consistently.' },
+    { id: 'unhcr-hf', name: 'UNHCR on Hugging Face', creator: 'UNHCR', category: 'un-data', url: 'https://huggingface.co/unhcr',
+      desc: 'A place to explore public models, datasets and experiments connected to the UNHCR community.' },
+    { id: 'unops-github', name: 'UNOPS GitHub', creator: 'UNOPS', category: 'un-data', url: 'https://github.com/UNOPS',
+      desc: 'Public UNOPS repositories, including digital services and climate related technical projects.' },
+    { id: 'legoupil-github', name: 'Edouard Legoupil on GitHub', creator: 'Edouard Legoupil', category: 'un-data', url: 'https://github.com/Edouard-Legoupil',
+      desc: 'A large collection of reproducible humanitarian data, visualization and AI experiments built from years of UN data work.' },
+    { id: 'legoupil-hf', name: 'Edouard Legoupil on Hugging Face', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://huggingface.co/edouardlgp',
+      desc: 'Humanitarian AI experiments covering job classification, survey analysis, retrieval and proposal drafting.' },
+    { id: 'legoupil-site', name: "Edouard's project site", creator: 'Edouard Legoupil', category: 'un-data', url: 'https://edouard-legoupil.github.io/',
+      desc: 'A practical index of humanitarian data science projects, tutorials and experiments.' },
+    { id: 'unhcrviz', name: 'Data Literacy and Data Storytelling', creator: 'Edouard Legoupil', category: 'reproducible', url: 'https://edouard-legoupil.github.io/unhcrviz/',
+      desc: 'Turns UNHCR statistics into clearer, reusable charts and data stories.' },
+    { id: 'progres-analysis', name: 'Registration Database Analysis', creator: 'Edouard Legoupil', category: 'reproducible', url: 'https://github.com/Edouard-Legoupil/proGres-analysis',
+      desc: 'Analysis patterns for understanding registration data while keeping reproducibility in view.' },
+    { id: 'riddle', name: 'Riddle', creator: 'Edouard Legoupil', category: 'reproducible', url: 'https://edouard-legoupil.github.io/riddle/',
+      desc: 'Tools for parsing and exploring structured data repositories.' },
+    { id: 'activityinfo-quality', name: 'Activity Response Monitoring Data Quality', creator: 'Edouard Legoupil', category: 'reproducible', url: 'https://edouard-legoupil.github.io/ActivtityInfoQuality/',
+      desc: 'Checks the quality of response monitoring data before small issues become very large spreadsheets.' },
+    { id: 'kobocruncher', name: 'Kobocruncher', creator: 'Edouard Legoupil', category: 'reproducible', url: 'https://edouard-legoupil.github.io/kobocruncher/',
+      desc: 'Turns XLSForm survey structures into organized and reproducible analysis reports.' },
+    { id: 'high-frequency-checks', name: 'High Frequency Checks', creator: 'Edouard Legoupil', category: 'reproducible', url: 'https://edouard-legoupil.github.io/HighFrequencyChecks/',
+      desc: 'Finds survey quality issues while data collection is still happening.' },
+    { id: 'xlsform-util', name: 'XLSForm Utility', creator: 'UNHCR Americas', category: 'reproducible', url: 'https://unhcr-americas.github.io/XlsFormUtil',
+      desc: 'Reviews questionnaire encoding before the form reaches the field.' },
+    { id: 'survey-designer', name: 'Survey Designer', creator: 'UNHCR Americas', category: 'reproducible', url: 'https://unhcr-americas.github.io/surveyDesigner',
+      desc: 'Generates contextualized XLSForm questionnaires from a shared master reference.' },
+    { id: 'a2sit', name: 'Admin Level Two Severity Index', creator: 'UNHCR Guatemala', category: 'reproducible', url: 'https://unhcr-guatemala.github.io/A2SIT/',
+      desc: 'A reproducible approach to building geographic severity indicators.' },
+    { id: 'vuln-score', name: 'Vulnerability Score Calibration', creator: 'UNHCR Americas', category: 'reproducible', url: 'https://unhcr-americas.github.io/VulnerabilityScoreCalibration/',
+      desc: 'Tools for testing and calibrating household vulnerability scores.' },
+    { id: 'unhcrverse', name: 'UNHCRverse', creator: 'UNHCR', category: 'reproducible', url: 'https://unhcrverse.github.io/unhcrverse/index.html',
+      desc: 'An ecosystem of reusable packages and tools for UNHCR related data work.' },
+    { id: 'humanitarian-user-group', name: 'Humanitarian User Group', creator: 'Community', category: 'reproducible', url: 'https://humanitarian-user-group.github.io/',
+      desc: 'Tutorials and community resources for using R in humanitarian contexts.' },
+    { id: 'graveler', name: 'Graveler', creator: 'Edouard Legoupil', category: 'reproducible', url: 'https://edouard-legoupil.github.io/graveler/',
+      desc: 'A starter structure for building humanitarian dashboards quickly and consistently.' },
+    { id: 'reproducibility', name: 'Reproducibility for Humanitarian Analysis', creator: 'UNHCR Americas', category: 'reproducible', url: 'https://github.com/unhcr-americas/reproducibility',
+      desc: 'A practical introduction to making humanitarian analysis easier to repeat, review and trust.' },
+    { id: 'proposal-drafter', name: 'Proposal Drafter', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://github.com/Edouard-Legoupil/proposal_drafter',
+      desc: 'An experiment using agents to support project proposal drafting.' },
+    { id: 'causal-layer', name: 'Causal Layer Analysis', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://github.com/Edouard-Legoupil/CausalLayerAnalysis',
+      desc: 'Explores how agents can support structured analysis of underlying causes and assumptions.' },
+    { id: 'excom76', name: 'Meeting Summarisation', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://github.com/Edouard-Legoupil/excom76',
+      desc: 'An experiment in turning long meetings into structured, useful summaries.' },
+    { id: 'ai-app-template', name: 'AI Application Template', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://github.com/Edouard-Legoupil/ai_app_template',
+      desc: 'A starter repository for testing AI application ideas without rebuilding every button from zero.' },
+    { id: 'unhcr-reports-explorer', name: 'UNHCR Reports Explorer', creator: 'Matheus Hardt', category: 'humanitarian-ai', url: 'https://matheus-hardt.github.io/unhcrreports',
+      desc: 'Explores forced displacement statistics with support from language models.' },
+    { id: 'iati-analysis', name: 'IATI Analysis', creator: 'Edouard Legoupil', category: 'un-data', url: 'https://edouard-legoupil.github.io/iati/',
+      desc: 'Makes aid transparency data easier to explore and explain.' },
+    { id: 'fts-analysis', name: 'OCHA Financial Tracking Analysis', creator: 'Edouard Legoupil', category: 'un-data', url: 'https://edouard-legoupil.github.io/ftsAnalysis/',
+      desc: 'Tools for exploring humanitarian funding data from the OCHA Financial Tracking Service.' },
+    { id: 'hf-job-classification', name: 'Job Classification', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://huggingface.co/spaces/edouardlgp/Job_Classification',
+      desc: 'Extracts job classifications and skills from a PDF.' },
+    { id: 'hf-proposal-fr', name: 'Proposal Drafter in French', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://huggingface.co/spaces/edouardlgp/proposal_drafter_fr',
+      desc: 'A French language experiment for drafting humanitarian financial proposals.' },
+    { id: 'hf-rag-pleias', name: 'RAG with Pleias', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://huggingface.co/spaces/edouardlgp/Rag_with_Pleias',
+      desc: 'An experiment combining retrieval and language models for grounded answers.' },
+    { id: 'hf-offline-survey', name: 'Offline Survey Analysis', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://huggingface.co/spaces/edouardlgp/offline_data_analysis',
+      desc: 'Explores privacy conscious analysis of sensitive survey data in an offline environment.' },
+    { id: 'hf-proposal-drafter', name: 'Proposal Drafter Space', creator: 'Edouard Legoupil', category: 'humanitarian-ai', url: 'https://huggingface.co/spaces/edouardlgp/proposal_drafter',
+      desc: 'A CrewAI experiment for supporting proposal development.' },
+    { id: 'intlmatters-resource', name: 'International Matters', creator: 'Saber and Comperi', category: 'creative', url: YT,
+      desc: 'A musical side project bringing together sounds, mixes and discoveries from different parts of the world.', linkLabel: 'Listen on YouTube', music: true },
+    { id: 'comperi-resource', name: 'Comperi', creator: 'Comperi', category: 'creative', url: SC,
+      desc: 'A seriously talented musical collaborator whose ears and skills I shamelessly borrow whenever the mix needs saving.', linkLabel: 'Listen on SoundCloud', music: true, collaborator: true },
+    { id: 'vercel-resource', name: 'Temporary live website', creator: 'Saber', category: 'creative', url: 'https://outside-ochre.vercel.app/',
+      desc: "The current public version of Saber's UN data and report explorer.", linkLabel: 'Open the live project', music: true }
+  ];
+  window.ABOUT_RESOURCES = RESOURCE_ENTRIES;
+
+  // ---------- the section shell ----------
+  function section(n, id, title, body, extraCls) {
+    return '<section class="ab-sec' + (extraCls ? ' ' + extraCls : '') + '" id="' + id + '" aria-labelledby="' + id + 'H" data-ab-name="' + esc(title.replace(/\.$/, '')) + '">' +
+      '<h2 class="ab-head" id="' + id + 'H"><span class="ab-head-n" aria-hidden="true">' + n + '</span>' + esc(title) + '</h2>' + body + '</section>';
+  }
+
+  function hero() {
+    return '<section class="ab-sec ab-hero" id="abHero" aria-label="Introduction" data-ab-name="Hello">' +
+      '<p class="ab-lede">Hello, I\'m Saber. Six years of UN data work, one personal side project, and an unreasonable number of open browser tabs.</p>' +
+      '<p class="ab-disclaimer">A personal prototype. Not an official UN product, and not endorsed by any UN agency.</p>' +
+      '<div class="ab-cta">' +
+      '<button type="button" class="ab-btn" data-goto="abMission">What this site does <span aria-hidden="true">↓</span></button>' +
+      '<button type="button" class="ab-btn ab-btn-quiet" data-goto="abReceipts">See the receipts <span aria-hidden="true">↓</span></button>' +
+      '</div></section>';
+  }
+
+  function mission() {
+    var st = STATIONS.map(function (s, i) {
+      var vis = '';
+      if (s.key === 'pdfs') {
+        vis = '<span class="ab-pdfs" aria-hidden="true"><span class="ab-pdf">PDF</span><span class="ab-pdf">PDF</span><span class="ab-pdf">PDF</span></span>' +
+          '<span class="ab-st-meta" data-ab-count="reports" hidden></span>';
+      } else if (s.key === 'pipes') {
+        vis = '<span class="ab-pipes"><span class="ab-pipe-chip">UNHCR API</span><span class="ab-pipe-chip">UNOPS (IATI)</span><span class="ab-pipe-chip">UN Data Commons</span></span>';
+      } else if (s.key === 'think') {
+        vis = '<img class="ab-think" src="/static/img/saber-thinking.svg" alt="" width="72" height="72" loading="lazy" decoding="async">';
+      } else {
+        vis = '<span class="ab-bubble"><span class="ab-bubble-num">117.8 million</span><span class="ab-bubble-chip">UNHCR Global Trends 2025</span></span>';
+      }
+      return '<li class="ab-station" data-i="' + i + '">' +
+        '<span class="ab-st-dot" aria-hidden="true"></span>' +
+        '<p class="ab-st-name"><span aria-hidden="true">' + s.icon + '</span> ' + esc(s.name) + '</p>' +
+        '<div class="ab-st-vis">' + vis + '</div>' +
+        '<p class="ab-st-line">' + esc(s.line) + '</p></li>';
+    }).join('');
+    var chips = PRINCIPLES.map(function (p) {
+      return '<li class="ab-principle" data-ab-reveal><span class="ab-principle-i" aria-hidden="true">' + p[0] + '</span><span><strong>' + esc(p[1]) + '</strong> ' + esc(p[2]) + '</span></li>';
+    }).join('');
+    return section(1, 'abMission', "What I'm trying to do",
+      '<div class="ab-pipe" data-scene="aboutPipe">' +
+      '<span class="ab-pipe-track" aria-hidden="true"><span class="ab-pipe-fill"></span><span class="ab-pipe-carrier"><span class="ab-pipe-runner"></span></span></span>' +
+      '<ol class="ab-stations">' + st + '</ol></div>' +
+      '<p class="ab-mission-line" data-ab-reveal>Turn a 200-page report into a 20-second answer, without losing the footnotes.</p>' +
+      '<ul class="ab-principles">' + chips + '</ul>' +
+      '<p class="ab-closing" data-ab-reveal>Built for anyone in Europe who hears “refugee crisis” on the news and wants the actual numbers, not the loudest ones.</p>');
+  }
+
+  function story() {
+    var wide = !!(window.matchMedia && window.matchMedia('(min-width: 900px)').matches);
+    var beats = BEATS.map(function (b) {
+      return '<li class="ab-beat" data-ab-reveal><p><strong class="ab-beat-k">' + esc(b[0]) + '</strong> ' + esc(b[1]) + '</p></li>';
+    }).join('');
+    var stamps = STOPS.map(function (s, i) {
+      return '<li class="ab-stamp is-stamped" data-i="' + i + '"><span class="ab-stamp-n" aria-hidden="true">' + (i + 1) + '</span>' + esc(s) + '</li>';
+    }).join('');
+    return section(2, 'abStory', 'The story so far',
+      '<div class="ab-route"' + ' data-scene="aboutRoute"' + (wide ? ' data-sticky' : '') + '>' +
+      '<div class="ab-route-stage">' +
+      '<div class="ab-route-map" id="abRouteMap" role="img" aria-label="A dotted route on a world map: ' + esc(STOPS.join(', then ')) + '."></div>' +
+      '<ol class="ab-stamps" aria-label="Places, in order">' + stamps + '</ol>' +
+      '</div>' +
+      '<ol class="ab-beats">' + beats + '</ol></div>');
+  }
+
+  function passes() {
+    var cards = PASSES.map(function (p) {
+      var links = p.links.length ? '<span class="ab-pass-links">' + p.links.map(function (l) { return ext(l.url, l.label); }).join('') + '</span>' : '';
+      return '<li class="ab-pass" data-lane="' + p.lane + '" id="pass-' + p.id + '">' +
+        '<div class="ab-pass-main">' +
+        '<span class="ab-pass-k">Departure</span>' +
+        '<span class="ab-pass-when">' + esc(p.when) + '</span>' +
+        '<h3 class="ab-pass-role">' + esc(p.role) + '</h3>' +
+        '<p class="ab-pass-org">' + esc(p.where) + '</p>' + links +
+        '</div>' +
+        '<div class="ab-pass-stub"><span class="ab-pass-k">Lane</span><span class="ab-lane ab-lane-' + p.lane + '">' + esc(LANE_LABEL[p.lane]) + '</span></div></li>';
+    }).join('') +
+      '<li class="ab-pass ab-pass-cv" data-lane="cv" id="pass-cv">' +
+      '<div class="ab-pass-main"><span class="ab-pass-k">Departure</span><span class="ab-pass-when">Soon</span>' +
+      '<h3 class="ab-pass-role"><a class="ab-cv-link" id="cvDownloadBtn" aria-disabled="true">CV coming soon</a></h3>' +
+      '<p class="ab-pass-org">The long version, on paper.</p></div>' +
+      '<div class="ab-pass-stub"><span class="ab-pass-stampmark" aria-hidden="true">Boarding soon</span></div></li>';
+    var chips = LANES.map(function (l, i) {
+      var n = l[0] === 'all' ? PASSES.length : PASSES.filter(function (p) { return p.lane === l[0]; }).length;
+      return '<button type="button" class="ab-chip" data-lane="' + l[0] + '" aria-pressed="' + (i === 0) + '">' + esc(l[1]) + ' <span class="ab-chip-n">' + n + '</span></button>';
+    }).join('');
+    return section(3, 'abPasses', 'Boarding passes',
+      '<div class="ab-chips" role="group" aria-label="Highlight boarding passes by lane">' + chips + '</div>' +
+      '<div class="ab-passes-wrap">' +
+      '<button type="button" class="ab-arrow ab-arrow-prev" data-dir="-1" aria-label="Earlier boarding passes"><span aria-hidden="true">←</span></button>' +
+      '<div class="ab-passes" id="abPassRow" tabindex="0" role="region" aria-label="Boarding passes. Scroll sideways, or use the arrow keys.">' +
+      '<ol class="ab-pass-list">' + cards + '</ol></div>' +
+      '<button type="button" class="ab-arrow ab-arrow-next" data-dir="1" aria-label="Later boarding passes"><span aria-hidden="true">→</span></button>' +
+      '</div>');
+  }
+
+  function music() {
+    var bars = '';
+    // Twelve bars; at rest each holds its own height (no data, just a shape).
+    for (var i = 0; i < 12; i++) bars += '<span style="--i:' + i + ';--h:' + (0.3 + ((i * 7) % 10) / 14).toFixed(2) + '"></span>';
+    return section(4, 'abMusic', 'The other soundtrack',
+      '<div class="ab-music">' +
+      '<div class="ab-eq" aria-hidden="true">' + bars + '</div>' +
+      '<p class="ab-music-copy" data-ab-reveal>Music is the other side of the story. I work with Comperi through International Matters. Comperi is seriously talented. I quite literally borrow his ears and skills, and together we bring music from all over the world to you. There\'s probably something in there your algorithm forgot to recommend.</p>' +
+      '</div>' +
+      '<div class="ab-music-cards">' +
+      '<a class="ab-card ab-music-card" href="' + esc(YT) + '" target="_blank" rel="noopener noreferrer" data-ab-reveal><strong>International Matters</strong><span>sounds, mixes and discoveries from around the world.</span><span class="ext-link">Listen on YouTube<span class="ext-indicator" aria-hidden="true">&#8599;</span></span></a>' +
+      '<a class="ab-card ab-music-card" href="' + esc(SC) + '" target="_blank" rel="noopener noreferrer" data-ab-reveal><strong>Comperi</strong><span>the ears behind the mix.</span><span class="ext-link">Listen on SoundCloud<span class="ext-indicator" aria-hidden="true">&#8599;</span></span></a>' +
+      '</div>' +
+      '<p class="ab-small">Comperi is a collaborator on International Matters, not a solo Saber project. Full credit where it\'s due.</p>');
+  }
+
+  function skeleton(label) {
+    return '<div class="skeleton"><span class="sr-only">' + esc(label) + '</span><span class="skeleton-bar" aria-hidden="true"></span><span class="skeleton-bar" aria-hidden="true"></span><span class="skeleton-bar" aria-hidden="true"></span></div>';
+  }
+
+  function receipts() {
+    var stats = [
+      ['reports', 'reports'], ['agencies', 'UN agencies'], ['cached', 'read in full'], ['dashboard', 'Dashboard sources'], ['pipes', 'live data pipes']
+    ].map(function (s) {
+      return '<li class="ab-stat" data-stat="' + s[0] + '" hidden><span class="ab-odo" role="img" aria-label=""></span><span class="ab-stat-label">' + esc(s[1]) + '</span></li>';
+    }).join('');
+    var pipes = LIVE_PIPES.map(function (p) {
+      return '<li class="ab-card ab-live" data-pipe="' + p.key + '">' +
+        '<p class="ab-live-status" data-state="loading"><span class="ab-live-dot" aria-hidden="true"></span><span class="ab-live-text">Checking…</span></p>' +
+        '<h3 class="ab-card-h">' + esc(p.name) + '</h3><p>' + esc(p.text) + '</p>' +
+        (p.host ? '<p class="ab-mono">' + ext(p.url, p.host) + '</p>' : '') + '</li>';
+    }).join('') +
+      '<li class="ab-card ab-live ab-facets" data-pipe="facets" hidden><h3 class="ab-card-h">Where the Data Commons values come from</h3><ul class="ab-facet-list"></ul></li>';
+    var credits = CREDITS.map(function (c) {
+      return '<li class="ab-credit">' + (c[1] ? ext(c[1], c[0], 'ab-credit-link') : esc(c[0])) + '</li>';
+    }).join('');
+    var crew = CREW.map(function (c) {
+      return '<li class="ab-card ab-crew" data-ab-reveal><h3 class="ab-card-h">' + ext(c.url, c.name, 'ab-crew-link') + '</h3><p class="ab-crew-by">' + esc(c.by) + '</p><p>' + esc(c.text) + '</p></li>';
+    }).join('');
+    return section(5, 'abReceipts', 'The receipts.',
+      '<p class="ab-sub">Every number on this site comes from somewhere you can check. Here\'s the full list.</p>' +
+      '<ul class="ab-stats" id="abStats">' + stats + '</ul>' +
+      '<div class="ab-stats-wait" id="abStatsWait">' + skeleton('Counting the sources…') + '</div>' +
+      '<h3 class="ab-sub-h">Who the numbers come from</h3>' +
+      '<div class="ab-const" id="abConst">' + skeleton('Drawing the sources map…') + '</div>' +
+      '<h3 class="ab-sub-h">Live data pipes</h3>' +
+      '<ul class="ab-live-grid" id="abLive">' + pipes + '</ul>' +
+      '<h3 class="ab-sub-h">The report library</h3>' +
+      '<div class="ab-lib" id="abLib">' + skeleton('Loading the report library…') + '</div>' +
+      '<h3 class="ab-sub-h">The Dashboard\'s sources</h3>' +
+      '<div class="ab-dsrc" id="abDashSrc"></div>' +
+      '<h3 class="ab-sub-h">Credits</h3>' +
+      '<ul class="ab-credits">' + credits + '</ul>' +
+      '<h3 class="ab-sub-h">The build crew</h3>' +
+      '<ul class="ab-crew-grid">' + crew + '</ul>' +
+      '<p class="ab-small">Spot a wrong number? Tell me, and I\'ll fix it and credit you. Calculated figures are marked † on the Dashboard, with the maths shown.</p>');
+  }
+
+  var CAT_LABEL = {};
+  RESOURCE_CATEGORIES.forEach(function (c) { CAT_LABEL[c[0]] = c[1]; });
+  function brains() {
+    var chips = RESOURCE_CATEGORIES.map(function (c, i) {
+      var n = c[0] === 'all' ? RESOURCE_ENTRIES.length : RESOURCE_ENTRIES.filter(function (r) { return r.category === c[0]; }).length;
+      return '<button type="button" class="ab-chip" data-filter="' + c[0] + '" aria-pressed="' + (i === 0) + '">' + esc(c[1]) + ' <span class="ab-chip-n">' + n + '</span></button>';
+    }).join('');
+    var cards = RESOURCE_ENTRIES.map(function (r) {
+      var cat = esc(CAT_LABEL[r.category] || r.category);
+      if (r.music) {
+        return '<a class="project-card music-card ab-res ab-cat-' + r.category + '" data-cat="' + r.category + '" id="' + r.id + '" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer" data-ab-reveal data-ab-step="40">' +
+          '<span class="proj-kind"><span class="play-icon" aria-hidden="true">&#9654;</span> ' + cat + '</span>' +
+          '<strong>' + esc(r.name) + '</strong><small>' + esc(r.desc) + '</small>' +
+          '<div class="waveform" aria-hidden="true">' + Array.apply(null, { length: 18 }).map(function (_, i) { return '<span style="height:' + (5 + ((i * 29) % 14)) + 'px"></span>'; }).join('') + '</div>' +
+          '<span class="ext-link">' + esc(r.linkLabel || 'Open link') + '<span class="ext-indicator" aria-hidden="true">&#8599;</span></span>' +
+          (r.collaborator ? '<div class="collaborator-credit">Comperi is a collaborator on International Matters, not a solo Saber project. Full credit where it\'s due.</div>' : '') +
+          '</a>';
+      }
+      return '<a class="project-card ab-res ab-cat-' + r.category + '" data-cat="' + r.category + '" id="' + r.id + '" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer" data-ab-reveal data-ab-step="40">' +
+        '<span class="proj-kind">' + cat + '</span><strong>' + esc(r.name) + '</strong>' +
+        '<small>' + esc(r.desc) + (r.creator ? ' &middot; ' + esc(r.creator) : '') + '</small>' +
+        '<span class="ext-link">Open<span class="ext-indicator" aria-hidden="true">&#8599;</span></span></a>';
+    }).join('');
+    return section(6, 'abBrains', 'Borrowed brains and other rabbit holes',
+      '<p class="ab-sub">None of this came out of a digital vacuum. Here are the people, repos and tools that shaped it, or that are worth a look if humanitarian data, reproducible analysis and AI are your kind of rabbit hole.</p>' +
+      '<p class="section-note">These are independent references and experiments, not endorsements by the UN. Repository and Space status may change.</p>' +
+      '<div class="ab-chips" id="resourceFilters" role="group" aria-label="Filter by category">' + chips + '</div>' +
+      '<p class="sr-only" id="abResCount" aria-live="polite"></p>' +
+      '<div class="ab-masonry" id="resourceGrid">' + cards + '</div>');
+  }
+
+  function signoff() {
+    return '<section class="ab-sec ab-signoff" id="abSignoff" aria-labelledby="abSignoffH" data-ab-name="Say hello">' +
+      '<div class="ab-signoff-face" aria-hidden="true"><img id="abSignoffImg" src="/static/img/saber-normal.svg" alt="" width="96" height="96" decoding="async"></div>' +
+      '<div><h2 class="ab-head" id="abSignoffH"><span class="ab-head-n" aria-hidden="true">7</span>Want the longer version?</h2>' +
+      '<p class="ab-sub">Message me. I have been reliably informed that I enjoy talking (cough cough, yapping) about technology.</p>' +
+      '<div class="ab-cta">' +
+      '<a class="ab-btn" href="https://www.linkedin.com/in/sabermj/" target="_blank" rel="noopener">LinkedIn</a>' +
+      '<a class="ab-btn ab-btn-quiet" href="mailto:saibo.mj@outlook.com">Contact me</a>' +
+      '<a class="ab-btn ab-btn-quiet" href="https://github.com/saibod/MCP-UN" target="_blank" rel="noopener">GitHub <span class="new-pill">New</span></a>' +
+      '</div></div></section>';
+  }
+
+  // ---------- render ----------
+  var root = document.getElementById('aboutRoot');
+  if (!root) return;
+  root.innerHTML = hero() + mission() + story() + passes() + music() + receipts() + brains() + signoff();
+
+  // Buttons that scroll to a section (never touching the address, which
+  // picks the tab).
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-goto]');
+    if (!b) return;
+    var t = document.getElementById(b.getAttribute('data-goto'));
+    if (t) t.scrollIntoView({ behavior: (typeof PREFERS_REDUCED_MOTION !== 'undefined' && PREFERS_REDUCED_MOTION) ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  // ---------- 3 · lanes dim the other passes (they stay in place) ----------
+  var passChips = root.querySelectorAll('#abPasses .ab-chip');
+  Array.prototype.forEach.call(passChips, function (b) {
+    b.addEventListener('click', function () {
+      var lane = b.getAttribute('data-lane');
+      Array.prototype.forEach.call(passChips, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      Array.prototype.forEach.call(root.querySelectorAll('.ab-pass'), function (p) {
+        var on = lane === 'all' || p.getAttribute('data-lane') === lane;
+        p.classList.toggle('is-dim', !on);
+      });
     });
   });
-}
 
-function resourceWaveform() {
-  return `<div class="waveform" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<span style="height:${5 + ((i * 29) % 14)}px"></span>`).join('')}</div>`;
-}
+  // The CV pass becomes a download link only once the file is really there.
+  (function () {
+    var a = document.getElementById('cvDownloadBtn');
+    if (!a || typeof fetch !== 'function') return;
+    fetch(CV_PATH, { method: 'HEAD' }).then(function (r) {
+      if (!r.ok) throw new Error('no CV');
+      a.href = CV_PATH; a.setAttribute('download', ''); a.removeAttribute('aria-disabled');
+      a.textContent = 'Download CV';
+      var pass = document.getElementById('pass-cv'); if (pass) pass.classList.add('is-ready');
+    }).catch(function () { a.title = 'No public CV file is published yet.'; });
+  })();
 
-function renderResourceGrid() {
-  const el = document.getElementById('resourceGrid');
-  const list = activeResourceFilter === 'all' ? RESOURCE_ENTRIES : RESOURCE_ENTRIES.filter(r => r.category === activeResourceFilter);
-  el.innerHTML = list.map(r => {
-    const categoryLabel = (RESOURCE_CATEGORIES.find(c => c[0] === r.category) || [, r.category])[1];
-    if (r.music) {
-      return `
-        <a class="project-card music-card" id="${r.id}" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">
-          <span class="proj-kind"><span class="play-icon" aria-hidden="true">&#9654;</span> ${escapeHtml(categoryLabel)}</span>
-          <strong>${escapeHtml(r.name)}</strong>
-          <small>${escapeHtml(r.desc)}</small>
-          ${resourceWaveform()}
-          <span class="ext-link">${escapeHtml(r.linkLabel || 'Open link')}<span class="ext-indicator" aria-hidden="true">&#8599;</span></span>
-          ${r.collaborator ? `<div class="collaborator-credit">Comperi is a collaborator on International Matters, not a solo Saber project. Full credit where it's due.</div>` : ''}
-        </a>`;
+  // ---------- 6 · resource filter (chips show live counts) ----------
+  var resChips = root.querySelectorAll('#resourceFilters .ab-chip');
+  function filterResources(cat) {
+    var shown = 0;
+    Array.prototype.forEach.call(root.querySelectorAll('#resourceGrid .ab-res'), function (c) {
+      var on = cat === 'all' || c.getAttribute('data-cat') === cat;
+      c.hidden = !on; if (on) shown++;
+    });
+    Array.prototype.forEach.call(resChips, function (x) {
+      var on = x.getAttribute('data-filter') === cat;
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var c = document.getElementById('abResCount'); if (c) c.textContent = shown + ' shown';
+  }
+  Array.prototype.forEach.call(resChips, function (b) {
+    b.addEventListener('click', function () { filterResources(b.getAttribute('data-filter')); });
+  });
+
+  // ---------- 5 · the receipts, from the data ----------
+  var AGENCY_ORDER = ['UNHCR', 'UNOPS', 'UNICEF', 'WHO', 'UNEP', 'UNFPA', 'WFP', 'OCHA', 'UN'];
+  var AGENCY_NAME = { UN: 'United Nations' };
+  function agencyOf(org) { return String(org || '').trim().toUpperCase(); }
+  function yearOf(d) {
+    var y = String(d.reporting_year || '');
+    if (/^\d{4}$/.test(y)) return y;
+    var m = /^(\d{4})/.exec(String(d.published || ''));
+    return m ? m[1] : '';
+  }
+  var data = { docs: null, dash: Array.isArray(window.DASHBOARD_SOURCES) ? window.DASHBOARD_SOURCES : null };
+  window.ABOUT_RECEIPTS = data; // read by the tests and by about-motion.js
+
+  function setStat(key, value) {
+    var li = root.querySelector('.ab-stat[data-stat="' + key + '"]');
+    if (!li) return;
+    if (value == null || !isFinite(value)) { li.hidden = true; return; } // missing data: no counter
+    var odo = li.querySelector('.ab-odo');
+    odo.setAttribute('aria-label', String(value));
+    odo.setAttribute('data-value', String(value));
+    odo.textContent = String(value);
+    li.hidden = false;
+  }
+
+  function counts() {
+    var c = {};
+    if (data.docs) {
+      var ag = {};
+      data.docs.forEach(function (d) { var a = agencyOf(d.org); if (a) ag[a] = 1; });
+      c.reports = data.docs.length;
+      c.agencies = Object.keys(ag).length;
+      c.cached = data.docs.filter(function (d) { return d.cached; }).length;
     }
-    return `
-      <a class="project-card" id="${r.id}" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">
-        <span class="proj-kind">${escapeHtml(categoryLabel)}</span>
-        <strong>${escapeHtml(r.name)}</strong>
-        <small>${escapeHtml(r.desc)}${r.creator ? ` &middot; ${escapeHtml(r.creator)}` : ''}</small>
-        <span class="ext-link" style="margin-top:0.5rem;">Open<span class="ext-indicator" aria-hidden="true">&#8599;</span></span>
-      </a>`;
-  }).join('');
-}
-
-// "Claude Code" / "Codex" / "Kimi K2.6" in the intro scroll to the Resources
-// section, switch to the Build tools filter, and land on that exact card.
-function openToolResource(id) {
-  activeResourceFilter = 'build-tools';
-  renderResourceFilters();
-  renderResourceGrid();
-  const card = document.getElementById(id);
-  const section = document.getElementById('resourcesSection');
-  if (!section) return;
-  const behavior = PREFERS_REDUCED_MOTION ? 'auto' : 'smooth';
-  (card || section).scrollIntoView({ behavior, block: 'start' });
-  if (card) { card.setAttribute('tabindex', '-1'); card.focus(); }
-}
-
-document.addEventListener('click', (e) => {
-  const toolBtn = e.target.closest('.about-link-tool');
-  if (toolBtn && toolBtn.dataset.toolTarget) {
-    e.preventDefault();
-    openToolResource(toolBtn.dataset.toolTarget);
-    return;
+    if (data.dash) c.dashboard = data.dash.length;
+    c.pipes = LIVE_PIPES.length;
+    return c;
   }
-  const internalBtn = e.target.closest('.about-link-internal');
-  if (internalBtn && internalBtn.dataset.target) {
-    e.preventDefault();
-    openExpandableAndFocus(internalBtn.dataset.target);
-  }
-});
+  window.aboutCounts = counts;
 
-// ---------- Init ----------
-function renderAbout() {
-  document.getElementById('aboutIntro').innerHTML = ABOUT_INTRO_HTML;
-  renderCareerList();
-  renderResourceFilters();
-  renderResourceGrid();
-  initCvButton();
-  tryOpenHashExpandable();
-}
-renderAbout();
+  function renderStats() {
+    var c = counts();
+    ['reports', 'agencies', 'cached', 'dashboard', 'pipes'].forEach(function (k) { setStat(k, c[k]); });
+    var wait = document.getElementById('abStatsWait'); if (wait) wait.hidden = true;
+    var meta = root.querySelector('[data-ab-count="reports"]');
+    if (meta) { if (c.reports) { meta.textContent = c.reports + ' reports'; meta.hidden = false; } else meta.hidden = true; }
+    document.dispatchEvent(new CustomEvent('about:stats'));
+  }
+
+  // 5b · the constellation: one node per agency, sized by how many sources
+  // it gives this site, placed around "This site" in order of size.
+  function renderConstellation() {
+    var host = document.getElementById('abConst');
+    if (!host) return;
+    var groups = {};
+    function g(name) { return groups[name] || (groups[name] = { name: name, reports: 0, cached: 0, dash: 0 }); }
+    (data.docs || []).forEach(function (d) { var a = agencyOf(d.org); if (!a) return; var x = g(a); x.reports++; if (d.cached) x.cached++; });
+    (data.dash || []).forEach(function (s) { g(s.group).dash++; });
+    var list = Object.keys(groups).map(function (k) { var x = groups[k]; x.total = x.reports + x.dash; return x; })
+      .filter(function (x) { return x.total > 0; })
+      .sort(function (a, b) { return b.total - a.total || (AGENCY_ORDER.indexOf(a.name) + 99) % 99 - (AGENCY_ORDER.indexOf(b.name) + 99) % 99 || a.name.localeCompare(b.name); });
+    if (!list.length) { host.hidden = true; return; }
+    var max = list[0].total, W = 640, H = 440, cx = W / 2, cy = H / 2;
+    function label(x) { return AGENCY_NAME[x.name] || x.name; }
+    function words(x) {
+      var parts = [];
+      if (x.reports) parts.push(x.reports + ' report' + (x.reports === 1 ? '' : 's') + ' in the library' + (x.cached ? ' (' + x.cached + ' read in full)' : ''));
+      if (x.dash) parts.push(x.dash + ' Dashboard source' + (x.dash === 1 ? '' : 's'));
+      return parts.join(', ');
+    }
+    var nodes = list.map(function (x, i) {
+      var a = -Math.PI / 2 + i * 2 * Math.PI / list.length;
+      var r = 9 + 25 * Math.sqrt(x.total / max);
+      var rx = 225, ry = 160;
+      return { x: x, px: cx + rx * Math.cos(a), py: cy + ry * Math.sin(a), r: r };
+    });
+    var svg = '<svg class="ab-const-svg" viewBox="0 0 ' + W + ' ' + H + '" role="list" aria-label="Sources by agency">' +
+      nodes.map(function (n) { return '<line class="ab-const-link" x1="' + cx + '" y1="' + cy + '" x2="' + n.px.toFixed(1) + '" y2="' + n.py.toFixed(1) + '" aria-hidden="true"/>'; }).join('') +
+      '<g class="ab-const-core" aria-hidden="true"><circle cx="' + cx + '" cy="' + cy + '" r="34"/><text x="' + cx + '" y="' + (cy + 4) + '">This site</text></g>' +
+      nodes.map(function (n, i) {
+        var below = n.py >= cy;
+        return '<g class="ab-const-node" role="listitem" tabindex="0" data-i="' + i + '" aria-label="' + esc(label(n.x) + ': ' + words(n.x)) + '">' +
+          '<circle cx="' + n.px.toFixed(1) + '" cy="' + n.py.toFixed(1) + '" r="' + n.r.toFixed(1) + '"/>' +
+          '<text x="' + n.px.toFixed(1) + '" y="' + (n.py + (below ? n.r + 15 : -n.r - 7)).toFixed(1) + '">' + esc(label(n.x)) + '</text></g>';
+      }).join('') + '</svg>';
+    var chips = '<ul class="ab-const-chips" role="list">' + list.map(function (x) {
+      return '<li class="ab-const-chip"><strong>' + esc(label(x)) + '</strong> <span>' + esc(words(x)) + '</span></li>';
+    }).join('') + '</ul>';
+    host.innerHTML = '<div class="ab-const-stage">' + svg +
+      '<aside class="ab-const-panel" id="abConstPanel" aria-live="polite"><p class="ab-const-hint">Hover or focus an agency to see what it gives this site.</p></aside></div>' + chips;
+    var panel = document.getElementById('abConstPanel');
+    function show(i) {
+      var x = nodes[i].x;
+      Array.prototype.forEach.call(host.querySelectorAll('.ab-const-node'), function (el) { el.classList.toggle('is-on', +el.getAttribute('data-i') === i); });
+      var titles = (data.dash || []).filter(function (s) { return s.group === x.name; }).slice(0, 3)
+        .map(function (s) { return '<li>' + esc(s.title) + '</li>'; }).join('');
+      panel.innerHTML = '<p class="ab-const-name">' + esc(label(x)) + '</p><p>' + esc(words(x)) + '.</p>' +
+        (titles ? '<p class="ab-const-k">On the Dashboard</p><ul>' + titles + '</ul>' : '');
+    }
+    Array.prototype.forEach.call(host.querySelectorAll('.ab-const-node'), function (el) {
+      var i = +el.getAttribute('data-i');
+      el.addEventListener('mouseenter', function () { show(i); });
+      el.addEventListener('focus', function () { show(i); });
+    });
+  }
+
+  // 5d · the report library: newest first, with agency and year chips.
+  function renderLibrary() {
+    var host = document.getElementById('abLib');
+    if (!host) return;
+    if (!data.docs || !data.docs.length) { host.innerHTML = '<p class="ab-small">The report library is unavailable right now.</p>'; return; }
+    var docs = data.docs.map(function (d) { return { d: d, a: agencyOf(d.org), y: yearOf(d) }; });
+    docs.sort(function (p, q) { return (q.y || '0').localeCompare(p.y || '0') || String(q.d.published || '').localeCompare(String(p.d.published || '')) || p.d.title.localeCompare(q.d.title); });
+    var agencies = [], years = [];
+    docs.forEach(function (x) { if (x.a && agencies.indexOf(x.a) < 0) agencies.push(x.a); if (x.y && years.indexOf(x.y) < 0) years.push(x.y); });
+    agencies.sort(function (a, b) { return ((AGENCY_ORDER.indexOf(a) + 99) % 99) - ((AGENCY_ORDER.indexOf(b) + 99) % 99) || a.localeCompare(b); });
+    years.sort().reverse();
+    function chipRow(kind, vals, label) {
+      return '<div class="ab-chips" role="group" aria-label="' + label + '"><button type="button" class="ab-chip" data-' + kind + '="" aria-pressed="true">All</button>' +
+        vals.map(function (v) { return '<button type="button" class="ab-chip" data-' + kind + '="' + esc(v) + '" aria-pressed="false">' + esc(v) + '</button>'; }).join('') + '</div>';
+    }
+    var rows = docs.map(function (x) {
+      var d = x.d;
+      return '<tr data-agency="' + esc(x.a) + '" data-year="' + esc(x.y) + '">' +
+        '<td class="ab-lib-agency">' + esc(x.a) + '</td>' +
+        '<td class="ab-lib-title">' + esc(d.title) + (d.cached ? ' <span class="ab-full" title="Read in full: the text is saved on this site">📄 read in full</span>' : '') + '</td>' +
+        '<td class="ab-lib-year">' + esc(x.y || '–') + '</td>' +
+        '<td class="ab-lib-type">' + esc(d.publication_type || '') + '</td>' +
+        '<td class="ab-lib-link">' + ext(d.url, 'Open') + '</td></tr>';
+    }).join('');
+    host.innerHTML = chipRow('agency', agencies, 'Filter reports by agency') + chipRow('year', years, 'Filter reports by year') +
+      '<p class="ab-count" id="abLibCount" aria-live="polite"></p>' +
+      '<div class="ab-lib-scroll" tabindex="0" role="region" aria-label="Report library table">' +
+      '<table class="ab-lib-table"><thead><tr><th scope="col">Agency</th><th scope="col">Title</th><th scope="col">Year</th><th scope="col">Type</th><th scope="col">Link</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table></div>';
+    var f = { agency: '', year: '' };
+    function apply() {
+      var shown = 0, trs = host.querySelectorAll('tbody tr');
+      Array.prototype.forEach.call(trs, function (tr) {
+        var ok = (!f.agency || tr.getAttribute('data-agency') === f.agency) && (!f.year || tr.getAttribute('data-year') === f.year);
+        tr.hidden = !ok; if (ok) shown++;
+      });
+      document.getElementById('abLibCount').textContent = shown + ' of ' + trs.length + ' reports';
+    }
+    ['agency', 'year'].forEach(function (kind) {
+      var chips = host.querySelectorAll('[data-' + kind + ']');
+      Array.prototype.forEach.call(chips, function (b) {
+        if (b.tagName !== 'BUTTON') return;
+        b.addEventListener('click', function () {
+          f[kind] = b.getAttribute('data-' + kind);
+          Array.prototype.forEach.call(chips, function (x) { if (x.tagName === 'BUTTON') x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          apply();
+        });
+      });
+    });
+    apply();
+  }
+
+  // 5e · the Dashboard's sources, from the same list the Dashboard renders.
+  function renderDashSources() {
+    var host = document.getElementById('abDashSrc');
+    if (!host) return;
+    if (!data.dash || !data.dash.length) { host.previousElementSibling.hidden = true; host.hidden = true; return; }
+    var groups = [], by = {};
+    data.dash.forEach(function (s) { if (!by[s.group]) { by[s.group] = []; groups.push(s.group); } by[s.group].push(s); });
+    host.innerHTML = groups.map(function (gname) {
+      return '<section class="ab-dsrc-group"><h4 class="ab-dsrc-h">' + esc(AGENCY_NAME[gname] || gname) + ' <span class="ab-chip-n">' + by[gname].length + '</span></h4><ul>' +
+        by[gname].map(function (s) {
+          return '<li class="ab-dsrc-item" data-src-id="' + esc(s.id) + '"><span class="ab-dsrc-org">' + esc(s.org) + '</span> ' + ext(s.url, s.title) +
+            '<span class="ab-dsrc-date">' + esc(s.date) + ' · ' + esc(s.type) + '</span></li>';
+        }).join('') + '</ul></section>';
+    }).join('');
+  }
+
+  // 5c · live status, from the connectors' own state. Offline says so.
+  function setPipe(key, ok, text) {
+    var li = root.querySelector('.ab-live[data-pipe="' + key + '"] .ab-live-status');
+    if (!li) return;
+    li.setAttribute('data-state', ok ? 'ok' : 'off');
+    li.querySelector('.ab-live-text').textContent = text;
+  }
+  function loadLive() {
+    if (typeof fetch !== 'function') return;
+    fetch('/api/dashboard-stats').then(function (r) { return r.json(); }).then(function (d) {
+      setPipe('unhcr', d && d.unhcr && d.unhcr.status === 'ok', d && d.unhcr && d.unhcr.status === 'ok' ? 'Connected' : 'Offline right now');
+      setPipe('unops', d && d.unops && d.unops.status === 'ok', d && d.unops && d.unops.status === 'ok' ? 'Connected' : 'Offline right now');
+    }).catch(function () { setPipe('unhcr', false, 'Offline right now'); setPipe('unops', false, 'Offline right now'); });
+    fetch('/api/datacommons').then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.available) { setPipe('dc', false, 'Offline right now'); return; }
+      var when = d.fetched_at ? String(d.fetched_at).slice(0, 10) : '';
+      setPipe('dc', true, 'Connected' + (when ? ' · values fetched ' + when : ''));
+      var seen = {}, facets = [];
+      (d.indicators || []).forEach(function (ind) {
+        (ind.values || []).forEach(function (v) {
+          var k = (v.import_name || '') + '|' + (v.provenance_url || '');
+          if ((v.import_name || v.provenance_url) && !seen[k]) { seen[k] = 1; facets.push(v); }
+        });
+      });
+      var card = root.querySelector('.ab-facets');
+      if (!card || !facets.length) return;
+      card.querySelector('.ab-facet-list').innerHTML = facets.map(function (v) {
+        return '<li><span class="ab-mono">' + esc(v.import_name || 'unnamed import') + '</span>' + (v.provenance_url ? ' ' + ext(v.provenance_url, 'provenance') : '') + '</li>';
+      }).join('');
+      card.hidden = false;
+    }).catch(function () { setPipe('dc', false, 'Offline right now'); });
+  }
+
+  function loadReceipts() {
+    var done = function () { renderStats(); renderConstellation(); renderLibrary(); renderDashSources(); };
+    if (typeof fetch !== 'function') { done(); return; }
+    fetch('/api/sources').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+      data.docs = (d && Array.isArray(d.documents)) ? d.documents : null;
+    }).catch(function () { data.docs = null; }).then(done);
+    loadLive();
+  }
+  loadReceipts();
+})();

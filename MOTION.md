@@ -494,3 +494,44 @@ stays), 198 flags (one by one as you scroll, then the grid), the weapons pile
 | Chat page load (section 7, question first) | the title with the header (140ms); the Ask box never animates; Recently asked 210ms; the live count 280ms; anything else on the first screen 350ms |
 | Thinking messages | five, at random, every 4.5s after the first 8s; fade out `--motion-fast`, in `--motion-base` |
 | Colour | data marks stay `--un-blue`; coins in `--data-1` (orange never marks data); the lit windows keep `--accent1` (decision P, confirmed by Saber 6 December 2026) |
+
+## 13. The About tab (December 2026)
+
+From Saber's two About briefs ("About motion" and "Rewrite the About tab
+only"). Where they differ, the rewrite brief wins. Sections 1–12 still apply;
+this section adds what the About tab needs and names where each value comes
+from. Implemented in `static/js/about.js` (words, data, final states) and
+`static/js/about-motion.js` (movement).
+
+**Honesty first.** Every count on the tab is read from data: `/api/sources`
+(reports, agencies, read in full), the Dashboard's own source list
+(`window.DASHBOARD_SOURCES`), the live cards (pipes). A counter whose data is
+missing is hidden, never guessed. Numbers carry their final value in
+`aria-label`. No agency logos or emblems: agency names are plain text.
+
+| Element | Movement | Values (source) |
+|---|---|---|
+| Greeting (departure board) | a new line every **2.5s** (brief); letters flip in from `rotateX(-90deg)` with a fade, **12ms** apart (pattern B's step); the Arabic line flips as one piece, because its letters join | each letter `--motion-fast` on `--ease-out`; paused on hover, on focus, off screen and in a hidden tab. Sans only, never Doto (section 2) |
+| Pipeline (section 1) | a scroll scene (section 12): the dot travels along the track with the scroll, the fill follows, each station lights as the dot reaches it (opacity 0.3 → 1, rise `--rise-sm`) | 85% → 15% of the viewport; smoothstep; vertical on phones |
+| Route map (section 2) | a scroll scene: the dotted line grows from stop to stop (`stroke-dashoffset` through a mask, decision M); each stop's dot appears and its passport stamp presses in. Scrolling back rewinds and lifts the stamps | sticky stage on desktop (≥ 900px), a plain scene on phones; stamp 1.3 → 0.95 → 1 over `--motion-base` on `--ease-out` (the brief's "scale bounce", like decision O); random tilt within **±6°** (brief) |
+| Reveals | blocks rise `--rise-lg` and fade in when 20% is in view, once | `--motion-base`, `--ease-out`; 70ms apart in groups of 3 (section 3); the resource masonry **40ms** apart (brief) |
+| Odometers (the receipts) | one rolling 0–9 column per digit; the left-most lands last; never above the value | each column `--motion-slow` on `--ease-out`, columns 70ms apart (pattern A's order, section 3's step) |
+| Equaliser (section 4) | 12 bars rise and fall | **1.1s**, the thinking-dots rhythm (section 3), `--ease-in-out`, alternating, bars 150ms apart (the dots' offset); only while on screen; `--accent1` (decorative, Saber's music) |
+| Boarding passes | a sideways row with scroll snap; arrow buttons and the keyboard's arrow keys move one pass; a lane chip dims the other passes to 0.35 (nothing is hidden) | dim over `--motion-fast`; smooth scroll, instant under reduced motion |
+| Constellation | still: nodes sized by each agency's count (area follows the count), placed around "This site" in order of size; hover or focus fills a side panel | node opacity over `--motion-fast`; a chip list on phones |
+| Page level | a reading-progress line (`scaleX`); back to top after one screen; the side dots of section 12; the header portrait drifts at most **40px** (decision I, desktop with a fine pointer) | back to top fades and rises `--rise-sm` over `--motion-base` |
+| Sign-off | the portrait glances one way, the other, then back at you, once, when 30% is in view | three still images, `--motion-base` apart; not on phones or touch screens |
+| Loading | the receipts show the existing skeleton until the data arrives | 1.6s (section 3) |
+
+**Colour.** Data marks stay `--un-blue` (the 117.8 million bubble, the
+constellation's nodes). Saber's own route, stamps and equaliser use
+`--accent1` / `--accent-text` (his personal colour, never data). Live status:
+`--good-text` connected, `--danger-text` offline, said in words too.
+
+**Reduced motion, no JavaScript, any error.** The final state, at once: every
+stamp pressed, every station lit, every number final, the greeting fixed on
+"Hello, I'm Saber", the equaliser still, the portrait still.
+
+**To confirm with Saber:** the 12ms letter step and the 1.1s equaliser
+rhythm reuse existing values because the briefs gave none; the stamps' small
+overshoot is the brief's "scale bounce".

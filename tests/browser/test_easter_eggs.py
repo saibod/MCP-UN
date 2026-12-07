@@ -286,7 +286,10 @@ async def main():
         record("29. the long-wait check-in note is absent before 8 seconds have passed", early is None, early)
         await page.wait_for_timeout(6500)
         late = await page.evaluate("() => { const n = document.querySelector('.long-wait-note'); return n ? n.textContent : null; }")
-        record('30. after 8s the loading area updates with exactly: "Still checking. Fabricating a number would be faster, but considerably worse."', late == LONG_WAIT_TEXT, late)
+        # MOTION.md section 12: after 8s, one of the five thinking messages, at random.
+        messages = await page.evaluate("THINKING_MESSAGES")
+        record('30. after 8s the loading area shows one of the five thinking messages (one is "' + LONG_WAIT_TEXT + '")',
+               len(messages) == 5 and LONG_WAIT_TEXT in messages and late in messages, late)
         portrait_visible = await page.evaluate("!!document.querySelector('.turn-status .thinking-status')")
         record("31. the thinking portrait remains visible alongside the check-in note", portrait_visible)
         no_percentage = late is not None and "%" not in late

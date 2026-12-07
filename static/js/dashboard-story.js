@@ -783,12 +783,16 @@
       var ia = ORDER.indexOf(a), ib = ORDER.indexOf(b);
       return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
     });
+    // The same list, shared with the About tab's "receipts" (one entry per
+    // source, in the same groups, with the same date line).
+    var shared = [];
     var boxes = names.map(function (g) {
       return groups[g].map(function (id) {
         var s = F.sources[id];
         var cached = GT && s.url === GT.url ? ' · cached copy, data as of 1 May 2026' : '';
         var vd = s.verified && /(\d{4}-\d{2}-\d{2})/.exec(s.verified);
         var searched = s.verified ? ' · checked on the official page' + (vd ? ', ' + fmtDate(vd[1]) : '') : '';
+        shared.push({ id: id, group: g, org: s.org, title: s.title, url: s.url, published: s.published || '', date: fmtDate(s.published) + cached + searched, type: typeOf(s) });
         return '<li class="ds-src-box" data-org="' + esc(g) + '" data-text="' + esc((s.org + ' ' + s.title).toLowerCase()) + '" data-ds-reveal>' +
           '<span class="ds-src-org">' + esc(s.org) + '</span>' +
           '<a class="ds-src-title" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' +
@@ -796,6 +800,7 @@
           '<span class="ds-src-type">' + esc(typeOf(s)) + '</span></li>';
       }).join('');
     }).join('');
+    window.DASHBOARD_SOURCES = shared;
     var filters = '<button type="button" class="ds-src-chip" aria-pressed="true" data-org="">All</button>' +
       names.map(function (g) { return '<button type="button" class="ds-src-chip" aria-pressed="false" data-org="' + esc(g) + '">' + esc(g) + ' <span class="ds-src-n">' + groups[g].length + '</span></button>'; }).join('');
     foot.innerHTML =
