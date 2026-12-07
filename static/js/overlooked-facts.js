@@ -1,5 +1,5 @@
 // ===================== Overlooked UN facts =====================
-// Saber's curated set: 41 data points across the UN system, each checked
+// Saber's curated set: 44 data points across the UN system, each checked
 // against the agency's own latest report or data portal. This is the
 // "working set" tier of the Chat source selector - live connectors plus
 // material gathered inside the UN, including pages that are easy to lose.
@@ -551,9 +551,67 @@ window.OVERLOOKED_UN_FACTS = {
       "insight": "Rising almost every year for a decade, to a peak at the end of 2024; the end-2025 figure (117.8M) comes from Global Trends 2025.",
       "caveat": "UNHCR revises earlier years as new data arrive, so these values are its current series, which can differ slightly from what each year's report first said.",
       "sources": [
-        "unhcr-figures-glance-series"
+        "unhcr-figures-glance-series",
+        "unhcr-gt2015-release",
+        "unhcr-gt2016-report",
+        "unhcr-gt2017-report",
+        "unhcr-gt2018-release",
+        "unhcr-gt2019-story",
+        "unhcr-gt2020-release",
+        "unhcr-gt2021-release",
+        "unhcr-gt2022-release",
+        "unhcr-gt2023-report",
+        "unhcr-gt2024-release",
+        "unhcr-global-trends-2025-report"
       ],
-      "visual": "line"
+      "visual": "line",
+      "events": {
+        "2015": {
+          "text": "Syria’s war, the world’s leading cause of displacement: 4.9 million refugees.",
+          "source": "unhcr-gt2015-release"
+        },
+        "2016": {
+          "text": "South Sudan, the fastest-growing refugee crisis: refugees nearly doubled to over 1.4 million.",
+          "source": "unhcr-gt2016-report"
+        },
+        "2017": {
+          "text": "Myanmar: about 655,500 Rohingya fled to Bangladesh between late August and November.",
+          "source": "unhcr-gt2017-report"
+        },
+        "2018": {
+          "text": "Venezuela: the largest group of new asylum seekers, 341,800 applications.",
+          "source": "unhcr-gt2018-release"
+        },
+        "2019": {
+          "text": "Syria, Venezuela, Afghanistan, South Sudan and Myanmar: the origin of more than two-thirds of those displaced abroad.",
+          "source": "unhcr-gt2019-story"
+        },
+        "2020": {
+          "text": "Ethiopia, Mozambique and the Sahel: conflict pushed internal displacement higher, as borders closed for the pandemic.",
+          "source": "unhcr-gt2020-release"
+        },
+        "2021": {
+          "text": "Ethiopia’s Tigray: at least 2.5 million fled within the country. Afghanistan: the Taliban takeover drove more to flee.",
+          "source": "unhcr-gt2021-release"
+        },
+        "2022": {
+          "text": "Ukraine: the fastest displacement crisis since the Second World War, 11.6 million Ukrainians displaced.",
+          "source": "unhcr-gt2022-release"
+        },
+        "2023": {
+          "text": "Sudan: war from April; more than 6 million fled inside the country, 1.2 million across its borders.",
+          "source": "unhcr-gt2023-report"
+        },
+        "2024": {
+          "text": "Sudan: the world’s largest displacement crisis, 14.3 million Sudanese displaced.",
+          "source": "unhcr-gt2024-release"
+        },
+        "2025": {
+          "text": "Sudan remains the largest internal displacement crisis globally.",
+          "source": "unhcr-global-trends-2025-report"
+        }
+      },
+      "events_note": "One emergency per year, as UNHCR's Global Trends report or its launch release for that year describes it. Figures in a caption are that year's own, as first reported."
     },
     {
       "id": "syria-next-door",
@@ -702,6 +760,847 @@ window.OVERLOOKED_UN_FACTS = {
         "unhcr-ga-2027-sahel"
       ],
       "visual": "list"
+    },
+    {
+      "id": "returns-by-origin",
+      "part": "displacement",
+      "agency": "UNHCR",
+      "label": "Where refugees returned in 2025",
+      "value": "Afghanistan 1.9M · Syria 1.3M · Sudan 651,500",
+      "detail": "almost 4.4 million refugees returned to 72 countries of origin; over 90 per cent went to three",
+      "period": "2025",
+      "derivation": "reported",
+      "insight": "In 2025, almost 4.4 million refugees returned to 72 countries of origin from 71 former countries of asylum. Of these, over 90 per cent went back to just three countries of origin: Afghanistan (1.9 million), Syria (1.3 million) and Sudan (651,500).",
+      "caveat": "Many returns happened under adverse circumstances; a recorded return is not proof it was safe or voluntary.",
+      "sources": [
+        "unhcr-global-trends-2025-report"
+      ],
+      "visual": "path"
+    },
+    {
+      "id": "sahel-2027-countries",
+      "part": "big-picture",
+      "agency": "UNHCR",
+      "label": "Sahel situation, 2027 budget by country",
+      "value": "Niger $84 million · Burkina Faso $75 million · Mali $59 million",
+      "detail": "the three largest country budgets in the $275 million Sahel situation",
+      "period": "2027",
+      "derivation": "reported",
+      "insight": "UNHCR's Global Appeal 2027 Sahel summary lists Niger $84M, Burkina Faso $75M, Mali $59M, Mauritania $37M and the regional bureau $5M, within a $275 million situation budget.",
+      "caveat": "The listed country lines add up to less than $275 million; not every line of the total could be confirmed.",
+      "sources": [
+        "unhcr-ga-2027-sahel"
+      ],
+      "visual": "map"
+    },
+    {
+      "id": "ozone-parties",
+      "part": "delivers",
+      "agency": "UNEP",
+      "label": "Parties to the Montreal Protocol",
+      "value": "198",
+      "detail": "197 states and the European Union",
+      "period": "Current",
+      "derivation": "reported",
+      "parties": [
+        {
+          "name": "Afghanistan",
+          "flag": "af"
+        },
+        {
+          "name": "Albania",
+          "flag": "al"
+        },
+        {
+          "name": "Algeria",
+          "flag": "dz"
+        },
+        {
+          "name": "Andorra",
+          "flag": "ad"
+        },
+        {
+          "name": "Angola",
+          "flag": "ao"
+        },
+        {
+          "name": "Antigua and Barbuda",
+          "flag": "ag"
+        },
+        {
+          "name": "Argentina",
+          "flag": "ar"
+        },
+        {
+          "name": "Armenia",
+          "flag": "am"
+        },
+        {
+          "name": "Australia",
+          "flag": "au"
+        },
+        {
+          "name": "Austria",
+          "flag": "at"
+        },
+        {
+          "name": "Azerbaijan",
+          "flag": "az"
+        },
+        {
+          "name": "Bahamas",
+          "flag": "bs"
+        },
+        {
+          "name": "Bahrain",
+          "flag": "bh"
+        },
+        {
+          "name": "Bangladesh",
+          "flag": "bd"
+        },
+        {
+          "name": "Barbados",
+          "flag": "bb"
+        },
+        {
+          "name": "Belarus",
+          "flag": "by"
+        },
+        {
+          "name": "Belgium",
+          "flag": "be"
+        },
+        {
+          "name": "Belize",
+          "flag": "bz"
+        },
+        {
+          "name": "Benin",
+          "flag": "bj"
+        },
+        {
+          "name": "Bhutan",
+          "flag": "bt"
+        },
+        {
+          "name": "Bolivia (Plurinational State of)",
+          "flag": "bo"
+        },
+        {
+          "name": "Bosnia and Herzegovina",
+          "flag": "ba"
+        },
+        {
+          "name": "Botswana",
+          "flag": "bw"
+        },
+        {
+          "name": "Brazil",
+          "flag": "br"
+        },
+        {
+          "name": "Brunei Darussalam",
+          "flag": "bn"
+        },
+        {
+          "name": "Bulgaria",
+          "flag": "bg"
+        },
+        {
+          "name": "Burkina Faso",
+          "flag": "bf"
+        },
+        {
+          "name": "Burundi",
+          "flag": "bi"
+        },
+        {
+          "name": "Cabo Verde",
+          "flag": "cv"
+        },
+        {
+          "name": "Cambodia",
+          "flag": "kh"
+        },
+        {
+          "name": "Cameroon",
+          "flag": "cm"
+        },
+        {
+          "name": "Canada",
+          "flag": "ca"
+        },
+        {
+          "name": "Central African Republic",
+          "flag": "cf"
+        },
+        {
+          "name": "Chad",
+          "flag": "td"
+        },
+        {
+          "name": "Chile",
+          "flag": "cl"
+        },
+        {
+          "name": "China",
+          "flag": "cn"
+        },
+        {
+          "name": "Colombia",
+          "flag": "co"
+        },
+        {
+          "name": "Comoros",
+          "flag": "km"
+        },
+        {
+          "name": "Congo",
+          "flag": "cg"
+        },
+        {
+          "name": "Cook Islands",
+          "flag": "ck"
+        },
+        {
+          "name": "Costa Rica",
+          "flag": "cr"
+        },
+        {
+          "name": "Côte d'Ivoire",
+          "flag": "ci"
+        },
+        {
+          "name": "Croatia",
+          "flag": "hr"
+        },
+        {
+          "name": "Cuba",
+          "flag": "cu"
+        },
+        {
+          "name": "Cyprus",
+          "flag": "cy"
+        },
+        {
+          "name": "Czechia",
+          "flag": "cz"
+        },
+        {
+          "name": "Democratic People's Republic of Korea",
+          "flag": "kp"
+        },
+        {
+          "name": "Democratic Republic of the Congo",
+          "flag": "cd"
+        },
+        {
+          "name": "Denmark",
+          "flag": "dk"
+        },
+        {
+          "name": "Djibouti",
+          "flag": "dj"
+        },
+        {
+          "name": "Dominica",
+          "flag": "dm"
+        },
+        {
+          "name": "Dominican Republic",
+          "flag": "do"
+        },
+        {
+          "name": "Ecuador",
+          "flag": "ec"
+        },
+        {
+          "name": "Egypt",
+          "flag": "eg"
+        },
+        {
+          "name": "El Salvador",
+          "flag": "sv"
+        },
+        {
+          "name": "Equatorial Guinea",
+          "flag": "gq"
+        },
+        {
+          "name": "Eritrea",
+          "flag": "er"
+        },
+        {
+          "name": "Estonia",
+          "flag": "ee"
+        },
+        {
+          "name": "Eswatini",
+          "flag": "sz"
+        },
+        {
+          "name": "Ethiopia",
+          "flag": "et"
+        },
+        {
+          "name": "European Union",
+          "flag": "eu"
+        },
+        {
+          "name": "Fiji",
+          "flag": "fj"
+        },
+        {
+          "name": "Finland",
+          "flag": "fi"
+        },
+        {
+          "name": "France",
+          "flag": "fr"
+        },
+        {
+          "name": "Gabon",
+          "flag": "ga"
+        },
+        {
+          "name": "Gambia",
+          "flag": "gm"
+        },
+        {
+          "name": "Georgia",
+          "flag": "ge"
+        },
+        {
+          "name": "Germany",
+          "flag": "de"
+        },
+        {
+          "name": "Ghana",
+          "flag": "gh"
+        },
+        {
+          "name": "Greece",
+          "flag": "gr"
+        },
+        {
+          "name": "Grenada",
+          "flag": "gd"
+        },
+        {
+          "name": "Guatemala",
+          "flag": "gt"
+        },
+        {
+          "name": "Guinea",
+          "flag": "gn"
+        },
+        {
+          "name": "Guinea-Bissau",
+          "flag": "gw"
+        },
+        {
+          "name": "Guyana",
+          "flag": "gy"
+        },
+        {
+          "name": "Haiti",
+          "flag": "ht"
+        },
+        {
+          "name": "Holy See",
+          "flag": "va"
+        },
+        {
+          "name": "Honduras",
+          "flag": "hn"
+        },
+        {
+          "name": "Hungary",
+          "flag": "hu"
+        },
+        {
+          "name": "Iceland",
+          "flag": "is"
+        },
+        {
+          "name": "India",
+          "flag": "in"
+        },
+        {
+          "name": "Indonesia",
+          "flag": "id"
+        },
+        {
+          "name": "Iran (Islamic Republic of)",
+          "flag": "ir"
+        },
+        {
+          "name": "Iraq",
+          "flag": "iq"
+        },
+        {
+          "name": "Ireland",
+          "flag": "ie"
+        },
+        {
+          "name": "Israel",
+          "flag": "il"
+        },
+        {
+          "name": "Italy",
+          "flag": "it"
+        },
+        {
+          "name": "Jamaica",
+          "flag": "jm"
+        },
+        {
+          "name": "Japan",
+          "flag": "jp"
+        },
+        {
+          "name": "Jordan",
+          "flag": "jo"
+        },
+        {
+          "name": "Kazakhstan",
+          "flag": "kz"
+        },
+        {
+          "name": "Kenya",
+          "flag": "ke"
+        },
+        {
+          "name": "Kiribati",
+          "flag": "ki"
+        },
+        {
+          "name": "Kuwait",
+          "flag": "kw"
+        },
+        {
+          "name": "Kyrgyzstan",
+          "flag": "kg"
+        },
+        {
+          "name": "Lao People's Democratic Republic",
+          "flag": "la"
+        },
+        {
+          "name": "Latvia",
+          "flag": "lv"
+        },
+        {
+          "name": "Lebanon",
+          "flag": "lb"
+        },
+        {
+          "name": "Lesotho",
+          "flag": "ls"
+        },
+        {
+          "name": "Liberia",
+          "flag": "lr"
+        },
+        {
+          "name": "Libya",
+          "flag": "ly"
+        },
+        {
+          "name": "Liechtenstein",
+          "flag": "li"
+        },
+        {
+          "name": "Lithuania",
+          "flag": "lt"
+        },
+        {
+          "name": "Luxembourg",
+          "flag": "lu"
+        },
+        {
+          "name": "Madagascar",
+          "flag": "mg"
+        },
+        {
+          "name": "Malawi",
+          "flag": "mw"
+        },
+        {
+          "name": "Malaysia",
+          "flag": "my"
+        },
+        {
+          "name": "Maldives",
+          "flag": "mv"
+        },
+        {
+          "name": "Mali",
+          "flag": "ml"
+        },
+        {
+          "name": "Malta",
+          "flag": "mt"
+        },
+        {
+          "name": "Marshall Islands",
+          "flag": "mh"
+        },
+        {
+          "name": "Mauritania",
+          "flag": "mr"
+        },
+        {
+          "name": "Mauritius",
+          "flag": "mu"
+        },
+        {
+          "name": "Mexico",
+          "flag": "mx"
+        },
+        {
+          "name": "Micronesia (Federated States of)",
+          "flag": "fm"
+        },
+        {
+          "name": "Monaco",
+          "flag": "mc"
+        },
+        {
+          "name": "Mongolia",
+          "flag": "mn"
+        },
+        {
+          "name": "Montenegro",
+          "flag": "me"
+        },
+        {
+          "name": "Morocco",
+          "flag": "ma"
+        },
+        {
+          "name": "Mozambique",
+          "flag": "mz"
+        },
+        {
+          "name": "Myanmar",
+          "flag": "mm"
+        },
+        {
+          "name": "Namibia",
+          "flag": "na"
+        },
+        {
+          "name": "Naoero",
+          "flag": "nr"
+        },
+        {
+          "name": "Nepal",
+          "flag": "np"
+        },
+        {
+          "name": "Netherlands (Kingdom of the)",
+          "flag": "nl"
+        },
+        {
+          "name": "New Zealand",
+          "flag": "nz"
+        },
+        {
+          "name": "Nicaragua",
+          "flag": "ni"
+        },
+        {
+          "name": "Niger",
+          "flag": "ne"
+        },
+        {
+          "name": "Nigeria",
+          "flag": "ng"
+        },
+        {
+          "name": "Niue",
+          "flag": "nu"
+        },
+        {
+          "name": "North Macedonia",
+          "flag": "mk"
+        },
+        {
+          "name": "Norway",
+          "flag": "no"
+        },
+        {
+          "name": "Oman",
+          "flag": "om"
+        },
+        {
+          "name": "Pakistan",
+          "flag": "pk"
+        },
+        {
+          "name": "Palau",
+          "flag": "pw"
+        },
+        {
+          "name": "Panama",
+          "flag": "pa"
+        },
+        {
+          "name": "Papua New Guinea",
+          "flag": "pg"
+        },
+        {
+          "name": "Paraguay",
+          "flag": "py"
+        },
+        {
+          "name": "Peru",
+          "flag": "pe"
+        },
+        {
+          "name": "Philippines",
+          "flag": "ph"
+        },
+        {
+          "name": "Poland",
+          "flag": "pl"
+        },
+        {
+          "name": "Portugal",
+          "flag": "pt"
+        },
+        {
+          "name": "Qatar",
+          "flag": "qa"
+        },
+        {
+          "name": "Republic of Korea",
+          "flag": "kr"
+        },
+        {
+          "name": "Republic of Moldova",
+          "flag": "md"
+        },
+        {
+          "name": "Romania",
+          "flag": "ro"
+        },
+        {
+          "name": "Russian Federation",
+          "flag": "ru"
+        },
+        {
+          "name": "Rwanda",
+          "flag": "rw"
+        },
+        {
+          "name": "Saint Kitts and Nevis",
+          "flag": "kn"
+        },
+        {
+          "name": "Saint Lucia",
+          "flag": "lc"
+        },
+        {
+          "name": "Saint Vincent and the Grenadines",
+          "flag": "vc"
+        },
+        {
+          "name": "Samoa",
+          "flag": "ws"
+        },
+        {
+          "name": "San Marino",
+          "flag": "sm"
+        },
+        {
+          "name": "Sao Tome and Principe",
+          "flag": "st"
+        },
+        {
+          "name": "Saudi Arabia",
+          "flag": "sa"
+        },
+        {
+          "name": "Senegal",
+          "flag": "sn"
+        },
+        {
+          "name": "Serbia",
+          "flag": "rs"
+        },
+        {
+          "name": "Seychelles",
+          "flag": "sc"
+        },
+        {
+          "name": "Sierra Leone",
+          "flag": "sl"
+        },
+        {
+          "name": "Singapore",
+          "flag": "sg"
+        },
+        {
+          "name": "Slovakia",
+          "flag": "sk"
+        },
+        {
+          "name": "Slovenia",
+          "flag": "si"
+        },
+        {
+          "name": "Solomon Islands",
+          "flag": "sb"
+        },
+        {
+          "name": "Somalia",
+          "flag": "so"
+        },
+        {
+          "name": "South Africa",
+          "flag": "za"
+        },
+        {
+          "name": "South Sudan",
+          "flag": "ss"
+        },
+        {
+          "name": "Spain",
+          "flag": "es"
+        },
+        {
+          "name": "Sri Lanka",
+          "flag": "lk"
+        },
+        {
+          "name": "State of Palestine",
+          "flag": "ps"
+        },
+        {
+          "name": "Sudan",
+          "flag": "sd"
+        },
+        {
+          "name": "Suriname",
+          "flag": "sr"
+        },
+        {
+          "name": "Sweden",
+          "flag": "se"
+        },
+        {
+          "name": "Switzerland",
+          "flag": "ch"
+        },
+        {
+          "name": "Syrian Arab Republic",
+          "flag": "sy"
+        },
+        {
+          "name": "Tajikistan",
+          "flag": "tj"
+        },
+        {
+          "name": "Thailand",
+          "flag": "th"
+        },
+        {
+          "name": "Timor-Leste",
+          "flag": "tl"
+        },
+        {
+          "name": "Togo",
+          "flag": "tg"
+        },
+        {
+          "name": "Tonga",
+          "flag": "to"
+        },
+        {
+          "name": "Trinidad and Tobago",
+          "flag": "tt"
+        },
+        {
+          "name": "Tunisia",
+          "flag": "tn"
+        },
+        {
+          "name": "Türkiye",
+          "flag": "tr"
+        },
+        {
+          "name": "Turkmenistan",
+          "flag": "tm"
+        },
+        {
+          "name": "Tuvalu",
+          "flag": "tv"
+        },
+        {
+          "name": "Uganda",
+          "flag": "ug"
+        },
+        {
+          "name": "Ukraine",
+          "flag": "ua"
+        },
+        {
+          "name": "United Arab Emirates",
+          "flag": "ae"
+        },
+        {
+          "name": "United Kingdom of Great Britain and Northern Ireland",
+          "flag": "gb"
+        },
+        {
+          "name": "United Republic of Tanzania",
+          "flag": "tz"
+        },
+        {
+          "name": "United States of America",
+          "flag": "us"
+        },
+        {
+          "name": "Uruguay",
+          "flag": "uy"
+        },
+        {
+          "name": "Uzbekistan",
+          "flag": "uz"
+        },
+        {
+          "name": "Vanuatu",
+          "flag": "vu"
+        },
+        {
+          "name": "Venezuela (Bolivarian Republic of)",
+          "flag": "ve"
+        },
+        {
+          "name": "Viet Nam",
+          "flag": "vn"
+        },
+        {
+          "name": "Yemen",
+          "flag": "ye"
+        },
+        {
+          "name": "Zambia",
+          "flag": "zm"
+        },
+        {
+          "name": "Zimbabwe",
+          "flag": "zw"
+        }
+      ],
+      "insight": "The Ozone Secretariat lists 198 Parties to the Vienna Convention and to the Montreal Protocol.",
+      "sources": [
+        "unep-ozone-countries"
+      ],
+      "visual": "flags"
     }
   ],
   "sources": {
@@ -1008,6 +1907,83 @@ window.OVERLOOKED_UN_FACTS = {
       "published": "live_page",
       "url": "https://donate.unhcr.org",
       "verified": "Confirmed via web search of the official page on 2026-12-06; the page itself could not be cached from this environment."
+    },
+    "unhcr-gt2015-release": {
+      "org": "UNHCR",
+      "title": "With 1 human in every 113 affected, forced displacement hits record high (Global Trends 2015)",
+      "published": "2016-06-20",
+      "url": "https://www.unhcr.org/news/press/2016/6/5763ace54/1-human-113-affected-forced-displacement-hits-record-high.html",
+      "verified": "Confirmed via web search of the official page on 2026-12-07; the page itself could not be cached from this environment."
+    },
+    "unhcr-gt2016-report": {
+      "org": "UNHCR",
+      "title": "Global Trends: Forced Displacement in 2016",
+      "published": "2017-06",
+      "url": "https://www.unhcr.org/sites/default/files/legacy-pdf/5943e8a34.pdf",
+      "verified": "Confirmed via web search of the official page on 2026-12-07; the page itself could not be cached from this environment."
+    },
+    "unhcr-gt2017-report": {
+      "org": "UNHCR",
+      "title": "Global Trends: Forced Displacement in 2017",
+      "published": "2018-06",
+      "url": "https://www.unhcr.org/us/sites/en-us/files/legacy-pdf/5b27be547.pdf",
+      "verified": "Confirmed via web search of the official page on 2026-12-07; the page itself could not be cached from this environment."
+    },
+    "unhcr-gt2018-release": {
+      "org": "UNHCR",
+      "title": "Worldwide displacement tops 70 million, UN Refugee Chief urges greater solidarity in response (Global Trends 2018)",
+      "published": "2019-06-19",
+      "url": "https://www.unhcr.org/news/news-releases/worldwide-displacement-tops-70-million-un-refugee-chief-urges-greater-solidarity",
+      "verified": "Confirmed via web search of the official page on 2026-12-07; the page itself could not be cached from this environment."
+    },
+    "unhcr-gt2019-story": {
+      "org": "UNHCR",
+      "title": "Global forced displacement vastly more widespread in 2019 (Global Trends 2019)",
+      "published": "2020-06-18",
+      "url": "https://www.unhcr.org/au/news/stories/global-forced-displacement-vastly-more-widespread-2019",
+      "verified": "Confirmed via web search of the official page on 2026-12-07; the page itself could not be cached from this environment."
+    },
+    "unhcr-gt2020-release": {
+      "org": "UNHCR",
+      "title": "World leaders must act to reverse the trend of soaring displacement (Global Trends 2020)",
+      "published": "2021-06-18",
+      "url": "https://www.unhcr.org/us/news/press-releases/unhcr-world-leaders-must-act-reverse-trend-soaring-displacement",
+      "verified": "Confirmed via web search of the official page on 2026-12-07; the page itself could not be cached from this environment."
+    },
+    "unhcr-gt2021-release": {
+      "org": "UNHCR",
+      "title": "Global displacement hits another record, capping decade-long rising trend (Global Trends 2021)",
+      "published": "2022-06-16",
+      "url": "https://www.unhcr.org/us/news/press-releases/unhcr-global-displacement-hits-another-record-capping-decade-long-rising-trend",
+      "verified": "Confirmed via web search of the official page on 2026-12-07; the page itself could not be cached from this environment."
+    },
+    "unhcr-gt2022-release": {
+      "org": "UNHCR",
+      "title": "UNHCR calls for concerted action as forced displacement hits new record in 2022 (Global Trends 2022)",
+      "published": "2023-06-14",
+      "url": "https://www.unhcr.org/us/news/press-releases/unhcr-calls-concerted-action-forced-displacement-hits-new-record-2022",
+      "verified": "Confirmed via web search of the official page on 2026-12-07; the page itself could not be cached from this environment."
+    },
+    "unhcr-gt2023-report": {
+      "org": "UNHCR",
+      "title": "Global Trends: Forced Displacement in 2023",
+      "published": "2024-06-13",
+      "url": "https://www.unhcr.org/sites/default/files/2024-06/global-trends-report-2023.pdf",
+      "verified": "Confirmed via web search of the official page on 2026-12-07; the page itself could not be cached from this environment."
+    },
+    "unhcr-gt2024-release": {
+      "org": "UNHCR",
+      "title": "Number of people uprooted by war at shocking, decade-high levels (Global Trends 2024)",
+      "published": "2025-06-12",
+      "url": "https://www.unhcr.org/europe/news/press-releases/global-trends-2024",
+      "verified": "Confirmed via web search of the official page on 2026-12-07; the page itself could not be cached from this environment."
+    },
+    "unep-ozone-countries": {
+      "org": "UNEP",
+      "title": "Ozone Secretariat: country profiles and status of ratification",
+      "published": "live_page",
+      "url": "https://ozone.unep.org/countries",
+      "verified": "Page fetched on 2026-12-07 (from a GitHub runner); its list of 198 Montreal Protocol Parties is copied unchanged."
     }
   },
   "dropped": {
