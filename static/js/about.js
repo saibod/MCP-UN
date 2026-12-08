@@ -50,7 +50,8 @@
   var BEATS = [
     ['Roots.', 'Born in Tunisia, grew up between Italy and France. Three languages at the dinner table, sometimes in one sentence.'],
     ['Studies.', 'Lyon, Toronto, Copenhagen, Taiwan. Most of what I know came from moving between people, places and slightly overambitious digital projects.'],
-    ['The UN years.', 'More than six years at UNHCR across information management, data, CRM, knowledge management, business intelligence and AI. The point was never technology for its own sake. It was helping colleagues find, understand and use information, faster.'],
+    // Round 4, step 7: longer, with the projects Saber named (version A of two drafts).
+    ['The UN years.', 'More than six years at UNHCR across information management, data, CRM, knowledge management, business intelligence and AI. In practice: building data from scratch, setting up a CRM and knowledge management tools, running AI projects, and testing AI pilots as an Innovation Fellow. The point was never technology for its own sake. It was helping colleagues find, understand and use information, faster.'],
     ['Off the clock.', 'I mentor learners at ReDI School. I test software and hardware for fun, get overly invested in open source, and will happily spend an evening adjusting a sound system that already sounded fine.'],
     ['Lately.', 'The first three months of this year in Taiwan: Mandarin classes and a search for wild hot springs. Also still collecting bruises at BJJ tournaments, with varying levels of dignity.']
   ];

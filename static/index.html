@@ -2151,6 +2151,15 @@ a.ab-btn:active { transform: scale(0.97); }
 .ab-tip-when { font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent-text); }
 .ab-route-stage .ab-stamps { justify-content: center; }
 .ab-beats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+/* Round 4, step 7: the cards in a row end at the same line (each card fills its row's height). */
+.ab-beat { display: flex; }
+.ab-beat p { flex: 1; margin: 0; }
+@media (min-width: 900px) {
+  /* Desktop: "The UN years" runs down the right across both rows, so its
+     bottom meets the bottom of "Lately"; the other four sit two by two. */
+  .ab-beats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ab-beat:nth-child(3) { grid-column: 3; grid-row: 1 / span 2; }
+}
 /* Step 8: the vertical pass deck, pinned, with a mini map. */
 .ab-deck-track { --pin: 240svh; }
 .ab-deck-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 340px) auto; gap: 1.5rem; align-items: center; --pin-top: 6vh; }
