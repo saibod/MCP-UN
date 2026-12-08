@@ -1569,6 +1569,8 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
    reach past their own box are clipped at the chapter's sides, as before;
    overflow-x: clip keeps the pinned stages inside working (hidden would not). */
 #dashStory .ds-chapter, #dashStory .ds-hero { overflow-x: clip; }
+/* Round 5: round 3 scrolling is back, so chapters off screen are again skipped until they come near (round 3 rule). */
+#dashStory .ds-chapter { content-visibility: auto; contain-intrinsic-size: auto 1400px; }
 .ds-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
 .ds-grid > * { grid-column: 1 / -1; min-width: 0; }
 .ds-grid > .ds-span-half { grid-column: span 3; }
@@ -1698,7 +1700,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .ds-ret-home { fill: var(--un-blue); }
 .ds-ret-name { fill: var(--text-secondary); }
 .ds-ret-count { font: 800 17px system-ui, sans-serif; fill: var(--text); font-variant-numeric: tabular-nums; }
-@media (max-width: 640px) { .ds-ret-count { font-size: 24px; } }
+@media (max-width: 640px) { .ds-ret-count { font-size: 24px; } .ds-ret-name { transform: translateY(-7px); } } /* round 5: the bigger number no longer touches the name above it */
 /* Plate and magnifier; the weapons pile. */
 .ds-food circle, .ds-crumb { fill: var(--un-blue); }
 .ds-plate-lbl { fill: var(--text); }

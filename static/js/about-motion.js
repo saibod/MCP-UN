@@ -292,8 +292,6 @@
   safe('screens', function () {
     if (REDUCED || !SS || !SS.screenFromTrack) return;
     SS.screenFromTrack(root.querySelector('.ab-journey[data-sticky]'));
-    SS.wrap(root.querySelector('.ab-pipe[data-scene]'));
-    SS.wrap(document.getElementById('abStatsBox'));
   });
 
   // ---------- reveals on the scroll ----------
@@ -337,7 +335,7 @@
       // the left-most last; never above the value.
       addScene(box, { render: function (e, p) {
         nums.forEach(function (cols, k) {
-          var q = SS && SS.seqP ? SS.seqP(p, k, nums.length, 0, 1) : p;
+          var q = p; // round 3: the numbers roll together
           cols.forEach(function (c) { c.strip.style.transform = 'translateY(' + f2(-10 * c.d * ease(seg(q, c.lag, 0.7 + c.lag))) + '%)'; });
         });
       } }, { end: 0.35, weight: 50 });

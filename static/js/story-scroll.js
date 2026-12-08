@@ -62,7 +62,6 @@
   // blinks. Pinned for 200vh; rewinds on the way up.
   function backOut(t) { var c = 0.9, u = t - 1; return t <= 0 ? 0 : t >= 1 ? 1 : 1 + (c + 1) * u * u * u + c * u * u; }
   SCENES.timeline = {
-    weight: 200,
     init: function (el) {
       var root = el.closest('.ds-hero') || el.parentNode;
       var data = readJSON(root, '.ds-tl-data') || [];
@@ -83,9 +82,9 @@
     render: function (el, p, st) {
       var n = st.data.length;
       if (!n) return;
-      // 1. Bars spring up, one after another (a small overshoot, then they settle).
+      // 1. Bars spring up, one by one (a small overshoot, then they settle).
       st.bars.forEach(function (b, i) {
-        var x = seqP(p, i, st.bars.length, 0.02, 0.4);
+        var x = seg(p, 0.02 + i * 0.03, 0.11 + i * 0.03);
         b.rect.style.transform = 'scaleY(' + backOut(x).toFixed(4) + ')';
       });
       // 2. The line draws; the dot rides it.
@@ -134,16 +133,15 @@
 
   // ---------- 1 in 8, 1 in 4: people appear, one is highlighted ----------
   SCENES.onein = {
-    weight: 45,
     init: function (el) { return { base: all(el, '.ds-dp-base'), hi: el.querySelector('.ds-dp-hi') }; },
     render: function (el, p, st) {
       var n = st.base.length;
       st.base.forEach(function (g, i) {
-        var o = smooth(seqP(p, i, n, 0, 0.62));
+        var o = smooth(seg(p, i * 0.55 / n, i * 0.55 / n + 0.12));
         g.style.opacity = f2(o);
         g.style.transform = 'translateY(' + f2(10 * (1 - o)) + 'px)';
       });
-      if (st.hi) st.hi.style.opacity = f2(smooth(seg(p, 0.68, 0.9)));
+      if (st.hi) st.hi.style.opacity = f2(smooth(seg(p, 0.7, 0.9)));
     }
   };
 
@@ -153,7 +151,6 @@
     return (Math.round(Math.min(v, to) / 100) * 100).toLocaleString('en-US');
   }
   SCENES.returns = {
-    weight: 80,
     init: function (el) {
       var paths = all(el, '.ds-ret-path');
       return {
@@ -162,22 +159,19 @@
       };
     },
     render: function (el, p, st) {
-      // One home at a time (round 4): its path draws, its walkers walk one
-      // after another, then its counter rises to the published number.
-      var nk = st.paths.length;
-      st.paths.forEach(function (pth, k) { pth.style.strokeDashoffset = f2(1 - ease(seg(seqP(p, k, nk, 0, 1), 0, 0.3))); });
+      st.paths.forEach(function (pth) { pth.style.strokeDashoffset = f2(1 - ease(seg(p, 0, 0.3))); });
       st.walkers.forEach(function (w) {
         var k = +w.getAttribute('data-path'), i = +w.getAttribute('data-i'), n = +w.getAttribute('data-n');
-        var pk = seqP(p, k, nk, 0, 1), x = seqP(pk, i, n, 0.3, 0.8), local = ease(x);
+        var start = 0.15 + (i / n) * 0.3, local = ease(seg(p, start, start + 0.45));
         var L = st.len[k];
         if (!L) return;
         // Walkers that have arrived gather beside their home, one behind another.
         var pt = st.paths[k].getPointAtLength(local * (L - 6 - i * 7));
         w.setAttribute('transform', 'translate(' + f2(pt.x) + ' ' + f2(pt.y) + ')');
-        w.style.opacity = f2(smooth(x * 8));
+        w.style.opacity = f2(smooth(seg(p, start, start + 0.05)));
       });
-      st.counts.forEach(function (c, k) {
-        var q = seg(seqP(p, k, nk, 0, 1), 0.8, 1);
+      st.counts.forEach(function (c) {
+        var q = seg(p, 0.2, 0.9);
         c.t.textContent = q >= 1 ? c.final : fmtCount(c.to * ease(q), c.to);
       });
     }
@@ -206,46 +200,44 @@
       };
     },
     render: function (el, p, st) {
-      var a = smooth(seg(p, 0, 0.08));
-      var s = lerp(5, 1, ease(seg(p, 0.4, 0.48)));
+      // Round 5: round 3 timing (parts overlap as they scrub), with the round 4 drawing.
+      var s = lerp(5, 1, ease(seg(p, 0.3, 0.45)));
       st.plate.setAttribute('transform', 'translate(' + f2(st.px) + ' ' + f2(st.py) + ') scale(' + f2(s) + ')');
-      st.plate.style.opacity = f2(a);
-      if (st.delivered) st.delivered.style.opacity = f2(a);
-      var n = st.crumbs.length;
+      st.plate.style.opacity = '';
+      if (st.delivered) st.delivered.style.opacity = '';
       st.crumbs.forEach(function (c, i) {
-        var x = seqP(p, i, n, 0.08, 0.32);
+        var x = seg(p, 0.04 + i * 0.035, 0.12 + i * 0.035);
         c.style.opacity = f2(smooth(x * 3));
         c.setAttribute('transform', 'translate(0 ' + f2(-6 * (1 - ease(x))) + ')'); // falls --rise-sm
       });
       if (st.lbl) {
-        var l = smooth(seg(p, 0.32, 0.4));
+        var l = smooth(seg(p, 0.2, 0.3));
         st.lbl.style.opacity = f2(l);
         st.lbl.setAttribute('transform', 'translate(0 ' + f2(6 * (1 - l)) + ')'); // rises --rise-sm
       }
-      if (st.wasted) st.wasted.style.opacity = f2(smooth(seg(p, 0.48, 0.52)));
+      if (st.wasted) st.wasted.style.opacity = f2(smooth(seg(p, 0.4, 0.44)));
       var nr = st.rows.length;
       st.rows.forEach(function (row, r) {
-        var o = smooth(seqP(p, r, nr, 0.52, 0.8));
+        var o = smooth(seg(p, 0.4 + (r / nr) * 0.3, 0.44 + (r / nr) * 0.3));
         for (var i = 0; i < row.length; i++) { row[i].style.opacity = f2(o); row[i].style.transform = 'translateY(' + f2(6 * (1 - o)) + 'px)'; } // --rise-sm
       });
       if (!st.svg.__lensHover) { // the visitor's pointer holds the magnifier
-        var q = ease(seg(p, 0.82, 0.96));
-        st.lens.style.opacity = f2(smooth(seg(p, 0.8, 0.84)));
+        var q = ease(seg(p, 0.75, 0.97));
+        st.lens.style.opacity = f2(smooth(seg(p, 0.72, 0.78)));
         lensAt(st.svg, st.lens, lerp(-40, st.lx, q), lerp(st.ly + 60, st.ly, q)); // in from the bottom left, clear of the labels
       }
-      if (st.glass) st.glass.style.opacity = f2(smooth(seg(p, 0.96, 1)));
+      if (st.glass) st.glass.style.opacity = f2(smooth(seg(p, 0.9, 1)));
     }
   };
 
   // ---------- Smallpox: the line draws, the verified points appear ----------
   SCENES.smallpox = {
-    weight: 60,
     init: function (el) {
       return { line: el.querySelector('.ds-sp-line'), marks: all(el, '.ds-sp-mark'), cur: el.querySelector('.ds-sp-cursor'),
         x0: +el.getAttribute('data-x0'), x1: +el.getAttribute('data-x1') };
     },
     render: function (el, p, st) {
-      var q = clamp01(p); // the screen holds the final frame (round 4)
+      var q = clamp01(p / 0.85);
       st.line.style.strokeDashoffset = f2(1 - q);
       st.marks.forEach(function (m) { m.style.opacity = f2(smooth(seg(q, +m.getAttribute('data-at'), +m.getAttribute('data-at') + 0.04))); });
       var at1977 = (1977 - 1945) / 81;
@@ -257,7 +249,6 @@
 
   // ---------- UNOPS: the money stays in the circle; the expertise stays ----------
   SCENES.circle = {
-    weight: 60,
     init: function (el) {
       return { cx: +el.getAttribute('data-cx'), cy: +el.getAttribute('data-cy'), r: +el.getAttribute('data-r'),
         nodes: all(el, '.ds-node-in'), money: el.querySelector('.ds-money'), ring: el.querySelector('.ds-loop-ring'),
@@ -266,18 +257,17 @@
     render: function (el, p, st) {
       // The money goes once round the circle, back to Pay, lighting each
       // stop it reaches; once lit, a stop stays lit.
-      var turns = ease(seg(p, 0, 0.55));
+      var turns = ease(seg(p, 0, 0.7));
       var a = -Math.PI / 2 + turns * 2 * Math.PI;
       st.money.setAttribute('transform', 'translate(' + f2(st.cx + st.r * Math.cos(a)) + ' ' + f2(st.cy + st.r * Math.sin(a)) + ')');
       st.ring.style.strokeDashoffset = f2(1 - Math.min(1, turns));
       st.nodes.forEach(function (nd, i) { nd.style.opacity = f2(0.3 + 0.7 * smooth(clamp01((turns * 5 - i) * 2 + 0.5))); });
       // Expertise arrives from outside, is shared, then leaves - the
       // knowledge ring around the worker stays.
-      // One after another (round 4): in, shared (the ring), out.
-      var inn = ease(seg(p, 0.58, 0.72)), out = ease(seg(p, 0.86, 1));
+      var inn = ease(seg(p, 0.4, 0.6)), out = ease(seg(p, 0.78, 0.95));
       st.expert.style.opacity = f2(inn * (1 - out));
       st.expert.style.transform = 'translateX(' + f2(120 * (1 - inn) + 120 * out) + 'px)';
-      st.know.style.opacity = f2(smooth(seg(p, 0.73, 0.85)));
+      st.know.style.opacity = f2(smooth(seg(p, 0.6, 0.72)));
     }
   };
 
@@ -286,20 +276,17 @@
   // only then do the 198 tiles settle, one after another (0.55 to 0.92), so
   // every flag is in, at full strength, before the scene holds.
   SCENES.flags = {
-    weight: 80,
     init: function (el) {
       var list = readJSON(el, '.ds-fl-data') || [];
       el.classList.add('ds-fl-live');
       return { list: list, one: el.querySelector('.ds-fl-one'), big: el.querySelector('.ds-fl-big'), name: el.querySelector('.ds-fl-name'),
-        count: el.querySelector('.ds-fl-count'), tiles: all(el, '.ds-fl'), imgs: all(el, '.ds-fl img'), last: -1, loaded: false };
+        count: el.querySelector('.ds-fl-count'), tiles: all(el, '.ds-fl'), imgs: all(el, '.ds-fl img'), loaded: false, last: -1 };
     },
     render: function (el, p, st) {
+      if (!st.loaded) { st.loaded = true; st.imgs.forEach(function (im) { im.loading = 'eager'; }); } // round 4: no flag is left blank
       var n = st.list.length;
       if (!n) return;
-      // The tiles' images load as soon as the scene comes near, so none is
-      // still blank when it settles.
-      if (!st.loaded) { st.loaded = true; st.imgs.forEach(function (im) { im.loading = 'eager'; }); }
-      var A = seg(p, 0, 0.5);
+      var A = seg(p, 0, 0.55);
       var idx = Math.min(n - 1, Math.floor(A * n));
       if (idx !== st.last) {
         st.last = idx;
@@ -307,10 +294,10 @@
         st.name.textContent = st.list[idx][0];
         st.count.textContent = (idx + 1) + ' of ' + n;
       }
-      st.one.style.opacity = f2(1 - smooth(seg(p, 0.5, 0.54)));
       var g = seg(p, 0.55, 0.92);
+      st.one.style.opacity = f2(1 - smooth(seg(p, 0.5, 0.58)));
       st.tiles.forEach(function (t, i) {
-        var o = smooth(seqP(g, i, st.tiles.length, 0, 1));
+        var o = smooth(seg(g, (i / n) * 0.85, (i / n) * 0.85 + 0.15));
         t.style.opacity = f2(o);
         t.style.transform = 'translateY(' + f2(-12 * (1 - o)) + 'px)';
       });
@@ -319,7 +306,6 @@
 
   // ---------- The weapons pile, the coins, the magnifier ----------
   SCENES.weapons = {
-    weight: 130,
     init: function (el) {
       var svg = el.querySelector('svg'), rows = [];
       all(svg, 'defs .ds-wp').forEach(function (u) { var r = +u.getAttribute('data-row'); (rows[r] = rows[r] || []).push(u); });
@@ -332,10 +318,10 @@
       // The pile builds row by row (0 to 0.5), then the pennies appear (0.5 to 0.6).
       var nr = st.rows.length;
       st.rows.forEach(function (row, r) {
-        var o = smooth(seqP(p, r, nr, 0, 0.48));
+        var o = smooth(seg(p, (r / nr) * 0.45, (r / nr) * 0.45 + 0.05));
         for (var i = 0; i < row.length; i++) { row[i].style.opacity = f2(o); row[i].style.transform = 'translateY(' + f2(-10 * (1 - o)) + 'px)'; }
       });
-      st.coins.forEach(function (c, i) { c.style.opacity = f2(smooth(seqP(p, i, st.coins.length, 0.5, 0.6))); });
+      st.coins.forEach(function (c, i) { c.style.opacity = f2(smooth(seg(p, 0.5 + i * 0.015, 0.54 + i * 0.015))); });
       // The magnifier comes in over the pile, finds the appeal's pennies,
       // holds, then moves on to the single peacekeeping penny.
       if (!st.svg.__lensHover) {
@@ -351,7 +337,6 @@
     }
   };
   SCENES.cash = {
-    weight: 45,
     init: function (el) {
       el.classList.add('ds-cash-js');
       return { on: all(el, '.ds-cash-on') };
@@ -361,7 +346,7 @@
       // up; scrolling back up takes the coins back.
       var n = st.on.length;
       st.on.forEach(function (g, i) {
-        var x = seqP(p, i, n, 0.08, 0.95), o = ease(x);
+        var at = 0.08 + (i / n) * 0.78, x = seg(p, at, at + 0.09), o = ease(x);
         g.classList.toggle('ds-lit', x >= 1);
         var coin = g.querySelector('.ds-cash-coin');
         if (coin) { coin.style.opacity = f2(smooth(x * 2)); coin.style.transform = 'translateY(' + f2(-30 * (1 - o)) + 'px)'; }
@@ -369,7 +354,6 @@
     }
   };
   SCENES.sahel = {
-    weight: 110,
     init: function (el) {
       return { pins: all(el, '.ds-sg-pin .ds-pin-body'), names: all(el, '.ds-sg-name'), route: el.querySelector('.ds-sg-route'),
         glow: el.querySelector('.ds-sg-glow'), label: el.querySelector('.ds-sg-label'), land: all(el, '.ds-sg-land') };
@@ -379,10 +363,10 @@
       // the route draws between them, the glass label rises at its end.
       st.land.forEach(function (l) { l.style.opacity = f2(0.35 + 0.65 * smooth(seg(p, 0, 0.15))); });
       st.pins.forEach(function (b, i) {
-        var x = seqP(p, i, st.pins.length, 0.16, 0.54); // one pin after another, each with its name
-        b.style.transform = 'translateY(' + f2(-46 * (1 - backOut(seg(x, 0, 0.8)))) + 'px)';
+        var x = seg(p, 0.15 + i * 0.12, 0.3 + i * 0.12);
+        b.style.transform = 'translateY(' + f2(-46 * (1 - backOut(x))) + 'px)';
         b.style.opacity = f2(smooth(x * 3));
-        if (st.names[i]) st.names[i].style.opacity = f2(smooth(seg(x, 0.8, 1)));
+        if (st.names[i]) st.names[i].style.opacity = f2(smooth(seg(p, 0.27 + i * 0.12, 0.33 + i * 0.12)));
       });
       var r = seg(p, 0.55, 0.85);
       if (st.route) st.route.style.strokeDashoffset = f2(1 - r);
@@ -772,7 +756,8 @@
     if (hero) screenFromTrack(hero);
     all(story, '.ds-chapter').forEach(packChapter);
   }
-  packers.push(packDashboard);
+  // Round 5: the Dashboard is no longer packed into centred screens (round 3 scrolling is back).
+  // packers.push(packDashboard);
   // Packing measures the real layout, so it waits until the Dashboard is shown.
   function ensurePacked(force) {
     if (REDUCED) return;

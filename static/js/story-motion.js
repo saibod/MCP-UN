@@ -155,54 +155,6 @@
       a.update(a.from + (a.to - a.from) * a.curve.x(s), 0);
     }
   };
-  // One thing at a time (round 4, MOTION.md section 17). The movements a
-  // figure recorded overlap (its parts rise 80ms apart; walkers leave 80ms
-  // apart; dots light 12ms apart). Here they are laid out again one after
-  // another: a "beat" is what belongs together (one odometer's columns, or
-  // everything that starts at the same moment), and each beat starts when
-  // the one before is 92% done. A run of overlapping beats keeps its
-  // original length, so a crowd of 21 walkers still takes the time the
-  // crowd took, but they now go one by one. Pauses that were there (a held
-  // moment before a small count lights) are kept.
-  var OV = 0.08;
-  Recorder.prototype.serialize = function () {
-    var tw = this.tw;
-    if (tw.length < 2) return;
-    var beats = [], byKey = {};
-    tw.forEach(function (a, idx) {
-      var k = a.key != null ? 'k:' + a.key : 't:' + Math.round(a.t0);
-      var b = byKey[k];
-      if (!b) { b = byKey[k] = { s: a.t0, e: a.t1, tw: [], odo: a.key != null && String(a.key).indexOf('odo') === 0, i: idx }; beats.push(b); }
-      b.tw.push(a); b.s = Math.min(b.s, a.t0); b.e = Math.max(b.e, a.t1);
-    });
-    // In time order; at the same moment, a number rolls before its drawing plays.
-    beats.sort(function (x, y) { return x.s - y.s || (y.odo - x.odo) || x.i - y.i; });
-    var clusters = [], c = null;
-    beats.forEach(function (b) {
-      if (c && !b.odo && !c.odo && b.s < c.e - 1) { c.beats.push(b); c.e = Math.max(c.e, b.e); }
-      else { c = { s: b.s, e: b.e, beats: [b], odo: b.odo }; clusters.push(c); }
-    });
-    var prev = null;
-    clusters.forEach(function (c) {
-      var start = prev ? Math.max(prev.ne - OV * (prev.ne - prev.ns), prev.ns + (c.s - prev.s)) : c.s;
-      var D = 0, n = c.beats.length;
-      c.beats.forEach(function (b, j) { D += (b.e - b.s) * (j < n - 1 ? 1 - OV : 1); });
-      var f = D > 0 ? (c.e - c.s) / D : 1, x = start;
-      c.beats.forEach(function (b, j) {
-        b.tw.forEach(function (a) {
-          a.t0 = x + (a.t0 - b.s) * f;
-          a.duration = Math.max(1, a.duration * f);
-          a.t1 = a.t0 + a.duration;
-        });
-        x += (b.e - b.s) * f * (j < n - 1 ? 1 - OV : 1);
-      });
-      c.ns = start; c.ne = x;
-      prev = c;
-    });
-    var total = 0;
-    tw.forEach(function (a) { total = Math.max(total, a.t1); });
-    this.total = total;
-  };
   function lastFor(curve, duration) { return duration || curve.T * 1000; }
 
   // ---------- reveal: rise 32px into place ----------
@@ -322,11 +274,9 @@
   // first; the left-most lands last, on the heavy spring. Fast digits blur
   // with their speed (up to 3px) and are sharp at rest.
   var COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-  var ODO_ID = 0;
   function rollOdometer(el, total, done) {
     var o = buildOdometer(el);
     if (!o) { if (done) done(); return; }
-    var key = el.__beatKey || ('odo' + (++ODO_ID)); // one number = one beat (Recorder.serialize)
     total = total || 1600;
     var first = Math.max(600, total * 0.75); // 1.2s when the whole takes 1.6s
     var n = o.cols.length, left = n;
@@ -335,7 +285,7 @@
       var land = n === 1 ? total : total - (total - first) * (i / (n - 1));
       var blur = !COARSE || i >= n - 2; // phones: blur the two fastest columns only
       c.strip.style.willChange = 'transform' + (blur ? ', filter' : '');
-      var col = animate({ curve: i === 0 && n > 1 ? HEAVY : SPRING, duration: land, from: 0, to: c.target,
+      animate({ curve: i === 0 && n > 1 ? HEAVY : SPRING, duration: land, from: 0, to: c.target,
         update: function (pos, vel) {
           c.strip.style.transform = 'translateY(' + (-pos * lh).toFixed(2) + 'px)';
           if (blur) {
@@ -347,7 +297,6 @@
           c.strip.style.filter = ''; c.strip.style.willChange = '';
           if (--left === 0) finish();
         } });
-      if (col) col.key = key;
     });
     if (!n) finish();
     function finish() {
@@ -717,41 +666,23 @@
 
   // One unit on the scroll: its movement recorded, then driven by its
   // position (figures from 85% to 30% of the screen, text to 55%).
-  // How much of a screen's scroll a unit gets (MOTION.md section 17): about
-  // 40vh for a figure, less for one item of a list, little for a line.
-  function weightOf(unit) {
-    if (unit.classList.contains('ds-origin')) return 28;
-    if (unit.dataset.pattern) return 40;
-    return 14;
-  }
   function scrollUnit(unit) {
     var rec = new Recorder(), prev = CLOCK;
-    // On the Dashboard story (round 4) a card is hidden until its turn, and
-    // its parts then come one after another.
-    var story = !!unit.closest('#dashStory');
-    var card = story && unit.classList.contains('ds-card');
     CLOCK = rec;
     try {
       var simple = unit.classList.contains('ds-head') || unit.classList.contains('cb-title') || unit.classList.contains('ds-caveat') || !unit.dataset.pattern;
       if (simple) rise(unit, 0);
-      else {
-        if (card) rise(unit, 0); // the card arrives with its first part, as one beat
-        revealUnit(unit, 0, function (u) { play(u, function () {}); });
-      }
+      else revealUnit(unit, 0, function (u) { play(u, function () {}); });
     } finally { CLOCK = prev; }
     rec.run();
-    if (story) rec.serialize();
     unit.removeAttribute('data-ds-pending');
     if (!rec.tw.length) return;
     var breathed = false;
     var item = window.ScrollScenes.add(unit, { render: function (el, p) {
-      if (p >= 1) {
-        rec.render(rec.total); rec.odos.forEach(odoRest);
-        if (card) { unit.style.transform = ''; unit.style.opacity = ''; unit.style.willChange = ''; } // its hover lift works again
-      }
+      if (p >= 1) { rec.render(rec.total); rec.odos.forEach(odoRest); }
       else { rec.odos.forEach(odoWake); rec.render(p * rec.total); }
       if (p >= 1 && !breathed) { breathed = true; rec.after.forEach(function (f) { try { f(); } catch (e) {} }); }
-    } }, { end: unit.dataset.pattern ? 0.3 : 0.55, weight: weightOf(unit) });
+    } }, { end: unit.dataset.pattern ? 0.3 : 0.55 });
     if (!item) rec.render(rec.total);
   }
   function armScroll(panel) {

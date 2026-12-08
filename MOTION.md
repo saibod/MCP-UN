@@ -603,49 +603,22 @@ with the answer.
 | Web note | one quiet line in `--muted`, 0.78rem, when a UN website was used |
 | Status | the thinking label swaps its text to "Checking official UN websites…" while a web search runs; the existing thinking dots keep their 1.1s rhythm |
 
-## 17. One centred scene at a time (round 4, December 2026)
+## 17. Scroll behaviour (round 5, December 2026; replaces round 4's screens)
 
-From Saber's round 4 brief, Step 1, and his answers (8 December 2026). This
-section wins over sections 10-15 for the Dashboard story and the About
-scenes. Implemented in `static/js/story-scroll.js` (the screens) and
-`static/js/story-motion.js` (one thing at a time inside a figure).
-Checked by `tests/browser/test_scene_sequence.py`.
+**Scroll behaviour is the round 3 behaviour: continuous scrubbing, no pinning except the Journey, no waiting between sections.**
 
-### Screens
+Section 15 applies again in full: every scene scrubs with the scroll from
+85% of the viewport to its end point, forward going down and backward going
+up, with the same 22% per frame smoothing; the parts of a scene overlap as
+they did in round 3; the round 3 pinned stages (hero chart, plate, weapons,
+Sahel map) keep their round 3 runways. Round 4's centred screens, the
+85% play / hold, the 25vh gap and "one thing at a time" are gone.
 
-Every scene is a **screen**: a stage pinned in the middle of the window
-while it plays, with its own runway of scroll.
-
-| | Value | Source |
-|---|---|---|
-| Centred | the stage's top is set so the stage sits in the middle of the window (`(window - stage) / 2`); at least **4vh** (24px minimum) clear of the top and bottom | brief: centred, never hugging an edge; the 4vh margin is new, to confirm |
-| Play | **0 to 85%** of the runway: the scenes inside run one after another | brief |
-| Hold | **85 to 100%**: everything at its final frame, nothing moves | brief |
-| Release | at 100% the stage scrolls away; the space after it is measured so the next section is still just below the window at that moment, and is at least **25vh** | brief |
-| Runway | about **40vh** of scroll per figure (28vh per origin card, 14vh per line), **80vh to 200vh** per screen | Saber, question 11 |
-| What a screen holds | on the Dashboard, whole rows of cards as the grid lays them out at that width, as many as fit the window; the chapter's heading goes with its first row. A short line that does not fit (a caveat, a list's sources) and the videos follow in the normal flow | new |
-| Headings | not part of the sequence: a section begins with its heading scrolling in, then its stage settles in the middle and plays. Cards stay hidden until their turn | brief: no empty boxes early |
-| Too tall | in this order: the largest drawing gets narrower (its own box, so labels on it move with it), down to **35%** of its width (40% on a phone); then, on a wide screen, the whole stage down to 55%; then the chapter's heading waits just above its stage. Text is never made smaller | new, to confirm |
-| Off screen | a Dashboard stage far from the window is not styled or painted (`content-visibility: auto`), with its measured size as its placeholder, so nothing jumps and a theme switch stays instant; its 22px top and bottom padding (room for a card's hover glow) counts towards the 4vh margin | as section 12 |
-| Reduced motion, no JavaScript, any error | no screens, nothing pinned: every scene at its final frame (section 8) | as before |
-
-### One thing at a time
-
-| | Value |
-|---|---|
-| Between the scenes of a screen | the next starts when the one before is **92%** done (Saber's rule: at most 10% overlap) |
-| Inside a scene (bars, rows, pins, flags, coins, walkers, dots) | the same: each item starts when the one before is 92% done (`ScrollScenes.seq`) |
-| Inside a figure | its recorded movements are laid out again one after another: the card arrives with its number, then the line, the drawing and the sources; the number rolls; then the drawing plays. A crowd (21 walkers, 29 lit dots) keeps the time the crowd took, one by one. A bar and its value move together, as one item |
-
-The figures' springs, durations and colours are unchanged (sections 10-15);
-only their order changed. The scroll replaces the clock, as in section 15.
-
-**To confirm with Saber:** the 4vh edge margin; how far a drawing may shrink
-to fit a laptop window (35%); the length. The Dashboard is now about 46
-window-heights of scrolling at 1440 by 900 (was 18), 50 at 1366 by 700 (was
-22) and 57 on a phone (was 26). The About page, with the journey of section
-18, is about 25 window-heights at 1440 by 900 (was 22), 30 at 1366 by 700 and
-50 on a phone. One number sets it: about 40vh of scroll per figure.
+The only screen left is **the Journey** (section 18): a pinned, centred
+stage with its own runway (about 24vh per pass), unchanged since round 4.
+Checked by `tests/browser/test_scroll_compare.py` (every Dashboard scene
+starts and ends within 3% of the page height of the round 3 version) and
+`tests/browser/test_scenes.py`.
 
 ## 18. Round 4, steps 2 to 7: the plate, the flags, the end face, the journey (December 2026)
 
@@ -660,8 +633,11 @@ of sections 3 and 4 unless marked new. Implemented in
 
 ### The food scene (step 2)
 
-One thing at a time, in Saber's order: plate, crumbs, label, bins row by
-row, magnifier. The plate is drawn at 5 times its size first, then shrinks to
+Round 5: the parts keep Saber's order (plate, crumbs, label, bins row by
+row, magnifier) but overlap as they scrub, with round 3's timing: crumbs
+4-33%, label 20-30%, the plate shrinks 30-45%, bins 40-74%, magnifier
+72-97%, glass line 90-100%. The table below is the round 4 timing, kept
+for reference. The plate is drawn at 5 times its size first, then shrinks to
 its true size before the bins come, so the comparison stays honest.
 
 | Part | Movement | Window (share of the scene) |
