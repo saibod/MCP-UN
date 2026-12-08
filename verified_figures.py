@@ -78,8 +78,24 @@ def lookup(topic, limit=3):
     return [{k: v for k, v in e.items() if k != "_t"} for _, e in scored[:limit]]
 
 
+def trim_sources(sources, topic, keep=2):
+    """A trend figure can carry one source per year (13 for 2015-2025). Keep
+    the ones for a year the question names, else the most recent ones, so the
+    answer's receipts match what it actually used."""
+    if len(sources) <= keep:
+        return sources
+    years = set(re.findall(r"\b(?:19|20)\d\d\b", topic or ""))
+    if years:
+        hit = [s for s in sources if any(y in (s.get("title", "") + " " + s.get("url", "")) for y in years)]
+        if hit:
+            return hit[:keep]
+    return sorted(sources, key=lambda s: str(s.get("published", "")), reverse=True)[:keep]
+
+
 async def get_verified_figure(topic=""):
     hits = lookup(topic)
+    for h in hits:
+        h["sources"] = trim_sources(h["sources"], topic)
     if not hits:
         return {"text": f"No verified Dashboard figure matches '{topic}'. Try the live data tools or the report library next.",
                 "chart": None, "figures": []}

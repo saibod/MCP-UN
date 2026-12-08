@@ -99,3 +99,29 @@ def test_reasoning_is_kept_out_of_the_answer_and_replayed_for_k3(monkeypatch):
     replayed = [m for m in calls[1]["messages"] if m.get("role") == "assistant" and m.get("tool_calls")]
     assert replayed and replayed[0]["reasoning_content"] == "thinking about it"
     assert [s["tier"] for s in r["sources"]] and all(s["tier"] == "dashboard" for s in r["sources"])
+
+
+def test_out_of_tool_rounds_the_final_call_keeps_tools_with_choice_none_and_asks_for_the_answer(monkeypatch):
+    calls = []
+
+    async def fake(**kw):
+        calls.append(kw)
+        if kw.get("tool_choice") == "none":
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="UNOPS runs 3 health projects in Ukraine.", tool_calls=None))], usage=None)
+        tc = SimpleNamespace(id=f"c{len(calls)}", type="function", function=SimpleNamespace(name="get_verified_figure", arguments=json.dumps({"topic": "x"})))
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="", tool_calls=[tc]))], usage=None)
+
+    monkeypatch.setattr(app_main, "KIMI_MODEL", "kimi-k3.1-pro")
+    monkeypatch.setattr(app_main.kimi.chat.completions, "create", AsyncMock(side_effect=fake))
+    r = client.post("/api/ask", json={"question": "How many refugees does UNHCR report for Chad?"}).json()
+    assert len(calls) == app_main.MAX_TOOL_ROUNDS + 1
+    assert calls[-1]["tools"] and calls[-1]["tool_choice"] == "none"
+    assert calls[-1]["messages"][-1]["role"] == "user" and "Write your answer now" in calls[-1]["messages"][-1]["content"]
+    assert r["answer"] == "UNOPS runs 3 health projects in Ukraine."
+
+
+def test_a_trend_figure_lists_only_the_asked_years_source():
+    import verified_figures
+    srcs = [{"title": f"Global Trends {y}", "url": f"https://www.unhcr.org/{y}", "published": f"{y + 1}-06"} for y in range(2015, 2026)]
+    assert [s["title"] for s in verified_figures.trim_sources(srcs, "displaced at end-2025")] == ["Global Trends 2025"]
+    assert [s["title"] for s in verified_figures.trim_sources(srcs, "displaced recently")] == ["Global Trends 2025", "Global Trends 2024"]

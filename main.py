@@ -3764,7 +3764,11 @@ async def ask(req: AskRequest):
             # Out of tool rounds: one last call to write the answer.
             want_thinking = KIMI_THINKING_MODE == "enabled" or (
                 KIMI_THINKING_MODE == "adaptive" and classify_thinking_need(question, multi_tool=len(ctx.tools_called) > 1, data_note=ctx.data_note))
-            final, model = await _kimi_create(messages, thinking_enabled=want_thinking, model=models[-1] if models else None)
+            # The tools stay declared (tool_choice "none") because the history
+            # holds tool calls; an explicit nudge stops an empty reply.
+            messages.append({"role": "user", "content": "Write your answer now, using only the tool results above. Do not call more tools. If they don't answer the question, say what you could not find."})
+            final, model = await _kimi_create(messages, tools=tools, tool_choice="none", thinking_enabled=want_thinking,
+                                              model=models[-1] if models else None)
             _count(final, model)
             answer = _strip_reasoning(final.choices[0].message)
         answer = answer or NO_UN_SOURCE_ANSWER
