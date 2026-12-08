@@ -1,6 +1,8 @@
 import io, os, json, re, time, hashlib, logging, httpx, warnings, ipaddress, socket, uuid
 from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
+import asyncio
+from types import SimpleNamespace
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -56,6 +58,11 @@ KIMI_FALLBACK_MODEL = os.environ.get("KIMI_FALLBACK_MODEL", "kimi-k2.6")
 # the conversation for multi-step tool calls. reasoning_effort (low | high |
 # max) is sent only when set here; unset uses Moonshot's default.
 KIMI_REASONING_EFFORT = os.environ.get("KIMI_REASONING_EFFORT", "").strip().lower()
+KIMI_FAST_EFFORT = os.environ.get("KIMI_FAST_EFFORT", "low").strip().lower()
+# Round 5 speed patch: hard limits so a slow source can never hold an answer.
+TOOL_TIMEOUT_API = float(os.environ.get("TOOL_TIMEOUT_API", "8"))
+TOOL_TIMEOUT_READ = float(os.environ.get("TOOL_TIMEOUT_READ", "15"))
+SLOW_TOOLS = {"read_report", "search_reports", "search_official_web", "fetch_official_url", "search_un_web", "fetch_un_page"}
 # Chat/report-retrieval/tool-lookup does not need the model's chain-of-thought
 # surfaced to the user (or spent as billed tokens) - passed via extra_body
 # since "thinking" isn't a standard field in the OpenAI SDK's typed params.
@@ -2312,6 +2319,12 @@ async def _kimi_call(model, messages, tools=None, tool_choice=None, thinking_ena
         kwargs["extra_body"] = KIMI_THINKING_ENABLED if thinking_enabled else KIMI_THINKING_DISABLED
     elif KIMI_REASONING_EFFORT in ("low", "high", "max"):
         kwargs["extra_body"] = {"reasoning_effort": KIMI_REASONING_EFFORT}
+    elif not thinking_enabled and KIMI_FAST_EFFORT in ("low", "high", "max"):
+        # Round 5 speed patch: K3.1 Pro always reasons; picking a tool and writing
+        # from the tool's own numbers does not need deep reasoning, so those steps
+        # ask for KIMI_FAST_EFFORT ("low" by default). Set KIMI_FAST_EFFORT=default
+        # to switch this off. The safety rules live in the system prompt either way.
+        kwargs["extra_body"] = {"reasoning_effort": KIMI_FAST_EFFORT}
     if tools is not None:
         kwargs["tools"] = tools
         kwargs["tool_choice"] = tool_choice or "auto"
@@ -2323,6 +2336,74 @@ async def _kimi_call(model, messages, tools=None, tool_choice=None, thinking_ena
         logger.warning(f"Kimi rejected thinking=enabled, falling back to thinking=disabled: {e!r}")
         kwargs["extra_body"] = KIMI_THINKING_DISABLED
         return await kimi.chat.completions.create(**kwargs)
+
+
+async def _kimi_call_stream(model, messages, tools, tool_choice, thinking_enabled, on_text):
+    """The same call, streamed: answer text goes to on_text as it arrives. Returns
+    an object shaped like a normal response (choices[0].message, usage)."""
+    kwargs = {"model": model, "messages": _messages_for(model, messages), "stream": True}
+    if _uses_k2_thinking_switch(model):
+        kwargs["extra_body"] = KIMI_THINKING_ENABLED if thinking_enabled else KIMI_THINKING_DISABLED
+    elif KIMI_REASONING_EFFORT in ("low", "high", "max"):
+        kwargs["extra_body"] = {"reasoning_effort": KIMI_REASONING_EFFORT}
+    elif not thinking_enabled and KIMI_FAST_EFFORT in ("low", "high", "max"):
+        kwargs["extra_body"] = {"reasoning_effort": KIMI_FAST_EFFORT}
+    if tools is not None:
+        kwargs["tools"] = tools
+        kwargs["tool_choice"] = tool_choice or "auto"
+    stream = await kimi.chat.completions.create(**kwargs)
+    content, reasoning, calls, usage, sent = [], [], {}, None, False
+    async for chunk in stream:
+        u = getattr(chunk, "usage", None) or getattr((chunk.choices or [SimpleNamespace(usage=None)])[0], "usage", None)
+        if u:
+            usage = u
+        if not chunk.choices:
+            continue
+        d = chunk.choices[0].delta
+        rc = getattr(d, "reasoning_content", None)
+        if rc:
+            reasoning.append(rc)
+        for tc in (getattr(d, "tool_calls", None) or []):
+            slot = calls.setdefault(tc.index, {"id": None, "type": "function", "name": "", "arguments": ""})
+            if tc.id:
+                slot["id"] = tc.id
+            if tc.function and tc.function.name:
+                slot["name"] += tc.function.name
+            if tc.function and tc.function.arguments:
+                slot["arguments"] += tc.function.arguments
+        if d.content:
+            content.append(d.content)
+            if not calls:
+                sent = True
+                await on_text(d.content)
+    tool_calls = [SimpleNamespace(id=c["id"], type="function", function=SimpleNamespace(name=c["name"], arguments=c["arguments"]))
+                  for _, c in sorted(calls.items())] or None
+    if tool_calls and sent:
+        await on_text(None)  # text came before a tool call: the browser clears it
+    msg = SimpleNamespace(content="".join(content), tool_calls=tool_calls, reasoning_content="".join(reasoning) or None)
+    return SimpleNamespace(choices=[SimpleNamespace(message=msg)], usage=usage)
+
+
+async def _kimi_create_stream(messages, on_text, tools=None, tool_choice=None, thinking_enabled=False, model=None):
+    """Streamed when possible; if the stream fails before any text, the normal
+    call (with its fallback model) answers instead."""
+    use = model or KIMI_MODEL
+    sent = {"any": False}
+
+    async def _relay(t):
+        if t is not None:
+            sent["any"] = True
+        await on_text(t)
+    try:
+        return await _kimi_call_stream(use, messages, tools, tool_choice, thinking_enabled, _relay), use
+    except Exception as e:
+        if sent["any"]:
+            raise
+        logger.warning("Kimi stream failed (%r); answering without streaming", e)
+        resp, m = await _kimi_create(messages, tools=tools, tool_choice=tool_choice, thinking_enabled=thinking_enabled, model=model)
+        if not resp.choices[0].message.tool_calls and resp.choices[0].message.content:
+            await on_text(resp.choices[0].message.content)
+        return resp, m
 
 
 def _status_of(e):
@@ -3491,7 +3572,7 @@ async def active_estimate(surface: str = "chat", session_id: str = ""):
 
 
 # ============ THE ANSWER ORDER, ENFORCED IN CODE (round 3, Part B) ============
-MAX_TOOL_ROUNDS = 5
+MAX_TOOL_ROUNDS = 4  # round 5: capped at 4 (it never loops: the last call writes the answer)
 INTERNAL_TOOL_NAMES = {"get_verified_figure", "get_refugee_population", "get_asylum_applications", "get_asylum_decisions",
                        "get_demographics", "get_durable_solutions", "get_top_hosting_countries", "get_top_origin_countries",
                        "get_unops_projects", "get_unops_top_countries", "search_reports", "read_report"}
@@ -3640,8 +3721,7 @@ def _note_sources(fn, args, result, ctx):
         ctx.add_source(result.get("source_url"), result.get("source_url"), "web_read", today)
 
 
-@app.post("/api/ask")
-async def ask(req: AskRequest):
+async def _answer(req, emit=None):
     _touch_session("chat", req.session_id)
 
     question = (req.question or "").strip()
@@ -3718,6 +3798,36 @@ async def ask(req: AskRequest):
     t0 = time.time()
     models, usage = [], {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
 
+    # Hidden debug flag (round 5): ASK_TIMING=1 adds a "_timing" list to the answer:
+    # every model call and tool call, with start and end in ms from the request.
+    timing = [] if os.environ.get("ASK_TIMING") == "1" else None
+
+    async def _on_text(t):
+        if emit is not None:
+            await emit({"type": "text", "delta": t} if t is not None else {"type": "reset"})
+
+    async def _kimi_timed(*a, **k):
+        s0 = time.time()
+        r = await (_kimi_create_stream(a[0], _on_text, *a[1:], **k) if emit is not None else _kimi_create(*a, **k))
+        if timing is not None:
+            timing.append({"kind": "model", "name": r[1], "start": int((s0 - t0) * 1000), "end": int((time.time() - t0) * 1000)})
+        return r
+
+    async def _tool_timed(name, args):
+        s0 = time.time()
+        if emit is not None:
+            await emit({"type": "stage", "stage": "tool", "tool": name})
+        limit = TOOL_TIMEOUT_READ if name in SLOW_TOOLS else TOOL_TIMEOUT_API
+        try:
+            text = await asyncio.wait_for(run_tool(name, args, ctx), timeout=limit)
+        except asyncio.TimeoutError:
+            logger.warning("tool %s timed out after %ss", name, limit)
+            text = (f"The {name} source did not answer within {int(limit)} seconds. Tell the reader that this source "
+                    "did not answer in time and do not give a number from it; never guess.")
+        if timing is not None:
+            timing.append({"kind": "tool", "name": name, "start": int((s0 - t0) * 1000), "end": int((time.time() - t0) * 1000), "size": len(text or "")})
+        return text
+
     def _count(resp, model):
         models.append(model)
         u = getattr(resp, "usage", None)
@@ -3727,7 +3837,7 @@ async def ask(req: AskRequest):
     try:
         answer = None
         for round_no in range(MAX_TOOL_ROUNDS):
-            resp, model = await _kimi_create(messages, tools=tools, tool_choice="auto", thinking_enabled=False,
+            resp, model = await _kimi_timed(messages, tools=tools, tool_choice="auto", thinking_enabled=False,
                                              model=models[-1] if models else None)
             _count(resp, model)
             msg = resp.choices[0].message
@@ -3741,6 +3851,7 @@ async def ask(req: AskRequest):
             if rc:
                 assistant["reasoning_content"] = rc
             messages.append(assistant)
+            parsed = []
             for tc in msg.tool_calls:
                 try:
                     args = json.loads(tc.function.arguments or "{}")
@@ -3748,7 +3859,13 @@ async def ask(req: AskRequest):
                     args = {}
                 if tc.function.name in WEB_TOOL_NAMES:
                     _set_stage(operation_id, "web")
-                text = await run_tool(tc.function.name, args, ctx)
+                parsed.append((tc, args))
+            # Independent calls run together (round 5); web tools keep their order rules, so they run one by one.
+            if len(parsed) > 1 and not any(tc.function.name in WEB_TOOL_NAMES for tc, _ in parsed):
+                texts = await asyncio.gather(*[_tool_timed(tc.function.name, a) for tc, a in parsed])
+            else:
+                texts = [await _tool_timed(tc.function.name, a) for tc, a in parsed]
+            for (tc, _), text in zip(parsed, texts):
                 messages.append({"role": "tool", "tool_call_id": tc.id, "content": text})
             _set_stage(operation_id, "thinking")
             if _uses_k2_thinking_switch(model):
@@ -3756,7 +3873,7 @@ async def ask(req: AskRequest):
                 # round, then the answer, with adaptive thinking.
                 want_thinking = KIMI_THINKING_MODE == "enabled" or (
                     KIMI_THINKING_MODE == "adaptive" and classify_thinking_need(question, multi_tool=len(msg.tool_calls) > 1, data_note=ctx.data_note))
-                final, model = await _kimi_create(messages, thinking_enabled=want_thinking, model=model)
+                final, model = await _kimi_timed(messages, thinking_enabled=want_thinking, model=model)
                 _count(final, model)
                 answer = _strip_reasoning(final.choices[0].message)
                 break
@@ -3767,7 +3884,7 @@ async def ask(req: AskRequest):
             # The tools stay declared (tool_choice "none") because the history
             # holds tool calls; an explicit nudge stops an empty reply.
             messages.append({"role": "user", "content": "Write your answer now, using only the tool results above. Do not call more tools. If they don't answer the question, say what you could not find."})
-            final, model = await _kimi_create(messages, tools=tools, tool_choice="none", thinking_enabled=want_thinking,
+            final, model = await _kimi_timed(messages, tools=tools, tool_choice="none", thinking_enabled=want_thinking,
                                               model=models[-1] if models else None)
             _count(final, model)
             answer = _strip_reasoning(final.choices[0].message)
@@ -3781,6 +3898,8 @@ async def ask(req: AskRequest):
             "web_used": ctx.web_used, "model": models[-1] if models else KIMI_MODEL, "usage": usage,
             "tools_called": ctx.tools_called,
         }
+        if timing is not None:
+            out["_timing"] = timing + [{"kind": "total", "end": int((time.time() - t0) * 1000)}]
         return out
     except Exception as e:
         logger.warning(f"/api/ask [{operation_id}] failed: {e!r}")
@@ -3790,6 +3909,55 @@ async def ask(req: AskRequest):
         }
     finally:
         _STAGES.pop(operation_id, None)
+
+
+@app.post("/api/ask")
+async def ask(req: AskRequest):
+    return await _answer(req)
+
+
+@app.post("/api/ask-stream")
+async def ask_stream(req: AskRequest):
+    """The same answer, streamed as server-sent events (round 5): "stage" when a
+    tool starts, "text" as the answer is written ("reset" clears it), and "done"
+    with exactly what /api/ask returns."""
+    q = asyncio.Queue()
+
+    async def emit(ev):
+        await q.put(ev)
+
+    async def run():
+        try:
+            res = await _answer(req, emit)
+        except Exception as e:
+            logger.warning("/api/ask-stream failed: %r", e)
+            res = {"answer": "The data service didn't answer this time. Please try again in a moment.", "tool_used": None,
+                   "chart": None, "category": "un_question", "sources": []}
+        await q.put({"type": "done", "result": res})
+
+    task = asyncio.create_task(run())
+
+    async def gen():
+        yield ": open\n\n"
+        while True:
+            ev = await q.get()
+            yield "data: " + json.dumps(ev, ensure_ascii=False) + "\n\n"
+            if ev.get("type") == "done":
+                break
+        await task
+    return StreamingResponse(gen(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@app.get("/api/warm")
+async def warm():
+    """Opening the Chat tab wakes the machine and opens the connection to Kimi
+    (listing the models costs nothing), so the first question starts warm."""
+    try:
+        if os.environ.get("KIMI_API_KEY"):
+            await asyncio.wait_for(kimi.models.list(), timeout=5)
+    except Exception:
+        pass
+    return {"ok": True}
 
 
 if __name__ == "__main__":

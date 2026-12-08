@@ -770,3 +770,20 @@ Contrast: text 4.5:1, large text and marks 3:1, in both themes, checked by
 `tests/contrast_tokens.py`. Charts, the map and canvases re-read the tokens
 on the `saber-theme-change` event, which also fires when the system setting
 changes. Checked by `tests/browser/test_theme.py`.
+
+## 20. Round 5 motion: curtain, people, end block, matrix (December 2026)
+
+All values reuse sections 3 and 4; colours are tokens (section 19).
+
+| Element | Movement | Values |
+|---|---|---|
+| Expandable sections (About 6 and 7) | the heading row is a button; the body opens and closes with `grid-template-rows` (decision A) | `--motion-base`, `--ease-out`; "+" becomes "−"; closed content is `inert` |
+| Behind the curtain (About 1) | on click: the panel opens, two curtains cover it, then part to the sides with a tiny sway (the hem trails, a slight skew that settles, no bounce); closing: the curtains close, then the panel collapses | parting `--motion-slow` (900ms) on `--ease-out`; closing `--motion-base` on `--ease-in-out`; fabric `--curtain-1`/`--curtain-2`, rail `--curtain-rail`, trim `--accent1`. Content built on first open; README picture parts fade in `--motion-stagger` apart; the diagram's nodes light with the scroll. Reduced motion: no curtains, a fade over `--motion-fast` |
+| Hero "117.8 million" | the number is text in `--text`, in Doto, never blue. Once the hero lets go, each dot becomes a tiny person; the people drift `--rise-sm` and fade, each at its own random moment, over 60% of a window of scroll; scrolling back brings them back | canvas, at most 700 people, paused off screen, `--ease-out`-like fade; reduced motion: the plain number |
+| End block (Dashboard and About) | at 60% visible: "Want to know more?" types, then the note, about 45 characters a second; a caret blinks (`step-end`, section 4's exception) and goes at the end. The matcha is made in the same time: tray slides in, bowl rises, scoop and powder, water pours, the whisk zigzags, foam, steam; the tray is served toward the portrait with the end bubble's small overshoot (4 to 5px) | each step `--motion-base` or `--motion-slow`, placed as a share of the typing time; replays when scrolled away and back; reduced motion: the final frame (text in full, tea served, steam still). Colours `--m-*` |
+| Chat thinking strip | columns of falling digits, years and country codes; bright head, fading trail | canvas 72px tall, at most 18 columns, about 28 frames a second, `--matrix` at low opacity; stops with the answer or a hidden tab; reduced motion: a still grid pulsing on the live dot's 1.6s rhythm |
+| Streaming answers | the answer's words appear as they are written; the thinking label names the tool at work | plain text while streaming, then the finished answer (Markdown, chart, sources) replaces it; no new motion |
+
+**To confirm with Saber:** the curtain's sway (a 1.5° skew that settles) and
+the tray's 5px overshoot are new small values; the brief asked for "a tiny
+sway" and "a tiny bounce".

@@ -137,7 +137,7 @@ def test_kimi_model_still_pinned_and_thinking_disabled_after_new_intents(monkeyp
     if app_main.KIMI_MODEL.startswith("kimi-k2"):
         assert kwargs["extra_body"] == {"thinking": {"type": "disabled"}}
     else:
-        assert "extra_body" not in kwargs  # K3.1 Pro: no K2 thinking switch
+        assert kwargs.get("extra_body") in (None, {"reasoning_effort": app_main.KIMI_FAST_EFFORT})  # K3.1 Pro: no K2 thinking switch, only the round 5 low effort
 
 
 def test_data_sources_question_not_recorded_to_public_recently_asked(monkeypatch):
