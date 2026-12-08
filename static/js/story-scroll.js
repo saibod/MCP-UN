@@ -493,7 +493,8 @@
   function makeScreen(track, stage) {
     if (track.__screen) return track.__screen;
     track.classList.add('sc-screen'); stage.classList.add('sc-stage');
-    var s = { el: track, stage: stage, items: [], win: [], weight: 0, p: null, sp: null, near: !io, instant: true, top: 0, run: 0, gap: 0, h: 0, fits: true };
+    var s = { el: track, stage: stage, items: [], win: [], weight: 0, p: null, sp: null, near: !io, instant: true, top: 0, run: 0, gap: 0, h: 0, fits: true,
+      maxRun: parseFloat(track.getAttribute('data-max-run')) || RUN_MAX }; // a long scene (the About journey) may ask for more
     track.__screen = s;
     screens.push(s);
     if (io) io.observe(track);
@@ -532,7 +533,7 @@
     // runway must read exactly 1.
     return clamp01(Math.round(s.top - s.el.getBoundingClientRect().top) / s.run);
   }
-  function weightOf(it) { return it.weight || (it.scene && it.scene.weight) || 40; }
+  function weightOf(it) { return it.weight || +it.el.getAttribute('data-weight') || (it.scene && it.scene.weight) || 40; }
   // Which scenes belong to which screen, in page order, and the share of
   // the play each one gets (by weight: about 40vh of scroll for a figure).
   function assign() {
@@ -639,7 +640,7 @@
     }
     var top = h <= avail ? (VH - h) / 2 : Math.max(0, m - pad);
     top = Math.round(top);
-    var run = Math.round(Math.min(RUN_MAX, Math.max(RUN_MIN, s.weight / 100 / PLAY)) * VH);
+    var run = Math.round(Math.min(s.maxRun, Math.max(RUN_MIN, s.weight / 100 / PLAY)) * VH);
     var gap = Math.ceil(Math.max(GAP * VH, VH - top - h));
     s.h = h; s.top = top; s.run = run; s.gap = gap; s.fits = h <= avail;
     s.stage.style.top = top + 'px';

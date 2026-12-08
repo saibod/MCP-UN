@@ -7,8 +7,8 @@
 // down plays them, scrolling up rewinds them, and they stop with the scroll.
 //
 //   - the departure-board greeting (time-based, small)
-//   - the route map: pinned, a plane flies stop to stop (round 3, step 7)
-//   - the boarding passes: a pinned vertical deck with a mini map (step 8)
+//   - the journey: one pinned scene, the map and the boarding passes side by
+//     side; each pass flies the plane to its place (round 4, steps 5 and 6)
 //   - the pipeline, reveals and odometers, on the scroll
 //   - the equaliser (a loop, only on screen), the end bubble (step 10)
 //   - page level: progress line, back to top, side dots (right), parallax
@@ -61,89 +61,67 @@
     setInterval(tick, 2500);
   });
 
-  // ---------- the route: one drawing, used big (step 7) and small (step 8) ----------
+  // ---------- the journey map (round 4, steps 5 and 6) ----------
+  // One drawing: the world (Natural Earth 1:110m) and, for Europe and the
+  // Mediterranean where the camera comes close, a detailed layer (1:50m)
+  // that takes over inside its box. A camera (the SVG's viewBox) frames only
+  // the flight of the pass in place, with room around the two cities, and
+  // glides from one flight to the next. The plane, the dots and the labels
+  // keep their size on screen at any zoom. Colour: --accent1, Saber's own
+  // route (MOTION.md section 13).
   var G = window.ABOUT_GEO, STOPS = window.ABOUT_STOPS || [];
-  function routeGeometry() {
-    var stops = G.stops, d = 'M' + stops[0].x + ' ' + stops[0].y, samples = [[stops[0].x, stops[0].y, 0]], total = 0, at = [0];
-    for (var k = 1; k < stops.length; k++) {
-      var a = stops[k - 1], b = stops[k], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      var dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
-      var nx = -dy / len, ny = dx / len;
-      if (ny > 0) { nx = -nx; ny = -ny; }
-      var bend = Math.min(90, 0.22 * len), cx = mx + nx * bend, cy = my + ny * bend;
-      d += ' Q' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + b.x + ' ' + b.y;
-      var px = a.x, py = a.y;
-      for (var s = 1; s <= 30; s++) {
-        var t = s / 30, u = 1 - t;
-        var qx = u * u * a.x + 2 * u * t * cx + t * t * b.x, qy = u * u * a.y + 2 * u * t * cy + t * t * b.y;
-        total += Math.sqrt((qx - px) * (qx - px) + (qy - py) * (qy - py));
-        samples.push([qx, qy, total]); px = qx; py = qy;
-      }
-      at.push(total);
-    }
-    samples.forEach(function (q) { q[2] /= total; });
-    return { d: d, at: at.map(function (v) { return v / total; }), samples: samples };
-  }
-  function pointAt(geo, L) {
-    var S = geo.samples, i = 1;
-    while (i < S.length - 1 && S[i][2] < L) i++;
-    var a = S[i - 1], b = S[i], f = (L - a[2]) / ((b[2] - a[2]) || 1);
-    return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, ang: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI };
-  }
+  var SVGNS = 'http://www.w3.org/2000/svg';
   var PLANE = '<path d="M9 0 L-5 -7 L-3 -1 L-8 -1 L-10 -4 L-11 -4 L-10 0 L-11 4 L-10 4 L-8 1 L-3 1 L-5 7 Z"/>';
-  function drawMap(host, id, small) {
-    var geo = routeGeometry();
-    var hl = Object.keys(G.places).map(function (k) { return '<path class="ab-map-place" d="' + G.places[k] + '"/>'; }).join('');
-    host.innerHTML = '<svg viewBox="0 40 ' + G.w + ' 250" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">' +
-      '<defs><mask id="' + id + 'Mask" maskUnits="userSpaceOnUse" x="0" y="0" width="' + G.w + '" height="' + G.h + '">' +
-      '<path class="ab-route-reveal" d="' + geo.d + '" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="0"/></mask></defs>' +
-      '<path class="ab-map-land" d="' + G.land + '"/>' + hl +
-      '<path class="ab-route-line" d="' + geo.d + '" mask="url(#' + id + 'Mask)"/>' +
-      G.stops.map(function (s, k) {
-        var info = STOPS[k] || { name: s.name, when: '', line: '' };
-        return '<g class="ab-map-stop is-on" data-i="' + k + '"' + (small ? '' : ' tabindex="0" role="button" aria-label="' + esc(info.name + ', ' + info.when + ': ' + info.line) + '"') + '>' +
-          '<circle class="ab-map-pulse" cx="' + s.x + '" cy="' + s.y + '" r="9"/>' +
-          '<circle class="ab-map-dot" cx="' + s.x + '" cy="' + s.y + '" r="' + (small ? 7 : 6) + '"/>' +
-          (small ? '' : '<circle class="ab-map-hit" cx="' + s.x + '" cy="' + s.y + '" r="16"/><text x="' + (s.x + 10) + '" y="' + (s.y + 4) + '">' + (k + 1) + '</text>') + '</g>';
-      }).join('') +
-      '<g class="ab-plane" transform="translate(' + G.stops[0].x + ' ' + G.stops[0].y + ')">' + PLANE + '</g>' +
-      '</svg>';
-    return { geo: geo, svg: host.querySelector('svg'), reveal: host.querySelector('.ab-route-reveal'), plane: host.querySelector('.ab-plane'),
-      stops: all(host, '.ab-map-stop'), pulses: all(host, '.ab-map-pulse') };
+  // A flight: a quadratic arc from stop a to stop b, always bowed north, so a
+  // flight back follows the same arc as the flight out (the ping-pong).
+  function legOf(a, b) {
+    var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var nx = -dy / len, ny = dx / len;
+    if (ny > 0) { nx = -nx; ny = -ny; }
+    var bend = Math.min(90, 0.22 * len);
+    return { a: a, b: b, c: { x: mx + nx * bend, y: my + ny * bend } };
   }
-
-  var BIG = null;
-  safe('route map', function () {
-    var host = document.getElementById('abRouteMap');
-    if (!G || !host) return;
-    BIG = drawMap(host, 'abRoute', false);
-    // Tooltips: hover, focus or tap a stop for its period and one line.
-    var tip = document.getElementById('abRouteTip');
-    function show(k) {
-      var info = STOPS[k], s = G.stops[k];
-      if (!info || !tip) return;
-      tip.innerHTML = '<strong>' + esc(info.name) + '</strong><span class="ab-tip-when">' + esc(info.when) + '</span><span>' + esc(info.line) + '</span>';
-      // Placed over the stop, in the stage's own coordinates.
-      var stage = tip.parentNode.getBoundingClientRect(), box = BIG.svg.getBoundingClientRect();
-      var scale = Math.min(box.width / G.w, box.height / 250), ox = (box.width - G.w * scale) / 2, oy = (box.height - 250 * scale) / 2;
-      tip.style.left = (box.left - stage.left + ox + s.x * scale).toFixed(1) + 'px';
-      tip.style.top = (box.top - stage.top + oy + (s.y - 40) * scale).toFixed(1) + 'px';
-      tip.hidden = false;
-    }
-    function hide() { if (tip) tip.hidden = true; }
-    BIG.stops.forEach(function (g) {
-      var k = +g.getAttribute('data-i');
-      g.addEventListener('mouseenter', function () { show(k); });
-      g.addEventListener('mouseleave', hide);
-      g.addEventListener('focus', function () { show(k); });
-      g.addEventListener('blur', hide);
-      g.addEventListener('click', function () { show(k); });
-      g.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(k); } });
-    });
-  });
-
-  // Random tilt for each stamp, within ±6°.
-  all(root, '.ab-stamp').forEach(function (s) { s.style.setProperty('--rot', (Math.random() * 12 - 6).toFixed(1) + 'deg'); });
+  function legAt(L, t) {
+    var u = 1 - t;
+    var tx = 2 * u * (L.c.x - L.a.x) + 2 * t * (L.b.x - L.c.x), ty = 2 * u * (L.c.y - L.a.y) + 2 * t * (L.b.y - L.c.y);
+    return { x: u * u * L.a.x + 2 * u * t * L.c.x + t * t * L.b.x, y: u * u * L.a.y + 2 * u * t * L.c.y + t * t * L.b.y,
+      ang: Math.atan2(ty, tx) * 180 / Math.PI };
+  }
+  // The part flown so far: the same curve, cut at t.
+  function legD(L, t) {
+    var q = legAt(L, t), cx = L.a.x + (L.c.x - L.a.x) * t, cy = L.a.y + (L.c.y - L.a.y) * t;
+    return 'M' + f2(L.a.x) + ' ' + f2(L.a.y) + 'Q' + f2(cx) + ' ' + f2(cy) + ' ' + f2(q.x) + ' ' + f2(q.y);
+  }
+  // The camera for a set of points, at the map box's own shape.
+  function frame(pts, aspect) {
+    var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    pts.forEach(function (q) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
+    var dx = x1 - x0, dy = y1 - y0, pad = dx > 300 ? 1.2 : 1.5;
+    var w = Math.max(dx * pad + 40, (dy * pad + 36) * aspect, 96);
+    w = Math.min(w, G.w * 1.02);
+    var h = w / aspect, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    if (w < G.w) cx = Math.max(w / 2, Math.min(G.w - w / 2, cx));
+    if (h < G.h) cy = Math.max(h / 2, Math.min(G.h - h / 2, cy));
+    return { cx: cx, cy: cy, w: w };
+  }
+  function buildJourneyMap(host) {
+    var D = G.detail, box = D && D.box;
+    var places = function (o) { return Object.keys(o || {}).map(function (k) { return '<path class="ab-map-place" d="' + o[k] + '"/>'; }).join(''); };
+    var hole = box ? 'M0 0H' + G.w + 'V' + G.h + 'H0Z M' + box[0] + ' ' + box[1] + 'v' + box[3] + 'h' + box[2] + 'v' + (-box[3]) + 'Z' : '';
+    host.innerHTML = '<svg viewBox="0 0 ' + G.w + ' ' + G.h + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
+      (box ? '<defs><clipPath id="abJWorld"><path clip-rule="evenodd" d="' + hole + '"/></clipPath>' +
+        '<clipPath id="abJDetail"><rect x="' + box[0] + '" y="' + box[1] + '" width="' + box[2] + '" height="' + box[3] + '"/></clipPath></defs>' : '') +
+      '<g' + (box ? ' clip-path="url(#abJWorld)"' : '') + '><path class="ab-map-land" d="' + G.land + '"/>' + places(G.places) + '</g>' +
+      (box ? '<g clip-path="url(#abJDetail)"><path class="ab-map-land" d="' + D.land + '"/>' + places(D.places) + '</g>' : '') +
+      '<g class="ab-jlegs"></g>' +
+      '<g class="ab-jstops">' + G.stops.map(function (s, k) {
+        return '<g class="ab-jstop" data-i="' + k + '"><circle class="ab-jpulse" cx="' + s.x + '" cy="' + s.y + '" r="1"/>' +
+          '<circle class="ab-jdot" cx="' + s.x + '" cy="' + s.y + '" r="1"/>' +
+          '<text class="ab-jlbl" x="' + s.x + '" y="' + s.y + '">' + esc(s.name) + '</text></g>';
+      }).join('') + '</g>' +
+      '<g class="ab-plane">' + PLANE + '</g></svg>';
+    return { svg: host.querySelector('svg'), legs: host.querySelector('.ab-jlegs'), stops: all(host, '.ab-jstop'), plane: host.querySelector('.ab-plane') };
+  }
 
   // ---------- scenes on the shared scroll engine ----------
   var SCENES = SS ? SS.scenes : (window.__storyScenes || {});
@@ -162,87 +140,127 @@
       });
     }
   };
-  // The route (step 7): the dotted line draws, the plane flies along it and
-  // lands at each stop with a pulse; the stop's stamp presses in.
-  SCENES.aboutRoute = {
-    weight: 180,
+  // The journey (round 4, steps 5 and 6): one pass at a time. Each pass has
+  // an equal turn of the scroll: in its first 22% the passes glide so it
+  // sits in the middle of the deck (the one before fades back); then it holds
+  // while the map plays its part: the camera glides to its flight (22-40%),
+  // the plane flies it (40-88%) and lands with a pulse (88-100%). A pass with
+  // no flight (still in Copenhagen) shows its place. Earlier flights stay as
+  // thin, faded trails. Scrolling up runs it all backwards.
+  SCENES.aboutJourney = {
+    weight: 400,
     init: function (el) {
-      el.classList.add('ab-live');
-      return { stamps: all(el, '.ab-stamp'), on: [] };
-    },
-    render: function (el, p, st) {
-      if (!BIG) return;
-      var L = seg(p, 0.04, 0.94), at = BIG.geo.at;
-      BIG.reveal.setAttribute('stroke-dashoffset', (1 - L).toFixed(4));
-      var q = pointAt(BIG.geo, Math.max(0.0005, L));
-      BIG.plane.setAttribute('transform', 'translate(' + f2(q.x) + ' ' + f2(q.y) + ') rotate(' + q.ang.toFixed(1) + ')');
-      BIG.plane.style.opacity = L > 0.998 ? '0.65' : '1';
-      at.forEach(function (a, i) {
-        var on = i === 0 ? p > 0.02 : L >= a - 0.0005;
-        if (BIG.stops[i]) BIG.stops[i].classList.toggle('is-on', on);
-        var r = on ? seg(L, a, a + 0.05) : 0;
-        if (BIG.pulses[i]) { BIG.pulses[i].style.opacity = on && r < 1 ? f2(0.9 * (1 - r)) : '0'; BIG.pulses[i].style.transform = 'scale(' + f2(0.6 + 1.6 * r) + ')'; }
-        var stamp = st.stamps[i];
-        if (stamp && on !== st.on[i]) {
-          st.on[i] = on;
-          stamp.classList.toggle('is-stamped', on);
-          if (on && p < 1 && !REDUCED) { stamp.classList.remove('is-stamping'); void stamp.offsetWidth; stamp.classList.add('is-stamping'); }
+      var live = !(SS && SS.reduced);
+      if (live) el.classList.add('ab-journey-live');
+      var host = el.querySelector('#abJourneyMap');
+      var M = G && host ? buildJourneyMap(host) : null;
+      var at = 0, ang = 0;
+      var items = all(el, '.ab-pass').map(function (p) {
+        var from = p.getAttribute('data-from'), to = p.getAttribute('data-to'), a = p.getAttribute('data-at');
+        var it = { el: p, ang0: ang };
+        if (G && from != null && to != null) {
+          it.leg = legOf(G.stops[+from], G.stops[+to]); it.from = +from; it.to = +to; at = +to;
+          ang = legAt(it.leg, 1).ang;
+        } else it.at = a != null ? +a : at;
+        it.end = it.leg ? it.to : it.at;
+        if (M && it.leg) {
+          it.path = document.createElementNS(SVGNS, 'path');
+          it.path.setAttribute('class', 'ab-jleg');
+          M.legs.appendChild(it.path);
         }
+        return it;
       });
-    }
-  };
-  // The boarding passes (step 8): a vertical deck. Each pass slides up and
-  // tilts into place, holds, then moves away; the mini map shows where it
-  // happened and the plane flies there.
-  var MINI = null;
-  SCENES.aboutPasses = {
-    weight: 200,
-    init: function (el) {
-      el.classList.add('ab-deck-live');
-      var host = el.querySelector('#abMiniMap');
-      if (G && host) MINI = drawMap(host, 'abMini', true);
-      if (MINI) MINI.reveal.setAttribute('stroke-dashoffset', '0');
-      var passes = all(el, '.ab-pass');
-      // The place of each pass, carried forward from the last one that had one.
-      var last = 0;
-      var stops = passes.map(function (p) { var s = p.getAttribute('data-stop'); if (s != null) last = +s; return last; });
-      return { passes: passes, stops: stops, own: passes.map(function (p) { return p.hasAttribute('data-stop'); }), count: el.querySelector('#abDeckCount') };
+      return { M: M, items: items, deck: el.querySelector('.ab-deck'), list: el.querySelector('.ab-pass-list'),
+        count: el.querySelector('#abDeckCount'), live: live, size: null, centres: null };
     },
     render: function (el, p, st) {
-      var N = st.passes.length, F = clamp01(p) * (N - 1);
-      st.passes.forEach(function (card, i) {
-        var u = F - i, a = Math.abs(u), v = Math.sign(u) * Math.max(0, a - 0.2) / 0.8; // a short hold at the centre
-        var y, rot, o;
-        if (v < 0) { y = -v * 70; rot = -v * 5; o = 1 + v; }     // waiting below, sliding up
-        else { y = -v * 95; rot = -v * 4; o = 1 - v; }           // done, moving away
-        card.style.setProperty('--o', f2(clamp01(o)));
-        card.style.transform = 'translate(-50%, ' + f2(y) + '%) rotate(' + f2(rot) + 'deg)';
-        card.style.visibility = a > 1.2 ? 'hidden' : '';
-        card.classList.toggle('is-current', a < 0.5);
-        card.setAttribute('aria-hidden', a < 0.5 ? 'false' : 'true');
-      });
-      var cur = Math.round(F);
-      if (st.count) st.count.textContent = (cur + 1) + ' / ' + N;
-      if (MINI) {
-        var i0 = Math.floor(F), i1 = Math.min(N - 1, i0 + 1), fr = F - i0;
-        var a = G.stops[st.stops[i0]], b = G.stops[st.stops[i1]], k = smooth(fr);
-        var x = a.x + (b.x - a.x) * k, y2 = a.y + (b.y - a.y) * k;
-        var ang = (a === b) ? 0 : Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
-        MINI.plane.setAttribute('transform', 'translate(' + f2(x) + ' ' + f2(y2) + ') rotate(' + ang.toFixed(1) + ')');
-        MINI.stops.forEach(function (g, j) { g.classList.toggle('is-here', j === st.stops[cur] && st.own[cur]); });
+      var N = st.items.length, M = st.M;
+      if (!N) return;
+      var F = clamp01(p) * N, i = Math.min(N - 1, Math.floor(F)), f = p >= 1 ? 1 : F - i;
+      // 1. The deck: pass i glides into the middle, then holds.
+      var pos = i === 0 ? 0 : i - 1 + ease(seg(f, 0, 0.22));
+      if (!st.live) pos = 0;
+      if (st.live && st.deck && st.list) {
+        var dh = st.deck.clientHeight;
+        if (!st.centres || st.deckH !== dh) {
+          st.deckH = dh;
+          st.centres = st.items.map(function (it) { return it.el.offsetTop + it.el.offsetHeight / 2; });
+        }
+        var a0 = Math.floor(pos), b0 = Math.min(N - 1, a0 + 1), c = st.centres[a0] + (st.centres[b0] - st.centres[a0]) * (pos - a0);
+        st.list.style.transform = 'translateY(' + f2(dh / 2 - c) + 'px)';
+        st.items.forEach(function (it, j) {
+          var d = Math.abs(j - pos);
+          it.el.style.setProperty('--o', f2(1 - 0.65 * Math.min(1, d)));
+          it.el.classList.toggle('is-current', d < 0.5);
+        });
+        if (st.count) st.count.textContent = (Math.round(pos) + 1) + ' / ' + N;
       }
+      if (!M) return;
+      // 2. The camera, at the map box's shape (measured again when it changes).
+      var r = M.svg.getBoundingClientRect();
+      if (r.width > 10 && (!st.size || Math.abs(st.size.w - r.width) > 1 || Math.abs(st.size.h - r.height) > 1)) {
+        st.size = { w: r.width, h: r.height };
+        var asp = r.width / r.height;
+        st.items.forEach(function (it) { it.view = frame(it.leg ? [it.leg.a, it.leg.b, legAt(it.leg, 0.5)] : [G.stops[it.at]], asp); });
+        st.whole = frame(G.stops, asp);
+      }
+      if (!st.size) return;
+      var cur = st.items[i], prev = st.items[Math.max(0, i - 1)];
+      var cam = (i === 0 || !st.live) ? 1 : ease(seg(f, 0.22, 0.4));
+      var A = prev.view, B = st.live ? cur.view : st.whole;
+      var w = Math.exp(Math.log(A.w) + (Math.log(B.w) - Math.log(A.w)) * cam), h = w * st.size.h / st.size.w;
+      var vx = A.cx + (B.cx - A.cx) * cam - w / 2, vy = A.cy + (B.cy - A.cy) * cam - h / 2;
+      M.svg.setAttribute('viewBox', f2(vx) + ' ' + f2(vy) + ' ' + f2(w) + ' ' + f2(h));
+      var k = w / st.size.w; // map units per screen pixel: keeps marks the same size at any zoom
+      // 3. The flights: done ones as faded trails, the current one as it is flown.
+      var fly = st.live ? (cur.leg ? smooth(seg(f, 0.4, 0.88)) : 0) : 1;
+      st.items.forEach(function (it, j) {
+        if (!it.path) return;
+        var past = st.live ? j < i : true, now = st.live && j === i && fly > 0;
+        it.path.setAttribute('class', 'ab-jleg' + (past ? ' is-past' : now ? ' is-now' : ''));
+        if (past) { if (!it.full) { it.full = true; it.path.setAttribute('d', legD(it.leg, 1)); } }
+        else if (now) { it.full = false; it.path.setAttribute('d', legD(it.leg, Math.max(0.001, fly))); }
+      });
+      // 4. The plane: on the current flight, or at its place.
+      var pt = cur.leg && st.live ? legAt(cur.leg, Math.max(0.0005, fly)) : (function () { var s0 = G.stops[cur.end]; return { x: s0.x, y: s0.y, ang: cur.leg ? legAt(cur.leg, 1).ang : cur.ang0 }; })();
+      M.plane.setAttribute('transform', 'translate(' + f2(pt.x) + ' ' + f2(pt.y) + ') rotate(' + pt.ang.toFixed(1) + ') scale(' + (k * 1.2).toFixed(4) + ')');
+      // 5. The places: where the journey has been is lit; the two ends of the
+      // current flight are named; the landing pulses once.
+      var seen = {};
+      st.items.forEach(function (it, j) {
+        if (st.live && j > i) return;
+        if (it.leg) { seen[it.from] = 1; if (j < i || fly >= 1 || !st.live) seen[it.to] = 1; } else seen[it.at] = 1;
+      });
+      var named = {};
+      if (st.live) { if (cur.leg) { named[cur.from] = 1; named[cur.to] = 1; } else named[cur.at] = 1; }
+      var land = cur.leg ? seg(f, 0.88, 1) : seg(f, 0.4, 0.6);
+      M.stops.forEach(function (g, n) {
+        var dot = g.childNodes[1], pulse = g.childNodes[0], lbl = g.childNodes[2];
+        g.style.opacity = seen[n] ? '1' : '0.3';
+        dot.setAttribute('r', (4.5 * k).toFixed(3));
+        lbl.style.opacity = named[n] ? '1' : '0';
+        if (named[n]) {
+          // The name sits on the side facing the middle of the map, so it is never cut off at an edge.
+          var left = G.stops[n].x > vx + w / 2;
+          lbl.setAttribute('font-size', (12 * k).toFixed(3));
+          lbl.setAttribute('text-anchor', left ? 'end' : 'start');
+          lbl.setAttribute('x', f2(G.stops[n].x + (left ? -9 : 9) * k)); lbl.setAttribute('y', f2(G.stops[n].y - 7 * k));
+        }
+        var on = st.live && n === cur.end && land > 0 && land < 1;
+        pulse.setAttribute('r', ((6 + 18 * land) * k).toFixed(3));
+        pulse.style.opacity = on ? f2(0.9 * (1 - land)) : '0';
+      });
     }
   };
 
   // ---------- screens: one centred scene at a time (round 4, MOTION.md section 17) ----------
-  // The map, the pipeline, the passes and the receipts each hold still in the
+  // The journey, the pipeline and the receipts each hold still in the
   // middle of the window while they play, hold their last frame, then let go;
   // what follows only comes in after that.
   safe('screens', function () {
     if (REDUCED || !SS || !SS.screenFromTrack) return;
-    SS.screenFromTrack(root.querySelector('.ab-route[data-sticky]'));
+    SS.screenFromTrack(root.querySelector('.ab-journey[data-sticky]'));
     SS.wrap(root.querySelector('.ab-pipe[data-scene]'));
-    SS.screenFromTrack(root.querySelector('.ab-deck-track[data-sticky]'));
     SS.wrap(document.getElementById('abStatsBox'));
   });
 
@@ -306,19 +324,19 @@
   });
 
   // ---------- the pass deck: buttons and keys move one pass ----------
+  // On the journey, a step scrolls the page to the middle of the next pass's
+  // turn, where it holds in place.
   safe('passes', function () {
-    var deck = document.getElementById('abPassRow'), track = root.querySelector('.ab-deck-track');
+    var deck = document.getElementById('abPassRow'), track = root.querySelector('.ab-journey');
     if (!deck || !track) return;
     var n = deck.querySelectorAll('.ab-pass').length;
-    function stepPx() {
-      var s = track.__screen;
-      if (s && s.run) return n > 1 ? Math.max(40, s.run * (SS.PLAY || 0.85) / (n - 1)) : 0;
-      var st = track.querySelector('[data-stage]');
-      return n > 1 ? Math.max(40, (track.offsetHeight - (st ? st.offsetHeight : 0)) / (n - 1)) : 0;
-    }
+    function current() { var it = track.__sceneItem, q = it && it.p != null ? it.p : 0; return Math.min(n - 1, Math.floor(clamp01(q) * n)); }
     function go(dir) {
-      if (!track.classList.contains('sc-pinned') && !track.classList.contains('sc-screen')) { deck.scrollBy({ top: dir * 200, behavior: REDUCED ? 'auto' : 'smooth' }); return; }
-      window.scrollBy({ top: dir * stepPx(), behavior: REDUCED ? 'auto' : 'smooth' });
+      var s = track.__screen;
+      if (!s || !s.run) { deck.scrollBy({ top: dir * 220, behavior: REDUCED ? 'auto' : 'smooth' }); return; }
+      var k = Math.max(0, Math.min(n - 1, current() + dir));
+      var y = track.getBoundingClientRect().top + window.scrollY - s.top + s.run * (SS.PLAY || 0.85) * ((k + 0.62) / n);
+      window.scrollTo({ top: Math.round(y), behavior: REDUCED ? 'auto' : 'smooth' });
     }
     all(root, '.ab-deck-nav .ab-arrow').forEach(function (b) { b.addEventListener('click', function () { go(+b.getAttribute('data-dir')); }); });
     deck.addEventListener('keydown', function (e) {
@@ -354,7 +372,8 @@
     });
 
     // One dot per main section (step 8), on the right of the About page.
-    var TARGETS = [['abHero', 'Intro'], ['abStory', 'Map'], ['abPasses', 'Career'], ['abBrains', 'Rabbit holes'],
+    // Round 4, step 5: Intro, Journey, Rabbit holes, Music, Build crew, Credits.
+    var TARGETS = [['abHero', 'Intro'], ['abJourneyH', 'Journey'], ['abBrains', 'Rabbit holes'],
       ['abMusic', 'Music'], ['abCrew', 'Build crew'], ['abCredits', 'Credits']];
     var secs = TARGETS.map(function (t) { return document.getElementById(t[0]); });
     var nav = document.createElement('nav');

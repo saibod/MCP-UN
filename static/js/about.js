@@ -57,50 +57,68 @@
   // The route, in order. Only the place names are claimed.
   // The route on the map, in order (round 3, step 7). Each stop's period and
   // line come from Saber's own text on this page; no date is added.
+  // Round 4, step 5: Saber's order. Tunisia, Italy, France (Lyon), Toronto,
+  // Shenzhen, Copenhagen, Taiwan (Shenzhen after Toronto, before Denmark).
   var STOPS = [
     { name: 'Tunisia', when: 'The beginning', line: 'Born in Tunisia, grew up between Italy and France.' },
     { name: 'Italy', when: 'The beginning', line: 'Three languages at the dinner table, sometimes in one sentence.' },
     { name: 'France (Lyon)', when: '2013 to 2017', line: 'Bachelor of Business Administration, IAE Lyon School of Management, Université Jean Moulin Lyon 3.' },
     { name: 'Canada (Toronto)', when: 'During the bachelor programme', line: 'Exchange year, University of Toronto.' },
-    { name: 'Denmark (Copenhagen)', when: '2017 to 2019', line: 'Master of Science, Copenhagen Business School.' },
     { name: 'Shenzhen (China)', when: '2017', line: 'International Sales Consultant, Yohi Brothers. Lived in the Chinese Silicon Valley.' },
+    { name: 'Denmark (Copenhagen)', when: '2017 to 2019', line: 'Master of Science, Copenhagen Business School.' },
     { name: 'Taiwan', when: '2019 and recent return', line: 'Mandarin learner and guest lecturer, Tunghai University.' }
   ];
   window.ABOUT_STOPS = STOPS;
 
-  // ---------- 3 · Boarding passes (wording unchanged) ----------
+  // ---------- Boarding passes (round 4: in the journey, with Saber's wording) ----------
   var LANES = [['all', 'All'], ['study', 'Study'], ['work', 'Work'], ['un', 'UN'], ['side', 'Side quests']];
   var LANE_LABEL = { study: 'Study', work: 'Work', un: 'UN', side: 'Side quest' };
+  // Round 4, step 6: Saber's order and wording (spelling and grammar only).
+  // Each pass keeps its real date, title and organisation, and its links.
+  // `leg` is the flight it drives on the journey map (stop indices, above);
+  // `at` is where it happens when there is no flight. After Taiwan, the
+  // plane goes back and forth between Copenhagen and Taiwan, pass by pass.
+  var UNHCR_LINK = { label: 'Visit UNHCR', url: 'https://www.unhcr.org/' };
   var PASSES = [
-    { id: 'roots', when: 'The beginning', role: 'Life', where: 'Tunisia, Italy and France', note: 'The starting point of the journey.', lane: 'side', stop: 0, links: [] },
-    { id: 'eduLyon', when: '2013 to 2017', role: 'Bachelor of Business Administration', where: 'IAE Lyon School of Management, Université Jean Moulin Lyon 3', lane: 'study',
-      stop: 2, links: [{ label: 'Visit IAE Lyon', url: 'https://iae.univ-lyon3.fr/' }] },
-    { id: 'uToronto', when: 'During the bachelor programme', role: 'Exchange year', where: 'University of Toronto', lane: 'study',
-      stop: 3, links: [{ label: 'Visit the University of Toronto', url: 'https://www.utoronto.ca/' }] },
-    { id: 'china', when: '2017', role: 'International Sales Consultant', where: 'Yohi Brothers, Shenzhen', note: 'Lived in the Chinese Silicon Valley.', lane: 'work', stop: 5, links: [] },
-    { id: 'cbs', when: '2017 to 2019', role: 'Master of Science', where: 'Copenhagen Business School', lane: 'study',
-      stop: 4, links: [{ label: 'Visit Copenhagen Business School', url: 'https://www.cbs.dk/' }] },
-    { id: 'gavdi', when: '2018', role: 'Assistant Consultant', where: 'GAVDI', lane: 'work', links: [] },
-    { id: 'cbsDigitalAnalyst', when: '2018 to 2019', role: 'Digital Analyst', where: 'Copenhagen Business School', lane: 'work', stop: 4, links: [] },
-    { id: 'chromologics', when: '2019', role: 'Business Developer', where: 'Chromologics', lane: 'work',
-      links: [{ label: 'Visit Chromologics', url: 'https://chromologics.com/' }] },
-    { id: 'taiwan', when: '2019 and recent return', role: 'Mandarin learner and guest lecturer', where: 'Tunghai University', lane: 'study',
-      stop: 6, links: [{ label: 'Visit Tunghai University', url: 'https://eng.thu.edu.tw/' }] },
-    { id: 'unhcr', when: '2020 to 2026', role: 'Information Management Officer', where: 'UNHCR', lane: 'un',
-      links: [{ label: 'Visit UNHCR', url: 'https://www.unhcr.org/' }] },
-    { id: 'redi', when: '2020 to present', role: 'Career Coach and Mentor', where: 'ReDI School of Digital Integration', lane: 'side',
-      links: [{ label: 'Explore ReDI career support', url: 'https://www.redi-school.org/our-career-support' }] },
-    { id: 'masterZ', when: '2022', role: 'Diploma in Blockchain and Digital Assets', where: 'Master Z', lane: 'study', links: [] },
-    { id: 'innovationFellowship', when: '2023 to 2024', role: 'UNHCR Innovation Fellow', where: 'UNHCR Innovation Fellowship', lane: 'un',
+    { id: 'roots', when: 'The beginning', role: 'Life', where: 'Tunisia, Italy and France', lane: 'side', leg: [0, 1], links: [],
+      note: 'Born in Tunisia, raised in Italy and seasoned in France. In between, three cultures with great food.' },
+    { id: 'eduLyon', when: '2013 to 2017', role: 'Bachelor of Business Administration', where: 'IAE Lyon School of Management, Université Jean Moulin Lyon 3', lane: 'study', leg: [1, 2],
+      note: 'Struggling with math and microeconomics.', links: [{ label: 'Visit IAE Lyon', url: 'https://iae.univ-lyon3.fr/' }] },
+    { id: 'uToronto', when: 'During the bachelor programme', role: 'Exchange year', where: 'University of Toronto', lane: 'study', leg: [2, 3],
+      note: 'Freezing in Canada while studying nudging and marketing behaviour.', links: [{ label: 'Visit the University of Toronto', url: 'https://www.utoronto.ca/' }] },
+    { id: 'china', when: '2017', role: 'International Sales Consultant', where: 'Yohi Brothers, Shenzhen', lane: 'work', leg: [3, 4], links: [],
+      note: 'Lived and breathed the Chinese Silicon Valley experience, exploring the biggest tech market in the world every weekend.' },
+    { id: 'cbs', when: '2017 to 2019', role: 'Master of Science', where: 'Copenhagen Business School', lane: 'study', leg: [4, 5],
+      note: 'IT Management and AI applications. Started working on AI applications before it was a gimmick and a flex on LinkedIn.',
+      links: [{ label: 'Visit Copenhagen Business School', url: 'https://www.cbs.dk/' }] },
+    { id: 'gavdi', when: '2018', role: 'Assistant Consultant', where: 'GAVDI', lane: 'work', at: 5, links: [],
+      note: 'Learned the ERP and consultancy experience 101.' },
+    { id: 'cbsDigitalAnalyst', when: '2018 to 2019', role: 'Digital Analyst', where: 'Copenhagen Business School', lane: 'work', at: 5, links: [],
+      note: 'Worked with the Danish Ministry of Foreign Affairs on digital marketplace assessments.' },
+    { id: 'chromologics', when: '2019', role: 'Business Developer', where: 'Chromologics', lane: 'work', at: 5,
+      note: 'Started to tackle the entrepreneurship adventure in a biotech.', links: [{ label: 'Visit Chromologics', url: 'https://chromologics.com/' }] },
+    { id: 'taiwan', when: '2019 and recent return', role: 'Mandarin learner and guest lecturer', where: 'Tunghai University', lane: 'study', leg: [5, 6],
+      note: 'Learned Mandarin and reached A2 level while also giving AI lectures.', links: [{ label: 'Visit Tunghai University', url: 'https://eng.thu.edu.tw/' }] },
+    { id: 'unhcr', when: '2020 to 2023', role: 'Assistant', where: 'UNHCR', lane: 'un', leg: [6, 5], links: [UNHCR_LINK],
+      note: 'Started the UN adventure by applying data from scratch and building up capacity, CRM, knowledge management tools and AI projects.' },
+    { id: 'masterZ', when: '2022', role: 'Diploma in Blockchain and Digital Assets', where: 'Master Z', lane: 'study', leg: [5, 6], links: [] },
+    { id: 'redi', when: '2020 to 2026', role: 'Career Coach and Mentor', where: 'ReDI School of Digital Integration', lane: 'side', leg: [6, 5],
+      note: 'Giving back by helping women get into tech.', links: [{ label: 'Explore ReDI career support', url: 'https://www.redi-school.org/our-career-support' }] },
+    { id: 'innovationFellowship', when: '2023 to 2024', role: 'UNHCR Innovation Fellow', where: 'UNHCR Innovation Fellowship', lane: 'un', leg: [5, 6],
+      note: 'Bringing innovation to the humanitarian world by tackling prototype projects.',
       links: [{ label: 'Explore the Innovation Fellowship', url: 'https://www.unhcr.org/innovation/unhcr-innovation-fellowship' }] },
-    { id: 'boxing', when: 'Through 2023', role: 'Boxing and Fitness Coach', where: 'UN City Gym, Copenhagen', lane: 'side', stop: 4, links: [] },
-    { id: 'bjj', when: 'Ongoing side quest', role: 'Competitor, learner and collector of very specific bruises', where: 'Brazilian Jiu Jitsu and MMA', lane: 'side', links: [] },
-    { id: 'intlMatters', when: 'Ongoing side project', role: 'Music from around the world', where: 'International Matters with Comperi', lane: 'side',
+    { id: 'boxing', when: '2023 to 2024', role: 'Boxing and Fitness Coach', where: 'UN City Gym, Copenhagen', lane: 'side', leg: [6, 5], links: [] },
+    { id: 'imo', when: '2023 to April 2026', role: 'Information Management Officer', where: 'UNHCR', lane: 'un', leg: [5, 6], links: [UNHCR_LINK] },
+    { id: 'bjj', when: 'Ongoing', role: 'Competitor and learner', where: 'Brazilian Jiu Jitsu (BJJ)', lane: 'side', leg: [6, 5], links: [] },
+    { id: 'intlMatters', when: 'Ongoing side project', role: 'Music from around the world', where: 'International Matters with Comperi', lane: 'side', leg: [5, 6],
       links: [{ label: 'Listen to International Matters', url: 'https://youtube.com/@internationalmattermusic?si=GASdqYt905y2pNkl' },
               { label: 'Discover Comperi on SoundCloud', url: 'https://on.soundcloud.com/TkCxhBABopUuaZk90C' }] },
-    { id: 'vibeCoding', when: 'Current experiment', role: 'Saber UN MCP', where: 'Personal open source project', lane: 'side',
+    { id: 'vibeCoding', when: 'Current experiment', role: 'Saber UN MCP', where: 'Personal open source project', lane: 'side', leg: [6, 5],
       links: [{ label: 'Open the temporary live website', url: 'https://outside-ochre.vercel.app/' },
-              { label: 'View the GitHub repository', url: 'https://github.com/saibod/MCP-UN' }] }
+              { label: 'View the GitHub repository', url: 'https://github.com/saibod/MCP-UN' }] },
+    // The last pass: what comes next. It also carries the CV link, which turns
+    // into a download only once the file is really there (below).
+    { id: 'next', when: 'Coming soon', role: 'Next: new opportunities in the tech space.', where: '', lane: 'work', leg: [5, 6], cv: true, links: [] }
   ];
   window.ABOUT_PASSES = PASSES;
   // TODO(Saber): add the CV file at static/cv/saber-mejaat-cv.pdf (or change
@@ -276,66 +294,55 @@
     var beats = BEATS.map(function (b) {
       return '<li class="ab-beat" data-ab-reveal><p><strong class="ab-beat-k">' + esc(b[0]) + '</strong> ' + esc(b[1]) + '</p></li>';
     }).join('');
-    var stamps = STOPS.map(function (s, i) {
-      return '<li class="ab-stamp is-stamped" data-i="' + i + '"><span class="ab-stamp-n" aria-hidden="true">' + (i + 1) + '</span>' + esc(s.name) + '</li>';
-    }).join('');
-    var list = STOPS.map(function (s) { return '<li>' + esc(s.name + ' (' + s.when + '): ' + s.line) + '</li>'; }).join('');
-    // Round 3, step 7: the map is the star, nearly full width, pinned while a
-    // small plane flies the route as you scroll (about-motion.js).
-    return section(1, 'abStory', 'The story so far',
-      '<div class="ab-route" data-scene="aboutRoute" data-sticky>' +
-      '<div class="ab-route-stage" data-stage>' +
-      '<div class="ab-route-map" id="abRouteMap" role="img" aria-label="A dotted route on a world map: ' + esc(STOPS.map(function (s) { return s.name; }).join(', then ')) + '."></div>' +
-      '<div class="ab-route-tip" id="abRouteTip" role="status" aria-live="polite" hidden></div>' +
-      '<ol class="ab-stamps" aria-label="Places, in order">' + stamps + '</ol>' +
-      '</div><div class="sc-pin-space" aria-hidden="true"></div></div>' +
-      '<ol class="sr-only" aria-label="The places, with when and what">' + list + '</ol>' +
-      '<ol class="ab-beats">' + beats + '</ol>');
+    return section(1, 'abStory', 'The story so far', '<ol class="ab-beats">' + beats + '</ol>' + journey());
   }
 
-  function passes() {
-    var cards = PASSES.map(function (p) {
-      var links = p.links.length ? '<span class="ab-pass-links">' + p.links.map(function (l) { return ext(l.url, l.label); }).join('') + '</span>' : '';
-      return '<li class="ab-pass" data-lane="' + p.lane + '"' + (p.stop != null ? ' data-stop="' + p.stop + '"' : '') + ' id="pass-' + p.id + '">' +
-        '<div class="ab-pass-main">' +
-        '<span class="ab-pass-k">Departure</span>' +
-        '<span class="ab-pass-when">' + esc(p.when) + '</span>' +
-        '<h3 class="ab-pass-role">' + esc(p.role) + '</h3>' +
-        '<p class="ab-pass-org">' + esc(p.where) + '</p>' +
-        (p.note ? '<p class="ab-pass-note">' + esc(p.note) + '</p>' : '') +
-        '</div>' +
-        '<div class="ab-pass-stub"><span class="ab-pass-k">Lane</span><span class="ab-lane ab-lane-' + p.lane + '">' + esc(LANE_LABEL[p.lane]) + '</span>' + links + '</div></li>';
-    }).join('') +
-      '<li class="ab-pass ab-pass-cv" data-lane="cv" id="pass-cv">' +
-      '<div class="ab-pass-main"><span class="ab-pass-k">Departure</span><span class="ab-pass-when">Soon</span>' +
-      '<h3 class="ab-pass-role"><a class="ab-cv-link" id="cvDownloadBtn" aria-disabled="true">CV coming soon</a></h3>' +
-      '<p class="ab-pass-org">The long version, on paper.</p></div>' +
-      '<div class="ab-pass-stub"><span class="ab-pass-stampmark" aria-hidden="true">Boarding soon</span></div></li>';
+  // Round 4, steps 5 and 6: the journey. One centred, pinned scene: a big map
+  // on the left that follows each flight, the boarding passes on the right.
+  // Each pass, in turn, comes into place and flies the plane to its place
+  // (about-motion.js). Without the scene (reduced motion, no JavaScript) the
+  // passes are a plain list.
+  function passCard(p) {
+    var links = p.links.length ? '<span class="ab-pass-links">' + p.links.map(function (l) { return ext(l.url, l.label); }).join('') + '</span>' : '';
+    var where = p.leg ? ' data-from="' + p.leg[0] + '" data-to="' + p.leg[1] + '"' : (p.at != null ? ' data-at="' + p.at + '"' : '');
+    return '<li class="ab-pass" data-lane="' + p.lane + '"' + where + ' id="pass-' + p.id + '">' +
+      '<div class="ab-pass-main">' +
+      '<span class="ab-pass-k">Departure</span>' +
+      '<span class="ab-pass-when">' + esc(p.when) + '</span>' +
+      '<h3 class="ab-pass-role">' + esc(p.role) + '</h3>' +
+      (p.where ? '<p class="ab-pass-org">' + esc(p.where) + '</p>' : '') +
+      (p.note ? '<p class="ab-pass-note">' + esc(p.note) + '</p>' : '') +
+      (p.cv ? '<p class="ab-pass-org"><a class="ab-cv-link" id="cvDownloadBtn" aria-disabled="true">CV coming soon</a></p>' : '') +
+      '</div>' +
+      '<div class="ab-pass-stub"><span class="ab-pass-k">Lane</span><span class="ab-lane ab-lane-' + p.lane + '">' + esc(LANE_LABEL[p.lane]) + '</span>' + links + '</div></li>';
+  }
+  function journey() {
     var chips = LANES.map(function (l, i) {
       var n = l[0] === 'all' ? PASSES.length : PASSES.filter(function (p) { return p.lane === l[0]; }).length;
       return '<button type="button" class="ab-chip" data-lane="' + l[0] + '" aria-pressed="' + (i === 0) + '">' + esc(l[1]) + ' <span class="ab-chip-n">' + n + '</span></button>';
     }).join('');
-    // Round 3, step 8: vertical passes on a pinned deck; each slides up and
-    // tilts into place as you scroll, and the little map beside it shows
-    // where it happened.
-    return section(3, 'abPasses', 'Boarding passes',
-      '<div class="ab-chips" role="group" aria-label="Highlight boarding passes by lane">' + chips + '</div>' +
-      '<div class="ab-deck-track" data-scene="aboutPasses" data-sticky>' +
-      '<div class="ab-deck-stage" data-stage>' +
-      '<div class="ab-deck-map" id="abMiniMap" aria-hidden="true"></div>' +
+    var list = STOPS.map(function (s) { return '<li>' + esc(s.name + ' (' + s.when + '): ' + s.line) + '</li>'; }).join('');
+    return '<h3 class="ab-sub-h ab-journey-h" id="abJourneyH">The journey</h3>' +
+      '<div class="ab-chips" id="abJourneyChips" role="group" aria-label="Highlight boarding passes by lane">' + chips + '</div>' +
+      // About 24vh of scroll per pass: the journey asks for up to 6 window heights.
+      '<div class="ab-journey" id="abJourney" data-scene="aboutJourney" data-sticky data-weight="' + (PASSES.length * 24) + '" data-max-run="6">' +
+      '<div class="ab-journey-stage" data-stage>' +
+      '<div class="ab-jmap" id="abJourneyMap" role="img" aria-label="A map that follows each flight: ' + esc(STOPS.map(function (s) { return s.name; }).join(', then ')) + ', then back and forth between Copenhagen and Taiwan."></div>' +
+      '<div class="ab-jdeck">' +
       '<div class="ab-deck" id="abPassRow" tabindex="0" role="region" aria-label="Boarding passes. Scroll, or use the arrow keys, to go through them.">' +
-      '<ol class="ab-pass-list">' + cards + '</ol></div>' +
+      '<ol class="ab-pass-list">' + PASSES.map(passCard).join('') + '</ol></div>' +
       '<div class="ab-deck-nav"><button type="button" class="ab-arrow ab-arrow-prev" data-dir="-1" aria-label="Previous boarding pass"><span aria-hidden="true">↑</span></button>' +
       '<span class="ab-deck-count" id="abDeckCount" aria-hidden="true"></span>' +
       '<button type="button" class="ab-arrow ab-arrow-next" data-dir="1" aria-label="Next boarding pass"><span aria-hidden="true">↓</span></button></div>' +
-      '</div><div class="sc-pin-space" aria-hidden="true"></div></div>');
+      '</div></div><div class="sc-pin-space" aria-hidden="true"></div></div>' +
+      '<ol class="sr-only" aria-label="The places, with when and what">' + list + '</ol>';
   }
 
   function music() {
     var bars = '';
     // Twelve bars; at rest each holds its own height (no data, just a shape).
     for (var i = 0; i < 12; i++) bars += '<span style="--i:' + i + ';--h:' + (0.3 + ((i * 7) % 10) / 14).toFixed(2) + '"></span>';
-    return section(5, 'abMusic', 'The other soundtrack',
+    return section(4, 'abMusic', 'The other soundtrack',
       '<div class="ab-music">' +
       '<div class="ab-eq" aria-hidden="true">' + bars + '</div>' +
       '<p class="ab-music-copy" data-ab-reveal>Music is the other side of the story. I work with Comperi through International Matters. Comperi is seriously talented. I quite literally borrow his ears and skills, and together we bring music from all over the world to you. There\'s probably something in there your algorithm forgot to recommend.</p>' +
@@ -372,7 +379,7 @@
     var crew = CREW.map(function (c) {
       return '<li class="ab-card ab-crew" data-ab-reveal><h3 class="ab-card-h">' + ext(c.url, c.name, 'ab-crew-link') + '</h3><p class="ab-crew-by">' + esc(c.by) + '</p><p>' + esc(c.text) + '</p></li>';
     }).join('');
-    return section(6, 'abReceipts', 'The receipts.',
+    return section(5, 'abReceipts', 'The receipts.',
       '<p class="ab-sub">Every number on this site comes from somewhere you can check. Here\'s the full list.</p>' +
       '<div class="ab-stats-box" id="abStatsBox"><ul class="ab-stats" id="abStats">' + stats + '</ul>' +
       '<div class="ab-stats-wait" id="abStatsWait">' + skeleton('Counting the sources…') + '</div></div>' +
@@ -414,7 +421,7 @@
         '<small>' + esc(r.desc) + (r.creator ? ' &middot; ' + esc(r.creator) : '') + '</small>' +
         '<span class="ext-link">Open<span class="ext-indicator" aria-hidden="true">&#8599;</span></span></a>';
     }).join('');
-    return section(4, 'abBrains', 'Borrowed brains and other rabbit holes',
+    return section(3, 'abBrains', 'Borrowed brains and other rabbit holes',
       '<p class="ab-sub">None of this came out of a digital vacuum. Here are the people, repos and tools that shaped it, or that are worth a look if humanitarian data, reproducible analysis and AI are your kind of rabbit hole.</p>' +
       '<p class="section-note">These are independent references and experiments, not endorsements by the UN. Repository and Space status may change.</p>' +
       '<div class="ab-chips" id="resourceFilters" role="group" aria-label="Filter by category">' + chips + '</div>' +
@@ -427,7 +434,7 @@
       // Round 4, step 4: the end face and its bubble are one shared component
       // (end-face.js), the same at the end of the Dashboard.
       '<div class="ab-signoff-face">' + endFace({ face: 'abEndFace', img: 'abSignoffImg', bubble: 'abEndBubble' }) + '</div>' +
-      '<div><h2 class="ab-head" id="abSignoffH"><span class="ab-head-n" aria-hidden="true">7</span>Want the longer version?</h2>' +
+      '<div><h2 class="ab-head" id="abSignoffH"><span class="ab-head-n" aria-hidden="true">6</span>Want the longer version?</h2>' +
       '<p class="ab-sub">Message me. I have been reliably informed that I enjoy talking (cough cough, yapping) about technology.</p>' +
       '<div class="ab-cta">' +
       '<a class="ab-btn" href="https://www.linkedin.com/in/sabermj/" target="_blank" rel="noopener">LinkedIn</a>' +
@@ -455,7 +462,7 @@
   // ---------- render ----------
   var root = document.getElementById('aboutRoot');
   if (!root) return;
-  root.innerHTML = hero() + story() + mission() + passes() + brains() + music() + receipts() + signoff() +
+  root.innerHTML = hero() + story() + mission() + brains() + music() + receipts() + signoff() +
     '<div class="ab-end" id="abEnd" aria-hidden="true"></div>';
 
   // Buttons that scroll to a section (never touching the address, which
@@ -468,7 +475,7 @@
   });
 
   // ---------- 3 · lanes dim the other passes (they stay in place) ----------
-  var passChips = root.querySelectorAll('#abPasses .ab-chip');
+  var passChips = root.querySelectorAll('#abJourneyChips .ab-chip');
   Array.prototype.forEach.call(passChips, function (b) {
     b.addEventListener('click', function () {
       var lane = b.getAttribute('data-lane');
@@ -488,7 +495,7 @@
       if (!r.ok) throw new Error('no CV');
       a.href = CV_PATH; a.setAttribute('download', ''); a.removeAttribute('aria-disabled');
       a.textContent = 'Download CV';
-      var pass = document.getElementById('pass-cv'); if (pass) pass.classList.add('is-ready');
+      var pass = document.getElementById('pass-next'); if (pass) pass.classList.add('is-ready');
     }).catch(function () { a.title = 'No public CV file is published yet.'; });
   })();
 

@@ -2198,6 +2198,47 @@ a.ab-btn:active { transform: scale(0.97); }
 .sb-end-centred .sb-endbubble.is-shown { transform: translateX(-50%); animation-name: sb-pop-c; }
 @keyframes sb-pop-c { 0% { opacity: 0; transform: translateX(-50%) scale(0.6); } 60% { opacity: 1; transform: translateX(-50%) scale(1.06); } 100% { opacity: 1; transform: translateX(-50%) scale(1); } }
 .ab-end { height: 1px; }
+/* Round 4, steps 5 and 6: the journey. One centred, pinned scene: the map on
+   the left (its camera follows each flight), the boarding passes on the right,
+   bigger than before; the pass in place is in full, the others fade back. */
+.ab-journey-h { margin-top: 2.5rem; }
+.ab-journey-stage { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(340px, 1fr); gap: 1.75rem; align-items: center;
+  width: min(1320px, calc(100vw - 8rem)); margin-left: calc(50% - min(660px, 50vw - 4rem)); } /* wider than the text, clear of the side dots */
+.ab-jmap { position: relative; height: min(66svh, 600px); border: 1px solid var(--border); border-radius: 20px; background: var(--quiet-surface); overflow: hidden; }
+.ab-jmap svg { display: block; width: 100%; height: 100%; }
+.ab-jmap .ab-map-land { fill: var(--data-5); stroke: var(--quiet-surface); stroke-width: 0.8px; vector-effect: non-scaling-stroke; }
+.ab-jmap .ab-map-place { fill: var(--data-4); stroke: var(--quiet-surface); stroke-width: 0.8px; vector-effect: non-scaling-stroke; }
+.ab-jleg { fill: none; stroke: var(--accent1); stroke-width: 3px; stroke-linecap: round; stroke-dasharray: 0 9px; vector-effect: non-scaling-stroke; opacity: 0; }
+.ab-jleg.is-now { opacity: 1; }
+.ab-jleg.is-past { opacity: 0.35; stroke-width: 2px; stroke-dasharray: 0 6px; }
+.ab-jdot { fill: var(--accent1); stroke: var(--panel); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.ab-jpulse { fill: none; stroke: var(--accent1); stroke-width: 2px; vector-effect: non-scaling-stroke; opacity: 0; }
+.ab-jlbl { font-family: var(--font-mono); font-weight: 700; fill: var(--text); paint-order: stroke; stroke: var(--quiet-surface); stroke-width: 4px; stroke-linejoin: round; opacity: 0; }
+.ab-jmap .ab-plane { fill: var(--accent1); stroke: var(--panel); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.ab-jdeck { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; }
+.ab-journey .ab-pass-list { justify-items: stretch; gap: 1.25rem; }
+.ab-journey .ab-pass { width: 100%; max-width: 460px; justify-self: center; }
+.ab-journey .ab-pass-main { padding: 1.35rem 1.5rem 1.2rem; gap: 0.4rem; }
+.ab-journey .ab-pass-stub { padding: 0.95rem 1.5rem 1.1rem; }
+.ab-journey .ab-pass-when { font-size: 0.95rem; }
+.ab-journey .ab-pass-role { font-size: 1.3rem; }
+.ab-journey .ab-pass-org { font-size: 0.95rem; }
+.ab-journey .ab-pass-note { font-size: 0.95rem; line-height: 1.5; font-style: normal; color: var(--text-secondary); }
+.ab-journey .ab-pass-links { font-size: 0.85rem; }
+.ab-pass.is-ready .ab-cv-link { color: var(--accent-text); }
+/* With the scene running, the deck is a window onto the passes: the list moves
+   so the pass in place sits in the middle (about-motion.js). */
+.ab-journey .ab-deck { max-height: 70svh; overflow-y: auto; padding: 0.5rem; }
+.ab-journey-live .ab-deck { height: min(66svh, 600px); max-height: none; overflow: hidden; padding: 0; outline-offset: 4px; }
+.ab-journey-live .ab-pass-list { position: relative; will-change: transform; }
+@media (max-width: 900px) {
+  .ab-journey-stage { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; width: auto; margin-left: 0; }
+  .ab-jmap { height: 34svh; }
+  .ab-jdeck { grid-template-columns: minmax(0, 1fr); }
+  .ab-journey-live .ab-deck { height: 44svh; }
+  .ab-journey .ab-deck-nav { grid-auto-flow: column; justify-content: center; align-items: center; }
+  .ab-journey .ab-pass-role { font-size: 1.15rem; }
+}
 /* Step 11: the report library as boxes, grouped by agency. */
 .ab-search input { font: inherit; font-size: 0.86rem; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 0.45rem 0.7rem; min-width: min(18rem, 100%); margin-bottom: 0.75rem; }
 .ab-libgroup { margin-top: 1rem; }
