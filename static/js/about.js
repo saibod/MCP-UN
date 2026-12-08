@@ -424,9 +424,9 @@
 
   function signoff() {
     return '<section class="ab-sec ab-signoff" id="abSignoff" aria-labelledby="abSignoffH" data-ab-name="Say hello">' +
-      '<div class="ab-signoff-face" aria-hidden="true"><img id="abSignoffImg" src="/static/img/saber-normal.svg" alt="" width="96" height="96" decoding="async">' +
-      // Round 3, step 10: a small surprised bubble when the visitor reaches the very end.
-      '<p class="ab-endbubble" id="abEndBubble">' + esc(END_LINE) + '</p></div>' +
+      // Round 4, step 4: the end face and its bubble are one shared component
+      // (end-face.js), the same at the end of the Dashboard.
+      '<div class="ab-signoff-face">' + endFace({ face: 'abEndFace', img: 'abSignoffImg', bubble: 'abEndBubble' }) + '</div>' +
       '<div><h2 class="ab-head" id="abSignoffH"><span class="ab-head-n" aria-hidden="true">7</span>Want the longer version?</h2>' +
       '<p class="ab-sub">Message me. I have been reliably informed that I enjoy talking (cough cough, yapping) about technology.</p>' +
       '<div class="ab-cta">' +
@@ -436,13 +436,21 @@
       '</div></div></section>';
   }
 
-  // The end-of-page bubble. Saber's five options (round 3, step 10):
-  //   "Wow, you made it to the end!"            (used)
+  // The end-of-page bubble. Saber's five options (round 3, step 10); in
+  // round 4 he chose the first, with a second sentence: "Wow, you made it to
+  // the end! That was a lot of scrolling." (end-face.js holds it, for About
+  // and the Dashboard alike)
+  //   "Wow, you made it to the end!"
   //   "Oh. You scrolled all the way down. Respect."
   //   "Hey, you found the bottom! Snacks not included."
   //   "Still here? I like you already."
   //   "The end! Thanks for reading all of it, footnotes included."
-  var END_LINE = 'Wow, you made it to the end!';
+  var END_LINE = (window.SaberEnd && window.SaberEnd.LINE) || 'Wow, you made it to the end! That was a lot of scrolling.';
+  function endFace(ids) {
+    if (window.SaberEnd) return window.SaberEnd.html(ids);
+    return '<div class="sb-endface" aria-hidden="true" id="' + ids.face + '"><img class="sb-endface-img" id="' + ids.img + '" src="/static/faces/gaze_px0p0_py0p0_256.webp" alt="" width="96" height="96" decoding="async">' +
+      '<p class="sb-endbubble" id="' + ids.bubble + '">' + esc(END_LINE) + '</p></div>';
+  }
 
   // ---------- render ----------
   var root = document.getElementById('aboutRoot');

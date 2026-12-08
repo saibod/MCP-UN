@@ -46,8 +46,10 @@
     var r = +rim.getAttribute('r');
     [clip, bg, rim].forEach(function (c) { if (c) { c.setAttribute('cx', f2(x)); c.setAttribute('cy', f2(y)); } });
     if (handle) {
-      handle.setAttribute('x1', f2(x + r * 0.7)); handle.setAttribute('y1', f2(y - r * 0.7));
-      handle.setAttribute('x2', f2(x + r * 1.35)); handle.setAttribute('y2', f2(y - r * 1.35));
+      // Up and to the right, or (data-handle="dl") down and to the left.
+      var sx = lens.getAttribute('data-handle') === 'dl' ? -1 : 1;
+      handle.setAttribute('x1', f2(x + sx * r * 0.7)); handle.setAttribute('y1', f2(y - sx * r * 0.7));
+      handle.setAttribute('x2', f2(x + sx * r * 1.35)); handle.setAttribute('y2', f2(y - sx * r * 1.35));
     }
     if (zoom) zoom.setAttribute('transform', 'translate(' + f2(x) + ' ' + f2(y) + ') scale(' + k + ') translate(' + f2(-x) + ' ' + f2(-y) + ')');
   }
@@ -181,7 +183,12 @@
     }
   };
 
-  // ---------- Food: the plate fills, the pile grows, the magnifier finds it ----------
+  // ---------- Food: the plate, its crumbs, the pile, the magnifier (round 4, step 2) ----------
+  // Strictly one after another: the plate appears close up with "Delivered"
+  // above it; a few crumbs land on it; its label appears; it shrinks to its
+  // true size (1 plate = 1 bin = 2.3 million tonnes); "Wasted" and the bins
+  // fill in, row by row; the magnifier comes in from the bottom left and finds
+  // the plate; the comparison line appears.
   SCENES.plate = {
     weight: 130,
     init: function (el) {
@@ -192,31 +199,41 @@
       all(svg, 'defs .ds-bin').forEach(function (b) { var r = +b.getAttribute('data-row'); (rows[r] = rows[r] || []).push(b); });
       var lens = svg.querySelector('.ds-lens');
       return {
-        svg: svg, plate: plate, px: +m[1], py: +m[2], food: all(plate, '.ds-food circle'), rows: rows, lens: lens,
-        lx: +lens.getAttribute('data-x'), ly: +lens.getAttribute('data-y'), lbl: svg.querySelector('.ds-lens-lbl'),
+        svg: svg, plate: plate, px: +m[1], py: +m[2], crumbs: all(plate, '.ds-crumb'), rows: rows, lens: lens,
+        lx: +lens.getAttribute('data-x'), ly: +lens.getAttribute('data-y'),
+        delivered: svg.querySelector('.ds-lbl-delivered'), lbl: svg.querySelector('.ds-plate-lbl'), wasted: svg.querySelector('.ds-lbl-wasted'),
         glass: el.parentNode.querySelector('.ds-glass-line')
       };
     },
     render: function (el, p, st) {
-      // 1. A big plate in the middle fills with food (0 to 0.3)...
-      st.food.forEach(function (c, i) { c.style.opacity = f2(smooth(seqP(p, i, st.food.length, 0.02, 0.28))); });
-      // 2. ...then shrinks to its true size at the foot of the pile (0.3 to 0.44)...
-      var s = ease(seg(p, 0.3, 0.44));
-      st.plate.setAttribute('transform', 'translate(' + f2(lerp(260, st.px, s)) + ' ' + f2(lerp(120, st.py, s)) + ') scale(' + f2(lerp(9, 1, s)) + ')');
-      // 3. ...while the wasted food piles up, row by row (0.4 to 0.75)...
+      var a = smooth(seg(p, 0, 0.08));
+      var s = lerp(5, 1, ease(seg(p, 0.4, 0.48)));
+      st.plate.setAttribute('transform', 'translate(' + f2(st.px) + ' ' + f2(st.py) + ') scale(' + f2(s) + ')');
+      st.plate.style.opacity = f2(a);
+      if (st.delivered) st.delivered.style.opacity = f2(a);
+      var n = st.crumbs.length;
+      st.crumbs.forEach(function (c, i) {
+        var x = seqP(p, i, n, 0.08, 0.32);
+        c.style.opacity = f2(smooth(x * 3));
+        c.setAttribute('transform', 'translate(0 ' + f2(-9 * (1 - ease(x))) + ')');
+      });
+      if (st.lbl) {
+        var l = smooth(seg(p, 0.32, 0.4));
+        st.lbl.style.opacity = f2(l);
+        st.lbl.setAttribute('transform', 'translate(' + f2(8 * (1 - l)) + ' 0)');
+      }
+      if (st.wasted) st.wasted.style.opacity = f2(smooth(seg(p, 0.48, 0.52)));
       var nr = st.rows.length;
       st.rows.forEach(function (row, r) {
-        var o = smooth(seqP(p, r, nr, 0.46, 0.74));
+        var o = smooth(seqP(p, r, nr, 0.52, 0.8));
         for (var i = 0; i < row.length; i++) { row[i].style.opacity = f2(o); row[i].style.transform = 'translateY(' + f2(8 * (1 - o)) + 'px)'; }
       });
-      // 4. ...and a magnifier glides over the pile to find the plate (0.75 to 1).
-      var q = ease(seg(p, 0.79, 0.95));
       if (!st.svg.__lensHover) { // the visitor's pointer holds the magnifier
-        st.lens.style.opacity = f2(smooth(seg(p, 0.75, 0.79)));
-        lensAt(st.svg, st.lens, lerp(380, st.lx, q), lerp(70, st.ly, q));
+        var q = ease(seg(p, 0.82, 0.96));
+        st.lens.style.opacity = f2(smooth(seg(p, 0.8, 0.84)));
+        lensAt(st.svg, st.lens, lerp(-40, st.lx, q), lerp(st.ly + 60, st.ly, q)); // in from the bottom left, clear of the labels
       }
-      if (st.lbl) st.lbl.style.opacity = f2(smooth(seg(p, 0.95, 1)));
-      if (st.glass) st.glass.style.opacity = f2(smooth(seg(p, 0.95, 1)));
+      if (st.glass) st.glass.style.opacity = f2(smooth(seg(p, 0.96, 1)));
     }
   };
 
@@ -265,18 +282,24 @@
   };
 
   // ---------- 198: flag after flag, fast, then all of them ----------
+  // Round 4, step 3: the carousel runs (0 to 0.5) and fades (0.5 to 0.54);
+  // only then do the 198 tiles settle, one after another (0.55 to 0.92), so
+  // every flag is in, at full strength, before the scene holds.
   SCENES.flags = {
     weight: 80,
     init: function (el) {
       var list = readJSON(el, '.ds-fl-data') || [];
       el.classList.add('ds-fl-live');
       return { list: list, one: el.querySelector('.ds-fl-one'), big: el.querySelector('.ds-fl-big'), name: el.querySelector('.ds-fl-name'),
-        count: el.querySelector('.ds-fl-count'), tiles: all(el, '.ds-fl'), last: -1 };
+        count: el.querySelector('.ds-fl-count'), tiles: all(el, '.ds-fl'), imgs: all(el, '.ds-fl img'), last: -1, loaded: false };
     },
     render: function (el, p, st) {
       var n = st.list.length;
       if (!n) return;
-      var A = seg(p, 0, 0.55);
+      // The tiles' images load as soon as the scene comes near, so none is
+      // still blank when it settles.
+      if (!st.loaded) { st.loaded = true; st.imgs.forEach(function (im) { im.loading = 'eager'; }); }
+      var A = seg(p, 0, 0.5);
       var idx = Math.min(n - 1, Math.floor(A * n));
       if (idx !== st.last) {
         st.last = idx;
@@ -284,8 +307,8 @@
         st.name.textContent = st.list[idx][0];
         st.count.textContent = (idx + 1) + ' of ' + n;
       }
+      st.one.style.opacity = f2(1 - smooth(seg(p, 0.5, 0.54)));
       var g = seg(p, 0.55, 0.92);
-      st.one.style.opacity = f2(1 - smooth(seg(p, 0.5, 0.58)));
       st.tiles.forEach(function (t, i) {
         var o = smooth(seqP(g, i, st.tiles.length, 0, 1));
         t.style.opacity = f2(o);

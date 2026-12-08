@@ -1553,7 +1553,8 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   /* Drawings scale down to about 55% on a phone; their labels are drawn
      larger so they still read at about 10px. */
   .ds-axis, .ds-map-lbl { font-size: 18px; }
-  .ds-vis-sm .ds-map-lbl, .ds-vis-vault .ds-map-lbl, .ds-vis-food .ds-map-lbl { font-size: 15px; }
+  .ds-vis-sm .ds-map-lbl, .ds-vis-vault .ds-map-lbl { font-size: 15px; }
+  .ds-vis-food .ds-map-lbl { font-size: 18px; } /* the phone layout of the plate has room for it (round 4) */
   .ds-mt-lbl { font-size: 30px; }
   .ds-cursor-lbl { font-size: 22px; }
 }
@@ -1698,7 +1699,8 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .ds-ret-count { font: 800 17px system-ui, sans-serif; fill: var(--text); font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .ds-ret-count { font-size: 24px; } }
 /* Plate and magnifier; the weapons pile. */
-.ds-food circle { fill: var(--un-blue); }
+.ds-food circle, .ds-crumb { fill: var(--un-blue); }
+.ds-plate-lbl { fill: var(--text); }
 .ds-lens-bg { fill: var(--panel); }
 .ds-lens-rim { fill: none; stroke: var(--text-secondary); stroke-width: 2.5; }
 .ds-lens-handle { stroke: var(--text-secondary); stroke-width: 5; stroke-linecap: round; }
@@ -2069,9 +2071,9 @@ a.ab-btn:active { transform: scale(0.97); }
 .ab-cat-creative { --cat: var(--accent1); }
 
 /* 7 · sign-off */
-.ab-signoff { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 1.5rem; align-items: center; }
+.ab-signoff { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 1.5rem; align-items: start; padding-top: 6rem; } /* room above the face for the end bubble (round 4) */
 .ab-signoff .ab-head { margin-bottom: 0.6rem; }
-.ab-signoff-face img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; border: 2px solid var(--accent-dynamic); box-shadow: 0 20px 60px -20px var(--glow-color); }
+.ab-signoff-face img, .sb-endface-img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; border: 2px solid var(--accent-dynamic); box-shadow: 0 20px 60px -20px var(--glow-color); }
 
 /* reveal on scroll (about-motion.js; never added under reduced motion) */
 .ab-pre { opacity: 0; transform: translateY(var(--rise-lg)); }
@@ -2178,12 +2180,23 @@ a.ab-btn:active { transform: scale(0.97); }
 @keyframes ab-reveal { from { opacity: 0; transform: translateY(var(--rise-lg)); } to { opacity: 1; transform: none; } }
 /* Step 10: the end bubble. */
 .ab-signoff-face { position: relative; }
-.ab-endbubble { position: absolute; bottom: calc(100% + 12px); left: 50%; z-index: 2; margin: 0; white-space: nowrap; font-size: 0.84rem; font-weight: 600; color: var(--text);
+/* Round 4, step 4: the end face and its bubble (end-face.js), the same at the
+   end of About and of the Dashboard. The bubble pops in with the small bounce
+   of section 15 (0.6 -> 1.06 -> 1 over --motion-base) and wraps on phones. */
+.sb-endface { position: relative; width: 96px; }
+.sb-endbubble { position: absolute; bottom: calc(100% + 12px); left: 0; z-index: 2; margin: 0; width: max-content; max-width: min(300px, calc(100vw - 2.5rem));
+  white-space: normal; text-align: left; font-size: 0.84rem; line-height: 1.4; font-weight: 600; color: var(--text);
   background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 0.45rem 0.8rem; pointer-events: none;
-  opacity: 0; transform: translateX(-50%) scale(0.6); transform-origin: 50% 100%; transition: opacity var(--motion-fast) var(--ease-in-out), transform var(--motion-fast) var(--ease-in-out); }
-.ab-endbubble::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; background: var(--panel); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); transform: translateX(-50%) rotate(45deg); }
-.ab-endbubble.is-shown { opacity: 1; transform: translateX(-50%) scale(1); animation: ab-pop var(--motion-base) var(--ease-out); }
-@keyframes ab-pop { 0% { opacity: 0; transform: translateX(-50%) scale(0.6); } 60% { opacity: 1; transform: translateX(-50%) scale(1.06); } 100% { opacity: 1; transform: translateX(-50%) scale(1); } }
+  opacity: 0; transform: scale(0.6); transform-origin: 48px 100%; transition: opacity var(--motion-fast) var(--ease-in-out), transform var(--motion-fast) var(--ease-in-out); }
+.sb-endbubble::after { content: ''; position: absolute; left: 48px; bottom: -6px; width: 10px; height: 10px; background: var(--panel); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); transform: translateX(-50%) rotate(45deg); }
+.sb-endbubble.is-shown { opacity: 1; transform: none; animation: sb-pop var(--motion-base) var(--ease-out); }
+@keyframes sb-pop { 0% { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: scale(1); } }
+/* Centred, at the end of the Dashboard: the bubble sits centred over the face. */
+.sb-end { display: grid; justify-items: center; padding: 8rem 0 3rem; }
+.sb-end-centred .sb-endbubble { left: 50%; text-align: center; transform: translateX(-50%) scale(0.6); transform-origin: 50% 100%; }
+.sb-end-centred .sb-endbubble::after { left: 50%; }
+.sb-end-centred .sb-endbubble.is-shown { transform: translateX(-50%); animation-name: sb-pop-c; }
+@keyframes sb-pop-c { 0% { opacity: 0; transform: translateX(-50%) scale(0.6); } 60% { opacity: 1; transform: translateX(-50%) scale(1.06); } 100% { opacity: 1; transform: translateX(-50%) scale(1); } }
 .ab-end { height: 1px; }
 /* Step 11: the report library as boxes, grouped by agency. */
 .ab-search input { font: inherit; font-size: 0.86rem; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 0.45rem 0.7rem; min-width: min(18rem, 100%); margin-bottom: 0.75rem; }
@@ -2205,7 +2218,8 @@ a.ab-btn:active { transform: scale(0.97); }
   .ab-deck-live .ab-deck { height: min(380px, 52svh); width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ab-endbubble, .ab-endbubble.is-shown { animation: none; transition: none; transform: translateX(-50%); }
+  .sb-endbubble, .sb-endbubble.is-shown { animation: none; transition: none; transform: none; }
+  .sb-end-centred .sb-endbubble, .sb-end-centred .sb-endbubble.is-shown { transform: translateX(-50%); }
   .ab-pass { transition: none; }
 }
 
@@ -2424,6 +2438,9 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
 
     <!-- Sources: one compact list, rendered by dashboard-story.js -->
     <footer class="ds-sources" id="dashSources"></footer>
+    <!-- Round 4, step 4: the end of the Dashboard, the same face and bubble as the end of About (end-face.js). -->
+    <section class="sb-end sb-end-centred ds-end" id="dsEndSec" aria-label="End of the Dashboard"><div id="dsEndFaceHost"></div></section>
+    <div class="ab-end" id="dsEnd" aria-hidden="true"></div>
   </div>
 </section>
 
@@ -3975,6 +3992,7 @@ async function ask() {
   }
 }
 </script>
+<script src="/static/js/end-face.js"></script>
 <script src="/static/js/about.js"></script>
 <script src="/static/js/sources.js"></script>
 <!-- The page-load reveal: last of the first-screen scripts, so everything it

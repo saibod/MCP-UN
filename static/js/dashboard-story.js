@@ -446,28 +446,49 @@
   // Chapter 5: a plate fills with food; the wasted food piles up around it;
   // a magnifier finds the plate. 457 bins = 1,050 million ÷ 2.3 million tonnes.
   function plateScene() {
-    var N = 457, COLS = 25, bins = '';
+    // Round 4, step 2. Left: "Delivered", the plate with a few crumbs and its
+    // label. Right: "Wasted" over the 457 bins. 1 plate = 1 bin = 2.3 million
+    // tonnes, so the plate ends at the size of one bin. The magnifier comes in
+    // from the bottom left, so it never passes over a label.
+    // Phones get the same 457 bins in 13 columns instead of 25: a taller,
+    // narrower drawing, so its labels stay readable.
+    var narrow = !!(window.matchMedia && window.matchMedia('(max-width: 640px)').matches);
+    var N = 457, COLS = narrow ? 13 : 25, ROWS = Math.ceil(N / COLS), X0 = 270, TOP = 34, bins = '';
+    var Y0 = TOP + (ROWS - 1) * 12.5; // the bottom row
     for (var i = 0; i < N; i++) {
       var r = Math.floor(i / COLS), c = i % COLS;
-      bins += '<use class="ds-bin" data-row="' + r + '" href="#dsBin" x="' + (130 + c * 12) + '" y="' + (226 - r * 12.5) + '" width="9" height="11"/>';
+      bins += '<use class="ds-bin" data-row="' + r + '" href="#dsBin" x="' + (X0 + c * 12) + '" y="' + (Y0 - r * 12.5) + '" width="9" height="11"/>';
     }
-    var px = 118, py = 232; // the plate, tiny, at the foot of the pile
+    var W = X0 + COLS * 12 + 6, px = 60, py = Y0 + 2; // the plate, at the foot, the size of one bin
+    var H = py + 52; // room below for the magnifier and its handle
+    // A few crumbs on the plate (in the plate's own units: it is 12 wide).
+    var crumbs = [[-3.3, -0.8, 0.85, 0], [-1.7, -1.5, 0.65, 40], [0.1, -0.9, 0.95, 75], [1.9, -1.6, 0.6, 120], [3.2, -0.6, 0.75, 160],
+      [-0.9, -0.1, 0.55, 210], [2.3, 0.15, 0.6, 290]].map(function (k) {
+      var x = k[0], y = k[1], s = k[2], a = k[3] * Math.PI / 180;
+      var pt = function (dx, dy) { return f1((x + dx * Math.cos(a) - dy * Math.sin(a)) * 10) / 10 + ' ' + f1((y + dx * Math.sin(a) + dy * Math.cos(a)) * 10) / 10; };
+      return '<path class="ds-crumb" d="M' + pt(-s, -0.2 * s) + 'L' + pt(0.1 * s, -0.7 * s) + 'L' + pt(s, 0) + 'L' + pt(-0.2 * s, 0.6 * s) + 'Z"/>';
+    }).join('');
     var scene_ = '<g class="ds-pile">' + bins + '</g>' +
       '<g class="ds-plate" transform="translate(' + px + ' ' + py + ')"><ellipse class="ds-plate-rim" rx="6" ry="2"/>' +
-      '<g class="ds-food"><circle cx="-2" cy="-1.5" r="1.5"/><circle cx="1" cy="-2" r="1.6"/><circle cx="2.6" cy="-1" r="1.2"/></g></g>';
-    var label = 'Illustration: a plate fills with food, for the 2.3 million tonnes WFP delivered in 2025. Then 457 bins of the same size pile up, for the 1.05 billion tonnes the world wasted in 2022. A magnifier finds the plate, tiny beside the pile.';
+      '<g class="ds-food">' + crumbs + '</g></g>';
+    var label = 'Illustration: a plate with a few crumbs of food, for the 2.3 million tonnes WFP delivered in 2025. Then 457 bins of the same size fill in, row by row, for the 1.05 billion tonnes the world wasted in 2022. A magnifier finds the plate, tiny beside the pile.';
+    var R = 34, ly = py - 2;
     return pinned('plate',
-      svgOpen(440, 262, label) +
-      '<defs><clipPath id="dsLensClip"><circle class="ds-lens-clip" cx="' + px + '" cy="' + (py - 2) + '" r="34"/></clipPath>' +
+      svgOpen(W, H, label) + // room below the plate for the whole magnifier
+      '<defs><clipPath id="dsLensClip"><circle class="ds-lens-clip" cx="' + px + '" cy="' + ly + '" r="' + R + '"/></clipPath>' +
       '<g id="dsPlateScene">' + scene_ + '</g></defs>' +
       '<use href="#dsPlateScene"/>' +
-      '<g class="ds-lens" data-x="' + px + '" data-y="' + (py - 2) + '">' +
-      '<g clip-path="url(#dsLensClip)"><circle class="ds-lens-bg" cx="' + px + '" cy="' + (py - 2) + '" r="34"/>' +
-      '<g class="ds-lens-zoom" data-k="4" transform="translate(' + px + ' ' + (py - 2) + ') scale(4) translate(' + (-px) + ' ' + (-(py - 2)) + ')"><use href="#dsPlateScene"/></g></g>' +
-      '<circle class="ds-lens-rim" cx="' + px + '" cy="' + (py - 2) + '" r="34"/>' +
-      '<line class="ds-lens-handle" x1="' + (px + 24) + '" y1="' + (py - 26) + '" x2="' + (px + 50) + '" y2="' + (py - 52) + '"/></g>' +
-      '<text class="ds-map-lbl ds-lens-lbl" x="' + (px + 56) + '" y="' + (py - 54) + '">Delivered</text>' +
-      '<text class="ds-map-lbl" x="300" y="256" text-anchor="middle">Wasted</text></svg>' +
+      '<text class="ds-map-lbl ds-lbl-delivered" x="' + px + '" y="' + (py - (narrow ? 58 : 50)) + '" text-anchor="middle">Delivered</text>' +
+      '<text class="ds-map-lbl ds-plate-lbl">' + (narrow ? ['2.3M tonnes', 'of food', 'delivered', 'by WFP'] : ['2.3M tonnes', 'of food delivered', 'by WFP']).map(function (t, k, arr) {
+        var gap = narrow ? 19 : 16;
+        return '<tspan x="100" y="' + (py - 4 + (k - (arr.length - 1) / 2) * gap) + '">' + t + '</tspan>';
+      }).join('') + '</text>' +
+      '<text class="ds-map-lbl ds-lbl-wasted" x="' + (W - 72) + '" y="' + (TOP - 6) + '" text-anchor="middle">Wasted</text>' +
+      '<g class="ds-lens" data-x="' + px + '" data-y="' + ly + '" data-handle="dl">' + // handle down-left, away from the labels
+      '<g clip-path="url(#dsLensClip)"><circle class="ds-lens-bg" cx="' + px + '" cy="' + ly + '" r="' + R + '"/>' +
+      '<g class="ds-lens-zoom" data-k="4" transform="translate(' + px + ' ' + ly + ') scale(4) translate(' + (-px) + ' ' + (-ly) + ')"><use href="#dsPlateScene"/></g></g>' +
+      '<circle class="ds-lens-rim" cx="' + px + '" cy="' + ly + '" r="' + R + '"/>' +
+      '<line class="ds-lens-handle" x1="' + (px - 24) + '" y1="' + (ly + 24) + '" x2="' + (px - 46) + '" y2="' + (ly + 46) + '"/></g></svg>' +
       '<p class="ds-key">Illustration: 1 plate or 1 bin = 2.3 million tonnes of food.</p>',
       'ds-vis-food', '') + glassAfter('The world wastes ~450× what WFP delivers.†');
   }

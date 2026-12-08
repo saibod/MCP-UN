@@ -327,29 +327,12 @@
     });
   });
 
-  // ---------- the sign-off: a glance as it comes into view (scroll-driven) ----------
-  safe('sign-off', function () {
-    var img = document.getElementById('abSignoffImg');
-    if (!img) return;
-    var HOME = '/static/faces/gaze_px0p0_py0p0_256.webp';
-    img.src = HOME;
-    if (REDUCED || mq('(max-width: 640px)') || !FINE) return;
-    var seq = ['/static/faces/gaze_pxm15p0_py0p0_256.webp', '/static/faces/gaze_px15p0_py0p0_256.webp', HOME];
-    seq.forEach(function (s) { var im = new Image(); im.src = s; });
-    var shown = HOME;
-    addScene(document.getElementById('abSignoff'), { render: function (e, p) {
-      var src = p < 0.25 ? HOME : p < 0.5 ? seq[0] : p < 0.75 ? seq[1] : HOME;
-      if (src !== shown) { shown = src; img.src = src; }
-    } }, { end: 0.4 });
-  });
-
-  // ---------- the end bubble (step 10) ----------
-  safe('end bubble', function () {
-    var end = document.getElementById('abEnd'), bubble = document.getElementById('abEndBubble');
-    if (!end || !bubble || !('IntersectionObserver' in window)) return;
-    new IntersectionObserver(function (es) {
-      es.forEach(function (e) { bubble.classList.toggle('is-shown', e.isIntersecting && active()); });
-    }, { threshold: 0 }).observe(end);
+  // ---------- the end face and its bubble (round 4, step 4) ----------
+  // One component, shared with the end of the Dashboard (end-face.js): the
+  // face follows the pointer; the bubble pops in at the very end of the page
+  // and goes when the reader scrolls back up.
+  safe('end face', function () {
+    if (window.SaberEnd) window.SaberEnd.wire(document.getElementById('abEndFace'), document.getElementById('abEnd'), panel);
   });
 
   // ---------- page level: progress line, back to top, side dots, parallax ----------
