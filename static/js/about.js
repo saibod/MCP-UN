@@ -117,15 +117,10 @@
     { id: 'vibeCoding', when: 'Current experiment', role: 'Saber UN MCP', where: 'Personal open source project', lane: 'side', leg: [6, 5],
       links: [{ label: 'Open the temporary live website', url: 'https://outside-ochre.vercel.app/' },
               { label: 'View the GitHub repository', url: 'https://github.com/saibod/MCP-UN' }] },
-    // The last pass: what comes next. It also carries the CV link, which turns
-    // into a download only once the file is really there (below).
-    { id: 'next', when: 'Coming soon', role: 'Next: new opportunities in the tech space.', where: '', lane: 'work', leg: [5, 6], cv: true, links: [] }
+    // The last pass: what comes next (Saber, round 4: "New role coming soon").
+    { id: 'next', when: 'Coming soon', role: 'Next: new opportunities in the tech space.', where: 'New role coming soon', lane: 'work', leg: [5, 6], links: [] }
   ];
   window.ABOUT_PASSES = PASSES;
-  // TODO(Saber): add the CV file at static/cv/saber-mejaat-cv.pdf (or change
-  // CV_PATH). The last boarding pass checks for it and becomes a download
-  // link only once the file is really there.
-  var CV_PATH = '/static/cv/saber-mejaat-cv.pdf';
 
   // ---------- 4 · The other soundtrack ----------
   var YT = 'https://youtube.com/@internationalmattermusic?si=GASdqYt905y2pNkl';
@@ -313,7 +308,6 @@
       '<h3 class="ab-pass-role">' + esc(p.role) + '</h3>' +
       (p.where ? '<p class="ab-pass-org">' + esc(p.where) + '</p>' : '') +
       (p.note ? '<p class="ab-pass-note">' + esc(p.note) + '</p>' : '') +
-      (p.cv ? '<p class="ab-pass-org"><a class="ab-cv-link" id="cvDownloadBtn" aria-disabled="true">CV coming soon</a></p>' : '') +
       '</div>' +
       '<div class="ab-pass-stub"><span class="ab-pass-k">Lane</span><span class="ab-lane ab-lane-' + p.lane + '">' + esc(LANE_LABEL[p.lane]) + '</span>' + links + '</div></li>';
   }
@@ -488,17 +482,6 @@
     });
   });
 
-  // The CV pass becomes a download link only once the file is really there.
-  (function () {
-    var a = document.getElementById('cvDownloadBtn');
-    if (!a || typeof fetch !== 'function') return;
-    fetch(CV_PATH, { method: 'HEAD' }).then(function (r) {
-      if (!r.ok) throw new Error('no CV');
-      a.href = CV_PATH; a.setAttribute('download', ''); a.removeAttribute('aria-disabled');
-      a.textContent = 'Download CV';
-      var pass = document.getElementById('pass-next'); if (pass) pass.classList.add('is-ready');
-    }).catch(function () { a.title = 'No public CV file is published yet.'; });
-  })();
 
   // ---------- 6 · resource filter (chips show live counts) ----------
   var resChips = root.querySelectorAll('#resourceFilters .ab-chip');

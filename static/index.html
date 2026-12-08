@@ -1292,7 +1292,8 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .ds-origin { display: grid; gap: 0.35rem; padding: 1.4rem 0; border-top: 1px solid var(--rule); }
 .ds-origin:first-child { border-top: 0; padding-top: 0; }
 .ds-origin-name { font-size: clamp(1.7rem, 5vw, 2.7rem); font-weight: 800; line-height: 1.1; }
-.ds-origin-val { color: var(--accent-text); white-space: nowrap; }
+/* UNHCR data: UN blue, never orange (MOTION.md section 1; Saber, round 4). */
+.ds-origin-val { color: var(--un-blue); white-space: nowrap; }
 .ds-origin-line { font-size: 1.05rem; color: var(--text-secondary); }
 .ds-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem 3rem; }
 @media (min-width: 900px) { .ds-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -1948,7 +1949,6 @@ a.ab-btn:active { transform: scale(0.97); }
 .ab-pass-links a { color: var(--accent-text); font-weight: 600; text-decoration: none; }
 .ab-pass-links a:hover { text-decoration: underline; }
 .ab-lane { font-size: 0.72rem; font-weight: 700; color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 0.15rem 0.55rem; }
-.ab-cv-link { color: var(--muted); text-decoration: none; }
 .ab-arrow { width: 38px; height: 38px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 1rem; cursor: pointer; }
 .ab-arrow:disabled { opacity: 0.4; cursor: default; }
 
@@ -2175,7 +2175,6 @@ a.ab-btn:active { transform: scale(0.97); }
 .ab-journey .ab-pass-org { font-size: 0.95rem; }
 .ab-journey .ab-pass-note { font-size: 0.95rem; line-height: 1.5; font-style: normal; color: var(--text-secondary); }
 .ab-journey .ab-pass-links { font-size: 0.85rem; }
-.ab-pass.is-ready .ab-cv-link { color: var(--accent-text); }
 /* With the scene running, the deck is a window onto the passes: the list moves
    so the pass in place sits in the middle (about-motion.js). */
 .ab-journey .ab-deck { max-height: 70svh; overflow-y: auto; padding: 0.5rem; }

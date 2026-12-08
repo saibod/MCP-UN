@@ -314,8 +314,8 @@ async def main():
         legs_ok = await page.evaluate("""() => { const P = [...document.querySelectorAll('#abJourney .ab-pass')].filter(p => p.dataset.from != null);
             return P.slice(0, 6).map(p => [+p.dataset.from, +p.dataset.to]); }""")
         record("the first flights follow the places in order", legs_ok == [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]], legs_ok)
-        cv = await page.evaluate("[document.getElementById('cvDownloadBtn').textContent, document.getElementById('cvDownloadBtn').getAttribute('aria-disabled'), !!document.querySelector('#pass-next #cvDownloadBtn'), !!document.getElementById('pass-cv')]")
-        record("the last pass, Next, carries the CV link, 'coming soon' until the file exists", cv == ["CV coming soon", "true", True, False], cv)
+        nxt = await page.evaluate("[document.querySelector('#pass-next .ab-pass-org').textContent, !!document.getElementById('cvDownloadBtn'), /\\bCV\\b/.test(document.getElementById('tab-about').textContent)]")
+        record("the last pass, Next, says 'New role coming soon'; no CV link anywhere", nxt == ["New role coming soon", False, False], nxt)
         await page.click('#abJourneyChips .ab-chip[data-lane="un"]')
         dim = await page.evaluate("""() => [...document.querySelectorAll('.ab-pass')].map(p => [p.dataset.lane, p.classList.contains('is-dim'), !p.hidden])""")
         record("a lane chip dims the other passes and hides none",

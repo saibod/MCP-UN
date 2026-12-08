@@ -753,3 +753,11 @@ scroll. Within its turn:
   (900px and up), "The UN years" runs down the right across both rows, so
   its bottom meets the bottom of "Lately". Cards in a row end at the same
   line.
+
+### Decisions after round 4 (Saber, 8 December 2026)
+
+- The journey's length, the page lengths, the 4vh edge margin and the 35%
+  drawing floor are kept as they are (sections 17 and 18).
+- The Dashboard's origin values (refugees by country of origin) are UNHCR
+  data, so they are now `--un-blue`, not orange (section 1).
+- The last boarding pass says "New role coming soon"; there is no CV link.
