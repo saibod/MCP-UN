@@ -374,8 +374,8 @@
     }).join('');
     return section(6, 'abReceipts', 'The receipts.',
       '<p class="ab-sub">Every number on this site comes from somewhere you can check. Here\'s the full list.</p>' +
-      '<ul class="ab-stats" id="abStats">' + stats + '</ul>' +
-      '<div class="ab-stats-wait" id="abStatsWait">' + skeleton('Counting the sources…') + '</div>' +
+      '<div class="ab-stats-box" id="abStatsBox"><ul class="ab-stats" id="abStats">' + stats + '</ul>' +
+      '<div class="ab-stats-wait" id="abStatsWait">' + skeleton('Counting the sources…') + '</div></div>' +
       '<h3 class="ab-sub-h">Who the numbers come from</h3>' +
       '<div class="ab-const" id="abConst">' + skeleton('Drawing the sources map…') + '</div>' +
       '<h3 class="ab-sub-h">Live data pipes</h3>' +

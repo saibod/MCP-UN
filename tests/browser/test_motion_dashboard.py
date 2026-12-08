@@ -50,6 +50,24 @@ def record(name, ok, detail=""):
     print(("PASS " if ok else "FAIL ") + name + (f" - {detail}" if detail and not ok else ""))
 
 
+# Round 4 (MOTION.md section 17): figures play inside centred screens, one
+# after another, with the scroll. This puts the screen holding `sel` at
+# progress f (0 to 1) and waits for the eased progress to arrive.
+SCREEN_AT = """async ([sel, f]) => {
+  const el = document.querySelector(sel);
+  const s = ScrollScenes.screens().find(x => x.el.contains(el));
+  if (!s) return false;
+  window.scrollTo({ top: Math.round(s.el.getBoundingClientRect().top + scrollY - s.top + s.run * f), behavior: 'instant' });
+  for (let k = 0; k < 240; k++) { await new Promise(r => requestAnimationFrame(r)); if (s.sp !== null && Math.abs(s.sp - f) < 1e-9 && k > 4) break; }
+  await new Promise(r => setTimeout(r, 80));
+  return true;
+}"""
+# The figures of the screen holding `sel`, in order, with their opacity.
+SCREEN_FIGS = """(sel) => { const el = document.querySelector(sel);
+  const s = ScrollScenes.screens().find(x => x.el.contains(el));
+  return [...s.stage.querySelectorAll('.ds-fig')].map(x => ({ o: +getComputedStyle(x).opacity, pending: x.hasAttribute('data-ds-pending') })); }"""
+
+
 async def route_lib(route):
     name = route.request.url.rsplit("/", 1)[-1]
     await asyncio.sleep(0.3)
@@ -101,16 +119,14 @@ async def main():
             .map(x => +getComputedStyle(x).opacity)""")
         record("a figure peeking in at the very bottom edge is not shown early (no pop)",
                all(o < 0.05 for o in edge), edge)
-        await page.evaluate("document.getElementById('dsDelivers').scrollIntoView({block: 'start'})")
-        await page.wait_for_timeout(1000)
-        first = await page.evaluate("""() => { const f = document.querySelector('#dsDelivers .ds-fig');
-            return +getComputedStyle(f).opacity === 1 && !f.hasAttribute('data-ds-pending'); }""")
-        record("the first figure in view is in after 1s", first)
-        # The next ones take their turn, one focus at a time (MOTION.md 10-11).
-        await page.wait_for_timeout(4000)
-        after = await page.evaluate("""() => [...document.querySelectorAll('#dsDelivers .ds-fig')]
-            .filter(x => { const r = x.getBoundingClientRect(); return r.top < innerHeight * 0.85 && r.bottom > 0; })
-            .map(x => ({ o: +getComputedStyle(x).opacity, pending: x.hasAttribute('data-ds-pending') }))""")
+        # Round 4: early in its screen only the first figure is in; the next
+        # take their turn with the scroll (MOTION.md section 17).
+        await page.evaluate(SCREEN_AT, ['#dsDelivers .ds-fig', 0.12])
+        early = await page.evaluate(SCREEN_FIGS, '#dsDelivers .ds-fig')
+        record("the first figure in view is in first; the others wait their turn",
+               early and early[0]["o"] > 0.5 and all(a["o"] < 0.05 for a in early[1:]), early)
+        await page.evaluate(SCREEN_AT, ['#dsDelivers .ds-fig', 0.9])
+        after = await page.evaluate(SCREEN_FIGS, '#dsDelivers .ds-fig')
         record("once in view, they rise in and stay fully visible",
                after and all(a["o"] == 1 and not a["pending"] for a in after), after)
         steps = [a for a in await page.evaluate("window.__anims") if a["label"] == ".ds-fig"]

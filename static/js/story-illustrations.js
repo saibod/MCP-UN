@@ -165,12 +165,14 @@
         var w = row.querySelector('.ds-hwrap'), fill = w.querySelector('.ds-hfill'), tip = w.querySelector('.ds-htip');
         var span = Math.max(0, w.getBoundingClientRect().width - 20);
         fill.style.willChange = 'transform'; tip.style.willChange = 'transform';
-        M.animate({ curve: M.HEAVY, duration: 1200, delay: i * EACH, update: function (x) {
+        var bar = M.animate({ curve: M.HEAVY, duration: 1200, delay: i * EACH, update: function (x) {
           fill.style.transform = 'scaleX(' + Math.max(0, x).toFixed(4) + ')';
           tip.style.transform = 'translateX(' + f2(-span * (1 - x)) + 'px)';
         }, done: function () { clear(fill); clear(tip); if (--left === 0) done(); } });
+        // A bar and its value are one beat: they move together, then the next bar (round 4).
+        if (bar) bar.key = 'host' + i;
         var val = row.querySelector('.ds-rank-val');
-        if (val) (M.later || setTimeout)(function () { M.roll(val, 1200); }, i * EACH);
+        if (val) { val.__beatKey = 'host' + i; (M.later || setTimeout)(function () { M.roll(val, 1200); }, i * EACH); }
       });
       return 1200 + (rows.length - 1) * EACH;
     }

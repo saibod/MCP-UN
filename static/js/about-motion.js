@@ -149,6 +149,7 @@
   var SCENES = SS ? SS.scenes : (window.__storyScenes || {});
   // The pipeline: a dot travels with the scroll and lights each station.
   SCENES.aboutPipe = {
+    weight: 60,
     init: function (el) { return { st: all(el, '.ab-station') }; },
     render: function (el, p, st) {
       var P = clamp01(p / 0.9), n = st.st.length;
@@ -164,6 +165,7 @@
   // The route (step 7): the dotted line draws, the plane flies along it and
   // lands at each stop with a pulse; the stop's stamp presses in.
   SCENES.aboutRoute = {
+    weight: 180,
     init: function (el) {
       el.classList.add('ab-live');
       return { stamps: all(el, '.ab-stamp'), on: [] };
@@ -194,6 +196,7 @@
   // happened and the plane flies there.
   var MINI = null;
   SCENES.aboutPasses = {
+    weight: 200,
     init: function (el) {
       el.classList.add('ab-deck-live');
       var host = el.querySelector('#abMiniMap');
@@ -231,6 +234,18 @@
     }
   };
 
+  // ---------- screens: one centred scene at a time (round 4, MOTION.md section 17) ----------
+  // The map, the pipeline, the passes and the receipts each hold still in the
+  // middle of the window while they play, hold their last frame, then let go;
+  // what follows only comes in after that.
+  safe('screens', function () {
+    if (REDUCED || !SS || !SS.screenFromTrack) return;
+    SS.screenFromTrack(root.querySelector('.ab-route[data-sticky]'));
+    SS.wrap(root.querySelector('.ab-pipe[data-scene]'));
+    SS.screenFromTrack(root.querySelector('.ab-deck-track[data-sticky]'));
+    SS.wrap(document.getElementById('abStatsBox'));
+  });
+
   // ---------- reveals on the scroll ----------
   // Native CSS scroll-driven animation where the browser has it (see the
   // stylesheet: animation-timeline: view()); the same movement from the
@@ -255,7 +270,7 @@
       var box = document.getElementById('abStats');
       if (!box || armed) return;
       armed = true;
-      var cols = [];
+      var nums = [];
       all(box, '.ab-odo').forEach(function (odo) {
         var v = odo.getAttribute('data-value');
         if (!v) return;
@@ -264,12 +279,18 @@
           var strip = ''; for (var k = 0; k <= 9; k++) strip += '<span>' + k + '</span>';
           return '<span class="ab-odo-col" data-d="' + d + '"><span class="ab-odo-strip">' + strip + '</span></span>';
         }).join('') + '</span>';
+        var cols = [];
         all(odo, '.ab-odo-col').forEach(function (c, i, arr) { cols.push({ strip: c.firstChild, d: +c.getAttribute('data-d'), lag: (arr.length - 1 - i) * 0.08 }); });
+        nums.push(cols);
       });
-      // Each column rolls up to its digit, the left-most last; never above.
+      // One number at a time (round 4): its columns roll up to their digits,
+      // the left-most last; never above the value.
       addScene(box, { render: function (e, p) {
-        cols.forEach(function (c) { c.strip.style.transform = 'translateY(' + f2(-10 * c.d * ease(seg(p, c.lag, 0.7 + c.lag))) + '%)'; });
-      } }, { end: 0.35 });
+        nums.forEach(function (cols, k) {
+          var q = SS && SS.seqP ? SS.seqP(p, k, nums.length, 0, 1) : p;
+          cols.forEach(function (c) { c.strip.style.transform = 'translateY(' + f2(-10 * c.d * ease(seg(q, c.lag, 0.7 + c.lag))) + '%)'; });
+        });
+      } }, { end: 0.35, weight: 50 });
     }
     document.addEventListener('about:stats', function () { safe('odometers', arm); });
     if (document.querySelector('.ab-stat:not([hidden])')) arm();
@@ -290,11 +311,13 @@
     if (!deck || !track) return;
     var n = deck.querySelectorAll('.ab-pass').length;
     function stepPx() {
+      var s = track.__screen;
+      if (s && s.run) return n > 1 ? Math.max(40, s.run * (SS.PLAY || 0.85) / (n - 1)) : 0;
       var st = track.querySelector('[data-stage]');
       return n > 1 ? Math.max(40, (track.offsetHeight - (st ? st.offsetHeight : 0)) / (n - 1)) : 0;
     }
     function go(dir) {
-      if (!track.classList.contains('sc-pinned')) { deck.scrollBy({ top: dir * 200, behavior: REDUCED ? 'auto' : 'smooth' }); return; }
+      if (!track.classList.contains('sc-pinned') && !track.classList.contains('sc-screen')) { deck.scrollBy({ top: dir * 200, behavior: REDUCED ? 'auto' : 'smooth' }); return; }
       window.scrollBy({ top: dir * stepPx(), behavior: REDUCED ? 'auto' : 'smooth' });
     }
     all(root, '.ab-deck-nav .ab-arrow').forEach(function (b) { b.addEventListener('click', function () { go(+b.getAttribute('data-dir')); }); });

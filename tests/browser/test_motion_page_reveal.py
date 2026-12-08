@@ -52,6 +52,24 @@ def record(name, ok, detail=""):
     print(("PASS " if ok else "FAIL ") + name + (f" - {detail}" if detail and not ok else ""))
 
 
+# Round 4 (MOTION.md section 17): figures play inside centred screens, one
+# after another, with the scroll. This puts the screen holding `sel` at
+# progress f (0 to 1) and waits for the eased progress to arrive.
+SCREEN_AT = """async ([sel, f]) => {
+  const el = document.querySelector(sel);
+  const s = ScrollScenes.screens().find(x => x.el.contains(el));
+  if (!s) return false;
+  window.scrollTo({ top: Math.round(s.el.getBoundingClientRect().top + scrollY - s.top + s.run * f), behavior: 'instant' });
+  for (let k = 0; k < 240; k++) { await new Promise(r => requestAnimationFrame(r)); if (s.sp !== null && Math.abs(s.sp - f) < 1e-9 && k > 4) break; }
+  await new Promise(r => setTimeout(r, 80));
+  return true;
+}"""
+# The figures of the screen holding `sel`, in order, with their opacity.
+SCREEN_FIGS = """(sel) => { const el = document.querySelector(sel);
+  const s = ScrollScenes.screens().find(x => x.el.contains(el));
+  return [...s.stage.querySelectorAll('.ds-fig')].map(x => ({ o: +getComputedStyle(x).opacity, pending: x.hasAttribute('data-ds-pending') })); }"""
+
+
 async def route_lib(route):
     name = route.request.url.rsplit("/", 1)[-1]
     await asyncio.sleep(0.3)
@@ -132,19 +150,12 @@ async def main():
             .map(x => [x, ...x.children].some(k => k.style.opacity !== '' && +k.style.opacity < 0.5))""")
         record("item 5: story blocks just below the fold wait at their start, for the scroll", len(ahead) > 0 and all(ahead), ahead)
         record("item 5: no story block on the first screen is left waiting", story["pendingOnScreen"] == 0, story)
-        await page.evaluate("document.getElementById('dsDelivers').scrollIntoView({block: 'start'})")
-        # Chapters off screen skip layout (content-visibility), so the first
-        # jump can land short; the dot navigation checks again, and so do we.
-        await page.wait_for_timeout(80)
-        await page.evaluate("document.getElementById('dsDelivers').scrollIntoView({block: 'start'})")
-        # Figures take their turn, one focus at a time (MOTION.md 10-11).
-        await page.wait_for_timeout(5000)
-        revealed = await page.evaluate("""() => { const b = [...document.querySelectorAll('#dsDelivers [data-ds-reveal]')]
-            .filter(x => { const r = x.getBoundingClientRect(); return r.top < innerHeight * 0.85 && r.bottom > 0; });
-            return { onScreen: b.length, stillPending: b.filter(x => x.hasAttribute('data-ds-pending')).length,
-                     opacities: b.map(x => +getComputedStyle(x).opacity) }; }""")
+        # Round 4 (MOTION.md section 17): a screen's blocks come in one after
+        # another with the scroll; at its hold, every one is in, in full.
+        await page.evaluate(SCREEN_AT, ['#dsDelivers .ds-fig', 0.9])
+        revealed = await page.evaluate(SCREEN_FIGS, '#dsDelivers .ds-fig')
         record("item 5: blocks reveal as they scroll into view",
-               revealed["onScreen"] > 0 and revealed["stillPending"] == 0 and all(o == 1 for o in revealed["opacities"]), revealed)
+               revealed and all(a["o"] == 1 and not a["pending"] for a in revealed), revealed)
         await ctx.close()
 
         # ---------------- Chat: MOTION.md section 7, shot by shot ----------------

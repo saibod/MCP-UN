@@ -598,3 +598,46 @@ with the answer.
 | Tier | carried by the square glyph only (🟦 Dashboard or live API, 🟨 report library, 📄 read in full, 🟩 UN website read today, ⬜ search snippet only), so **no new colour** is added |
 | Web note | one quiet line in `--muted`, 0.78rem, when a UN website was used |
 | Status | the thinking label swaps its text to "Checking official UN websites…" while a web search runs; the existing thinking dots keep their 1.1s rhythm |
+
+## 17. One centred scene at a time (round 4, December 2026)
+
+From Saber's round 4 brief, Step 1, and his answers (8 December 2026). This
+section wins over sections 10-15 for the Dashboard story and the About
+scenes. Implemented in `static/js/story-scroll.js` (the screens) and
+`static/js/story-motion.js` (one thing at a time inside a figure).
+Checked by `tests/browser/test_scene_sequence.py`.
+
+### Screens
+
+Every scene is a **screen**: a stage pinned in the middle of the window
+while it plays, with its own runway of scroll.
+
+| | Value | Source |
+|---|---|---|
+| Centred | the stage's top is set so the stage sits in the middle of the window (`(window - stage) / 2`); at least **4vh** (24px minimum) clear of the top and bottom | brief: centred, never hugging an edge; the 4vh margin is new, to confirm |
+| Play | **0 to 85%** of the runway: the scenes inside run one after another | brief |
+| Hold | **85 to 100%**: everything at its final frame, nothing moves | brief |
+| Release | at 100% the stage scrolls away; the space after it is measured so the next section is still just below the window at that moment, and is at least **25vh** | brief |
+| Runway | about **40vh** of scroll per figure (28vh per origin card, 14vh per line), **80vh to 200vh** per screen | Saber, question 11 |
+| What a screen holds | on the Dashboard, whole rows of cards as the grid lays them out at that width, as many as fit the window; the chapter's heading goes with its first row. A short line that does not fit (a caveat, a list's sources) and the videos follow in the normal flow | new |
+| Headings | not part of the sequence: a section begins with its heading scrolling in, then its stage settles in the middle and plays. Cards stay hidden until their turn | brief: no empty boxes early |
+| Too tall | in this order: the largest drawing gets narrower (its own box, so labels on it move with it), down to **35%** of its width (40% on a phone); then, on a wide screen, the whole stage down to 55%; then the chapter's heading waits just above its stage. Text is never made smaller | new, to confirm |
+| Off screen | a Dashboard stage far from the window is not styled or painted (`content-visibility: auto`), with its measured size as its placeholder, so nothing jumps and a theme switch stays instant; its 22px top and bottom padding (room for a card's hover glow) counts towards the 4vh margin | as section 12 |
+| Reduced motion, no JavaScript, any error | no screens, nothing pinned: every scene at its final frame (section 8) | as before |
+
+### One thing at a time
+
+| | Value |
+|---|---|
+| Between the scenes of a screen | the next starts when the one before is **92%** done (Saber's rule: at most 10% overlap) |
+| Inside a scene (bars, rows, pins, flags, coins, walkers, dots) | the same: each item starts when the one before is 92% done (`ScrollScenes.seq`) |
+| Inside a figure | its recorded movements are laid out again one after another: the card arrives with its number, then the line, the drawing and the sources; the number rolls; then the drawing plays. A crowd (21 walkers, 29 lit dots) keeps the time the crowd took, one by one. A bar and its value move together, as one item |
+
+The figures' springs, durations and colours are unchanged (sections 10-15);
+only their order changed. The scroll replaces the clock, as in section 15.
+
+**To confirm with Saber:** the 4vh edge margin; how far a drawing may shrink
+to fit a laptop window (35%); the length. The Dashboard is now about 46
+window-heights of scrolling at 1440 by 900 (was 18), 50 at 1366 by 700 (was
+22) and 57 on a phone (was 26). The About page barely changes (24 at 1440 by
+900, was 22). One number sets it: about 40vh of scroll per figure.

@@ -66,6 +66,20 @@ async def route_lib(route):
         await route.fulfill(body=f.read(), content_type="text/css" if name.endswith(".css") else "application/javascript")
 
 
+# Round 4 (MOTION.md section 17): scenes play inside centred screens. This
+# scrolls so the screen holding `sel` is at progress f (0 to 1) and waits
+# until the eased progress has arrived.
+SCREEN_AT = """async ([sel, f]) => {
+  const el = document.querySelector(sel);
+  const s = ScrollScenes.screens().find(x => x.el.contains(el));
+  if (!s) return false;
+  window.scrollTo({ top: Math.round(s.el.getBoundingClientRect().top + scrollY - s.top + s.run * f), behavior: 'instant' });
+  for (let k = 0; k < 240; k++) { await new Promise(r => requestAnimationFrame(r)); if (s.sp !== null && Math.abs(s.sp - f) < 1e-9 && k > 4) break; }
+  await new Promise(r => setTimeout(r, 80));
+  return true;
+}"""
+
+
 async def open_page(browser, path="/", **kw):
     ctx = await browser.new_context(**({"viewport": {"width": 1440, "height": 900}} | kw))
     await ctx.route("https://unpkg.com/**", route_lib)
@@ -127,7 +141,7 @@ async def main():
                and donate["note"] == "Opens UNHCR’s official site. This site takes no donations.", donate)
         record("the disclaimer stays: personal prototype, not an official product",
                "personal prototype" in hero and "Not an official UNHCR or UN product" in hero)
-        heads = await page.eval_on_selector_all("#tab-dashboard .ds-chapter > .ds-head", "els => els.map(e => e.textContent.trim())")
+        heads = await page.eval_on_selector_all("#tab-dashboard .ds-chapter .ds-head", "els => els.map(e => e.textContent.trim())")
         record("seven chapters, in the briefed order", heads == CHAPTERS, heads)
         nums = await page.eval_on_selector_all("#dashStory .ds-num", "els => els.map(e => (e.getAttribute('aria-label') || e.textContent))")
         record("every briefed big number is shown, in order (none left out)", nums == NUMBERS, nums)
@@ -254,17 +268,13 @@ async def main():
                 await page.wait_for_timeout(120)
             await page.wait_for_timeout(500)
         holds = []
-        for frac in (0.95, 0.84, 0.7, 0.6, 0.5, 0.42, 0.36, 0.3, 0.2):
-            await place2('#dsHomeNotSafe .ds-fig:has([data-vis=tents])', frac)
+        for frac in (0, 0.2, 0.4, 0.5, 0.55, 0.6, 0.65, 0.75, 1):
+            await page.evaluate(SCREEN_AT, ['#dsHomeNotSafe .ds-fig:has([data-vis=tents])', frac])
             holds.append(await page.evaluate("""() => [...document.querySelectorAll('#dsHomeNotSafe [data-vis=tents] .ds-house')]
                 .filter(h => +(h.style.opacity === '' ? 1 : h.style.opacity) > 0.5).length"""))
         record("3 of 100: the tents show first, then three become houses one by one, with the scroll",
                holds[0] == 0 and holds[-1] == 3 and (1 in holds or 2 in holds), holds)
-        await page.evaluate("document.getElementById('dsCosts').scrollIntoView({block: 'start'})")
-        for _ in range(12):
-            await page.wait_for_timeout(1000)
-            await page.mouse.wheel(0, 300)
-        await page.wait_for_timeout(4000)
+        await page.evaluate(SCREEN_AT, ['#dsCosts [data-scene=cash]', 1])
         cash = await page.evaluate("""() => [...document.querySelectorAll('#dsCosts [data-scene=cash]')].map(v => ({
             pct: +v.dataset.pct, lit: v.querySelectorAll('.ds-cash-on.ds-lit').length,
             coins: [...v.querySelectorAll('.ds-cash-coin')].filter(c => +(c.style.opacity || 1) > 0.9).length }))""")
@@ -293,8 +303,11 @@ async def main():
         par = await page.evaluate("""() => [...document.querySelectorAll('#dsDelivers .ds-num')].map(n => n.style.translate).filter(Boolean)""")
         record("desktop: big numbers drift with the scroll, at most 20px either way (40px in all)",
                par and all(abs(float(v.split()[1].replace('px', ''))) <= 20 for v in par), par[:3])
-        sticky = await page.evaluate("getComputedStyle(document.querySelector('#dsDelivers > .ds-head')).position")
-        record("bento layout: chapter titles sit above their cards, not pinned (MOTION.md section 10, updated)", sticky != "sticky", sticky)
+        head = await page.evaluate("""() => { const h = document.querySelector('#dsDelivers .ds-head'), g = document.querySelector('#dsDelivers .ds-grid');
+            return { pos: getComputedStyle(h).position, above: h.getBoundingClientRect().bottom <= g.getBoundingClientRect().top + 1,
+                     inStage: !!h.closest('.sc-stage') }; }""")
+        record("bento layout: chapter titles sit above their cards and come in with them, not pinned on their own (MOTION.md section 17)",
+               head["pos"] != "sticky" and head["above"] and head["inStage"], head)
         cols = await page.evaluate("getComputedStyle(document.querySelector('#dsDelivers .ds-grid')).gridTemplateColumns.split(' ').length")
         record("bento layout: a 6-column grid on desktop", cols == 6, cols)
         await ctx.close()
@@ -302,9 +315,10 @@ async def main():
         ctx, page = await open_page(browser, viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
         await page.evaluate("document.getElementById('dsDelivers').scrollIntoView({block: 'start'})")
         await page.wait_for_timeout(600)
-        mob = await page.evaluate("""() => ({ sticky: getComputedStyle(document.querySelector('#dsDelivers > .ds-head')).position,
+        mob = await page.evaluate("""() => ({ screens: ScrollScenes.screens().filter(s => s.el.closest('#tab-dashboard')).length,
+            centred: ScrollScenes.screens().filter(s => s.el.closest('#tab-dashboard')).every(s => s.fits),
             par: [...document.querySelectorAll('.ds-num')].map(n => n.style.translate).filter(Boolean).length })""")
-        record("phone: no pinning and no parallax", mob["sticky"] != "sticky" and mob["par"] == 0, mob)
+        record("phone: scenes are centred screens too (round 4), and nothing drifts (no parallax)", mob["screens"] > 10 and mob["centred"] and mob["par"] == 0, mob)
         await ctx.close()
 
         # ---------------- reduced motion ----------------

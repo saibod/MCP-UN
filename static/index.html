@@ -1562,10 +1562,11 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
    Several cards per row: 3 (thirds) or 2 (halves) on desktop, 2 on tablet,
    1 on phones. Source order is reading order, on every width. */
 #tab-dashboard .container { max-width: 1200px; }
-/* Chapters off screen are not styled or painted until they come near, so a
-   theme switch only repaints what is visible (the drawings hold thousands
-   of small shapes). The placeholder height keeps the scrollbar steady. */
-#dashStory .ds-chapter { content-visibility: auto; contain-intrinsic-size: auto 1400px; }
+/* Round 4: chapters are always laid out at their real height (a guessed
+   placeholder height made positions jump while scrolling). Drawings that
+   reach past their own box are clipped at the chapter's sides, as before;
+   overflow-x: clip keeps the pinned stages inside working (hidden would not). */
+#dashStory .ds-chapter, #dashStory .ds-hero { overflow-x: clip; }
 .ds-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
 .ds-grid > * { grid-column: 1 / -1; min-width: 0; }
 .ds-grid > .ds-span-half { grid-column: span 3; }
@@ -1634,6 +1635,19 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 /* Pinned scenes (MOTION.md section 15): a track holds a sticky stage; the
    spare scroll length exists only while the scroll engine runs. */
 .sc-pin-space { height: 0; }
+/* Screens (round 4, MOTION.md section 17): one centred scene at a time.
+   story-scroll.js sets the track's height (the stage plus its runway), the
+   stage's top (so it sits in the middle of the window) and the gap after
+   the track (so the next section only comes in once this one has let go). */
+.sc-screen { position: relative; }
+.sc-screen > .sc-stage { position: sticky; }
+/* The drawings hold thousands of small shapes: a Dashboard stage far from the
+   window is not styled or painted (so a theme switch stays instant). Its
+   placeholder size is its real, measured size, so nothing jumps; the padding
+   leaves room for a card's hover glow, which the containment would clip. */
+#dashStory .sc-screen > .sc-stage { content-visibility: auto; padding: 22px 0; }
+.sc-measuring #dashStory .sc-screen > .sc-stage { content-visibility: visible; }
+.sc-screen > .sc-stage > .ds-head { margin-top: 0; }
 .sc-pinned > .sc-pin-space { height: var(--pin, 200svh); }
 .sc-pinned > [data-stage] { position: sticky; top: var(--pin-top, 0px); }
 /* Hero (round 3, step 2): the chart has its own cell with reserved height;
@@ -1646,7 +1660,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .ds-tl-numbox { display: grid; align-items: end; }
 .ds-tl-numbox > * { grid-area: 1 / 1; }
 .ds-tl-count { margin: 0.2rem 0 0; display: flex; align-items: baseline; gap: 0.8rem; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
-.ds-tl-track:not(.sc-pinned) .ds-tl-count { visibility: hidden; }
+.ds-tl-track:not(.sc-pinned):not(.sc-screen) .ds-tl-count { visibility: hidden; }
 .ds-tl-year { font-family: var(--font-mono); font-size: clamp(1rem, 2.4vw, 1.4rem); color: var(--muted); letter-spacing: 0.06em; }
 .ds-tl-num { font-size: clamp(48px, 10vw, 112px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--text); }
 .ds-tl-final { font-family: var(--font-heading); font-weight: var(--heading-weight); color: var(--un-blue); font-size: clamp(34px, 9.4vw, 136px); white-space: nowrap;
@@ -1670,7 +1684,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 @keyframes ds-tl-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .ds-tl-done .ds-tl-endring, .ds-tl-done .ds-tl-dot { animation: none; } }
 .ds-tl-hint { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); margin: 0; }
-.ds-tl-track:not(.sc-pinned) .ds-tl-hint { display: none; }
+.ds-tl-track:not(.sc-pinned):not(.sc-screen) .ds-tl-hint { display: none; }
 .ds-tl-after { display: grid; gap: 0.2rem; }
 /* 1 in 8, 1 in 4: big dotted people over the country's outline. */
 .ds-oi-land path { fill: var(--data-5); opacity: 0.55; }
