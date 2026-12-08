@@ -56,7 +56,7 @@ async def tile(route):
 
 
 async def open_page(browser, theme="dark", path="/", **kw):
-    ctx = await browser.new_context(viewport={"width": 1440, "height": 900}, **kw)
+    ctx = await browser.new_context(color_scheme=theme, viewport={"width": 1440, "height": 900}, **kw)
     await ctx.route("https://unpkg.com/**", route_lib)
     await ctx.route("https://cdn.jsdelivr.net/**", route_lib)
     await ctx.route("**/*basemaps.cartocdn.com/**", tile)
@@ -117,7 +117,7 @@ async def main():
         await page.evaluate("togglePortraitTheme()")
         await page.wait_for_timeout(1800)
         layers = await page.evaluate(LAYERS)
-        theme = await page.evaluate("document.documentElement.getAttribute('data-theme')")
+        theme = await page.evaluate("window.siteTheme()")
         record("a quick double switch ends on one map, matching the theme",
                len(layers) == 1 and theme == "dark" and "/dark_all/" in layers[0], (theme, layers))
         attrib = await page.evaluate("document.querySelector('.leaflet-control-attribution').textContent")

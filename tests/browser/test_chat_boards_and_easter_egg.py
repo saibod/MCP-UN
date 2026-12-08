@@ -22,7 +22,7 @@ async def main():
         browser = await p.chromium.launch(executable_path="/opt/pw-browsers/chromium")
 
         # ---------------- Recently Asked: Doto font, no proprietary font requested ----------------
-        page = await browser.new_page(viewport={"width": 1440, "height": 900})
+        page = await browser.new_page(color_scheme="dark", viewport={"width": 1440, "height": 900})
         requested_urls = []
         page.on("request", lambda req: requested_urls.append(req.url))
         await page.goto(BASE + "/#chat")
@@ -38,7 +38,7 @@ async def main():
         await page.close()
 
         # ---------------- Semantic buttons, mouse/keyboard activation, no submit ----------------
-        page = await browser.new_page(viewport={"width": 1440, "height": 900}, has_touch=True)
+        page = await browser.new_page(color_scheme="dark", viewport={"width": 1440, "height": 900}, has_touch=True)
         await page.goto(BASE + "/#chat")
         await page.wait_for_timeout(1000)
         tag_names = await page.eval_on_selector_all("#recentList .board-row", "els => els.map(e => e.tagName)")
@@ -69,7 +69,7 @@ async def main():
         await page.close()
 
         # ---------------- Typewriter: stable height, once only, screen-reader text immediate ----------------
-        page = await browser.new_page(viewport={"width": 1440, "height": 900})
+        page = await browser.new_page(color_scheme="dark", viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/#chat")
         # Check immediately - the accessible name must already be the complete
         # question before the typing animation has had time to finish.
@@ -99,7 +99,7 @@ async def main():
         await page.close()
 
         # ---------------- Mobile: wrapping, no overflow ----------------
-        page = await browser.new_page(viewport={"width": 390, "height": 844})
+        page = await browser.new_page(color_scheme="dark", viewport={"width": 390, "height": 844})
         await page.goto(BASE + "/#chat")
         await page.wait_for_timeout(1200)
         overflow_mobile = await page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
@@ -110,7 +110,7 @@ async def main():
         await page.close()
 
         # ---------------- Reduced motion ----------------
-        page = await browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        page = await browser.new_page(color_scheme="dark", viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
         await page.goto(BASE + "/#chat")
         await page.wait_for_timeout(200)
         rm_text = await page.eval_on_selector("#recentList .board-text", "el => el.textContent")
@@ -121,7 +121,7 @@ async def main():
         await page.close()
 
         # ---------------- Most Asked Topics: empty state, layout, no raw data leaked ----------------
-        page = await browser.new_page(viewport={"width": 1440, "height": 900})
+        page = await browser.new_page(color_scheme="dark", viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/#chat")
         await page.wait_for_timeout(1000)
         topics_empty_text = await page.eval_on_selector("#topicsList", "el => el.textContent")
@@ -143,7 +143,7 @@ async def main():
 
         # 390x844 and 360x800 stacking.
         for w, h in [(390, 844), (360, 800)]:
-            page = await browser.new_page(viewport={"width": w, "height": h})
+            page = await browser.new_page(color_scheme="dark", viewport={"width": w, "height": h})
             await page.goto(BASE + "/#chat")
             await page.wait_for_timeout(900)
             stack_info = await page.evaluate("""() => {
@@ -160,24 +160,24 @@ async def main():
 
         # ---------------- Portrait easter egg ----------------
         # 1-5 activations: only the normal theme toggle happens.
-        page = await browser.new_page(viewport={"width": 1440, "height": 900})
+        page = await browser.new_page(color_scheme="dark", viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/")
         await page.wait_for_timeout(300)
-        theme0 = await page.eval_on_selector("html", "el => el.getAttribute('data-theme')")
+        theme0 = await page.eval_on_selector("html", "() => window.siteTheme()")
         await click_portrait_n_times(page, 5)
         active_after_5 = await page.evaluate("() => { const el = document.getElementById('lightsOutSpotlight'); return !!el && el.classList.contains('lights-out-visible'); }")
-        theme_after_5 = await page.eval_on_selector("html", "el => el.getAttribute('data-theme')")
+        theme_after_5 = await page.eval_on_selector("html", "() => window.siteTheme()")
         record("1-5 rapid activations never trigger the easter egg", active_after_5 is False, active_after_5)
         record("1-5 rapid activations still perform the normal theme toggle (odd count flips it)", theme_after_5 != (theme0 or "dark"), {"before": theme0, "after": theme_after_5})
         await page.close()
 
         # 6 activations within 3s: triggers once, portrait + bubble stay visible, rest of site darkened.
-        page = await browser.new_page(viewport={"width": 1440, "height": 900})
+        page = await browser.new_page(color_scheme="dark", viewport={"width": 1440, "height": 900})
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         await page.goto(BASE + "/")
         await page.wait_for_timeout(300)
-        theme_before_burst = await page.eval_on_selector("html", "el => el.getAttribute('data-theme')")
+        theme_before_burst = await page.eval_on_selector("html", "() => window.siteTheme()")
         await click_portrait_n_times(page, 6)
         await page.wait_for_timeout(200)
         egg_state = await page.evaluate("""() => {
@@ -209,11 +209,11 @@ async def main():
         record("Dashboard content is not removed from the DOM during the effect", egg_state["dashboardStillInDom"] is True, egg_state)
 
         # Further clicks during recovery are ignored entirely (no additional theme toggle, no restart).
-        theme_mid_effect = await page.eval_on_selector("html", "el => el.getAttribute('data-theme')")
+        theme_mid_effect = await page.eval_on_selector("html", "() => window.siteTheme()")
         for _ in range(3):
             await page.click(".tab-panel.active .avatar-wrap", force=True)
             await page.wait_for_timeout(60)
-        theme_after_extra_clicks = await page.eval_on_selector("html", "el => el.getAttribute('data-theme')")
+        theme_after_extra_clicks = await page.eval_on_selector("html", "() => window.siteTheme()")
         record("further activations during recovery do not toggle the theme", theme_after_extra_clicks == theme_mid_effect, {"mid": theme_mid_effect, "after_extra_clicks": theme_after_extra_clicks})
         still_active_once = await page.eval_on_selector("#lightsOutSpotlight", "el => el.classList.contains('lights-out-visible')")
         record("repeated clicks during recovery do not create a second overlapping effect", still_active_once is True, still_active_once)
@@ -224,7 +224,7 @@ async def main():
             const spotlight = document.getElementById('lightsOutSpotlight');
             return { spotlightVisible: !!spotlight && spotlight.classList.contains('lights-out-visible') };
         }""")
-        theme_after_restore = await page.eval_on_selector("html", "el => el.getAttribute('data-theme')")
+        theme_after_restore = await page.eval_on_selector("html", "() => window.siteTheme()")
         record("the darkness restores automatically after approximately six seconds", restored_state["spotlightVisible"] is False, restored_state)
         record("the theme set by the triggering clicks is unchanged after recovery", theme_after_restore == theme_mid_effect, {"mid_effect": theme_mid_effect, "after_restore": theme_after_restore})
         record("no uncaught console errors during the whole sequence", errors == [], errors)
@@ -264,7 +264,7 @@ async def main():
         await page.close()
 
         # ---------------- Escape restores early ----------------
-        page = await browser.new_page(viewport={"width": 1440, "height": 900})
+        page = await browser.new_page(color_scheme="dark", viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/")
         await page.wait_for_timeout(300)
         await click_portrait_n_times(page, 6)
@@ -277,7 +277,7 @@ async def main():
         await page.close()
 
         # ---------------- Reduced motion: instant darkness, still 6 seconds, message still available ----------------
-        page = await browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        page = await browser.new_page(color_scheme="dark", viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
         await page.goto(BASE + "/")
         await page.wait_for_timeout(300)
         await click_portrait_n_times(page, 6)
@@ -299,7 +299,7 @@ async def main():
         await page.close()
 
         # ---------------- Positioning failure: cancel cleanly, site stays visible ----------------
-        page = await browser.new_page(viewport={"width": 1440, "height": 900})
+        page = await browser.new_page(color_scheme="dark", viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/")
         await page.wait_for_timeout(300)
         cancel_result = await page.evaluate("""() => {

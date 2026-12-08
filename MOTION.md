@@ -737,3 +737,36 @@ scroll. Within its turn:
 - The Dashboard's origin values (refugees by country of origin) are UNHCR
   data, so they are now `--un-blue`, not orange (section 1).
 - The last boarding pass says "New role coming soon"; there is no CV link.
+
+## 19. Light and dark (round 5, December 2026)
+
+The site follows the visitor's system: **light by default, dark when the
+system asks for dark** (`prefers-color-scheme: dark`). It switches at once if
+the setting changes while the page is open. The stylesheet decides, so the
+first paint is already right (no theme script before it). There is no
+toggle. The portrait tap (an easter egg) swaps the theme for the current
+visit only; nothing is saved.
+
+Every colour is a token in `static/index.html`: dark values on `:root`,
+light values in the light block. Motion never adds a colour (section 1).
+
+| Token | Dark | Light | Use |
+|---|---|---|---|
+| `--bg` | #08090d | #f6f5f1 | page |
+| `--panel` | #12141c | #ffffff | cards |
+| `--border` | #22242f | #dcdad3 | borders |
+| `--text` | #e7e9ee | #14161c | text |
+| `--text-secondary` | #c3c7d1 | #343846 | secondary text |
+| `--muted` | #7a7f8f | #5d6272 | labels |
+| `--accent1` | #f59e0b | #f59e0b | amber fills, dots, glows only |
+| `--accent-text` | #f59e0b | #b45309 | amber text and links |
+| `--un-blue` | #4aa8e0 | #1f6fa3 | UNHCR data (never orange) |
+| `--good` / `--good-text` | #34d399 | #34d399 / #047857 | live, success |
+| `--danger-text` | #ef4444 | #b91c1c | errors |
+| `--chart-1` to `--chart-7` | bright | darker versions | chat charts, 3:1 or more |
+| `--shadow-1`, `--shadow-2` | black 45%, 35% | ink 18%, 14% | shadows (light leans on shadows, dark on glows) |
+
+Contrast: text 4.5:1, large text and marks 3:1, in both themes, checked by
+`tests/contrast_tokens.py`. Charts, the map and canvases re-read the tokens
+on the `saber-theme-change` event, which also fires when the system setting
+changes. Checked by `tests/browser/test_theme.py`.

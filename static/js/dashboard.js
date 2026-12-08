@@ -1,3 +1,5 @@
+// Round 5: a colour from the theme tokens (with a fallback if the stylesheet has none).
+function cssToken(name, fallback) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback; }
 // ===================== Dashboard: video, live connectors and the map =====================
 // Kept in its own file since static/index.html's inline script was already
 // large before this dashboard rework. Everything here only runs on the
@@ -56,7 +58,7 @@ let mapTileLayer = null;
 let mapCartoKey = '';
 const MAP_TILE_OPTIONS = { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 18 };
 function mapStyleForTheme() {
-  return document.documentElement.getAttribute('data-theme') === 'light' ? 'voyager' : 'dark_all';
+  return (window.siteTheme ? window.siteTheme() : 'light') === 'light' ? 'voyager' : 'dark_all';
 }
 function cartoTileUrl(style) {
   if (mapCartoKey) return `https://basemaps.cartocdn.com/rastertiles/${style}/{z}/{x}/{y}.png?key=${encodeURIComponent(mapCartoKey)}`;
@@ -207,7 +209,7 @@ async function loadMap() {
     mapUnopsLayer = L.layerGroup();
     const maxUnops = Math.max(1, ...d.unops.points.map(p => p.value));
     d.unops.points.forEach(p => {
-      L.circleMarker([p.lat, p.lon], { radius: 4 + 14 * (p.value / maxUnops), color: '#f59e0b', fillColor: '#f59e0b', fillOpacity: 0.45, weight: 1 })
+      L.circleMarker([p.lat, p.lon], { radius: 4 + 14 * (p.value / maxUnops), color: cssToken('--accent1', '#f59e0b'), fillColor: cssToken('--accent1', '#f59e0b'), fillOpacity: 0.45, weight: 1 })
         .bindPopup(buildPopup(p)).addTo(mapUnopsLayer);
     });
     mapUnopsLayer.addTo(leafletMapInstance);
@@ -215,7 +217,7 @@ async function loadMap() {
     mapUnhcrLayer = L.layerGroup();
     const maxUnhcr = Math.max(1, ...d.unhcr.points.map(p => p.value));
     d.unhcr.points.forEach(p => {
-      L.circleMarker([p.lat, p.lon], { radius: 4 + 14 * (p.value / maxUnhcr), color: '#ef4444', fillColor: '#ef4444', fillOpacity: 0.35, weight: 1 })
+      L.circleMarker([p.lat, p.lon], { radius: 4 + 14 * (p.value / maxUnhcr), color: cssToken('--accent2', '#ef4444'), fillColor: cssToken('--accent2', '#ef4444'), fillOpacity: 0.35, weight: 1 })
         .bindPopup(buildPopup(p)).addTo(mapUnhcrLayer);
     });
     mapUnhcrLayer.addTo(leafletMapInstance);

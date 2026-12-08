@@ -203,7 +203,9 @@
       if (r.width > 10 && (!st.size || Math.abs(st.size.w - r.width) > 1 || Math.abs(st.size.h - r.height) > 1)) {
         st.size = { w: r.width, h: r.height };
         var asp = r.width / r.height;
-        st.items.forEach(function (it) { it.view = frame(it.leg ? [it.leg.a, it.leg.b, legAt(it.leg, 0.5)] : [G.stops[it.at]], asp); });
+        // A pass with no flight (the plane is already there) keeps the last flight's view: the camera holds.
+        var lastView = null;
+        st.items.forEach(function (it) { it.view = it.leg ? frame([it.leg.a, it.leg.b, legAt(it.leg, 0.5)], asp) : (lastView || frame([G.stops[it.at]], asp)); lastView = it.view; });
         st.whole = frame(G.stops, asp);
         // Each place name's width at 12 units (12px when one unit is one pixel), to place it clear of the other places.
         st.lw = M.stops.map(function (g) { var t = g.childNodes[2]; t.setAttribute('font-size', '12'); return t.getComputedTextLength() || 7.5 * t.textContent.length; });
@@ -403,8 +405,10 @@
 
     // One dot per main section (step 8), on the right of the About page.
     // Round 4, step 5: Intro, Journey, Rabbit holes, Music, Build crew, Credits.
-    var TARGETS = [['abHero', 'Intro'], ['abJourneyH', 'Journey'], ['abBrains', 'Rabbit holes'],
-      ['abMusic', 'Music'], ['abCrew', 'Build crew'], ['abCredits', 'Credits']];
+    // Round 5: one dot per numbered section, 1 to 7 (a dot scrolls to the heading; it does not open 6 or 7).
+    var TARGETS = [['abMission', "1 · What I'm trying to do"], ['abTrip', '2 · The journey'], ['abReceipts', '3 · The receipts'],
+      ['abLibrary', '4 · The report library'], ['abBrains', '5 · Borrowed brains'], ['abMusic', '6 · The other soundtrack'],
+      ['abDashSources', "7 · The Dashboard's sources"]];
     var secs = TARGETS.map(function (t) { return document.getElementById(t[0]); });
     var nav = document.createElement('nav');
     nav.className = 'ds-dotnav ab-dotnav';

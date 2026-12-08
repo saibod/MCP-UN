@@ -39,12 +39,12 @@ PASSES = [
     ("cbsDigitalAnalyst", "Digital Analyst", "2018 to 2019"),
     ("chromologics", "Business Developer", "2019"),
     ("taiwan", "Mandarin learner and guest lecturer", "2019 and recent return"),
-    ("unhcr", "Assistant", "2020 to 2023"),
+    ("unhcr", "Assistant Information Manager", "2020 to 2023"),
     ("masterZ", "Diploma in Blockchain and Digital Assets", "2022"),
     ("redi", "Career Coach and Mentor", "2020 to 2026"),
     ("innovationFellowship", "UNHCR Innovation Fellow", "2023 to 2024"),
     ("boxing", "Boxing and Fitness Coach", "2023 to 2024"),
-    ("imo", "Information Management Officer", "2023 to April 2026"),
+    ("imo", "Information Management Officer (Digital)", "2023 to April 2026"),
     ("bjj", "Competitor and learner", "Ongoing"),
     ("intlMatters", "Music from around the world", "Ongoing side project"),
     ("vibeCoding", "Saber UN MCP", "Current experiment"),
@@ -224,10 +224,42 @@ async def main():
         await page.wait_for_function("document.querySelector('.ab-stat[data-stat=\"reports\"]') && !document.querySelector('.ab-stat[data-stat=\"reports\"]').hidden", timeout=8000)
 
         ids = await page.evaluate("[...document.querySelectorAll('#aboutRoot > section')].map(s => s.id)")
-        record("the intro and sections 1 to 6 render in order", ids == ["abHero", "abStory", "abMission", "abBrains", "abMusic", "abReceipts", "abSignoff"], ids)
-        heads = await page.evaluate("[...document.querySelectorAll('#aboutRoot h2')].map(h => [h.querySelector('.ab-head-n') && h.querySelector('.ab-head-n').textContent, h.textContent.replace(/^\\d/, '').trim()])")
-        record("section numbers and titles", heads == [["1", "The story so far"], ["2", "What I'm trying to do"], ["3", "Borrowed brains and other rabbit holes"],
-                                                     ["4", "The other soundtrack"], ["5", "The receipts."], ["6", "Want the longer version?"]], heads)
+        record("the header, sections 1 to 7, then the build crew and credits, in Saber's order",
+               ids[:9] == ["abHero", "abMission", "abTrip", "abReceipts", "abLibrary", "abBrains", "abMusic", "abDashSources", "abClosing"], ids)
+        heads = await page.evaluate("[...document.querySelectorAll('#aboutRoot > section > h2')].map(h => h.textContent.replace(/[+−]$/, '').trim())")
+        record("numbered titles like the Dashboard", heads[:7] == ["1 · What I'm trying to do", "2 · The journey", "3 · The receipts", "4 · The report library",
+                                                              "5 · Borrowed brains and other rabbit holes", "6 · The other soundtrack", "7 · The Dashboard's sources"], heads)
+        gone = await page.evaluate("""() => { const t = document.getElementById('tab-about').textContent;
+            return { story: t.includes('The story so far'), what: t.includes('What this site does'), receipts_btn: t.includes('See the receipts'), beats: document.querySelectorAll('.ab-beat').length }; }""")
+        record("'The story so far', 'What this site does' and 'See the receipts' are gone", gone == {"story": False, "what": False, "receipts_btn": False, "beats": 0}, gone)
+        order = await page.evaluate("(() => { const a = document.getElementById('abCrew'), b = document.getElementById('abCredits'), c = document.getElementById('abDashSources'); return !!(c.compareDocumentPosition(a) & 4) && !!(a.compareDocumentPosition(b) & 4); })()")
+        record("the build crew comes after section 7, and Credits after the build crew", order)
+        copy = await page.inner_text("#abMission")
+        record("section 1 copy: headline, new paragraph, new closing line",
+               "Turn a 200-page report into a 20-second answer, without losing the footnotes." in copy
+               and "Plenty of unique reports are scattered across URLs that mostly UN people know how to find. This site finds them, reads them and brings you the answer, with the source and the year." in copy
+               and "Built for anyone who hears “refugee crisis” and wants to see the real numbers, not the ones that come from an opinion or a feeling." in copy, copy[:200])
+        big = await page.evaluate("[getComputedStyle(document.querySelector('.ab-bubble-num')).color, getComputedStyle(document.body).color]")
+        record("the 117.8 million in section 1 is the normal text colour", big[0] == big[1], big)
+        # 6 and 7: closed by default, open and close with the + button
+        exp = await page.evaluate("""() => ['abMusic', 'abDashSources'].map(id => { const s = document.getElementById(id), b = s.querySelector('.ab-exp-btn'), body = s.querySelector('.ab-exp-body');
+            return [b.getAttribute('aria-expanded'), body.hasAttribute('inert'), Math.round(body.getBoundingClientRect().height), s.querySelector('.ab-exp-teaser').textContent]; })""")
+        record("sections 6 and 7 are closed by default, with a teaser, and their content is not focusable",
+               exp == [["false", True, 0, "Comperi, International Matters and Outside"], ["false", True, 0, "Every source behind the Dashboard figures"]], exp)
+        await page.focus("#abMusic .ab-exp-btn"); await page.keyboard.press("Enter"); await page.wait_for_timeout(800)
+        op = await page.evaluate("(() => { const s = document.getElementById('abMusic'); return [s.querySelector('.ab-exp-btn').getAttribute('aria-expanded'), s.querySelector('.ab-exp-body').hasAttribute('inert'), s.querySelector('.ab-exp-body').getBoundingClientRect().height > 100, s.querySelector('.ab-exp-icon').textContent]; })()")
+        await page.keyboard.press("Space"); await page.wait_for_timeout(800)
+        cl = await page.evaluate("(() => { const s = document.getElementById('abMusic'); return [s.querySelector('.ab-exp-btn').getAttribute('aria-expanded'), Math.round(s.querySelector('.ab-exp-body').getBoundingClientRect().height)]; })()")
+        record("the + opens section 6 with Enter (it turns into −) and Space closes it", op == ["true", False, True, "−"] and cl == ["false", 0], (op, cl))
+        await page.click("#abDashSources .ab-exp-btn"); await page.wait_for_timeout(800)
+        d7 = await page.evaluate("document.querySelector('#abDashSources .ab-exp-btn').getAttribute('aria-expanded')")
+        record("clicking the heading row opens section 7", d7 == "true", d7)
+        # headings on the Dashboard's left edge
+        await page.evaluate("document.getElementById('tabbtn-dashboard') && document.getElementById('tabbtn-dashboard').click()"); await page.wait_for_timeout(600)
+        dl = await page.evaluate("document.querySelector('#dashStory .ds-chapter .ds-head').getBoundingClientRect().left")
+        await page.evaluate("document.getElementById('tabbtn-about').click()"); await page.wait_for_timeout(600)
+        al = await page.evaluate("[...document.querySelectorAll('#aboutRoot > section > h2')].map(h => Math.round(h.getBoundingClientRect().left))")
+        record("About headings sit on the same left edge as the Dashboard's (within 2px)", all(abs(x - dl) <= 2 for x in al), (round(dl), al))
         hero = await page.inner_text("#abHero")
         record("hero copy", "Six years of UN data work, one personal side project, and an unreasonable number of open browser tabs." in hero, hero[:120])
         record("the disclaimer sits near the top", "Not an official UN product, and not endorsed by any UN agency." in hero)
@@ -237,22 +269,10 @@ async def main():
             longer: document.getElementById('tab-about').textContent.includes('open a chapter below'),
             passes: !!document.getElementById('abPasses'), route: !!document.getElementById('abRouteMap') })""")
         record("the accordion, the old route map and the separate passes section are gone", old == {"x": 0, "longer": False, "passes": False, "route": False}, old)
+        record("the 2020 UNHCR pass has Saber's new line, with no AI in it",
+               await page.evaluate("document.querySelector('#pass-unhcr .ab-pass-note').textContent") == "Landed my dream job and started the UN adventure, applying data from scratch and building up capacity, CRM and knowledge management tools.")
         txt = await page.evaluate("document.getElementById('tab-about').textContent")
         record("no MMA anywhere on the tab", not re.search(r"\bMMA\b|mixed martial", txt, re.I))
-
-        # ---------- story: the five cards ----------
-        # Layout boxes (offsetTop), so a card part-way through its scroll reveal still measures true.
-        beats = await page.evaluate("""() => [...document.querySelectorAll('.ab-beat')].map(b => [b.querySelector('.ab-beat-k').textContent, b.offsetTop, b.offsetTop + b.offsetHeight])""")
-        un = next((b for b in beats if b[0] == "The UN years."), None)
-        late = next((b for b in beats if b[0] == "Lately."), None)
-        rows = {}
-        for b in beats:
-            if b[0] != "The UN years.": rows.setdefault(b[1], []).append(b[2])
-        record("story cards: five, The UN years runs down to the bottom of Lately, cards in a row end at the same line",
-               len(beats) == 5 and un and late and abs(un[2] - late[2]) <= 1 and all(max(v) - min(v) <= 1 for v in rows.values()), beats)
-        un_text = await page.evaluate("[...document.querySelectorAll('.ab-beat')].find(b => b.textContent.startsWith('The UN years')).textContent")
-        record("The UN years names the projects (data from scratch, CRM, knowledge management tools, AI projects, Innovation Fellow AI pilots)",
-               all(s in un_text for s in ("from scratch", "CRM", "knowledge management tools", "AI projects", "AI pilots as an Innovation Fellow")), un_text)
 
         # ---------- counters match the data ----------
         truth = await page.evaluate("""async () => {
@@ -369,8 +389,13 @@ async def main():
         record("sign-off buttons: LinkedIn, Contact me, GitHub (New)", [re.sub(r"\s+", " ", x) for x in so] == ["LinkedIn", "Contact me", "GitHub New"], so)
         dots = await page.evaluate("""() => { const n = document.querySelector('.ab-dotnav'), r = n.getBoundingClientRect();
             return { labels: [...n.querySelectorAll('.ds-dot-btn')].map(b => b.getAttribute('aria-label')), right: r.left > innerWidth / 2 }; }""")
-        record("six side dots on the right: Intro, Journey, Rabbit holes, Music, Build crew, Credits",
-               dots == {"labels": ["Intro", "Journey", "Rabbit holes", "Music", "Build crew", "Credits"], "right": True}, dots)
+        record("seven side dots on the right, one per section",
+               dots == {"labels": ["1 · What I'm trying to do", "2 · The journey", "3 · The receipts", "4 · The report library", "5 · Borrowed brains",
+                                   "6 · The other soundtrack", "7 · The Dashboard's sources"], "right": True}, dots)
+        await page.evaluate("document.querySelector('#abMusic .ab-exp-btn').getAttribute('aria-expanded') === 'true' && document.querySelector('#abMusic .ab-exp-btn').click()"); await page.wait_for_timeout(700)
+        await page.click('.ab-dotnav .ds-dot-btn[data-target="abMusic"]'); await page.wait_for_timeout(1500)
+        dot = await page.evaluate("[Math.round(document.getElementById('abMusicH').getBoundingClientRect().top), document.querySelector('#abMusic .ab-exp-btn').getAttribute('aria-expanded')]")
+        record("a side dot scrolls to its heading and does not open the section", dot[0] < 200 and dot[1] == "false", dot)
         await page.evaluate("window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })"); await page.wait_for_timeout(700)
         top = await page.evaluate("document.querySelector('.ab-totop').classList.contains('is-shown')")
         bub = await page.evaluate("[document.getElementById('abEndBubble').classList.contains('is-shown'), document.getElementById('abEndBubble').textContent]")
@@ -397,7 +422,7 @@ async def main():
         await offline_libs(page)
         await page.goto(BASE + "/#about"); await page.wait_for_timeout(1500)
         vis = await page.evaluate("""() => [...document.querySelectorAll('#aboutRoot > section')].map(s => s.getBoundingClientRect().height > 50)""")
-        record("375px: all seven sections render", len(vis) == 7 and all(vis), vis)
+        record("375px: every section renders", len(vis) >= 9 and all(vis), vis)
         await journey_checks(page, "375px", False)
         H = await page.evaluate("document.documentElement.scrollHeight")
         widest = 0
@@ -417,7 +442,7 @@ async def main():
         g0 = await page.inner_text("#abGreet"); await page.wait_for_timeout(2800); g1 = await page.inner_text("#abGreet")
         record("reduced motion: the greeting holds still", g0 == g1 == "Hello, I'm Saber", (g0, g1))
         moving = []
-        for sid in ("abMission", "abStory", "abJourney", "abMusic", "abReceipts", "abBrains", "abSignoff"):
+        for sid in ("abMission", "abTrip", "abJourney", "abReceipts", "abLibrary", "abBrains", "abMusic", "abDashSources", "abSignoff"):
             await page.evaluate(f"document.getElementById('{sid}').scrollIntoView()"); await page.wait_for_timeout(250)
             moving += await page.evaluate("""() => document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.target
                 && a.effect.target.closest && a.effect.target.closest('#tab-about')).map(a => a.effect.target.className + ' ' + (a.animationName || a.transitionProperty || ''))""")

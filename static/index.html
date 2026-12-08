@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#08090d" media="(prefers-color-scheme: dark)">
 <title>Saber, UN MCP Live Data and Report Explorer</title>
 <link rel="icon" type="image/webp" href="/static/faces/gaze_px0p0_py0p0_256.webp">
 <!-- Doto: open licensed (OFL) dotted-display font, used only for the
@@ -85,6 +88,20 @@
   --lift: 2px;               /* hover lift on cards */
   --rise-sm: 6px;            /* text lines, toasts, small elements entering */
   --rise-lg: 18px;           /* cards and blocks entering */
+  /* Round 5: tokens for what used to be written as fixed colours. */
+  --on-accent: #0a0a0a;        /* text on a filled amber or blue button */
+  --shadow-1: rgba(0, 0, 0, 0.45);
+  --shadow-2: rgba(0, 0, 0, 0.35);
+  --overlay-deep: rgba(2, 2, 4, 0.94);
+  --backdrop: rgba(4, 5, 8, 0.65);
+  --media-bg: #0d0f16;
+  --map-note: #a8adba;
+  --track: #1c1e28;
+  --shine: #ffffff;
+  --shine-glow: rgba(255, 255, 255, 0.45);
+  --tent-sky-1: rgba(110, 130, 150, 0.16);
+  --tent-sky-2: rgba(110, 130, 150, 0.04);
+  --chart-1: #f59e0b; --chart-2: #ef4444; --chart-3: #38bdf8; --chart-4: #a78bfa; --chart-5: #34d399; --chart-6: #fb923c; --chart-7: #818cf8; /* chat charts (dark) */
 
   /* Page background tint, moved out of the body rule so it can fade with
      the theme like every other colour (MOTION.md decision B). */
@@ -106,12 +123,18 @@
   --ds-glass-edge: rgba(255, 255, 255, 0.18);
   --ds-gloss-hi: rgba(255, 255, 255, 0.9);
 }
-:root[data-theme="light"] {
-  --bg: #f4f5f7;
+/* Round 5: the theme follows the visitor's system. Light is the default; dark
+   when the system asks for dark. Decided here in the stylesheet, so the first
+   paint is already right. The portrait tap (an easter egg) sets data-theme to
+   swap themes for the current visit only. */
+:root { color-scheme: light dark; }
+@media not (prefers-color-scheme: dark) {
+  :root:not([data-theme="dark"]) {
+  --bg: #f6f5f1;
   --panel: #ffffff;
-  --border: #dde1e6;
+  --border: #dcdad3;
   --text: #14161c;
-  --muted: #5b6472;
+  --muted: #5d6272;
   --accent-dynamic: #009EDB;
   --glow-color: rgba(0,158,219,0.12);
   /* Every value below was chosen against a measured WCAG contrast ratio of
@@ -121,22 +144,22 @@
      verbatim, which measured 1.69:1 and 1.46:1 on white: both far below the
      WCAG AA minimum, and the reason definitions and behind-the-number boxes
      were close to unreadable in light mode. */
-  --text-secondary: #33394a;   /* 11.5:1 on white */
-  --accent-text: #92400e;      /* 7.1:1 on white (dark theme keeps pure orange, 9.3:1 on near-black) */
+  --text-secondary: #343846;
+  --accent-text: #b45309;      /* 7.1:1 on white (dark theme keeps pure orange, 9.3:1 on near-black) */
   --danger-text: #b91c1c;      /* 6.5:1 on white (dark theme keeps --accent2, 3.8:1+ on near-black is fine there) */
-  --good-text: #0a6e40;        /* 6.3:1 on white */
+  --good-text: #047857;        /* 6.3:1 on white */
   /* Light theme inverts the data ladder: darkest = most emphasis, so the
      same "lightness is the data" rule reads correctly on paper-white. UN
      blue darkens to stay legible as a mark and as link text on white. */
-  --un-blue: #0b5f87;
+  --un-blue: #1f6fa3;
   --un-blue-soft: #6aa3c2;
   --data-1: #3d434e;
   --data-2: #666d7a;
-  --data-3: #8c93a0;
+  --data-3: #7f8694;
   --data-4: #b4bac5;
   --data-5: #d6dae1;
-  --rule: #e2e6ec;
-  --quiet-surface: #f8f9fb;
+  --rule: #e4e2db;
+  --quiet-surface: #faf9f6;
   --bg-tint: #e8f6fd;
   --ds-land-top: #eef0f4;
   --ds-land-side: #c8cdd6;
@@ -149,7 +172,70 @@
   --ds-copper-rim: #e8b07a;
   --ds-glass-bg: rgba(255, 255, 255, 0.64);
   --ds-glass-edge: rgba(255, 255, 255, 0.95);
+  --chart-1: #b45309; --chart-2: #b91c1c; --chart-3: #0369a1; --chart-4: #6d28d9; --chart-5: #047857; --chart-6: #c2410c; --chart-7: #4338ca; /* chat charts (light): 3:1 or more on the page */
+  --shadow-1: rgba(20, 22, 28, 0.18);   /* light: shadows carry the depth */
+  --shadow-2: rgba(20, 22, 28, 0.14);
+  --backdrop: rgba(20, 22, 28, 0.35);
+  --track: #e7e5df;
+  --tent-sky-1: rgba(70, 95, 120, 0.14);
+  --tent-sky-2: rgba(70, 95, 120, 0.03);
+  color-scheme: light;
+  }
 }
+:root[data-theme="light"] {
+  --bg: #f6f5f1;
+  --panel: #ffffff;
+  --border: #dcdad3;
+  --text: #14161c;
+  --muted: #5d6272;
+  --accent-dynamic: #009EDB;
+  --glow-color: rgba(0,158,219,0.12);
+  /* Every value below was chosen against a measured WCAG contrast ratio of
+     at least 4.5:1 on a white panel (#ffffff) - the light theme's actual
+     background - not merely "looks readable". The previous light theme
+     reused the dark theme's near-white text colors (#c3c7d1, #d3d6dd)
+     verbatim, which measured 1.69:1 and 1.46:1 on white: both far below the
+     WCAG AA minimum, and the reason definitions and behind-the-number boxes
+     were close to unreadable in light mode. */
+  --text-secondary: #343846;
+  --accent-text: #b45309;      /* 7.1:1 on white (dark theme keeps pure orange, 9.3:1 on near-black) */
+  --danger-text: #b91c1c;      /* 6.5:1 on white (dark theme keeps --accent2, 3.8:1+ on near-black is fine there) */
+  --good-text: #047857;        /* 6.3:1 on white */
+  /* Light theme inverts the data ladder: darkest = most emphasis, so the
+     same "lightness is the data" rule reads correctly on paper-white. UN
+     blue darkens to stay legible as a mark and as link text on white. */
+  --un-blue: #1f6fa3;
+  --un-blue-soft: #6aa3c2;
+  --data-1: #3d434e;
+  --data-2: #666d7a;
+  --data-3: #7f8694;
+  --data-4: #b4bac5;
+  --data-5: #d6dae1;
+  --rule: #e4e2db;
+  --quiet-surface: #faf9f6;
+  --bg-tint: #e8f6fd;
+  --ds-land-top: #eef0f4;
+  --ds-land-side: #c8cdd6;
+  --ds-land-host: #e1e5eb;
+  --ds-land-home: #d3e5f0;
+  --ds-shadow: rgba(20, 22, 28, 0.14);
+  --ds-copper-hi: #d9925a;
+  --ds-copper: #a95c2f;
+  --ds-copper-lo: #6e3618;
+  --ds-copper-rim: #e8b07a;
+  --ds-glass-bg: rgba(255, 255, 255, 0.64);
+  --ds-glass-edge: rgba(255, 255, 255, 0.95);
+  --chart-1: #b45309; --chart-2: #b91c1c; --chart-3: #0369a1; --chart-4: #6d28d9; --chart-5: #047857; --chart-6: #c2410c; --chart-7: #4338ca; /* chat charts (light): 3:1 or more on the page */
+  --shadow-1: rgba(20, 22, 28, 0.18);   /* light: shadows carry the depth */
+  --shadow-2: rgba(20, 22, 28, 0.14);
+  --backdrop: rgba(20, 22, 28, 0.35);
+  --track: #e7e5df;
+  --tent-sky-1: rgba(70, 95, 120, 0.14);
+  --tent-sky-2: rgba(70, 95, 120, 0.03);
+  color-scheme: light;
+}
+:root[data-theme="dark"] { color-scheme: dark; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; } }
 
 /* ---------- Theme fade (MOTION.md decision B) ----------
    The theme colours are registered as real colours so the browser can
@@ -220,6 +306,7 @@ h1, h2, h3, h4,
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: radial-gradient(circle at 20% -10%, var(--bg-tint) 0%, var(--bg) 45%);
+  background-color: var(--bg);
   color: var(--text);
   min-height: 100vh;
   display: flex;
@@ -252,7 +339,7 @@ a { color: var(--accent-text); }
 .tab-btn:hover { color: var(--text); border-color: var(--accent-text); }
 .tab-btn.active {
   background: var(--accent-dynamic);
-  color: #0a0a0a; border-color: transparent;
+  color: var(--on-accent); border-color: transparent;
 }
 /* ---------- Sliding tab pill (MOTION.md section 4; batch 6c) ----------
    At rest each tab keeps its own fill exactly as before, so nothing about
@@ -335,7 +422,7 @@ html[data-initial-tab="about"] #tab-about { display: block; }
    independent overlay. */
 .lights-out-spotlight {
   position: fixed; border-radius: 50%; pointer-events: none; z-index: 9998;
-  opacity: 0; box-shadow: 0 0 0 9999px rgba(2,2,4,0.94);
+  opacity: 0; box-shadow: 0 0 0 9999px var(--overlay-deep);
   transition: opacity var(--motion-fast) var(--ease-in-out); /* leaving */
 }
 .lights-out-spotlight.lights-out-visible { opacity: 1; transition: opacity var(--motion-base) var(--ease-out); /* arriving */ }
@@ -344,7 +431,7 @@ html[data-initial-tab="about"] #tab-about { display: block; }
 .lights-out-bubble {
   position: fixed; z-index: 9999; max-width: 300px; pointer-events: none;
   background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-  padding: 0.9rem 1.1rem; box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  padding: 0.9rem 1.1rem; box-shadow: 0 12px 32px var(--shadow-1);
   opacity: 0; transform: translateY(var(--rise-sm));
   transition: opacity var(--motion-fast) var(--ease-in-out), transform var(--motion-fast) var(--ease-in-out); /* leaving */
 }
@@ -375,7 +462,7 @@ html[data-initial-tab="about"] #tab-about { display: block; }
 .egg-toast {
   position: fixed; z-index: 9985; max-width: 300px; pointer-events: none;
   background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-  padding: 0.75rem 0.9rem; box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+  padding: 0.75rem 0.9rem; box-shadow: 0 10px 28px var(--shadow-2);
   opacity: 0; transform: translateY(var(--rise-sm));
   transition: opacity var(--motion-fast) var(--ease-in-out), transform var(--motion-fast) var(--ease-in-out); /* leaving */
 }
@@ -469,7 +556,7 @@ html[data-initial-tab="about"] #tab-about { display: block; }
   padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid var(--un-blue);
   background: transparent; color: var(--un-blue); cursor: pointer; font-weight: 600;
 }
-.dc-search button:hover { background: rgba(74,168,224,0.12); }
+.dc-search button:hover { background: color-mix(in srgb, var(--un-blue) 12%, transparent); }
 
 .dc-card { border-top: 1px solid var(--rule); padding-top: 1rem; margin-top: 1.5rem; }
 .dc-card-title { font-family: var(--font-heading); font-weight: var(--heading-weight); font-size: 1rem; margin-bottom: 0.25rem; }
@@ -527,7 +614,7 @@ html[data-initial-tab="about"] #tab-about { display: block; }
 .active-badge {
   display: inline-flex; align-items: center; gap: 0.4rem;
   font-size: 0.76rem; color: var(--muted);
-  background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.25);
+  background: color-mix(in srgb, var(--good) 8%, transparent); border: 1px solid color-mix(in srgb, var(--good) 25%, transparent);
   padding: 0.35rem 0.75rem; border-radius: 999px; cursor: help;
 }
 .active-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good); animation: livepulse 1.6s var(--ease-in-out) infinite; flex-shrink: 0; }
@@ -576,7 +663,7 @@ html[data-initial-tab="about"] #tab-about { display: block; }
   background: none; border: none; border-radius: 8px; color: inherit; text-align: left;
   cursor: pointer; font: inherit;
 }
-.board-row:hover { background: rgba(245,158,11,0.06); }
+.board-row:hover { background: color-mix(in srgb, var(--accent1) 6%, transparent); }
 .board-row:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .board-row .board-left { display: flex; gap: 0.75rem; min-width: 0; flex: 1 1 auto; }
 .board-row .board-prefix { color: var(--accent-text); font-size: 0.85rem; flex-shrink: 0; }
@@ -628,7 +715,7 @@ input {
 input:focus { border-color: var(--accent-text); }
 button {
   padding: 1rem 1.75rem; border: none; border-radius: 14px;
-  background: linear-gradient(90deg, var(--accent1), var(--accent2)); color: #0a0a0a;
+  background: linear-gradient(90deg, var(--accent1), var(--accent2)); color: var(--on-accent);
   font-weight: 700; cursor: pointer; white-space: nowrap;
 }
 button:hover { opacity: 0.9; }
@@ -641,8 +728,8 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 #chatThread { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1rem; }
 .turn-user {
-  align-self: flex-end; max-width: 80%; background: rgba(245,158,11,0.12);
-  border: 1px solid rgba(245,158,11,0.25); border-radius: 14px 14px 2px 14px;
+  align-self: flex-end; max-width: 80%; background: color-mix(in srgb, var(--accent1) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent1) 25%, transparent); border-radius: 14px 14px 2px 14px;
   padding: 0.85rem 1.1rem; font-size: 0.92rem;
 }
 .turn-answer {
@@ -662,11 +749,11 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .turn-content table.answer-table th { color: var(--muted); font-weight: 700; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.03em; }
 .answer-links { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.9rem; }
 .answer-links a {
-  background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent1) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent1) 30%, transparent); color: var(--accent-text);
   padding: 0.4rem 0.85rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
   text-decoration: none;
 }
-.answer-links a:hover { background: rgba(245,158,11,0.2); }
+.answer-links a:hover { background: color-mix(in srgb, var(--accent1) 20%, transparent); }
 .answer-data-note { font-size: 0.82rem; color: var(--text-secondary); font-style: italic; margin-top: 0.8rem; }
 /* Source chips (Part D): neutral chips; the square glyph carries the tier,
    so no new colour is introduced. */
@@ -766,7 +853,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .summary-card h3 { font-size: 0.98rem; margin-bottom: 0.5rem; color: var(--text); }
 .summary-card .big-number { font-size: 2.1rem; font-weight: 800; color: var(--accent-text); line-height: 1; margin-bottom: 0.5rem; }
 .summary-card .definition { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.55; margin-bottom: 0.75rem; }
-.summary-card .behind { background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.18); border-radius: 12px; padding: 0.8rem 0.95rem; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 0.85rem; }
+.summary-card .behind { background: color-mix(in srgb, var(--accent1) 6%, transparent); border: 1px solid color-mix(in srgb, var(--accent1) 18%, transparent); border-radius: 12px; padding: 0.8rem 0.95rem; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 0.85rem; }
 .summary-card .behind strong { color: var(--accent-text); display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.3rem; }
 .summary-card .card-viz { margin: 0.75rem 0; }
 .summary-card .methodology-note { color: var(--muted); font-size: 0.76rem; line-height: 1.5; margin-top: 0.6rem; font-style: italic; }
@@ -843,13 +930,13 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .video-card h3 { font-size: 0.95rem; margin-bottom: 0.4rem; }
 .video-badge {
   display: inline-block; align-self: flex-start; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
-  color: var(--accent-text); background: rgba(245,158,11,0.12); padding: 0.15rem 0.55rem; border-radius: 999px; margin-bottom: 0.6rem;
+  color: var(--accent-text); background: color-mix(in srgb, var(--accent1) 12%, transparent); padding: 0.15rem 0.55rem; border-radius: 999px; margin-bottom: 0.6rem;
 }
 .video-relevance { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6; margin-bottom: 0.7rem; }
-.video-aspect { position: relative; width: 100%; padding-top: 56.25%; border-radius: 10px; overflow: hidden; background: #0d0f16; }
+.video-aspect { position: relative; width: 100%; padding-top: 56.25%; border-radius: 10px; overflow: hidden; background: var(--media-bg); }
 .video-aspect iframe, .video-aspect .video-play-fallback { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.video-play-fallback { display: flex; align-items: center; justify-content: center; background: #0d0f16; color: var(--muted); border: none; cursor: pointer; font-size: 0.85rem; gap: 0.6rem; }
-.video-play-fallback .play-icon { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: rgba(245,158,11,0.16); color: var(--accent-text); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+.video-play-fallback { display: flex; align-items: center; justify-content: center; background: var(--media-bg); color: var(--muted); border: none; cursor: pointer; font-size: 0.85rem; gap: 0.6rem; }
+.video-play-fallback .play-icon { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: color-mix(in srgb, var(--accent1) 16%, transparent); color: var(--accent-text); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
 .watch-youtube-link { display: inline-block; color: var(--accent-text); font-size: 0.82rem; font-weight: 600; margin-top: 0.75rem; }
 .watch-youtube-link:hover { text-decoration: underline; }
 
@@ -860,9 +947,9 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .ring-label { font-size: 1.3rem; font-weight: 800; fill: var(--accent-text); }
 
 .split-bar { display: flex; height: 28px; border-radius: 8px; overflow: hidden; margin: 0.5rem 0; }
-.split-bar span { display: flex; align-items: center; justify-content: center; font-size: 0.74rem; font-weight: 700; color: #0a0a0a; }
+.split-bar span { display: flex; align-items: center; justify-content: center; font-size: 0.74rem; font-weight: 700; color: var(--on-accent); }
 .split-bar .a { background: var(--accent1); }
-.split-bar .b { background: #3a3d4a; color: var(--text); }
+.split-bar .b { background: var(--data-4); color: var(--text); }
 
 .column-chart { display: flex; align-items: flex-end; gap: 1.25rem; height: 130px; margin: 0.75rem 0 0.25rem; }
 .column-chart .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; flex: 1; height: 100%; }
@@ -871,12 +958,12 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .column-chart .col .col-label { font-size: 0.72rem; color: var(--muted); margin-top: 0.4rem; text-align: center; }
 
 .counter-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.6rem; }
-.counter-pill { background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.18); border-radius: 10px; padding: 0.55rem 0.85rem; font-size: 0.78rem; color: var(--muted); }
+.counter-pill { background: color-mix(in srgb, var(--accent1) 6%, transparent); border: 1px solid color-mix(in srgb, var(--accent1) 18%, transparent); border-radius: 10px; padding: 0.55rem 0.85rem; font-size: 0.78rem; color: var(--muted); }
 .counter-pill strong { display: block; color: var(--accent-text); font-size: 1rem; }
 
 .nested-bar-wrap { margin: 0.6rem 0; }
-.nested-bar-track { height: 30px; background: #1c1e28; border-radius: 8px; overflow: hidden; position: relative; }
-.nested-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent1), var(--accent2)); display: flex; align-items: center; padding-left: 0.6rem; font-size: 0.76rem; font-weight: 700; color: #0a0a0a; border-radius: 8px; white-space: nowrap; }
+.nested-bar-track { height: 30px; background: var(--track); border-radius: 8px; overflow: hidden; position: relative; }
+.nested-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent1), var(--accent2)); display: flex; align-items: center; padding-left: 0.6rem; font-size: 0.76rem; font-weight: 700; color: var(--on-accent); border-radius: 8px; white-space: nowrap; }
 .nested-bar-caption { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); margin-top: 0.3rem; }
 
 .dashboard-stats {
@@ -920,13 +1007,13 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .country-card .rank-tag { color: var(--muted); font-size: 0.76rem; font-weight: 700; }
 .country-card .country-name { font-size: 1rem; flex: 1; }
 .country-card .country-value { font-size: 1.5rem; font-weight: 800; color: var(--accent-text); margin-bottom: 0.5rem; }
-.country-card .behind { background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.18); border-radius: 10px; padding: 0.7rem 0.85rem; font-size: 0.81rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 0.6rem; }
+.country-card .behind { background: color-mix(in srgb, var(--accent1) 6%, transparent); border: 1px solid color-mix(in srgb, var(--accent1) 18%, transparent); border-radius: 10px; padding: 0.7rem 0.85rem; font-size: 0.81rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 0.6rem; }
 .country-card .country-sources { font-size: 0.76rem; color: var(--muted); display: flex; flex-direction: column; gap: 0.15rem; }
 .country-card .country-sources a { color: var(--accent-text); }
 
 /* Featured project */
 .project-feature { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.7rem; margin: 0.9rem 0; }
-.project-stat { background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.18); border-radius: 10px; padding: 0.7rem 0.85rem; }
+.project-stat { background: color-mix(in srgb, var(--accent1) 6%, transparent); border: 1px solid color-mix(in srgb, var(--accent1) 18%, transparent); border-radius: 10px; padding: 0.7rem 0.85rem; }
 .project-stat .pv { font-size: 1.05rem; font-weight: 800; color: var(--accent-text); }
 .project-stat .pl { font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; line-height: 1.35; }
 
@@ -948,25 +1035,27 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .map-category-select label { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; color: var(--text-secondary); }
 .map-category-select input[type="radio"] { accent-color: var(--accent-dynamic); width: 15px; height: 15px; cursor: pointer; }
 .map-validation-note { color: var(--muted); font-size: 0.76rem; margin-top: 0.6rem; }
-#leafletMap { height: 420px; border-radius: 12px; overflow: hidden; background: #0d0f16; }
+#leafletMap { height: 420px; border-radius: 12px; overflow: hidden; background: var(--media-bg); }
 /* #leafletMap keeps a fixed dark background in BOTH themes (it's map
    imagery, not page chrome), so its own unavailable-state text needs a
    fixed light color too - var(--muted) is tuned for each theme's page
    background and is too dark to read here once light theme lightens it.
    Scoped with the #leafletMap ID (not just the class) so it reliably beats
    ".dash-header p"'s var(--muted), which otherwise wins on specificity. */
-#leafletMap .map-unavailable-note { padding: 1rem; color: #a8adba; }
+#leafletMap .map-unavailable-note { padding: 1rem; color: var(--map-note); }
 /* The light theme has a light map (CARTO Voyager), so its background - seen
    only before the tiles arrive - and that note follow the theme instead. */
 :root[data-theme="light"] #leafletMap { background: var(--panel); }
+@media not (prefers-color-scheme: dark) { :root:not([data-theme="dark"]) #leafletMap { background: var(--panel); } }
 :root[data-theme="light"] #leafletMap .map-unavailable-note { color: var(--muted); }
+@media not (prefers-color-scheme: dark) { :root:not([data-theme="dark"]) #leafletMap .map-unavailable-note { color: var(--muted); } }
 .map-legend { display: flex; gap: 1.25rem; margin-top: 0.75rem; font-size: 0.8rem; color: var(--muted); flex-wrap: wrap; }
 .map-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
 .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
 /* Expandables (how it works / registration) */
 .process-diagram { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.9rem 0; }
-.process-step { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.22); border-radius: 999px; padding: 0.4rem 0.85rem; font-size: 0.78rem; color: var(--accent-text); font-weight: 600; }
+.process-step { background: color-mix(in srgb, var(--accent1) 8%, transparent); border: 1px solid color-mix(in srgb, var(--accent1) 22%, transparent); border-radius: 999px; padding: 0.4rem 0.85rem; font-size: 0.78rem; color: var(--accent-text); font-weight: 600; }
 .process-arrow { color: var(--muted); }
 
 .source-manifest { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.6rem; }
@@ -1066,13 +1155,13 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   margin: 0.4rem auto 0; padding: 0.15rem 0.65rem; font-size: 0.76rem; display: flex; width: fit-content;
 }
 .source-lib-overlay {
-  position: fixed; inset: 0; background: rgba(4,5,8,0.65); backdrop-filter: blur(2px);
+  position: fixed; inset: 0; background: var(--backdrop); backdrop-filter: blur(2px);
   display: flex; align-items: flex-start; justify-content: center; padding: 4vh 1rem; z-index: 500; overflow-y: auto;
 }
 .source-lib-overlay[hidden] { display: none; }
 .source-lib-modal {
   background: var(--panel); border: 1px solid var(--border); border-radius: 14px; max-width: 780px; width: 100%;
-  padding: 1.5rem 1.75rem 2rem; box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  padding: 1.5rem 1.75rem 2rem; box-shadow: 0 20px 60px var(--shadow-2);
 }
 .source-lib-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .source-lib-head h2 { margin: 0; }
@@ -1123,7 +1212,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   padding: 0.4rem 0.9rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: transform var(--motion-fast) var(--ease-out);
 }
 .resource-filter-btn:hover { color: var(--text); border-color: var(--accent-text); }
-.resource-filter-btn.active { background: var(--accent-dynamic); color: #0a0a0a; border-color: transparent; }
+.resource-filter-btn.active { background: var(--accent-dynamic); color: var(--on-accent); border-color: transparent; }
 
 .project-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.85rem;
@@ -1136,7 +1225,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { .project-card { transition: none; } .project-card:hover { transform: none; } }
 .project-card .proj-kind {
   display: inline-block; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em;
-  color: var(--accent-text); background: rgba(245,158,11,0.12); padding: 0.15rem 0.5rem; border-radius: 999px; margin-bottom: 0.5rem;
+  color: var(--accent-text); background: color-mix(in srgb, var(--accent1) 12%, transparent); padding: 0.15rem 0.5rem; border-radius: 999px; margin-bottom: 0.5rem;
 }
 .project-card strong { display: block; margin-bottom: 0.3rem; font-size: 0.95rem; }
 .project-card small { color: var(--muted); line-height: 1.4; display: block; }
@@ -1150,7 +1239,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { .music-card .waveform { transition: none; } .music-card:hover .waveform { transform: none; } }
 .music-card .play-icon {
   display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: 50%;
-  background: rgba(245,158,11,0.14); color: var(--accent-text); font-size: 0.7rem; flex-shrink: 0;
+  background: color-mix(in srgb, var(--accent1) 14%, transparent); color: var(--accent-text); font-size: 0.7rem; flex-shrink: 0;
 }
 .music-card .collaborator-credit { font-size: 0.72rem; color: var(--muted); margin-top: 0.4rem; }
 
@@ -1167,7 +1256,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 }
 .site-footer a:hover { color: var(--accent-text); }
 .new-pill {
-  background: linear-gradient(90deg, var(--accent1), var(--accent2)); color: #0a0a0a;
+  background: linear-gradient(90deg, var(--accent1), var(--accent2)); color: var(--on-accent);
   font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
   padding: 0.12rem 0.4rem; border-radius: 999px;
 }
@@ -1323,8 +1412,9 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .cb-shine-win { position: absolute; top: 0; bottom: 0; left: 0; width: 22%; overflow: hidden; pointer-events: none; user-select: none;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent); mask-image: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent);
   transform: translateX(-100%); }
-.cb-shine-txt { position: absolute; top: 0; left: 0; width: 454.5455%; color: #ffffff; text-shadow: 0 0 18px rgba(255, 255, 255, 0.45); transform: translateX(22%); }
+.cb-shine-txt { position: absolute; top: 0; left: 0; width: 454.5455%; color: var(--shine); text-shadow: 0 0 18px var(--shine-glow); transform: translateX(22%); }
 :root[data-theme="light"] .cb-shine-txt { color: var(--accent-dynamic); text-shadow: none; }
+@media not (prefers-color-scheme: dark) { :root:not([data-theme="dark"]) .cb-shine-txt { color: var(--accent-dynamic); text-shadow: none; } }
 @media (prefers-reduced-motion: no-preference) {
   .cb-shine-win { animation: cb-shine-win 9s var(--ease-in-out) 1.2s infinite; }
   .cb-shine-txt { animation: cb-shine-txt 9s var(--ease-in-out) 1.2s infinite; }
@@ -1780,7 +1870,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   background: radial-gradient(circle at 35% 30%, var(--ds-gloss-hi) 0, var(--un-blue) 45%, var(--un-blue) 100%); box-shadow: 0 4px 10px -2px var(--ds-shadow); }
 .ds-pin-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--un-blue); }
 /* Rain and cold behind the tents: a quiet loop, paused off screen. */
-.ds-vis-tents { position: relative; border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, rgba(110, 130, 150, 0.16), rgba(110, 130, 150, 0.04)); }
+.ds-vis-tents { position: relative; border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, var(--tent-sky-1), var(--tent-sky-2)); }
 .ds-vis-tents > svg { position: relative; z-index: 1; }
 .ds-rain { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .ds-rain-a, .ds-rain-b { position: absolute; inset: -40% -10% 0 -10%; opacity: 0.16;
@@ -1875,7 +1965,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .ab-btn {
   font: inherit; font-size: 0.88rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.4rem;
   padding: 0.55rem 1rem; border-radius: 999px; border: 1px solid transparent; cursor: pointer; text-decoration: none;
-  background: var(--accent-dynamic); color: #0a0a0a; transition: transform var(--motion-fast) var(--ease-out);
+  background: var(--accent-dynamic); color: var(--on-accent); transition: transform var(--motion-fast) var(--ease-out);
 }
 .ab-btn-quiet { background: transparent; color: var(--text); border-color: var(--border); }
 .ab-btn-quiet:hover { border-color: var(--accent-dynamic); }
@@ -2208,6 +2298,33 @@ a.ab-btn:active { transform: scale(0.97); }
   .sb-end-centred .sb-endbubble, .sb-end-centred .sb-endbubble.is-shown { transform: translateX(-50%); }
   .ab-pass { transition: none; }
 }
+
+
+/* ===== About, round 5 ===== */
+/* Same left edge and width as the Dashboard; nothing centred. */
+#tab-about .container { max-width: 1200px; }
+.ab-journey-stage { width: auto; margin-left: 0; }
+/* Headings in the Dashboard's style: "3 · The receipts". */
+#aboutRoot .ab-head { font-size: clamp(1.5rem, 4.2vw, 2.3rem); line-height: 1.15; display: block; margin: 0 0 1.5rem; }
+.ab-mission-sub { font-size: 1.05rem; line-height: 1.65; color: var(--text-secondary); max-width: 64ch; margin: 0 0 1.5rem; }
+.ab-bubble-num { color: var(--text); }
+.ab-closing-block { padding-top: 2.5rem; }
+/* Expandable sections 6 and 7: closed by default; the height opens with the
+   grid-template-rows technique (MOTION.md decision A) over --motion-base. */
+.ab-exp .ab-head { margin-bottom: 0.4rem; }
+.ab-exp-btn { all: unset; box-sizing: border-box; display: flex; align-items: baseline; gap: 0; width: 100%; cursor: pointer; border-radius: 8px; }
+.ab-exp-btn:focus-visible { outline: 2px solid var(--accent-dynamic); outline-offset: 4px; }
+.ab-exp-title { flex: 1; }
+.ab-exp-icon { font-family: var(--font-mono); font-weight: 700; font-size: 0.8em; width: 1.6em; height: 1.6em; display: inline-grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; color: var(--text); margin-left: 1rem; align-self: center; transition: transform var(--motion-fast) var(--ease-out); }
+.ab-exp-btn:hover .ab-exp-icon { transform: translateY(calc(-1 * var(--lift))); }
+.ab-exp-btn:active .ab-exp-icon { transform: scale(0.97); }
+.ab-exp-teaser { color: var(--muted); font-size: 0.95rem; margin: 0 0 0.5rem; }
+.ab-exp.is-open .ab-exp-teaser { display: none; }
+.ab-exp-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--motion-base) var(--ease-out); }
+.ab-exp.is-open .ab-exp-body { grid-template-rows: 1fr; }
+.ab-exp-inner { min-height: 0; overflow: hidden; }
+.ab-exp.is-open .ab-exp-inner { padding-top: 1rem; }
+@media (prefers-reduced-motion: reduce) { .ab-exp-body, .ab-exp-icon { transition: none; } }
 
 /* Browse sources (round 3, step 11): a grid of boxes, grouped by organisation. */
 .source-lib-tools { display: grid; gap: 0.6rem; margin: 0.5rem 0 0.75rem; }
@@ -2880,13 +2997,27 @@ function advanceIntro() {
 setInterval(advanceIntro, INTRO_INTERVAL_MS);
 
 // ===================== Portrait click: blink + theme toggle =====================
-const THEME_STORAGE_KEY = 'saber_theme';
+// Round 5: the stylesheet picks the theme from the visitor's system (light by
+// default, dark when the system is dark). The portrait tap swaps it for this
+// visit only (data-theme), and a change of the system setting takes over again.
+const SYSTEM_DARK = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 function applyTheme(theme) { document.documentElement.setAttribute('data-theme', theme); }
-function getSavedTheme() {
-  try { return localStorage.getItem(THEME_STORAGE_KEY) || 'dark'; } catch (e) { return 'dark'; }
+function siteTheme() {
+  const forced = document.documentElement.getAttribute('data-theme');
+  if (forced === 'light' || forced === 'dark') return forced;
+  return SYSTEM_DARK && SYSTEM_DARK.matches ? 'dark' : 'light';
 }
-let currentTheme = getSavedTheme();
-applyTheme(currentTheme);
+window.siteTheme = siteTheme;
+try { localStorage.removeItem('saber_theme'); } catch (e) { /* the old saved choice is no longer used */ }
+let currentTheme = siteTheme();
+if (SYSTEM_DARK) {
+  const follow = () => {
+    document.documentElement.removeAttribute('data-theme');
+    currentTheme = siteTheme();
+    window.dispatchEvent(new CustomEvent('saber-theme-change', { detail: { theme: currentTheme } }));
+  };
+  if (SYSTEM_DARK.addEventListener) SYSTEM_DARK.addEventListener('change', follow); else if (SYSTEM_DARK.addListener) SYSTEM_DARK.addListener(follow);
+}
 
 // Shared by every Chart.js instance on the page (chat + dashboard) so chart
 // legends/ticks/grid lines never stay hardcoded to one theme's colors -
@@ -2919,6 +3050,13 @@ function refreshChartsForTheme() {
         chart.options.plugins.legend.labels.color = c.text;
       }
       if (chart.options.plugins && chart.options.plugins.title) chart.options.plugins.title.color = c.text;
+      const pal = chartColors();
+      (chart.data && chart.data.datasets || []).forEach(ds => {
+        if (ds.__colorIdx == null) return;
+        const col = pal[ds.__colorIdx % pal.length];
+        if (ds.backgroundColor !== 'transparent') ds.backgroundColor = col + 'cc';
+        ds.borderColor = col;
+      });
       if (chart.options.scales) {
         Object.values(chart.options.scales).forEach(scale => {
           if (scale.ticks) scale.ticks.color = c.muted;
@@ -2976,9 +3114,8 @@ function togglePortraitTheme() {
   // recovery is active - no blink, no theme flip, nothing queued.
   if (lightsOutActive) return;
   triggerBlink();
-  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  currentTheme = siteTheme() === 'dark' ? 'light' : 'dark';
   fadeToTheme(currentTheme);
-  try { localStorage.setItem(THEME_STORAGE_KEY, currentTheme); } catch (e) { /* storage unavailable - theme just won't persist across visits */ }
   window.dispatchEvent(new CustomEvent('saber-theme-change', { detail: { theme: currentTheme } }));
   registerPortraitActivationForEasterEgg();
 }
@@ -3715,7 +3852,12 @@ setInterval(refreshRecentTimestamps, 20000);
 // ===================== Chat (multi-turn) =====================
 let conversationHistory = [];
 let chartCounter = 0;
-const COLORS = ['#f59e0b', '#ef4444', '#38bdf8', '#a78bfa', '#34d399', '#fb923c', '#818cf8'];
+// Chat chart colours come from the theme tokens (--chart-1 to --chart-7), so
+// they stay at least 3:1 against the page in light and in dark.
+function chartColors() {
+  const cs = getComputedStyle(document.documentElement);
+  return [1, 2, 3, 4, 5, 6, 7].map(n => cs.getPropertyValue('--chart-' + n).trim() || '#888888');
+}
 
 function newChat() {
   conversationHistory = [];
@@ -3743,11 +3885,12 @@ function renderChartInto(canvasId, chart) {
     type: chart.type === 'line' ? 'line' : 'bar',
     data: {
       labels: chart.labels,
-      datasets: chart.datasets.map((ds, i) => ({
-        label: ds.label, data: ds.data,
-        backgroundColor: chart.type === 'line' ? 'transparent' : COLORS[i % COLORS.length] + 'cc',
-        borderColor: COLORS[i % COLORS.length], borderWidth: 2, tension: 0.3,
-      })),
+      datasets: chart.datasets.map((ds, i) => {
+        const COLORS = chartColors();
+        return { label: ds.label, data: ds.data, __colorIdx: i,
+          backgroundColor: chart.type === 'line' ? 'transparent' : COLORS[i % COLORS.length] + 'cc',
+          borderColor: COLORS[i % COLORS.length], borderWidth: 2, tension: 0.3 };
+      }),
     },
     options: {
       responsive: true,

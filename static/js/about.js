@@ -100,8 +100,8 @@
       note: 'Started to tackle the entrepreneurship adventure in a biotech.', links: [{ label: 'Visit Chromologics', url: 'https://chromologics.com/' }] },
     { id: 'taiwan', when: '2019 and recent return', role: 'Mandarin learner and guest lecturer', where: 'Tunghai University', lane: 'study', leg: [5, 6],
       note: 'Learned Mandarin and reached A2 level while also giving AI lectures.', links: [{ label: 'Visit Tunghai University', url: 'https://eng.thu.edu.tw/' }] },
-    { id: 'unhcr', when: '2020 to 2023', role: 'Assistant', where: 'UNHCR', lane: 'un', leg: [6, 5], links: [UNHCR_LINK],
-      note: 'Started the UN adventure by applying data from scratch and building up capacity, CRM, knowledge management tools and AI projects.' },
+    { id: 'unhcr', when: '2020 to 2023', role: 'Assistant Information Manager', where: 'UNHCR', lane: 'un', leg: [6, 5], links: [UNHCR_LINK],
+      note: 'Landed my dream job and started the UN adventure, applying data from scratch and building up capacity, CRM and knowledge management tools.' },
     { id: 'masterZ', when: '2022', role: 'Diploma in Blockchain and Digital Assets', where: 'Master Z', lane: 'study', leg: [5, 6], links: [],
       note: 'Learned the inside-out functioning of blockchain technology and how digital assets actually work.' },
     { id: 'redi', when: '2020 to 2026', role: 'Career Coach and Mentor', where: 'ReDI School of Digital Integration', lane: 'side', leg: [6, 5],
@@ -111,7 +111,7 @@
       links: [{ label: 'Explore the Innovation Fellowship', url: 'https://www.unhcr.org/innovation/unhcr-innovation-fellowship' }] },
     { id: 'boxing', when: '2023 to 2024', role: 'Boxing and Fitness Coach', where: 'UN City Gym, Copenhagen', lane: 'side', leg: [6, 5], links: [],
       note: 'Coached at the UN City Gym.' },
-    { id: 'imo', when: '2023 to April 2026', role: 'Information Management Officer', where: 'UNHCR', lane: 'un', leg: [5, 6], links: [UNHCR_LINK],
+    { id: 'imo', when: '2023 to April 2026', role: 'Information Management Officer (Digital)', where: 'UNHCR', lane: 'un', leg: [5, 6], links: [UNHCR_LINK],
       note: "Went further and led the whole section's work on digitalisation, from CRM to automation to data." },
     { id: 'bjj', when: 'Ongoing', role: 'Competitor and learner', where: 'Brazilian Jiu Jitsu (BJJ)', lane: 'side', leg: [6, 5], links: [],
       note: 'Just trying to get 1% stronger, and collecting bruises on the way.' },
@@ -246,19 +246,29 @@
   window.ABOUT_RESOURCES = RESOURCE_ENTRIES;
 
   // ---------- the section shell ----------
-  function section(n, id, title, body, extraCls) {
-    return '<section class="ab-sec' + (extraCls ? ' ' + extraCls : '') + '" id="' + id + '" aria-labelledby="' + id + 'H" data-ab-name="' + esc(title.replace(/\.$/, '')) + '">' +
-      '<h2 class="ab-head" id="' + id + 'H"><span class="ab-head-n" aria-hidden="true">' + n + '</span>' + esc(title) + '</h2>' + body + '</section>';
+  // Round 5: numbered like the Dashboard ("3 · Where they come from"). An
+  // expandable section (6 and 7) is closed by default: its heading row is a
+  // real button with aria-expanded; closed content is inert (not focusable);
+  // a one-line teaser shows while it is closed.
+  function section(n, id, title, body, extraCls, teaser) {
+    var num = n ? '<span class="ds-n">' + n + ' · </span>' : '';
+    var name = ' data-ab-name="' + esc(title.replace(/\.$/, '')) + '"';
+    if (teaser == null) {
+      return '<section class="ab-sec' + (extraCls ? ' ' + extraCls : '') + '" id="' + id + '" aria-labelledby="' + id + 'H"' + name + '>' +
+        '<h2 class="ab-head" id="' + id + 'H">' + num + esc(title) + '</h2>' + body + '</section>';
+    }
+    return '<section class="ab-sec ab-exp' + (extraCls ? ' ' + extraCls : '') + '" id="' + id + '" aria-labelledby="' + id + 'H"' + name + '>' +
+      '<h2 class="ab-head" id="' + id + 'H"><button type="button" class="ab-exp-btn" aria-expanded="false" aria-controls="' + id + 'Body">' +
+      num + '<span class="ab-exp-title">' + esc(title) + '</span><span class="ab-exp-icon" aria-hidden="true">+</span></button></h2>' +
+      '<p class="ab-exp-teaser">' + esc(teaser) + '</p>' +
+      '<div class="ab-exp-body" id="' + id + 'Body" inert><div class="ab-exp-inner">' + body + '</div></div></section>';
   }
 
   function hero() {
     return '<section class="ab-sec ab-hero" id="abHero" aria-label="Introduction" data-ab-name="Hello">' +
       '<p class="ab-lede">Hello, I\'m Saber. Six years of UN data work, one personal side project, and an unreasonable number of open browser tabs.</p>' +
       '<p class="ab-disclaimer">A personal prototype. Not an official UN product, and not endorsed by any UN agency.</p>' +
-      '<div class="ab-cta">' +
-      '<button type="button" class="ab-btn" data-goto="abMission">What this site does <span aria-hidden="true">↓</span></button>' +
-      '<button type="button" class="ab-btn ab-btn-quiet" data-goto="abReceipts">See the receipts <span aria-hidden="true">↓</span></button>' +
-      '</div></section>';
+      '</section>';
   }
 
   function mission() {
@@ -283,20 +293,16 @@
     var chips = PRINCIPLES.map(function (p) {
       return '<li class="ab-principle" data-ab-reveal><span class="ab-principle-i" aria-hidden="true">' + p[0] + '</span><span><strong>' + esc(p[1]) + '</strong> ' + esc(p[2]) + '</span></li>';
     }).join('');
-    return section(2, 'abMission', "What I'm trying to do",
+    return section(1, 'abMission', "What I'm trying to do",
       '<div class="ab-pipe" data-scene="aboutPipe">' +
       '<span class="ab-pipe-track" aria-hidden="true"><span class="ab-pipe-fill"></span><span class="ab-pipe-carrier"><span class="ab-pipe-runner"></span></span></span>' +
       '<ol class="ab-stations">' + st + '</ol></div>' +
       '<p class="ab-mission-line" data-ab-reveal>Turn a 200-page report into a 20-second answer, without losing the footnotes.</p>' +
+      '<p class="ab-mission-sub" data-ab-reveal>Plenty of unique reports are scattered across URLs that mostly UN people know how to find. This site finds them, reads them and brings you the answer, with the source and the year.</p>' +
       '<ul class="ab-principles">' + chips + '</ul>' +
-      '<p class="ab-closing" data-ab-reveal>Built for anyone in Europe who hears “refugee crisis” on the news and wants the actual numbers, not the loudest ones.</p>');
-  }
-
-  function story() {
-    var beats = BEATS.map(function (b) {
-      return '<li class="ab-beat" data-ab-reveal><p><strong class="ab-beat-k">' + esc(b[0]) + '</strong> ' + esc(b[1]) + '</p></li>';
-    }).join('');
-    return section(1, 'abStory', 'The story so far', '<ol class="ab-beats">' + beats + '</ol>' + journey());
+      '<p class="ab-closing" data-ab-reveal>Built for anyone who hears “refugee crisis” and wants to see the real numbers, not the ones that come from an opinion or a feeling.</p>' +
+      // Part D: "How does it work? Behind the curtain" (curtain.js fills it when opened).
+      '<div class="ab-curtain-host" id="abCurtainHost"></div>');
   }
 
   // Round 4, steps 5 and 6: the journey. One centred, pinned scene: a big map
@@ -323,8 +329,7 @@
       return '<button type="button" class="ab-chip" data-lane="' + l[0] + '" aria-pressed="' + (i === 0) + '">' + esc(l[1]) + ' <span class="ab-chip-n">' + n + '</span></button>';
     }).join('');
     var list = STOPS.map(function (s) { return '<li>' + esc(s.name + ' (' + s.when + '): ' + s.line) + '</li>'; }).join('');
-    return '<h3 class="ab-sub-h ab-journey-h" id="abJourneyH">The journey</h3>' +
-      '<div class="ab-chips" id="abJourneyChips" role="group" aria-label="Highlight boarding passes by lane">' + chips + '</div>' +
+    return section(2, 'abTrip', 'The journey', '<div class="ab-chips" id="abJourneyChips" role="group" aria-label="Highlight boarding passes by lane">' + chips + '</div>' +
       // About 24vh of scroll per pass: the journey asks for up to 6 window heights.
       '<div class="ab-journey" id="abJourney" data-scene="aboutJourney" data-sticky data-weight="' + (PASSES.length * 24) + '" data-max-run="6">' +
       '<div class="ab-journey-stage" data-stage>' +
@@ -336,14 +341,14 @@
       '<span class="ab-deck-count" id="abDeckCount" aria-hidden="true"></span>' +
       '<button type="button" class="ab-arrow ab-arrow-next" data-dir="1" aria-label="Next boarding pass"><span aria-hidden="true">↓</span></button></div>' +
       '</div></div><div class="sc-pin-space" aria-hidden="true"></div></div>' +
-      '<ol class="sr-only" aria-label="The places, with when and what">' + list + '</ol>';
+      '<ol class="sr-only" aria-label="The places, with when and what">' + list + '</ol>');
   }
 
   function music() {
     var bars = '';
     // Twelve bars; at rest each holds its own height (no data, just a shape).
     for (var i = 0; i < 12; i++) bars += '<span style="--i:' + i + ';--h:' + (0.3 + ((i * 7) % 10) / 14).toFixed(2) + '"></span>';
-    return section(4, 'abMusic', 'The other soundtrack',
+    return section(6, 'abMusic', 'The other soundtrack',
       '<div class="ab-music">' +
       '<div class="ab-eq" aria-hidden="true">' + bars + '</div>' +
       '<p class="ab-music-copy" data-ab-reveal>Music is the other side of the story. I work with Comperi through International Matters. Comperi is seriously talented. I quite literally borrow his ears and skills, and together we bring music from all over the world to you. There\'s probably something in there your algorithm forgot to recommend.</p>' +
@@ -354,7 +359,7 @@
       '<a class="ab-card ab-music-card" href="https://outside.am/" target="_blank" rel="noopener noreferrer" data-ab-reveal><strong>Outside</strong><span>Comperi is the DJ, and Outside is where you can explore more music projects.</span><span class="ext-link">Explore Outside<span class="ext-indicator" aria-hidden="true">&#8599;</span></span></a>' +
       '</div>' +
       '<p class="ab-small">The mixes are on SoundCloud, under Comperi.</p>' +
-      '<p class="ab-small">Comperi is a collaborator on International Matters, not a solo Saber project. Full credit where it\'s due.</p>');
+      '<p class="ab-small">Comperi is a collaborator on International Matters, not a solo Saber project. Full credit where it\'s due.</p>', '', 'Comperi, International Matters and Outside');
   }
 
   function skeleton(label) {
@@ -374,13 +379,7 @@
         (p.host ? '<p class="ab-mono">' + ext(p.url, p.host) + '</p>' : '') + '</li>';
     }).join('') +
       '<li class="ab-card ab-live ab-facets" data-pipe="facets" hidden><h3 class="ab-card-h">Where the Data Commons values come from</h3><ul class="ab-facet-list"></ul></li>';
-    var credits = CREDITS.map(function (c) {
-      return '<li class="ab-credit">' + (c[1] ? ext(c[1], c[0], 'ab-credit-link') : esc(c[0])) + '</li>';
-    }).join('');
-    var crew = CREW.map(function (c) {
-      return '<li class="ab-card ab-crew" data-ab-reveal><h3 class="ab-card-h">' + ext(c.url, c.name, 'ab-crew-link') + '</h3><p class="ab-crew-by">' + esc(c.by) + '</p><p>' + esc(c.text) + '</p></li>';
-    }).join('');
-    return section(5, 'abReceipts', 'The receipts.',
+    return section(3, 'abReceipts', 'The receipts',
       '<p class="ab-sub">Every number on this site comes from somewhere you can check. Here\'s the full list.</p>' +
       '<div class="ab-stats-box" id="abStatsBox"><ul class="ab-stats" id="abStats">' + stats + '</ul>' +
       '<div class="ab-stats-wait" id="abStatsWait">' + skeleton('Counting the sources…') + '</div></div>' +
@@ -388,15 +387,25 @@
       '<div class="ab-const" id="abConst">' + skeleton('Drawing the sources map…') + '</div>' +
       '<h3 class="ab-sub-h">Live data pipes</h3>' +
       '<ul class="ab-live-grid" id="abLive">' + pipes + '</ul>' +
-      '<h3 class="ab-sub-h">The report library</h3>' +
-      '<div class="ab-lib" id="abLib">' + skeleton('Loading the report library…') + '</div>' +
-      '<h3 class="ab-sub-h">The Dashboard\'s sources</h3>' +
-      '<div class="ab-dsrc" id="abDashSrc"></div>' +
+      '<p class="ab-small">Spot a wrong number? Tell me, and I\'ll fix it and credit you. Calculated figures are marked † on the Dashboard, with the maths shown.</p>') +
+      section(4, 'abLibrary', 'The report library', '<div class="ab-lib" id="abLib">' + skeleton('Loading the report library…') + '</div>');
+  }
+  function dashSources() {
+    return section(7, 'abDashSources', "The Dashboard's sources", '<div class="ab-dsrc" id="abDashSrc"></div>', '', 'Every source behind the Dashboard figures');
+  }
+  // Unnumbered and always visible, after section 7: the build crew, then the credits.
+  function closing() {
+    var credits = CREDITS.map(function (c) {
+      return '<li class="ab-credit">' + (c[1] ? ext(c[1], c[0], 'ab-credit-link') : esc(c[0])) + '</li>';
+    }).join('');
+    var crew = CREW.map(function (c) {
+      return '<li class="ab-card ab-crew" data-ab-reveal><h3 class="ab-card-h">' + ext(c.url, c.name, 'ab-crew-link') + '</h3><p class="ab-crew-by">' + esc(c.by) + '</p><p>' + esc(c.text) + '</p></li>';
+    }).join('');
+    return '<section class="ab-sec ab-closing-block" id="abClosing" aria-label="The build crew and credits">' +
       '<h3 class="ab-sub-h" id="abCrew">The build crew</h3>' +
       '<ul class="ab-crew-grid">' + crew + '</ul>' +
       '<h3 class="ab-sub-h" id="abCredits">Credits</h3>' +
-      '<ul class="ab-credits">' + credits + '</ul>' +
-      '<p class="ab-small">Spot a wrong number? Tell me, and I\'ll fix it and credit you. Calculated figures are marked † on the Dashboard, with the maths shown.</p>');
+      '<ul class="ab-credits">' + credits + '</ul></section>';
   }
 
   var CAT_LABEL = {};
@@ -422,7 +431,7 @@
         '<small>' + esc(r.desc) + (r.creator ? ' &middot; ' + esc(r.creator) : '') + '</small>' +
         '<span class="ext-link">Open<span class="ext-indicator" aria-hidden="true">&#8599;</span></span></a>';
     }).join('');
-    return section(3, 'abBrains', 'Borrowed brains and other rabbit holes',
+    return section(5, 'abBrains', 'Borrowed brains and other rabbit holes',
       '<p class="ab-sub">None of this came out of a digital vacuum. Here are the people, repos and tools that shaped it, or that are worth a look if humanitarian data, reproducible analysis and AI are your kind of rabbit hole.</p>' +
       '<p class="section-note">These are independent references and experiments, not endorsements by the UN. Repository and Space status may change.</p>' +
       '<div class="ab-chips" id="resourceFilters" role="group" aria-label="Filter by category">' + chips + '</div>' +
@@ -435,7 +444,7 @@
       // Round 4, step 4: the end face and its bubble are one shared component
       // (end-face.js), the same at the end of the Dashboard.
       '<div class="ab-signoff-face">' + endFace({ face: 'abEndFace', img: 'abSignoffImg', bubble: 'abEndBubble' }) + '</div>' +
-      '<div><h2 class="ab-head" id="abSignoffH"><span class="ab-head-n" aria-hidden="true">6</span>Want the longer version?</h2>' +
+      '<div><h2 class="ab-head" id="abSignoffH">Want the longer version?</h2>' +
       '<p class="ab-sub">Message me. I have been reliably informed that I enjoy talking (cough cough, yapping) about technology.</p>' +
       '<div class="ab-cta">' +
       '<a class="ab-btn" href="https://www.linkedin.com/in/sabermj/" target="_blank" rel="noopener">LinkedIn</a>' +
@@ -463,7 +472,7 @@
   // ---------- render ----------
   var root = document.getElementById('aboutRoot');
   if (!root) return;
-  root.innerHTML = hero() + story() + mission() + brains() + music() + receipts() + signoff() +
+  root.innerHTML = hero() + mission() + journey() + receipts() + brains() + music() + dashSources() + closing() + signoff() +
     '<div class="ab-end" id="abEnd" aria-hidden="true"></div>';
 
   // Buttons that scroll to a section (never touching the address, which
@@ -473,6 +482,19 @@
     if (!b) return;
     var t = document.getElementById(b.getAttribute('data-goto'));
     if (t) t.scrollIntoView({ behavior: (typeof PREFERS_REDUCED_MOTION !== 'undefined' && PREFERS_REDUCED_MOTION) ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  // ---------- sections 6 and 7 open and close (round 5) ----------
+  Array.prototype.forEach.call(root.querySelectorAll('.ab-exp-btn'), function (btn) {
+    btn.addEventListener('click', function () {
+      var open = btn.getAttribute('aria-expanded') !== 'true';
+      var sec = btn.closest('.ab-exp'), body = document.getElementById(btn.getAttribute('aria-controls'));
+      btn.setAttribute('aria-expanded', String(open));
+      btn.querySelector('.ab-exp-icon').textContent = open ? '−' : '+';
+      sec.classList.toggle('is-open', open);
+      if (open) body.removeAttribute('inert'); else body.setAttribute('inert', '');
+      document.dispatchEvent(new CustomEvent('about:expand', { detail: { id: sec.id, open: open } }));
+    });
   });
 
   // ---------- 3 · lanes dim the other passes (they stay in place) ----------

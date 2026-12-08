@@ -112,7 +112,7 @@ async def scan_theme(page, theme_label):
 async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path="/opt/pw-browsers/chromium")
-        page = await browser.new_page(viewport={"width": 1440, "height": 900})
+        page = await browser.new_page(color_scheme="dark", viewport={"width": 1440, "height": 900})
 
         # Mock the two connector-dependent endpoints (real UNHCR/IATI egress
         # isn't available in this sandbox) and seed one real "recently asked"
@@ -139,7 +139,7 @@ async def main():
         await page.goto(BASE + "/")
 
         # Dark theme (default)
-        theme = await page.eval_on_selector("html", "el => el.getAttribute('data-theme')")
+        theme = await page.eval_on_selector("html", "() => window.siteTheme()")
         record("starts in dark theme by default", theme is None or theme == "dark", f"got {theme!r}")
         await scan_theme(page, "dark")
 
@@ -147,7 +147,7 @@ async def main():
         # target the currently-visible avatar (the Dashboard tab's), since the
         # Chat tab's avatar is hidden (display:none) once its panel is inactive.
         await page.click(".tab-panel.active .avatar-wrap")
-        theme = await page.eval_on_selector("html", "el => el.getAttribute('data-theme')")
+        theme = await page.eval_on_selector("html", "() => window.siteTheme()")
         record("portrait click switches to light theme", theme == "light", f"got {theme!r}")
         await scan_theme(page, "light")
 

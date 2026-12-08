@@ -36,14 +36,14 @@ async def check_theme(page, label):
 async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path="/opt/pw-browsers/chromium")
-        page = await browser.new_page(viewport={"width": 1440, "height": 900})
+        page = await browser.new_page(color_scheme="dark", viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/#chat")
         await page.wait_for_timeout(400)
         await check_theme(page, "dark")
 
         await page.click(".tab-panel.active .avatar-wrap")
         await page.wait_for_timeout(300)
-        theme = await page.evaluate("document.documentElement.getAttribute('data-theme')")
+        theme = await page.evaluate("window.siteTheme()")
         record("switched to light theme for the light-mode check", theme == "light", theme)
         await check_theme(page, "light")
         await page.close()

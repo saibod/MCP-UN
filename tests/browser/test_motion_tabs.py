@@ -29,7 +29,7 @@ def record(name, ok, detail=""):
 
 
 async def fresh(browser, path="/", **kw):
-    ctx = await browser.new_context(**kw)
+    ctx = await browser.new_context(**({"color_scheme": "dark"} | kw))
     await ctx.route("https://unpkg.com/**", lambda r: r.abort())
     await ctx.route("https://cdn.jsdelivr.net/**", lambda r: r.abort())
     await ctx.add_init_script(RECORDER)
@@ -128,7 +128,7 @@ async def main():
         await ctx.close()
 
         # ---------------- page load never animates the tabs ----------------
-        ctx = await browser.new_context(viewport={"width": 1440, "height": 900})
+        ctx = await browser.new_context(color_scheme="dark", viewport={"width": 1440, "height": 900})
         await ctx.route("https://unpkg.com/**", lambda r: r.abort()); await ctx.route("https://cdn.jsdelivr.net/**", lambda r: r.abort())
         await ctx.add_init_script(RECORDER)
         page = await ctx.new_page(); await page.goto(BASE + "/#about"); await page.wait_for_timeout(1500)

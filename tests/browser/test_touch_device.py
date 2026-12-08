@@ -12,7 +12,7 @@ async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path="/opt/pw-browsers/chromium")
         iphone = p.devices["iPhone 13"]
-        context = await browser.new_context(**iphone)
+        context = await browser.new_context(color_scheme="dark", **iphone)
         page = await context.new_page()
         await page.goto(BASE + "/")
         is_touch = await page.evaluate("window.matchMedia('(hover: none), (pointer: coarse)').matches")
@@ -28,7 +28,7 @@ async def main():
         record("gaze tracking never engages on touch device despite pointer moves", after_src == initial_src, f"{initial_src} vs {after_src}")
         # tap the portrait - theme toggle should still work
         await page.tap(".tab-panel.active .avatar-wrap")
-        theme = await page.evaluate("document.documentElement.getAttribute('data-theme')")
+        theme = await page.evaluate("window.siteTheme()")
         record("tap on portrait still toggles theme on touch devices", theme == "light")
         await browser.close()
     failed = [r for r in results if not r[1]]
