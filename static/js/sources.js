@@ -84,27 +84,60 @@ async function loadSourceLibrary() {
     const sources = await sourcesRes.json();
     const stats = statsRes.ok ? await statsRes.json() : null;
 
+    // Round 3, step 11: the live connectors as two status boxes, then every
+    // report as a box in a grid grouped by organisation, with a search field
+    // and organisation chips. Nothing new is stated: the same facts and links.
+    const conn = (name, c) => {
+      const ok = c && c.status === 'ok';
+      return `<div class="source-conn"><span class="source-chip ${ok ? 'live' : 'off'}">${ok ? 'Live' : 'Offline'}</span>
+        <span>${name} connector: <strong>${ok ? 'Connected' : 'Error'}</strong>${c ? ` · reporting period ${reportingPeriodLabel(c.reporting_period)} · ${c.records_returned} records returned` : ''}</span></div>`;
+    };
     if (stats) {
-      statusEl.innerHTML = `
-        <div class="connector-row">
-          <span>UNHCR connector: <strong>${stats.unhcr.status === 'ok' ? 'Connected' : 'Error'}</strong> · reporting period ${reportingPeriodLabel(stats.unhcr.reporting_period)} · ${stats.unhcr.records_returned} records returned</span>
-          <span>UNOPS connector: <strong>${stats.unops.status === 'ok' ? 'Connected' : 'Error'}</strong> · reporting period ${reportingPeriodLabel(stats.unops.reporting_period)} · ${stats.unops.records_returned} records returned</span>
-        </div>`;
+      statusEl.innerHTML = `<div class="connector-row source-conn-row">${conn('UNHCR', stats.unhcr)}${conn('UNOPS', stats.unops)}</div>`;
     } else {
       statusEl.textContent = 'Live connector status is unavailable right now.';
     }
 
+    const ORDER = ['unhcr', 'unicef', 'who', 'wfp', 'unep', 'unfpa', 'unops', 'ocha', 'un'];
     const byOrg = {};
     for (const doc of sources.documents) {
       (byOrg[doc.org] = byOrg[doc.org] || []).push(doc);
     }
-    const orgLabels = { unhcr: 'UNHCR reports', unops: 'UNOPS reports' };
-    groupsEl.innerHTML = Object.keys(byOrg).sort().map(org => `
-      <div class="source-lib-group">
-        <h3 class="source-lib-group-title">${orgLabels[org] || org.toUpperCase()}</h3>
-        ${byOrg[org].map(sourceCardHtml).join('')}
-      </div>
-    `).join('') || '<p class="section-note">No documents found in the catalog or cache.</p>';
+    const orgs = Object.keys(byOrg).sort((a, b) => ((ORDER.indexOf(a) + 99) % 99) - ((ORDER.indexOf(b) + 99) % 99) || a.localeCompare(b));
+    const chips = `<div class="source-lib-tools"><label class="source-lib-search"><span class="sr-only">Search the source library</span>
+        <input type="search" id="sourceLibSearch" placeholder="Search reports…"></label>
+      <div class="source-lib-chips" role="group" aria-label="Filter by organisation">
+        <button type="button" class="source-lib-chip" data-org="" aria-pressed="true">All</button>
+        ${orgs.map(o => `<button type="button" class="source-lib-chip" data-org="${o}" aria-pressed="false">${o.toUpperCase()} <span class="source-lib-n">${byOrg[o].length}</span></button>`).join('')}
+      </div><p class="source-lib-count" id="sourceLibCount" aria-live="polite"></p></div>`;
+    groupsEl.innerHTML = orgs.length ? chips + orgs.map(org => `
+      <section class="source-lib-group" data-org="${org}">
+        <h3 class="source-lib-group-title">${org.toUpperCase()} reports</h3>
+        <div class="source-lib-grid">${byOrg[org].map(sourceCardHtml).join('')}</div>
+      </section>
+    `).join('') : '<p class="section-note">No documents found in the catalog or cache.</p>';
+    const filt = { org: '', q: '' };
+    const apply = () => {
+      let shown = 0;
+      groupsEl.querySelectorAll('.source-lib-group').forEach(g => {
+        let n = 0;
+        g.querySelectorAll('.source-card').forEach(c => {
+          const ok = (!filt.org || g.dataset.org === filt.org) && (!filt.q || c.dataset.text.includes(filt.q));
+          c.hidden = !ok; if (ok) n++;
+        });
+        g.hidden = n === 0; shown += n;
+      });
+      const cnt = document.getElementById('sourceLibCount');
+      if (cnt) cnt.textContent = `${shown} of ${sources.documents.length} documents`;
+    };
+    groupsEl.querySelectorAll('.source-lib-chip').forEach(b => b.addEventListener('click', () => {
+      filt.org = b.dataset.org;
+      groupsEl.querySelectorAll('.source-lib-chip').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      apply();
+    }));
+    const search = document.getElementById('sourceLibSearch');
+    if (search) search.addEventListener('input', () => { filt.q = search.value.trim().toLowerCase(); apply(); });
+    apply();
 
     unavailEl.innerHTML = sources.unavailable.length ? `
       <h3>Not available in this repository</h3>
@@ -129,7 +162,7 @@ async function loadSourceLibrary() {
 
 function sourceCardHtml(doc) {
   const badge = doc.cached
-    ? '<span class="source-card-badge cached">Cached</span>'
+    ? '<span class="source-card-badge cached">Cached · read in full</span>'
     : '<span class="source-card-badge catalogued">Catalogued (not yet cached)</span>';
   const searchBlock = doc.cached ? `
     <form class="source-search-row" data-search-hash="${doc.hash}">
@@ -138,16 +171,20 @@ function sourceCardHtml(doc) {
     </form>
     <div class="source-search-results" id="results-${doc.hash}"></div>
   ` : '';
+  const date = doc.published || (doc.cached_at ? doc.cached_at.slice(0, 10) : '');
   return `
-    <div class="source-card">
+    <div class="source-card" data-text="${escapeHtml((doc.org + ' ' + doc.title + ' ' + (doc.publication_type || '')).toLowerCase())}">
+      <div class="source-card-meta">
+        <span>${escapeHtml(date || 'Date not stated')}</span>
+        ${badge}
+      </div>
       <h4 class="source-card-title">${escapeHtml(doc.title)}</h4>
       <div class="source-card-meta">
         <span>${escapeHtml(doc.publication_type)}</span>
         <span>${doc.org.toUpperCase()}</span>
-        ${badge}
         ${doc.cached_at ? `<span>Cached ${doc.cached_at.slice(0, 10)}</span>` : ''}
       </div>
-      <a class="source-card-link" href="${doc.url}" target="_blank" rel="noopener noreferrer">View source document ↗</a>
+      <a class="source-card-link" href="${doc.url}" target="_blank" rel="noopener noreferrer">Open ↗</a>
       ${searchBlock}
     </div>
   `;

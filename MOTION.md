@@ -550,3 +550,38 @@ From Saber's notes after the About release. Sections 1–13 still apply.
 
 **To confirm with Saber:** the arrow's blink reuses the live dot's rhythm,
 and its colour is the theme accent, because the notes gave neither.
+
+## 15. One scroll system (round 3, December 2026)
+
+From Saber's round 3 brief. **Every big animation is driven by the scroll**:
+it moves forward as you scroll down, rewinds as you scroll up, and stops
+when you stop. Nothing big plays by itself any more. Small hover and press
+feedback stays time-based (`--motion-fast`). This section wins over sections
+3, 10, 11 and 13 where they describe a once-on-arrival timing for the same
+elements.
+
+### The engine (`static/js/story-scroll.js`, `window.ScrollScenes`)
+
+| | Value |
+|---|---|
+| Plain scene | p from 0 to 1 while the element's top moves from **85%** of the viewport to its end point (**15%** by default; figures **30%**, text **55-60%**) |
+| Pinned scene | a track with a sticky stage (`data-sticky`, `[data-stage]`); p is how far through the track. Spare length: hero **200vh**, plate and weapons **160vh**, Sahel map **150vh**, About map **220vh**, boarding passes **240vh** (all within the brief's 150-250vh) |
+| Smoothing | p eases towards its target by **22%** of the remaining distance per frame, so it glides both ways and settles when the scroll stops |
+| Native CSS | simple About reveals use `animation-timeline: view()` (entry 0% to cover 30%) where supported; the same movement comes from the engine elsewhere |
+| Figures | each figure's existing movement (parts rising, odometers, bars, dot grids, rings, illustrations) is recorded once on a virtual clock and replayed from p, so the springs keep their exact shapes; under 1% to 3% overshoot as before |
+| Reduced motion, no JavaScript, any error | the final frame at once, nothing pinned |
+
+### The new scenes
+
+| Scene | Movement | Values |
+|---|---|---|
+| Hero chart | bars spring up one by one (back-ease overshoot about 4%), a line draws through their tops (`stroke-dashoffset`) while a dot rides it; each year's value and a milestone ring appear as the dot passes; 117.8 million pops in (0.86 → about 1.03 → 1, Doto, `--un-blue-soft` glow); the last point then blinks | bars 0-0.4, line 0.4-0.88, final 0.88-0.97; the blink and its expanding ring are a **1.6s** loop on `--ease-in-out` (the live-dot rhythm) |
+| Pennies | the pile builds, the pennies appear, the magnifier glides to the appeal pennies, holds, then moves to the peacekeeping penny; a label rides above the lens | copper tokens `--ds-copper-hi`, `--ds-copper`, `--ds-copper-lo`, `--ds-copper-rim` (decorative money, never a data mark) |
+| Funding people | coins drop one at a time into the funded people's hands, and they light up in `--un-blue`; the unfunded wait outside under a light rain | rain: **1.4s** linear loop (it shows time, like decision D), paused off screen, none under reduced motion |
+| Sahel glass map | glass land fades up, 3 pins drop with a small bounce, the route draws, the glass label rises 24px | `--ds-glass-bg`, `--ds-glass-edge`, `--un-blue` route |
+| About map | the dotted route draws, a small plane flies along it, each landing pulses, the stop's stamp presses in | `--accent1` (Saber's own route) |
+| Boarding passes | vertical passes slide up and tilt into place (70% and 5°), hold, then move away (95% and 4°); the mini map's plane flies to the pass's place | `--accent1` for Saber's places |
+| End bubble | pops in over the portrait at the very end of About (0.6 → 1.06 → 1 over `--motion-base`), hides when you scroll back up | no motion under reduced motion |
+
+**To confirm with Saber:** the copper colours and the back-ease overshoot are
+new values the brief asked for but did not give in numbers.

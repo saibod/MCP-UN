@@ -122,8 +122,15 @@ async def main():
                      hiddenBelow: below.filter(x => getComputedStyle(x).opacity === '0' ||
                        [...x.querySelectorAll('.ds-mask-in')].some(m => getComputedStyle(m).transform !== 'none')).length, below: below.length,
                      pendingOnScreen: b.filter(x => x.getBoundingClientRect().top < innerHeight && x.hasAttribute('data-ds-pending')).length }; }""")
-        record("item 5: story blocks below the fold wait to reveal",
-               story["below"] > 0 and story["pendingBelow"] == story["below"] and story["hiddenBelow"] == story["below"], story)
+        # Round 3 (MOTION.md section 15): blocks just below the fold are
+        # already at their starting point, driven by the scroll.
+        for _ in range(2):
+            await page.evaluate("window.scrollBy(0, document.getElementById('dsMostNeverLeave').getBoundingClientRect().top - innerHeight * 1.05)")
+            await page.wait_for_timeout(400)
+        ahead = await page.evaluate("""() => [...document.querySelectorAll('#tab-dashboard [data-ds-reveal]')]
+            .filter(x => { const t = x.getBoundingClientRect().top; return t > innerHeight * 1.02 && t < innerHeight * 1.2; })
+            .map(x => [x, ...x.children].some(k => k.style.opacity !== '' && +k.style.opacity < 0.5))""")
+        record("item 5: story blocks just below the fold wait at their start, for the scroll", len(ahead) > 0 and all(ahead), ahead)
         record("item 5: no story block on the first screen is left waiting", story["pendingOnScreen"] == 0, story)
         await page.evaluate("document.getElementById('dsDelivers').scrollIntoView({block: 'start'})")
         # Chapters off screen skip layout (content-visibility), so the first

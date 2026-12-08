@@ -83,11 +83,16 @@ async def main():
         ctx, page = await open_dashboard(browser, viewport={"width": 1440, "height": 900})
 
         # ---------------- the story's figures arrive without a pop ----------------
+        # Round 3: scroll-driven. Just ahead of the screen, the figures are
+        # already at their starting point (invisible), so nothing pops.
+        for _ in range(2):
+            await page.evaluate("window.scrollBy(0, document.querySelector('#dsDelivers .ds-fig').getBoundingClientRect().top - innerHeight * 1.08)")
+            await page.wait_for_timeout(400)
         before = await page.evaluate("""() => { const c = [...document.querySelectorAll('#dsDelivers .ds-fig')];
-            return { n: c.length, pending: c.filter(x => x.hasAttribute('data-ds-pending')).length,
-                     hidden: c.filter(x => getComputedStyle(x).opacity === '0').length }; }""")
+            const near = c.filter(x => x.getBoundingClientRect().top < innerHeight * 1.2);
+            return { n: near.length, hidden: near.filter(x => [...x.children].some(k => k.style.opacity === '0')).length }; }""")
         record("figures below the fold wait invisibly, rather than sitting visible until they pop",
-               before["n"] > 0 and before["pending"] == before["n"] and before["hidden"] == before["n"], before)
+               before["n"] > 0 and before["hidden"] == before["n"], before)
         await page.evaluate("""() => { const g = document.getElementById('dsDelivers');
             window.scrollTo(0, g.getBoundingClientRect().top + scrollY - innerHeight * 0.95); }""")
         await page.wait_for_timeout(60)

@@ -92,7 +92,7 @@
       if (num) M.roll(num, start + stayers.length * 12 + M.DOT.T * 1000);
       var gl = el.querySelector('.ds-glass');
       var landed = Math.max(walkEnd, start + stayers.length * 12 + M.DOT.T * 1000);
-      setTimeout(function () { if (gl) glassIn(M, gl, 0, done); else done(); }, landed);
+      (M.later || setTimeout)(function () { if (gl) glassIn(M, gl, 0, done); else done(); }, landed);
       return landed + M.SPRING.T * 1000;
     }
   };
@@ -170,7 +170,7 @@
           tip.style.transform = 'translateX(' + f2(-span * (1 - x)) + 'px)';
         }, done: function () { clear(fill); clear(tip); if (--left === 0) done(); } });
         var val = row.querySelector('.ds-rank-val');
-        if (val) setTimeout(function () { M.roll(val, 1200); }, i * EACH);
+        if (val) (M.later || setTimeout)(function () { M.roll(val, 1200); }, i * EACH);
       });
       return 1200 + (rows.length - 1) * EACH;
     }

@@ -194,6 +194,11 @@
   // Visuals marked data-scene are played by story-scroll.js as you scroll
   // (down advances, up rewinds; MOTION.md section 12). The others keep
   // their once-on-arrival motion (story-illustrations.js, section 11).
+  // A pinned scene (MOTION.md section 15): the drawing holds still on screen
+  // for a limited scroll length while it plays.
+  function pinned(name, inner, cls, attrs) {
+    return scene(name, '<div class="ds-pin-stage" data-stage>' + inner + '</div><div class="sc-pin-space" aria-hidden="true"></div>', cls, ' data-sticky' + (attrs || ''));
+  }
   function scene(name, inner, cls, attrs) {
     return '<div class="ds-vis' + (cls ? ' ' + cls : '') + '" data-scene="' + name + '"' + (attrs || '') + '>' + inner + '</div>';
   }
@@ -338,37 +343,53 @@
     vals[years.indexOf(2024)] = y24 / 1e6;
     years.push(2025); vals.push(y25 / 1e6);
     var ev = trend.events || {};
-    var n = years.length, W = 640, H = 230, base = 196, top = 34, gap = 10;
+    var n = years.length, W = 640, H = 262, base = 214, top = 40, gap = 10;
     var bw = (W - 20 - gap * (n - 1)) / n;
     var Y = function (v) { return base - (v / 130) * (base - top); };
+    var pts = [];
     var bars = years.map(function (y, i) {
-      var x = 10 + i * (bw + gap), yy = Y(vals[i]);
+      var x = 10 + i * (bw + gap), yy = Y(vals[i]), cx = x + bw / 2;
+      pts.push([cx, yy]);
       return '<g class="ds-tl-bar' + (i === n - 1 ? ' ds-tl-last' : '') + '" data-i="' + i + '">' +
-        '<rect class="ds-tl-rect" x="' + f1(x) + '" y="' + f1(yy) + '" width="' + f1(bw) + '" height="' + f1(base - yy) + '" rx="3" style="transform-origin:' + f1(x + bw / 2) + 'px ' + base + 'px"/>' +
-        '<circle class="ds-tl-ring" cx="' + f1(x + bw / 2) + '" cy="' + f1(yy) + '" r="9"/>' +
-        '<text class="ds-axis" x="' + f1(x + bw / 2) + '" y="' + (base + 18) + '" text-anchor="middle">' + (i % 2 === 0 || i === n - 1 ? y : String(y).slice(2)) + '</text></g>';
+        '<rect class="ds-tl-rect" x="' + f1(x) + '" y="' + f1(yy) + '" width="' + f1(bw) + '" height="' + f1(base - yy) + '" rx="4" style="transform-origin:' + f1(cx) + 'px ' + base + 'px"/>' +
+        '<text class="ds-tl-vlab" x="' + f1(cx) + '" y="' + f1(yy - 12) + '" text-anchor="middle">' + vals[i].toFixed(1) + '</text>' +
+        '<circle class="ds-tl-ring" cx="' + f1(cx) + '" cy="' + f1(yy) + '" r="9"/>' +
+        '<text class="ds-axis ds-tl-ylab" x="' + f1(cx) + '" y="' + (base + 18) + '" text-anchor="middle">' + (i % 2 === 0 || i === n - 1 ? y : String(y).slice(2)) + '</text></g>';
     }).join('');
+    var line = 'M' + pts.map(function (q) { return f1(q[0]) + ' ' + f1(q[1]); }).join('L');
+    var lastPt = pts[n - 1];
     var data = years.map(function (y, i) {
       var e = ev[y] || {}, src = e.source && F.sources[e.source];
       if (src) cite([e.source]);
-      return { y: y, v: vals[i], cap: e.text || '', src: src ? (SHORT[e.source] || src.title) : '', url: src ? src.url : '' };
+      return { y: y, v: vals[i], x: pts[i][0], py: pts[i][1], cap: e.text || '', src: src ? (SHORT[e.source] || src.title) : '', url: src ? src.url : '' };
     });
     var last = data[n - 1];
     var list = data.map(function (d) {
       return '<li>' + d.y + ': ' + d.v.toFixed(1) + ' million forcibly displaced. ' + esc(d.cap) +
         (d.url ? ' <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.src) + '</a>' : '') + '</li>';
     }).join('');
-    return '<div class="ds-tl-track" data-scene="timeline" data-sticky><div class="ds-tl-stage">' +
+    // A pinned scene (MOTION.md section 15): the stage holds still while the
+    // scroll runs the years; the lines after it follow in the normal flow,
+    // so nothing is ever drawn over text.
+    return '<div class="ds-tl-track" data-scene="timeline" data-sticky><div class="ds-tl-stage" data-stage>' +
       '<div class="ds-tl-head">' +
       '<h2 class="ds-head ds-hero-head" id="dsHero-h">Forced from home.</h2>' +
+      '<div class="ds-tl-numbox">' +
       '<p class="ds-tl-count" aria-hidden="true"><span class="ds-tl-year">' + last.y + '</span><span class="ds-tl-num"><span class="ds-tl-val">' + last.v.toFixed(1) + '</span> million</span></p>' +
       '<p class="ds-num ds-hero-num ds-tl-final" aria-label="117.8 million">117.8 million</p>' +
+      '</div>' +
       '<p class="ds-tl-cap" aria-hidden="true"><span class="ds-tl-cap-text">' + esc(last.cap) + '</span> <a class="ds-tl-cap-src" href="' + esc(last.url) + '" target="_blank" rel="noopener" tabindex="-1">' + esc(last.src) + '</a></p>' +
       '</div>' +
+      '<div class="ds-tl-chartbox">' +
       '<svg class="ds-svg ds-tl-chart" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" focusable="false">' +
-      '<line class="ds-base" x1="0" y1="' + base + '" x2="' + W + '" y2="' + base + '"/>' + bars + '</svg>' +
+      '<line class="ds-base" x1="0" y1="' + base + '" x2="' + W + '" y2="' + base + '"/>' + bars +
+      '<path class="ds-tl-glow" d="' + line + '" pathLength="1"/>' +
+      '<path class="ds-tl-line" d="' + line + '" pathLength="1"/>' +
+      '<circle class="ds-tl-endring" cx="' + f1(lastPt[0]) + '" cy="' + f1(lastPt[1]) + '" r="8"/>' +
+      '<circle class="ds-tl-dot" cx="0" cy="0" r="6" transform="translate(' + f1(lastPt[0]) + ' ' + f1(lastPt[1]) + ')"/>' +
+      '</svg></div>' +
       '<p class="ds-tl-hint" aria-hidden="true">Scroll to move through the years</p>' +
-      '</div></div>' +
+      '</div><div class="sc-pin-space" aria-hidden="true"></div></div>' +
       '<ol class="sr-only" aria-label="Forcibly displaced people, end of each year, with that year’s largest emergency">' + list + '</ol>' +
       '<script type="application/json" class="ds-tl-data">' + JSON.stringify(data).replace(/</g, '\\u003c') + '</script>';
   }
@@ -435,7 +456,7 @@
       '<g class="ds-plate" transform="translate(' + px + ' ' + py + ')"><ellipse class="ds-plate-rim" rx="6" ry="2"/>' +
       '<g class="ds-food"><circle cx="-2" cy="-1.5" r="1.5"/><circle cx="1" cy="-2" r="1.6"/><circle cx="2.6" cy="-1" r="1.2"/></g></g>';
     var label = 'Illustration: a plate fills with food, for the 2.3 million tonnes WFP delivered in 2025. Then 457 bins of the same size pile up, for the 1.05 billion tonnes the world wasted in 2022. A magnifier finds the plate, tiny beside the pile.';
-    return scene('plate',
+    return pinned('plate',
       svgOpen(440, 262, label) +
       '<defs><clipPath id="dsLensClip"><circle class="ds-lens-clip" cx="' + px + '" cy="' + (py - 2) + '" r="34"/></clipPath>' +
       '<g id="dsPlateScene">' + scene_ + '</g></defs>' +
@@ -534,53 +555,125 @@
         n++;
       }
     }
-    var coins = '';
-    for (var k = 0; k < 5; k++) coins += '<circle class="ds-coin-a" cx="' + (452 + (k % 3) * 9) + '" cy="' + (238 - Math.floor(k / 3) * 9) + '" r="' + (k === 4 ? 3.8 : 4) + '"/>';
-    coins += '<circle class="ds-coin-p" cx="' + 496 + '" cy="238" r="' + (4 * Math.sqrt(5.1 / 6.75)).toFixed(2) + '"/>';
-    var lx = 470, ly = 232;
-    var label = 'Illustration: a pile of 400 icons of weapons, bullets and banknotes for world military spending in 2024 ($2.7 trillion; one icon is about $6.75 billion). Beside it, about 5 coins for the 2026 UN humanitarian appeal ($33 billion, just over 1%) and less than one coin for peacekeeping in 2026/27 ($5.1 billion, under 0.5%). A magnifier finds the coins.';
-    return scene('weapons', svgOpen(560, 262, label) +
-      '<defs><g id="dsWpScene"><g class="ds-wp-pile">' + out + '</g><g class="ds-coins-small">' + coins + '</g></g>' +
+    // Pennies (round 3, step 3): copper, a lighter rim, a darker face, a soft
+    // shadow, a plain emblem. 5 for the appeal (2 stacks of 2 and 1 lying
+    // flat: $33B ÷ $6.75B ≈ 5) and 1 smaller for peacekeeping (its area is
+    // 5.1 ÷ 6.75 of a full coin).
+    function penny(cx, cy, r) {
+      var ry = r * 0.42, t = r * 0.34;
+      return '<g class="ds-penny" transform="translate(' + f1(cx) + ' ' + f1(cy) + ')">' +
+        '<path class="ds-penny-edge" d="M' + f1(-r) + ' 0L' + f1(-r) + ' ' + f1(t) + 'A' + f1(r) + ' ' + f1(ry) + ' 0 0 0 ' + f1(r) + ' ' + f1(t) + 'L' + f1(r) + ' 0Z"/>' +
+        '<ellipse class="ds-penny-face" rx="' + f1(r) + '" ry="' + f1(ry) + '"/>' +
+        '<ellipse class="ds-penny-mark" rx="' + f1(r * 0.48) + '" ry="' + f1(ry * 0.48) + '"/></g>';
+    }
+    function stack(cx, base, r, count) {
+      var t = r * 0.34, out = '<ellipse class="ds-penny-shadow" cx="' + f1(cx + 1) + '" cy="' + f1(base + t + 0.6) + '" rx="' + f1(r * 1.25) + '" ry="' + f1(r * 0.5) + '"/>';
+      for (var i = 0; i < count; i++) out += penny(cx, base - i * t, r);
+      return out;
+    }
+    var R = 3.6, rp = R * Math.sqrt(5.1 / 6.75);
+    var coins = '<g class="ds-coin-a">' + stack(455, 238, R, 2) + stack(464.5, 238.5, R, 2) + stack(474, 239.5, R, 1) + '</g>' +
+      '<g class="ds-coin-p">' + stack(500, 239.5, rp, 1) + '</g>';
+    var lx = 464, ly = 236;
+    var label = 'Illustration: a pile of 400 icons of weapons, bullets and banknotes for world military spending in 2024 ($2.7 trillion; one icon is about $6.75 billion). Beside it, about 5 coins for the 2026 UN humanitarian appeal ($33 billion, just over 1%) and less than one coin for peacekeeping in 2026/27 ($5.1 billion, under 0.5%). A magnifier finds the coins, drawn as small copper pennies.';
+    return pinned('weapons', svgOpen(560, 262, label) +
+      '<defs><linearGradient id="dsCopperFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--ds-copper-hi)"/><stop offset="1" style="stop-color:var(--ds-copper)"/></linearGradient>' +
+      '<linearGradient id="dsCopperEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ds-copper)"/><stop offset="1" style="stop-color:var(--ds-copper-lo)"/></linearGradient>' +
+      '<g id="dsWpScene"><g class="ds-wp-pile">' + out + '</g><g class="ds-coins-small">' + coins + '</g></g>' +
       '<clipPath id="dsWpLens"><circle cx="' + lx + '" cy="' + ly + '" r="40"/></clipPath></defs>' +
       '<use href="#dsWpScene"/>' +
       '<text class="ds-mt-lbl" x="210" y="34" text-anchor="middle">$2.7 trillion</text>' +
       '<text class="ds-map-lbl ds-mt-sub" x="210" y="52" text-anchor="middle">world military spending, 2024</text>' +
       '<line class="ds-base" x1="0" y1="242" x2="560" y2="242"/>' +
       '<g class="ds-lens" data-x="' + lx + '" data-y="' + ly + '"><g clip-path="url(#dsWpLens)"><circle class="ds-lens-bg" cx="' + lx + '" cy="' + ly + '" r="40"/>' +
-      '<g class="ds-lens-zoom" data-k="3.2" transform="translate(' + lx + ' ' + ly + ') scale(3.2) translate(' + (-lx) + ' ' + (-ly) + ')"><use href="#dsWpScene"/></g></g>' +
-      '<circle class="ds-lens-rim" cx="' + lx + '" cy="' + ly + '" r="40"/><line class="ds-lens-handle" x1="' + (lx + 28) + '" y1="' + (ly - 28) + '" x2="' + (lx + 54) + '" y2="' + (ly - 56) + '"/></g>' +
+      '<g class="ds-lens-zoom" data-k="2.8" transform="translate(' + lx + ' ' + ly + ') scale(2.8) translate(' + (-lx) + ' ' + (-ly) + ')"><use href="#dsWpScene"/></g></g>' +
+      '<circle class="ds-lens-rim" cx="' + lx + '" cy="' + ly + '" r="40"/><line class="ds-lens-handle" x1="' + (lx + 28) + '" y1="' + (ly - 28) + '" x2="' + (lx + 54) + '" y2="' + (ly - 56) + '"/>' +
+      '<text class="ds-lens-tag" data-for="a" x="' + lx + '" y="' + (ly - 48) + '" text-anchor="middle">humanitarian appeal 2026</text>' +
+      '<text class="ds-lens-tag" data-for="p" x="' + lx + '" y="' + (ly - 48) + '" text-anchor="middle">peacekeeping</text></g>' +
       '</svg>' +
       '<div class="ds-glass-row">' + glass('Humanitarian appeal 2026 · $33 billion · just over 1%', 0, 0, 'ds-glass-static') +
       glass('Peacekeeping 2026/27 · $5.1 billion · under 0.5%', 0, 0, 'ds-glass-static ds-glass-sm') + '</div>' +
       '<p class="ds-key">Illustration: one icon ≈ $6.75 billion.†</p>', 'ds-vis-weapons');
   }
 
-  // Chapter 6: 100 people; the funded share receive a coin.
+  // Chapter 6 (round 3, step 4): 20 people, each about 5%. The funded
+  // share stand inside a shelter and each receives a coin; the rest wait
+  // outside in the cold with nothing. 35% = 7 people; 34% = 6 and 80% of
+  // a 7th.
   function cashScene(pct, needed, raised) {
-    var cells = '';
-    for (var i = 0; i < 100; i++) {
-      var x = 14 + (i % 20) * 21, y = 30 + Math.floor(i / 20) * 34;
-      cells += '<g class="ds-cash' + (i < pct ? ' ds-cash-on' : '') + '" data-i="' + i + '" transform="translate(' + x + ' ' + y + ')">' +
-        '<use class="ds-cash-p" href="#dsPerson" x="-6.5" y="-15" width="13" height="16"/>' +
-        (i < pct ? '<circle class="ds-cash-coin" cx="6" cy="-13" r="3.2"/>' : '') + '</g>';
-    }
-    var label = pct + ' of 100 people receive a coin; ' + (100 - pct) + ' receive nothing. ' + raised + ' raised of ' + needed + ' needed.';
-    return scene('cash', svgOpen(430, 196, label) + cells + '</svg>' +
-      '<p class="ds-cash-key"><span>' + esc(needed) + ' needed</span><span class="ds-lbl-strong">' + esc(raised) + ' raised</span></p>', 'ds-vis-cash',
+    var funded = pct / 5, full = Math.floor(funded + 1e-9), part = +(funded - full).toFixed(2);
+    var nIn = full + (part > 0 ? 1 : 0), nOut = 20 - nIn, uid = 'dsCash' + pct;
+    var inPos = [[62, 196], [92, 196], [122, 196], [152, 196], [77, 152], [107, 152], [137, 152]];
+    var outPos = [];
+    for (var i = 0; i < nOut; i++) outPos.push([240 + (i % 7) * 30, i < 7 ? 152 : 198]);
+    var people = '';
+    inPos.slice(0, nIn).forEach(function (q, k) {
+      var partial = part > 0 && k === nIn - 1;
+      people += '<g class="ds-cash ds-cash-on" data-i="' + k + '"' + (partial ? ' data-part="' + part + '"' : '') + ' transform="translate(' + q[0] + ' ' + q[1] + ')">' +
+        '<use class="ds-cash-p" href="#dsPerson" x="-10" y="-24" width="20" height="24"/>' +
+        (partial ? '<clipPath id="' + uid + 'Clip"><rect class="ds-cash-fillrect" x="-10" y="' + f1(-24 * part) + '" width="20" height="' + f1(24 * part) + '"/></clipPath>' +
+          '<use class="ds-cash-p ds-cash-pfill" href="#dsPerson" x="-10" y="-24" width="20" height="24" clip-path="url(#' + uid + 'Clip)"/>' : '') +
+        '<g class="ds-cash-coin"><ellipse class="ds-penny-shadow" cx="9" cy="-9" rx="3.4" ry="1.3"/><circle class="ds-cash-coin-face" cx="8" cy="-12" r="3.4"/></g></g>';
+    });
+    outPos.forEach(function (q, k) {
+      people += '<g class="ds-cash ds-cash-off" transform="translate(' + q[0] + ' ' + q[1] + ')"><use class="ds-cash-p" href="#dsPerson" x="-10" y="-24" width="20" height="24"/></g>';
+    });
+    var rain = '';
+    for (var r = 0; r < 14; r++) rain += '<line x1="' + (226 + r * 15) + '" y1="70" x2="' + (216 + r * 15) + '" y2="88"/>';
+    var who = part > 0 ? full + ' people and most of an ' + (full + 1) + 'th' : full + ' people';
+    var label = 'Illustration: 20 people, each about 5%. ' + who + ' (' + pct + '%) stand inside a shelter and each receives a coin; ' + nOut + ' wait outside with nothing. ' + raised + ' raised of ' + needed + ' needed.';
+    return scene('cash', svgOpen(440, 226, label) +
+      '<defs><linearGradient id="' + uid + 'Copper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--ds-copper-hi)"/><stop offset="1" style="stop-color:var(--ds-copper)"/></linearGradient></defs>' +
+      '<g class="ds-cash-cold"><rect class="ds-cash-coldbg" x="214" y="40" width="222" height="180" rx="14"/><g class="ds-cash-rain">' + rain + '</g></g>' +
+      '<path class="ds-cash-shelter" d="M14 214 L107 46 L200 214 Z"/><path class="ds-cash-shelter ds-cash-shelter-in" d="M40 214 L107 92 L174 214"/>' +
+      '<text class="ds-map-lbl" x="107" y="34" text-anchor="middle">Funded</text>' +
+      '<text class="ds-map-lbl" x="325" y="34" text-anchor="middle">Not funded</text>' +
+      people.replace(/ds-cash-coin-face"/g, 'ds-cash-coin-face" style="fill:url(#' + uid + 'Copper)"') + '</svg>' +
+      '<p class="ds-cash-key"><span>' + esc(needed) + ' needed</span><span class="ds-lbl-strong">' + esc(raised) + ' raised</span></p>' +
+      '<p class="ds-key">Illustration: each person is about 5%.</p>', 'ds-vis-cash',
       ' data-pct="' + pct + '"');
   }
 
-  // Chapter 6: the Sahel on the map, a pin for each of the three largest
-  // country budgets in the Sahel situation (Global Appeal 2027).
-  function sahelMap(rows) {
-    var COORD = { 'Niger': [17.6, 8.1], 'Burkina Faso': [12.3, -1.6], 'Mali': [17.6, -3.9] };
-    var pins = rows.filter(function (r) { return COORD[r.name]; }).map(function (r) { return { name: r.name, need: r.need, ll: COORD[r.name] }; });
-    var label = 'Map of the Sahel with three pins: ' + pins.map(function (p) { return p.name + ' ' + p.need; }).join(', ') + '.';
-    return scene('sahel', '<div class="ds-sahel-map" role="img" aria-label="' + esc(label) + '"></div>' +
-      '<ul class="ds-need-list">' + pins.map(function (p) {
+  // Chapter 6 (round 3, step 5): the Sahel as a tilted glass map. Three
+  // pins (the three largest 2027 country budgets of the Sahel situation)
+  // drop in, a glowing route joins them and ends in a glass label with the
+  // situation's budget. Outlines: Natural Earth (sahel-geo.js).
+  function sahelMap(rows, situation) {
+    var G = window.SAHEL_GEO;
+    if (!G) return '';
+    var ox = 30, oy = 70, W = 560, H = 230;
+    var pins = rows.filter(function (r) { return G.pins[r.name]; }).map(function (r) {
+      var q = G.pins[r.name], t = tiltPt(q[0], q[1], ox, oy);
+      return { name: r.name, need: r.need, x: t[0], y: t[1] };
+    });
+    var order = ['Mali', 'Burkina Faso', 'Niger'].map(function (n) { return pins.filter(function (p) { return p.name === n; })[0]; }).filter(Boolean);
+    var grid = '';
+    for (var gx = 0; gx <= G.w; gx += 40) grid += '<line x1="' + gx + '" y1="0" x2="' + gx + '" y2="' + G.h + '"/>';
+    for (var gy = 0; gy <= G.h; gy += 40) grid += '<line x1="0" y1="' + gy + '" x2="' + G.w + '" y2="' + gy + '"/>';
+    var countries = Object.keys(G.countries).map(function (k) { return '<path class="ds-sg-land" d="' + G.countries[k] + '"/>'; }).join('');
+    var route = '';
+    order.forEach(function (p, i) {
+      if (!i) { route = 'M' + f1(p.x) + ' ' + f1(p.y - 17); return; }
+      var a = order[i - 1], mx = (a.x + p.x) / 2, my = Math.min(a.y, p.y) - 34;
+      route += 'Q' + f1(mx) + ' ' + f1(my) + ' ' + f1(p.x) + ' ' + f1(p.y - 17);
+    });
+    var end = order[order.length - 1];
+    var label = 'Tilted map of the Sahel with three pins: ' + order.map(function (p) { return p.name + ' ' + p.need; }).join(', ') +
+      (situation ? '. A route joins them and ends at a label: Sahel situation, ' + situation + ' for 2027' : '') + '. Illustration; outlines from Natural Earth.';
+    return pinned('sahel', '<div class="ds-sg-wrap">' + svgOpen(W, H, label, 'ds-sg-svg') +
+      '<g class="ds-sg-floor" transform="' + tiltMatrix(ox, oy) + '">' + grid + '</g>' +
+      '<g transform="' + tiltMatrix(ox, oy) + '"><path class="ds-sg-ctx" d="' + G.context + '"/></g>' +
+      '<g transform="' + tiltMatrix(ox, oy + 7) + '">' + Object.keys(G.countries).map(function (k) { return '<path class="ds-sg-side" d="' + G.countries[k] + '"/>'; }).join('') + '</g>' +
+      '<g transform="' + tiltMatrix(ox, oy) + '">' + countries + '</g>' +
+      '<path class="ds-sg-glow" d="' + route + '" pathLength="1"/><path class="ds-sg-route" d="' + route + '" pathLength="1"/>' +
+      order.map(function (p) { return '<g class="ds-sg-pin" data-name="' + esc(p.name) + '"><title>' + esc(p.name + ': ' + p.need + ' for 2027') + '</title>' + pin(p.x, p.y) +
+        '<text class="ds-map-lbl ds-sg-name" x="' + f1(p.x + 11) + '" y="' + f1(p.y + 4) + '">' + esc(p.name) + '</text></g>'; }).join('') +
+      '</svg>' +
+      (situation ? glass('Sahel situation · ' + situation + ' for 2027', Math.min(78, (end.x / W) * 100), Math.max(6, ((end.y - 70) / H) * 100), 'ds-glass-c ds-sg-label') : '') +
+      '</div>' +
+      '<ul class="ds-need-list">' + order.map(function (p) {
         return '<li class="ds-need"><span class="ds-pin-dot" aria-hidden="true"></span><span class="ds-need-name">' + esc(p.name) + '</span><span class="ds-need-val">' + esc(p.need) + '</span></li>';
-      }).join('') + '</ul>' +
-      '<script type="application/json" class="ds-sahel-data">' + JSON.stringify(pins).replace(/</g, '\\u003c') + '</script>', 'ds-vis-sahel');
+      }).join('') + '</ul>', 'ds-vis-sahel');
   }
 
   // ---------- the chapters ----------
@@ -741,7 +834,7 @@
         '<h3 class="ds-needs-h">Where UNHCR needs it most</h3>' +
         '<p class="ds-line">UNHCR needs ' + esc(need.value) + ' for 2027.</p>' +
         '<ul class="ds-need-list">' + items + '</ul>' +
-        (pins.length ? sahelMap(pins) + '<p class="ds-small">' + esc(sc.detail.charAt(0).toUpperCase() + sc.detail.slice(1)) + '. ' + esc(sc.caveat) + '</p>' + meta(sc.derivation, sc.period, sc.sources) : '') +
+        (pins.length ? sahelMap(pins, ((need.situations || []).filter(function (x) { return /Sahel/.test(x.name); })[0] || {}).need) + '<p class="ds-small">' + esc(sc.detail.charAt(0).toUpperCase() + sc.detail.slice(1)) + '. ' + esc(sc.caveat) + '</p>' + meta(sc.derivation, sc.period, sc.sources) : '') +
         '<p class="ds-small">' + esc(need.caveat) + '</p>' +
         meta(need.derivation, need.period, need.sources) +
         '</div>';

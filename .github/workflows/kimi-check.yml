@@ -1,0 +1,35 @@
+# Reads the live app's /api/kimi-models (model IDs only, never a key) and,
+# when asked, runs the three smoke-test questions against /api/ask, printing
+# the model used, the latency and the token counts. Started by hand.
+name: kimi-check
+on:
+  workflow_dispatch:
+    inputs:
+      smoke:
+        description: "Also run the three smoke-test questions"
+        required: false
+        default: "false"
+      base:
+        description: "Site to check"
+        required: false
+        default: "https://saber-mejaat-mcp-ai-un.fly.dev"
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Model list
+        run: curl -s "${{ inputs.base }}/api/kimi-models" | python3 -m json.tool
+      - name: Smoke test
+        if: ${{ inputs.smoke == 'true' }}
+        run: |
+          for q in "How many people were forcibly displaced at end-2025?" "Health projects UNOPS runs in Ukraine?" "Best pizza in Rome?"; do
+            echo "=== $q"
+            start=$(date +%s%3N)
+            body=$(python3 -c 'import json,sys; print(json.dumps({"question": sys.argv[1], "history": []}))' "$q")
+            out=$(curl -s -m 180 -X POST "${{ inputs.base }}/api/ask" -H 'Content-Type: application/json' -d "$body")
+            end=$(date +%s%3N)
+            echo "latency_ms=$((end-start))"
+            echo "$out" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(json.dumps({k: d.get(k) for k in ("model","model_used","tool_used","tools_called","usage","sources")}, indent=1)); print("ANSWER:", (d.get("answer") or "")[:600])'
+          done

@@ -64,7 +64,7 @@ SCAN_JS = """() => {
       const klass = (el.getAttribute && el.getAttribute('class')) || '';  // SVG elements too
       const label = (el.id ? '#' + el.id : (klass ? '.' + klass.trim().split(/\\s+/)[0] : el.nodeName)) + (pseudo || '');
       out.push({ label, cls: klass, tp: cs.transitionProperty, td: cs.transitionDuration, tf: cs.transitionTimingFunction,
-                 an: cs.animationName, ad: cs.animationDuration, af: cs.animationTimingFunction, inline: el.getAttribute('style') || '' });
+                 an: cs.animationName, ad: cs.animationDuration, af: cs.animationTimingFunction, at: cs.animationTimeline || 'auto', inline: el.getAttribute('style') || '' });
     }
   }
   return out;
@@ -134,6 +134,8 @@ async def main():
                     allowed.add("stroke-dashoffset")  # the intro arrow draws itself (MOTION.md section 14, like decision M)
                 if prop not in allowed:
                     bad_prop.add(f"{r['label']} {prop}")
+            if r["an"] != "none" and r.get("at", "auto") != "auto":
+                continue  # a scroll-driven animation (MOTION.md section 15): its length is the scroll, not a time
             if r["an"] != "none":
                 for name, d, curve in zip(split(r["an"]), split(r["ad"]), split(r["af"])):
                     ok_d = d in DURATIONS or d in LOOP_DURATIONS
@@ -199,22 +201,17 @@ async def main():
         ctx = await new_context(browser, viewport={"width": 1440, "height": 900})
         page = await ctx.new_page()
         await page.goto(BASE + "/"); await page.wait_for_timeout(1500)
-        # Section 10: a list (the origins) cascades, one line every 450ms.
-        # Measured in the page: the first frame on which each origin's name
-        # starts sliding up out of its mask.
-        await page.evaluate("""() => { window.__seen = {}; const t0 = performance.now();
-            const tick = () => { document.querySelectorAll('#dsWhereFrom .ds-origin').forEach((s, i) => {
-                const m = s.querySelector('.ds-origin-name .ds-mask-in'); const t = m && m.style.transform;
-                if (window.__seen[i] == null && t && /translateY\(([\d.]+)%\)/.test(t) && +RegExp.$1 < 100) window.__seen[i] = performance.now() - t0; });
-              if (performance.now() - t0 < 3500) requestAnimationFrame(tick); };
-            requestAnimationFrame(tick);
-            document.getElementById('dsWhereFrom').scrollIntoView({block: 'start'}); }""")
-        await page.wait_for_timeout(3700)
-        seen = await page.evaluate("window.__seen")
-        times = [seen[k] for k in sorted(seen, key=int)][:3]
-        gaps = [round(times[i + 1] - times[i]) for i in range(len(times) - 1)]
-        record("section 10: list items cascade about 450ms apart",
-               len(gaps) >= 1 and all(380 <= g <= 580 for g in gaps), gaps)
+        # Round 3 (section 15): a list (the origins) arrives with the scroll,
+        # item after item: mid-way through, the first is further along than
+        # the third.
+        for _ in range(2):
+            await page.evaluate("window.scrollBy(0, document.querySelector('#dsWhereFrom .ds-origin').getBoundingClientRect().top - innerHeight * 0.7)")
+            await page.wait_for_timeout(300)
+        await page.wait_for_timeout(700)
+        ys = await page.evaluate("""() => [...document.querySelectorAll('#dsWhereFrom .ds-origin')].slice(0, 3).map(s => {
+            const m = s.querySelector('.ds-origin-name .ds-mask-in'); const t = m && m.style.transform;
+            return t && /translateY\(([-\d.]+)%\)/.test(t) ? +RegExp.$1 : 0; })""")
+        record("section 15: list items arrive in order with the scroll", ys[0] <= ys[2], ys)
         await ctx.close()
 
         # ---------------- section 8: reduced motion ----------------

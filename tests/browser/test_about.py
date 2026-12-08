@@ -47,10 +47,10 @@ async def main():
         await page.wait_for_function("document.querySelector('.ab-stat[data-stat=\"reports\"]') && !document.querySelector('.ab-stat[data-stat=\"reports\"]').hidden", timeout=8000)
 
         ids = await page.evaluate("[...document.querySelectorAll('#aboutRoot > section')].map(s => s.id)")
-        record("sections 0 to 7 render in order", ids == ["abHero", "abMission", "abStory", "abPasses", "abMusic", "abReceipts", "abBrains", "abSignoff"], ids)
+        record("sections 0 to 7 render in order", ids == ["abHero", "abStory", "abMission", "abPasses", "abBrains", "abMusic", "abReceipts", "abSignoff"], ids)
         heads = await page.evaluate("[...document.querySelectorAll('#aboutRoot h2')].map(h => h.textContent.replace(/^\\d/, '').trim())")
-        record("section titles from the brief", heads == ["What I'm trying to do", "The story so far", "Boarding passes", "The other soundtrack",
-                                                         "The receipts.", "Borrowed brains and other rabbit holes", "Want the longer version?"], heads)
+        record("section titles from the brief", heads == ["The story so far", "What I'm trying to do", "Boarding passes", "Borrowed brains and other rabbit holes",
+                                                         "The other soundtrack", "The receipts.", "Want the longer version?"], heads)
         hero = await page.inner_text("#abHero")
         record("hero copy", "Six years of UN data work, one personal side project, and an unreasonable number of open browser tabs." in hero, hero[:120])
         record("the disclaimer sits near the top", "Not an official UN product, and not endorsed by any UN agency." in hero)
@@ -75,10 +75,15 @@ async def main():
         record("the Dashboard list is the one the Dashboard shows", truth["dashboard"] == truth["dashBoxes"], truth)
         meta = await page.inner_text('[data-ab-count="reports"]')
         record("the PDF station shows the live report count", meta == f"{truth['reports']} reports", meta)
-        lib_rows = await page.evaluate("document.querySelectorAll('#abLib tbody tr').length")
-        record("the report library lists every report", lib_rows == truth["reports"], lib_rows)
-        years = await page.evaluate("[...document.querySelectorAll('#abLib tbody tr')].map(r => r.dataset.year).filter(Boolean)")
-        record("the library is newest first", years == sorted(years, reverse=True))
+        lib_rows = await page.evaluate("document.querySelectorAll('#abLib .ab-libbox').length")
+        record("the report library lists every report, as boxes", lib_rows == truth["reports"], lib_rows)
+        order = await page.evaluate("""() => [...document.querySelectorAll('#abLib .ab-libgroup')].map(g =>
+            [...g.querySelectorAll('.ab-libbox')].map(r => r.dataset.year).filter(Boolean))""")
+        record("each agency's reports are newest first", all(y == sorted(y, reverse=True) for y in order))
+        await page.fill("#abLibSearch", "global trends")
+        found = await page.evaluate("[...document.querySelectorAll('#abLib .ab-libbox')].filter(b => !b.hidden).length")
+        record("the library search narrows the boxes", 0 < found < truth["reports"], found)
+        await page.fill("#abLibSearch", "")
 
         # ---------- each Dashboard source appears once in 5e ----------
         dup = await page.evaluate("""() => {
@@ -109,12 +114,17 @@ async def main():
         record("a lane chip dims the other passes and hides none",
                all(vis for _, _, vis in dim) and all(d == (lane != "un") for lane, d, _ in dim), dim[:4])
         await page.click('#abPasses .ab-chip[data-lane="all"]')
-        await page.evaluate("document.getElementById('abPasses').scrollIntoView()")
+        await page.evaluate("document.querySelector('.ab-deck-track').scrollIntoView()")
+        await page.wait_for_timeout(400)
         await page.focus("#abPassRow")
-        x0 = await page.evaluate("document.getElementById('abPassRow').scrollLeft")
-        await page.keyboard.press("ArrowRight"); await page.wait_for_timeout(700)
-        x1 = await page.evaluate("document.getElementById('abPassRow').scrollLeft")
-        record("the arrow keys move the boarding-pass row", x1 > x0, f"{x0} -> {x1}")
+        y0 = await page.evaluate("scrollY")
+        await page.keyboard.press("ArrowDown"); await page.wait_for_timeout(900)
+        y1 = await page.evaluate("scrollY")
+        record("the arrow keys move to the next boarding pass", y1 > y0, f"{y0} -> {y1}")
+        first = await page.evaluate("[document.querySelector('#pass-roots .ab-pass-role').textContent, document.querySelector('#pass-china .ab-pass-org').textContent, document.querySelector('#pass-china .ab-pass-note').textContent]")
+        record("the first pass is 'Life'; Yohi Brothers is in Shenzhen", first == ["Life", "Yohi Brothers, Shenzhen", "Lived in the Chinese Silicon Valley."], first)
+        stops = await page.evaluate("[...document.querySelectorAll('#abRouteMap .ab-map-stop')].map(g => g.getAttribute('aria-label').split(',')[0])")
+        record("the map has the seven places in order", stops == ["Tunisia", "Italy", "France (Lyon)", "Canada (Toronto)", "Denmark (Copenhagen)", "Shenzhen (China)", "Taiwan"], stops)
 
         # ---------- borrowed brains ----------
         res = await page.evaluate("""() => ({ n: document.querySelectorAll('#resourceGrid .ab-res').length,
@@ -124,13 +134,13 @@ async def main():
         for key, n in res["chips"]:
             want = res["n"] if key == "all" else await page.evaluate(f"document.querySelectorAll('#resourceGrid .ab-res[data-cat=\"{key}\"]').length")
             counts_ok = counts_ok and n == want
-        record("every resource card kept, build tools moved out", res["n"] == 36 and res["build"] == 0, res["n"])
+        record("every resource card kept (plus Outside), build tools moved out", res["n"] == 37 and res["build"] == 0, res["n"])
         record("resource chips show live counts", counts_ok, res["chips"])
         crew = await page.evaluate("[...document.querySelectorAll('.ab-crew .ab-card-h')].map(h => h.textContent.replace('↗','').trim())")
         record("the build crew lists the six tools", crew == ["Claude Code", "OpenAI Codex", "Kimi K2.6", "Kimi K3", "Xirp", "Face Looker"], crew)
         await page.click('#resourceFilters .ab-chip[data-filter="creative"]')
         creative = await page.evaluate("[...document.querySelectorAll('#resourceGrid .ab-res')].filter(c => !c.hidden).length")
-        record("the Creative filter shows the 3 music cards", creative == 3, creative)
+        record("the Creative filter shows the 4 music cards", creative == 4, creative)
         await page.click('#resourceFilters .ab-chip[data-filter="all"]')
 
         # ---------- music ----------
@@ -139,6 +149,9 @@ async def main():
                any("youtube.com/@internationalmattermusic" in h for h, _, _ in links) and any("on.soundcloud.com/TkCxhBABopUuaZk90C" in h for h, _, _ in links)
                and all(t == "_blank" and "noopener" in r for _, t, r in links), links)
         record("Comperi credited as a collaborator", "not a solo Saber project" in await page.inner_text("#abMusic"))
+        record("Outside is in the music cards", any("outside.am" in h for h, _, _ in links))
+        order2 = await page.evaluate("(() => { const a = document.getElementById('abCrew'), b = document.getElementById('abCredits'); return !!(a && b && (a.compareDocumentPosition(b) & 4)); })()")
+        record("Credits come after the Build crew", order2)
         bars = await page.evaluate("document.querySelectorAll('.ab-eq span').length")
         record("the equaliser has 12 bars", bars == 12, bars)
 
@@ -148,7 +161,9 @@ async def main():
         await page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)"); await page.wait_for_timeout(700)
         top = await page.evaluate("document.querySelector('.ab-totop').classList.contains('is-shown')")
         dots = await page.evaluate("document.querySelectorAll('.ab-dotnav .ds-dot-btn').length")
-        record("back to top appears further down; one side dot per section", top and dots == 8, (top, dots))
+        bubble = await page.evaluate("document.getElementById('abEndBubble').classList.contains('is-shown')")
+        record("back to top appears further down; seven side dots", top and dots == 7, (top, dots))
+        record("at the very end, the bubble pops in over the portrait", bubble)
         await page.click(".ab-totop"); await page.wait_for_function("window.scrollY < 5", timeout=6000)
         record("back to top returns to the top", await page.evaluate("window.scrollY") < 5)
         record("no errors on the About tab", not errors, errors[:3])

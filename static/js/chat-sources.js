@@ -39,7 +39,7 @@
     }
   ];
 
-  // "Where the answers come from": two columns that are also the switch
+  // "Choose your model": two columns that are also the switch
   // choosing which source answers. Saber MCP Chat (the chatbot, built on the
   // UN's own data APIs and reports) is on the left and the default; Official
   // UN System, on the right, shows the UN's Data Commons charts as
@@ -55,7 +55,7 @@
       id: 'working',
       name: 'Saber MCP Chat',
       kind: 'Resources and APIs',
-      blurb: 'The chatbot above. It is connected to the live UNHCR and UNOPS data APIs, and to a library of over 130 official reports from UNHCR, UNICEF, WHO, UNEP, UNFPA and UNOPS: appeals, annual and results reports, Global Trends, World Health Statistics and flagship reports, each taken from the agency’s own site. Long documents that are hard to find and slow to read become something you can simply ask, in everyday language.'
+      blurb: 'The chatbot below. It is connected to the live UNHCR and UNOPS data APIs, and to a library of over 130 official reports from UNHCR, UNICEF, WHO, UNEP, UNFPA and UNOPS: appeals, annual and results reports, Global Trends, World Health Statistics and flagship reports, each taken from the agency’s own site. Long documents that are hard to find and slow to read become something you can simply ask, in everyday language.'
     }
   };
 
@@ -72,7 +72,7 @@
   // ---------- selector: the two columns ----------
   function renderSelector(host) {
     host.innerHTML =
-      '<h2 class="ds-head cb-head" data-ds-reveal>Where the answers come from</h2>' +
+      '<h2 class="ds-head cb-head" data-ds-reveal>Choose your model</h2>' +
       '<div class="src-switch cb-cols" role="radiogroup" aria-label="Choose which data source answers" data-ds-reveal>' +
       ['working', 'official'].map(function (k) {
         var s = SOURCES[k];
@@ -86,7 +86,7 @@
           '</button>';
       }).join('') +
       '</div>' +
-      '<p class="ds-line cb-under" data-ds-reveal>Saber MCP Chat is selected to start with: it is the chat just above. Switch to Official UN System at any time to browse the UN’s own charts instead.</p>';
+      '<p class="ds-line cb-under" data-ds-reveal>Saber MCP Chat is selected to start with: it is the chat just below. Switch to Official UN System at any time to browse the UN’s own charts instead.</p>';
     wireSelector(host);
     showLiveStatus();
     showArchiveStatus();

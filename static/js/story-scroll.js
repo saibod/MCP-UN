@@ -44,27 +44,26 @@
     if (zoom) zoom.setAttribute('transform', 'translate(' + f2(x) + ' ' + f2(y) + ') scale(' + k + ') translate(' + f2(-x) + ' ' + f2(-y) + ')');
   }
 
-  // ---------- Hero: the timeline, one year at a time (the slow one) ----------
+  // ---------- Hero: bars spring up, a glowing line draws, a dot rides it ----------
+  // Round 3, step 2. p 0-0.4: the bars rise one by one with a small
+  // overshoot. 0.4-0.88: a line draws through their tops and a dot rides it;
+  // each year's label and value appear as the dot passes, with a milestone
+  // ring. 0.88-1: 117.8 million pops in (Doto, glow) and the last point
+  // blinks. Pinned for 200vh; rewinds on the way up.
+  function backOut(t) { var c = 0.9, u = t - 1; return t <= 0 ? 0 : t >= 1 ? 1 : 1 + (c + 1) * u * u * u + c * u * u; }
   SCENES.timeline = {
     init: function (el) {
       var root = el.closest('.ds-hero') || el.parentNode;
       var data = readJSON(root, '.ds-tl-data') || [];
-      root.classList.add('ds-tl-live');
-      // The stage is only as tall as its content, so the lines after the
-      // chart ("1 in 70…", the sources) follow right under it instead of a
-      // screen further down: the track gives back the empty part of a screen.
-      var stage = el.querySelector('.ds-tl-stage');
-      var fit = function () {
-        var h = stage ? stage.offsetHeight : 0;
-        if (h > 0) el.style.marginBottom = -Math.max(0, (window.innerHeight || 800) - h) + 'px';
-      };
-      fit();
-      window.addEventListener('resize', fit, { passive: true });
-      var dash = document.getElementById('tab-dashboard');
-      if (dash && typeof MutationObserver === 'function') new MutationObserver(fit).observe(dash, { attributes: true, attributeFilter: ['class'] });
+      // Where each point sits along the line (0..1), by length.
+      var acc = [0], tot = 0;
+      for (var i = 1; i < data.length; i++) { tot += Math.hypot(data[i].x - data[i - 1].x, data[i].py - data[i - 1].py); acc.push(tot); }
       return {
-        data: data, root: root,
-        bars: all(el, '.ds-tl-bar').map(function (g) { return { g: g, rect: g.querySelector('.ds-tl-rect'), ring: g.querySelector('.ds-tl-ring') }; }),
+        data: data, at: acc.map(function (v) { return tot ? v / tot : 0; }), root: root,
+        bars: all(el, '.ds-tl-bar').map(function (g) { return { g: g, rect: g.querySelector('.ds-tl-rect'), ring: g.querySelector('.ds-tl-ring'),
+          v: g.querySelector('.ds-tl-vlab'), y: g.querySelector('.ds-tl-ylab') }; }),
+        line: el.querySelector('.ds-tl-line'), glow: el.querySelector('.ds-tl-glow'), dot: el.querySelector('.ds-tl-dot'), end: el.querySelector('.ds-tl-endring'),
+        svg: el.querySelector('.ds-tl-chart'),
         year: el.querySelector('.ds-tl-year'), val: el.querySelector('.ds-tl-val'), count: el.querySelector('.ds-tl-count'),
         fin: el.querySelector('.ds-tl-final'), cap: el.querySelector('.ds-tl-cap'), capText: el.querySelector('.ds-tl-cap-text'),
         capSrc: el.querySelector('.ds-tl-cap-src'), hint: el.querySelector('.ds-tl-hint'), shown: -1
@@ -73,34 +72,51 @@
     render: function (el, p, st) {
       var n = st.data.length;
       if (!n) return;
-      var P = clamp01(p / 0.86), t = P * n;
-      var idx = Math.min(n - 1, Math.floor(t)), f = P >= 1 ? 1 : t - idx;
+      // 1. Bars spring up, one by one (a small overshoot, then they settle).
       st.bars.forEach(function (b, i) {
-        var h = i < idx ? 1 : i > idx ? 0 : ease(f * 1.6);
-        b.rect.style.transform = 'scaleY(' + h.toFixed(4) + ')';
-        b.g.classList.toggle('ds-tl-cur', i === idx);
-        // The milestone: a ring widens once from the top of the year's bar.
-        var r = i === idx ? seg(f, 0.55, 1) : 0;
-        b.ring.style.opacity = r > 0 && r < 1 ? f2(0.9 * (1 - r)) : '0';
+        var x = seg(p, 0.02 + i * 0.03, 0.11 + i * 0.03);
+        b.rect.style.transform = 'scaleY(' + backOut(x).toFixed(4) + ')';
+      });
+      // 2. The line draws; the dot rides it.
+      var L = seg(p, 0.4, 0.88);
+      st.line.style.strokeDashoffset = (1 - L).toFixed(4);
+      st.glow.style.strokeDashoffset = (1 - L).toFixed(4);
+      var k = 0;
+      while (k < n - 1 && st.at[k + 1] <= L) k++;
+      var f = k < n - 1 ? (L - st.at[k]) / ((st.at[k + 1] - st.at[k]) || 1) : 0;
+      var a = st.data[k], b2 = st.data[Math.min(n - 1, k + 1)];
+      var dx = a.x + (b2.x - a.x) * f, dy = a.py + (b2.py - a.py) * f;
+      st.dot.setAttribute('transform', 'translate(' + f2(dx) + ' ' + f2(dy) + ')');
+      st.dot.style.opacity = f2(smooth(seg(p, 0.38, 0.42)));
+      // Each year appears as the dot passes it, with a milestone ring.
+      st.bars.forEach(function (b, i) {
+        var passed = L >= st.at[i] - 0.0005 && p >= 0.4;
+        var r = passed ? seg(L, st.at[i], st.at[i] + 0.06) : 0;
+        b.v.style.opacity = passed ? '1' : '0';
+        b.g.classList.toggle('ds-tl-cur', passed && (i === k || (k === n - 1 && i === n - 1)));
+        b.ring.style.opacity = passed && r < 1 ? f2(0.9 * (1 - r)) : '0';
         b.ring.style.transform = 'scale(' + f2(0.6 + r) + ')';
       });
-      var d = st.data[idx], prev = idx ? st.data[idx - 1].v : d.v; // 2015 opens on its own value
-      var v = prev + (d.v - prev) * ease(f * 1.6);
-      // Never above the year's published value, never below the previous one's.
-      st.val.textContent = Math.min(Math.max(v, Math.min(prev, d.v)), Math.max(prev, d.v)).toFixed(1);
-      st.year.textContent = d.y;
-      if (st.shown !== idx) {
-        st.shown = idx;
-        st.capText.textContent = d.cap;
-        st.capSrc.textContent = d.src;
-        if (d.url) st.capSrc.setAttribute('href', d.url);
+      // The counter shows the published value of the year the dot is at
+      // (never an in-between number).
+      var shownIdx = p < 0.4 ? 0 : ((k < n - 1 && f > 0.5) ? k + 1 : k);
+      st.val.textContent = st.data[shownIdx].v.toFixed(1);
+      st.year.textContent = st.data[shownIdx].y;
+      var capIdx = shownIdx;
+      if (st.shown !== capIdx) {
+        st.shown = capIdx;
+        var c = st.data[capIdx];
+        st.capText.textContent = c.cap;
+        st.capSrc.textContent = c.src;
+        if (c.url) st.capSrc.setAttribute('href', c.url);
       }
-      st.cap.style.opacity = f2(smooth(seg(f, 0.15, 0.45)));
-      // The last year lands: the big number takes over from the counter.
-      var q = smooth(seg(p, 0.88, 0.98));
-      st.fin.style.opacity = f2(q);
-      st.fin.style.transform = 'scale(' + (0.92 + 0.08 * q).toFixed(4) + ')';
-      st.count.style.opacity = f2(1 - q);
+      st.cap.style.opacity = f2(smooth(seg(p, 0.4, 0.46)));
+      // 3. The final number pops in; the last point blinks.
+      var q = seg(p, 0.88, 0.97);
+      st.fin.style.opacity = f2(smooth(q * 1.4));
+      st.fin.style.transform = 'scale(' + (0.86 + 0.14 * backOut(q)).toFixed(4) + ')';
+      st.count.style.opacity = f2(1 - smooth(q * 1.4));
+      st.svg.classList.toggle('ds-tl-done', p >= 0.9);
       if (st.hint) st.hint.style.opacity = f2(1 - seg(p, 0.02, 0.1));
     }
   };
@@ -265,79 +281,72 @@
       var svg = el.querySelector('svg'), rows = [];
       all(svg, 'defs .ds-wp').forEach(function (u) { var r = +u.getAttribute('data-row'); (rows[r] = rows[r] || []).push(u); });
       var lens = svg.querySelector('.ds-lens');
-      return { svg: svg, rows: rows, coins: all(svg, 'defs .ds-coins-small circle'), lens: lens,
-        lx: +lens.getAttribute('data-x'), ly: +lens.getAttribute('data-y'), lbl: svg.querySelector('.ds-lens-lbl') };
+      return { svg: svg, rows: rows, coins: all(svg, 'defs .ds-penny'), lens: lens,
+        tagA: svg.querySelector('.ds-lens-tag[data-for="a"]'), tagP: svg.querySelector('.ds-lens-tag[data-for="p"]'),
+        lbl: svg.querySelector('.ds-lens-lbl') };
     },
     render: function (el, p, st) {
+      // The pile builds row by row (0 to 0.5), then the pennies appear (0.5 to 0.6).
       var nr = st.rows.length;
       st.rows.forEach(function (row, r) {
-        var o = smooth(seg(p, (r / nr) * 0.55, (r / nr) * 0.55 + 0.05));
+        var o = smooth(seg(p, (r / nr) * 0.45, (r / nr) * 0.45 + 0.05));
         for (var i = 0; i < row.length; i++) { row[i].style.opacity = f2(o); row[i].style.transform = 'translateY(' + f2(-10 * (1 - o)) + 'px)'; }
       });
-      st.coins.forEach(function (c, i) { c.style.opacity = f2(smooth(seg(p, 0.6 + i * 0.015, 0.64 + i * 0.015))); });
-      var q = ease(seg(p, 0.74, 0.96));
-      if (!st.svg.__lensHover) { // the visitor's pointer holds the magnifier
-        st.lens.style.opacity = f2(smooth(seg(p, 0.7, 0.76)));
-        lensAt(st.svg, st.lens, lerp(210, st.lx, q), lerp(150, st.ly, q));
+      st.coins.forEach(function (c, i) { c.style.opacity = f2(smooth(seg(p, 0.5 + i * 0.015, 0.54 + i * 0.015))); });
+      // The magnifier comes in over the pile, finds the appeal's pennies,
+      // holds, then moves on to the single peacekeeping penny.
+      if (!st.svg.__lensHover) {
+        var x, y, q1 = ease(seg(p, 0.62, 0.74)), q2 = ease(seg(p, 0.84, 0.93));
+        x = lerp(lerp(210, 464, q1), 500, q2); y = lerp(lerp(150, 236, q1), 237, q2);
+        st.lens.style.opacity = f2(smooth(seg(p, 0.58, 0.64)));
+        lensAt(st.svg, st.lens, x, y);
+        [st.tagA, st.tagP].forEach(function (t) { if (t) { t.setAttribute('x', f2(x)); t.setAttribute('y', f2(y - 48)); } });
       }
+      if (st.tagA) st.tagA.style.opacity = f2(smooth(seg(p, 0.72, 0.76)) * (1 - smooth(seg(p, 0.83, 0.86))));
+      if (st.tagP) st.tagP.style.opacity = f2(smooth(seg(p, 0.92, 0.96)));
       if (st.lbl) st.lbl.style.opacity = f2(smooth(seg(p, 0.95, 1)));
     }
   };
-
-  // ---------- Funding: people receive a coin, one by one ----------
   SCENES.cash = {
     init: function (el) {
       el.classList.add('ds-cash-js');
-      return { pct: +el.getAttribute('data-pct'), on: all(el, '.ds-cash-on') };
+      return { on: all(el, '.ds-cash-on') };
     },
     render: function (el, p, st) {
+      // One coin at a time drops into a funded person's hand, and they light
+      // up; scrolling back up takes the coins back.
+      var n = st.on.length;
       st.on.forEach(function (g, i) {
-        var at = (i / st.pct) * 0.75, o = smooth(seg(p, at, at + 0.06));
-        g.classList.toggle('ds-lit', o > 0.5);
+        var at = 0.08 + (i / n) * 0.78, x = seg(p, at, at + 0.09), o = ease(x);
+        g.classList.toggle('ds-lit', x >= 1);
         var coin = g.querySelector('.ds-cash-coin');
-        if (coin) { coin.style.opacity = f2(o); coin.style.transform = 'translateY(' + f2(-10 * (1 - o)) + 'px)'; }
+        if (coin) { coin.style.opacity = f2(smooth(x * 2)); coin.style.transform = 'translateY(' + f2(-30 * (1 - o)) + 'px)'; }
       });
     }
   };
-
-  // ---------- The Sahel: three pins drop onto the map ----------
   SCENES.sahel = {
     init: function (el) {
-      var st = { pins: readJSON(el, '.ds-sahel-data') || [], box: el.querySelector('.ds-sahel-map'), marks: [], p: REDUCED ? 1 : 0 };
-      var make = function () {
-        if (st.map || typeof L === 'undefined' || !st.box) return;
-        var dark = document.documentElement.getAttribute('data-theme') !== 'light';
-        st.map = L.map(st.box, { zoomControl: true, scrollWheelZoom: false, attributionControl: true, zoomAnimation: !REDUCED, fadeAnimation: !REDUCED })
-          .setView([15.5, 1], window.innerWidth < 640 ? 3 : 4);
-        var url = typeof cartoTileUrl === 'function' ? cartoTileUrl(dark ? 'dark_all' : 'voyager')
-          : (dark ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' : 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png');
-        L.tileLayer(url, { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 8 }).addTo(st.map);
-        st.pins.forEach(function (pin) {
-          var icon = L.divIcon({ className: 'ds-lpin', html: '<span class="ds-lpin-body"><span class="ds-lpin-head"></span></span>', iconSize: [22, 30], iconAnchor: [11, 30] });
-          var mk = L.marker(pin.ll, { icon: icon, keyboard: true, title: pin.name + ': ' + pin.need, alt: pin.name + ': ' + pin.need }).addTo(st.map);
-          mk.bindTooltip('<strong>' + pin.name + '</strong><br>' + pin.need + ' for 2027', { direction: 'top', offset: [0, -28] });
-          mk.on('click', function () { mk.openTooltip(); });
-          st.marks.push(mk);
-        });
-        SCENES.sahel.render(el, st.p, st);
-      };
-      if ('IntersectionObserver' in window) {
-        var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); make(); } }, { rootMargin: '600px' });
-        io.observe(el);
-      } else make();
-      return st;
+      return { pins: all(el, '.ds-sg-pin .ds-pin-body'), names: all(el, '.ds-sg-name'), route: el.querySelector('.ds-sg-route'),
+        glow: el.querySelector('.ds-sg-glow'), label: el.querySelector('.ds-sg-label'), land: all(el, '.ds-sg-land') };
     },
     render: function (el, p, st) {
-      st.p = p;
-      st.marks.forEach(function (mk, i) {
-        var body = mk.getElement && mk.getElement() && mk.getElement().querySelector('.ds-lpin-body');
-        if (!body) return;
-        // The dot spring's feel without a clock: a short drop that settles.
-        var x = seg(p, 0.3 + i * 0.15, 0.45 + i * 0.15);
-        var y = x < 1 ? -34 * (1 - ease(x)) + Math.sin(x * Math.PI) * 3 : 0;
-        body.style.transform = 'translateY(' + f2(y) + 'px)';
-        body.style.opacity = f2(smooth(x * 3));
+      // The glass land fades up, three pins drop in with a small bounce,
+      // the route draws between them, the glass label rises at its end.
+      st.land.forEach(function (l) { l.style.opacity = f2(0.35 + 0.65 * smooth(seg(p, 0, 0.15))); });
+      st.pins.forEach(function (b, i) {
+        var x = seg(p, 0.15 + i * 0.12, 0.3 + i * 0.12);
+        b.style.transform = 'translateY(' + f2(-46 * (1 - backOut(x))) + 'px)';
+        b.style.opacity = f2(smooth(x * 3));
+        if (st.names[i]) st.names[i].style.opacity = f2(smooth(seg(p, 0.27 + i * 0.12, 0.33 + i * 0.12)));
       });
+      var r = seg(p, 0.55, 0.85);
+      if (st.route) st.route.style.strokeDashoffset = f2(1 - r);
+      if (st.glow) st.glow.style.strokeDashoffset = f2(1 - r);
+      if (st.label) {
+        var q = smooth(seg(p, 0.85, 0.95));
+        st.label.style.opacity = f2(q);
+        st.label.style.transform = 'translateX(-50%) translateY(' + f2(24 * (1 - q)) + 'px)';
+      }
     }
   };
 
@@ -371,12 +380,30 @@
     });
   }
 
-  // ---------- the engine ----------
-  var items = [], queued = false;
-  function progress(it) {
+  // ---------- the engine: the one scroll system (MOTION.md section 15) ----------
+  // Every scene on the site is a function of p, 0 to 1. p follows the scroll,
+  // eased a little towards its target on each frame (so it glides, both
+  // ways), and stops the moment the scroll stops. Two kinds of scene:
+  //   plain   p runs while the element crosses the screen: its top from 85%
+  //           of the viewport to `end` (15% by default).
+  //   pinned  data-sticky: the element is a track holding a sticky stage
+  //           ([data-stage]); p is how far through the track. The track's
+  //           spare length (.sc-pin-space, 150-250vh) is only added while
+  //           this engine runs, so without it nothing leaves empty space.
+  // Other files add scenes with window.ScrollScenes.add(el, scene, opts).
+  var items = [], queued = false, started = false, io = null;
+  var SMOOTH = 0.22; // share of the remaining distance covered per frame
+  function stageOf(it) { return it.stage || (it.stage = it.el.querySelector('[data-stage]')); }
+  function target(it) {
     var r = it.el.getBoundingClientRect(), vh = window.innerHeight || 800;
-    if (it.sticky) { var total = r.height - vh; return total > 0 ? clamp01(-r.top / total) : (r.top < 0 ? 1 : 0); }
-    return clamp01((vh * 0.85 - r.top) / (vh * 0.7));
+    if (it.sticky) {
+      var st = stageOf(it), sh = st ? st.offsetHeight : vh;
+      var top = st ? (parseFloat(getComputedStyle(st).top) || 0) : 0;
+      var total = r.height - sh;
+      return total > 0 ? clamp01((top - r.top) / total) : (r.top < top ? 1 : 0);
+    }
+    var a = it.start == null ? 0.85 : it.start, b = it.end == null ? 0.15 : it.end;
+    return clamp01((vh * a - r.top) / (vh * (a - b)));
   }
   function draw(it, p) {
     if (it.p !== null && Math.abs(p - it.p) < 0.0004) return;
@@ -386,27 +413,55 @@
   }
   function frame() {
     queued = false;
-    items.forEach(function (it) { if (it.near && !it.dead) draw(it, progress(it)); });
+    var moving = false;
+    items.forEach(function (it) {
+      if (!it.near || it.dead) return;
+      var t = target(it);
+      if (it.sp == null || it.instant) { it.sp = t; it.instant = false; }
+      else {
+        var d = t - it.sp;
+        it.sp = Math.abs(d) < 0.0008 ? t : it.sp + d * SMOOTH;
+        if (it.sp !== t) moving = true;
+      }
+      draw(it, it.sp);
+    });
+    if (moving) onScroll();
   }
   function onScroll() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
 
+  function add(el, scene, opts) {
+    opts = opts || {};
+    var it = { el: el, scene: scene, p: null, sp: null, near: !io, sticky: el.hasAttribute('data-sticky'), start: opts.start, end: opts.end, instant: true };
+    try { it.state = scene.init ? scene.init(el) : {}; }
+    catch (e) { console.warn('Story scene shown at its final frame:', e); return null; }
+    if (REDUCED) { draw(it, 1); return it; } // the final frame, nothing moves
+    if (it.sticky) el.classList.add('sc-pinned');
+    el.__sceneItem = it;
+    items.push(it);
+    if (io) io.observe(el);
+    if (started) { it.p = null; onScroll(); }
+    return it;
+  }
+
   function start() {
-    var els = document.querySelectorAll('[data-scene]');
-    var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
-      es.forEach(function (e) { var it = e.target.__sceneItem; if (it) it.near = e.isIntersecting; });
+    started = true;
+    io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var it = e.target.__sceneItem;
+        if (!it) return;
+        if (e.isIntersecting && !it.near) it.instant = true;
+        // Leaving the screen (or jumped past): settle on where it really is,
+        // so nothing is left half-played above or below the reader.
+        if (!e.isIntersecting && it.near && !it.dead) { it.sp = target(it); draw(it, it.sp); }
+        it.near = e.isIntersecting;
+      });
       onScroll();
     }, { rootMargin: '25% 0px 25% 0px' }) : null;
-    Array.prototype.forEach.call(els, function (el) {
+    items.forEach(function (it) { it.near = !io; if (io) io.observe(it.el); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-scene]'), function (el) {
       var scene = SCENES[el.getAttribute('data-scene')];
-      if (!scene) return;
-      var it = { el: el, scene: scene, p: null, near: !io, sticky: el.hasAttribute('data-sticky') };
-      try { it.state = scene.init(el); }
-      catch (e) { console.warn('Story scene shown at its final frame:', e); return; }
-      if (REDUCED) { draw(it, 1); return; } // the final frame, nothing moves
-      el.__sceneItem = it;
-      items.push(it);
-      draw(it, progress(it));
-      if (io) io.observe(el);
+      if (!scene || el.__sceneItem) return;
+      add(el, scene, { end: el.hasAttribute('data-end') ? +el.getAttribute('data-end') : undefined });
     });
     try { loupes(); } catch (e) { console.warn('Magnifier pointer skipped:', e); }
     // The rain behind the tents loops only while it can be seen.
@@ -414,16 +469,20 @@
       var rain = new IntersectionObserver(function (es) {
         es.forEach(function (e) { e.target.classList.toggle('ds-rain-paused', !e.isIntersecting); });
       });
-      Array.prototype.forEach.call(document.querySelectorAll('.ds-vis-tents'), function (el) { el.classList.add('ds-rain-paused'); rain.observe(el); });
+      Array.prototype.forEach.call(document.querySelectorAll('.ds-vis-tents, .ds-cash-cold'), function (el) { el.classList.add('ds-rain-paused'); rain.observe(el); });
     }
     if (!REDUCED) {
       window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', onScroll, { passive: true });
-      // Switching back to the Dashboard tab: measure again.
-      var panel = document.getElementById('tab-dashboard');
-      if (panel && typeof MutationObserver === 'function') new MutationObserver(onScroll).observe(panel, { attributes: true, attributeFilter: ['class'] });
+      window.addEventListener('resize', function () { items.forEach(function (it) { it.instant = true; }); onScroll(); }, { passive: true });
+      // A tab shown again: measure again, and jump straight to where it is.
+      Array.prototype.forEach.call(document.querySelectorAll('.tab-panel'), function (panel) {
+        if (typeof MutationObserver === 'function') new MutationObserver(function () { items.forEach(function (it) { it.instant = true; }); onScroll(); })
+          .observe(panel, { attributes: true, attributeFilter: ['class'] });
+      });
     }
+    onScroll();
   }
+  window.ScrollScenes = { add: add, scenes: SCENES, reduced: REDUCED, ease: ease, smooth: smooth, seg: seg, clamp01: clamp01 };
   // Whatever goes wrong while starting, every scene keeps its final frame
   // (it is already drawn) and no error escapes.
   function safeStart() {
@@ -431,6 +490,7 @@
     catch (e) {
       console.warn('Story scenes shown at their final frame:', e);
       items.forEach(function (it) { try { it.scene.render(it.el, 1, it.state); } catch (e2) {} });
+      Array.prototype.forEach.call(document.querySelectorAll('.sc-pinned'), function (el) { el.classList.remove('sc-pinned'); });
       Array.prototype.forEach.call(document.querySelectorAll('.ds-tl-live'), function (el) { el.classList.remove('ds-tl-live'); });
     }
   }

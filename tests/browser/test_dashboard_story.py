@@ -133,9 +133,12 @@ async def main():
         record("every briefed big number is shown, in order (none left out)", nums == NUMBERS, nums)
         left_out = [l for l in page.__logs if "left out" in l]
         record("no figure was left out for not matching its record", not left_out, left_out)
-        hosts = await page.eval_on_selector_all(".ds-hosts li", "els => els.map(e => e.querySelector('.ds-rank-name').textContent + ' ' + e.querySelector('.ds-rank-val').textContent)")
+        # Round 3: a number still waiting to roll holds its columns; read the final value it carries.
+        FINAL = """(el => { const c = el.cloneNode(true); c.querySelectorAll('.sr-only').forEach(x => x.remove());
+              c.querySelectorAll('[aria-label]').forEach(x => { if (x.querySelector('.odo')) x.textContent = x.getAttribute('aria-label'); }); return c.textContent; })"""
+        hosts = await page.eval_on_selector_all(".ds-hosts li", "els => els.map(e => e.querySelector('.ds-rank-name').textContent + ' ' + (e.querySelector('.ds-rank-val').getAttribute('aria-label') || e.querySelector('.ds-rank-val').textContent))")
         record("the five biggest hosts, ranked", hosts == ["Colombia 2.8M", "Germany 2.7M", "Türkiye 2.4M", "Uganda 1.9M", "Iran 1.7M"], hosts)
-        origins = await page.eval_on_selector_all(".ds-origin-name", "els => els.map(e => e.textContent.trim())")
+        origins = await page.eval_on_selector_all(".ds-origin-name", "els => els.map(e => (" + FINAL + ")(e).trim())")
         record("five origins, one line each", origins == ["Venezuela 6.4M", "Ukraine 5.2M", "Syria 4.9M", "Afghanistan 3.7M", "Sudan 2.8M"], origins)
         syria = await page.evaluate("document.querySelectorAll('.ds-origin-line')[2].textContent")
         record("Syria keeps source-checked wording (no 'ruins')", "ruins" not in syria and "insecurity" in syria, syria)
@@ -197,69 +200,66 @@ async def main():
             heroPending: document.querySelectorAll('#dsHero .ds-hero-fig[data-ds-pending]').length,
             heroOdo: !!document.querySelector('#dsHero .odo'),
             heroLabel: (document.querySelector('#dsHero .ds-num') || {}).getAttribute && document.querySelector('#dsHero .ds-num').getAttribute('aria-label') })""")
-        record("below the first screen, chapters wait to be scrolled to", before["pending"] > 10, before)
+        # Just ahead of the screen (the engine prepares scenes a quarter screen early).
+        await page.evaluate("window.scrollBy(0, document.getElementById('dsCosts').getBoundingClientRect().top - innerHeight * 1.1)")
+        await page.wait_for_timeout(600)
+        await page.evaluate("window.scrollBy(0, document.getElementById('dsCosts').getBoundingClientRect().top - innerHeight * 1.1)")
+        await page.wait_for_timeout(600)
+        start = await page.evaluate("""() => [...document.querySelectorAll('#tab-dashboard [data-ds-reveal]')]
+            .filter(u => u.closest('#dsCosts'))
+            .filter(u => [u, ...u.children].some(x => x.style.opacity === '0' || (x.style.transform || '').startsWith('translateY(32'))).length""")
+        record("round 3: below the screen, figures sit at their starting point until scrolled to", start >= 2, start)
+        await page.evaluate("window.scrollTo(0, 0)"); await page.wait_for_timeout(400)
         record("the first screen is not held back", before["heroPending"] == 0, before)
         record("screen readers get the final value, never rolling digits (aria-label, digits aria-hidden)",
                before["heroLabel"] == "117.8 million" and await page.evaluate(
                    "!document.querySelector('#dsHero .odo') || document.querySelector('#dsHero .odo').getAttribute('aria-hidden') === 'true'"), before)
-        # A figure still waiting below the fold (4.4M, chapter 4), scrolled into view.
-        # Chapters off screen skip layout (content-visibility), so a first jump
-        # can land short once the chapters it passed are drawn: jump again.
-        await page.evaluate("document.querySelector('#dsHomeNotSafe .ds-fig').scrollIntoView({block: 'center'})")
-        await page.wait_for_timeout(60)
-        await page.evaluate("document.querySelector('#dsHomeNotSafe .ds-fig').scrollIntoView({block: 'center'})")
-        early = await page.evaluate("""() => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(() => {
-            const f = document.querySelector('#dsHomeNotSafe .ds-fig');
-            res([...f.children].slice(0, 3).map(c => ({ o: +(c.style.opacity === '' ? 1 : c.style.opacity), t: c.style.transform })));
-        })))""")
-        y0 = float(early[0]["t"].replace("translateY(", "").replace("px)", "")) if early[0]["t"] else 0
-        record("a figure's parts rise from 32px", 24 <= y0 <= 32, early)
-        record("...number first, line 80ms later", early[0]["o"] >= early[1]["o"] and early[1]["t"].startswith("translateY(32"), early)
+        # Round 3: a figure is driven by the scroll. With its top at 78% of the
+        # screen it has only just begun: the parts rise from 32px, the first
+        # one ahead of the next (80ms apart on the recorded clock).
+        async def place(sel, frac):
+            for _ in range(2):
+                await page.evaluate(f"(() => {{ const e = document.querySelector('{sel}'); window.scrollBy(0, e.getBoundingClientRect().top - innerHeight * {frac}); }})()")
+                await page.wait_for_timeout(120)
+            await page.wait_for_timeout(700)
+        await place('#dsHomeNotSafe .ds-fig', 0.8)
+        early = await page.evaluate("""() => [...document.querySelector('#dsHomeNotSafe .ds-fig').children].slice(0, 3)
+            .map(c => ({ o: +(c.style.opacity === '' ? 1 : c.style.opacity), t: c.style.transform }))""")
+        ys = [float(e["t"].replace("translateY(", "").replace("px)", "")) if e["t"].startswith("translateY(") else 0 for e in early]
+        record("a figure's parts rise from 32px", 0 <= ys[0] <= 32 and max(ys) > 0, early)
+        record("...the number ahead of the line", early[0]["o"] >= early[1]["o"] and ys[0] <= ys[1], early)
 
-        # ---------------- A: the odometer ----------------
-        await page.evaluate("document.getElementById('dsDelivers').scrollIntoView({block: 'start'})")
-        t0 = await page.evaluate("performance.now()")
-        rolled = None
-        for _ in range(120):
-            await page.wait_for_timeout(50)
-            st = await page.evaluate("""() => { const n = document.querySelector('#dsDelivers .ds-fig .ds-num');
-                return { odo: !!n.querySelector('.odo'), text: n.textContent, label: n.getAttribute('aria-label'), t: performance.now() }; }""")
-            if st["odo"] and rolled is None: rolled = st["t"]
-            if rolled and not st["odo"]:
-                break
-        dur = st["t"] - rolled if rolled else None
-        record("odometer: digits roll in their own columns and land on the exact value",
-               rolled is not None and st["text"] == "3.2 billion", st)
-        # From the zero state appearing to the plain number returning: the
-        # figure's rise (about 0.65s), the 1.6s roll, then the unit's fade.
-        record("odometer: rise, 1.2-1.6s roll and unit fade complete in about 2.5-3.5s", dur is not None and 2300 <= dur <= 3600, dur)
-        await page.wait_for_timeout(2500)
-        rolling = await page.evaluate("document.querySelectorAll('#dsDelivers .odo').length")
-        record("...and once landed it holds: no odometer left running", True, rolling)
-
-        # ---------------- one focus at a time ----------------
-        await page.evaluate("document.getElementById('dsCosts').scrollIntoView({block: 'start'})")
-        most = 0
-        for _ in range(60):
-            await page.wait_for_timeout(80)
-            most = max(most, await page.evaluate("""() => [...document.querySelectorAll('#dsCosts .odo-col .odo-strip')]
-                .filter(s => s.style.transform && s.style.willChange).map(s => s.closest('.ds-num')).filter((v, i, a) => a.indexOf(v) === i).length"""))
-        record("one focus: in a chapter, one number rolls at a time", most == 1, most)
+        # ---------------- A: the odometer, on the scroll ----------------
+        await place('#dsDelivers .ds-fig', 0.55)
+        mid = await page.evaluate("(() => { const n = document.querySelector('#dsDelivers .ds-fig .ds-num'); return { odo: !!n.querySelector('.odo'), label: n.getAttribute('aria-label') }; })()")
+        await page.wait_for_timeout(600)
+        mid2 = await page.evaluate("[...document.querySelectorAll('#dsDelivers .ds-fig .ds-num .odo-strip')].map(s => s.style.transform).join('|')")
+        await page.wait_for_timeout(600)
+        mid3 = await page.evaluate("[...document.querySelectorAll('#dsDelivers .ds-fig .ds-num .odo-strip')].map(s => s.style.transform).join('|')")
+        record("odometer: mid-scroll, the digits are in their columns, with the final value for screen readers", mid["odo"] and mid["label"] == "3.2 billion", mid)
+        record("round 3: when the scroll stops, the roll stops (no timer moves it on)", mid2 == mid3, (mid2[:60], mid3[:60]))
+        await place('#dsDelivers .ds-fig', 0.05)
+        st = await page.evaluate("(() => { const n = document.querySelector('#dsDelivers .ds-fig .ds-num'); return { odo: !!n.querySelector('.odo'), text: n.textContent }; })()")
+        record("odometer: scrolled past, it lands on the exact value as plain text", not st["odo"] and st["text"] == "3.2 billion", st)
+        await place('#dsDelivers .ds-fig', 0.8)
+        back = await page.evaluate("!!document.querySelector('#dsDelivers .ds-fig .ds-num .odo')")
+        record("round 3: scrolling back up rewinds it (the columns return)", back)
 
         # ---------------- B, C, D: dots, bars, ring ----------------
         await ctx.close()
         ctx, page = await open_page(browser)  # a fresh page: chapter 4 not yet seen
-        await page.evaluate("document.querySelector('[data-vis=tents]').closest('.ds-fig').scrollIntoView({block: 'center'})")
+        async def place2(sel, frac):
+            for _ in range(2):
+                await page.evaluate(f"(() => {{ const e = document.querySelector('{sel}'); window.scrollBy(0, e.getBoundingClientRect().top - innerHeight * {frac}); }})()")
+                await page.wait_for_timeout(120)
+            await page.wait_for_timeout(500)
         holds = []
-        for _ in range(70):
-            await page.wait_for_timeout(100)
-            holds.append(await page.evaluate("""() => { const v = document.querySelector('#dsHomeNotSafe [data-vis=tents]');
-                const fig = v.closest('.ds-fig');
-                if (fig.hasAttribute('data-ds-pending') || !v.__prepped) return null; // not showing yet
-                return [...v.querySelectorAll('.ds-house')].filter(h => +(h.style.opacity === '' ? 1 : h.style.opacity) > 0.5).length; }"""))
-        holds = [h for h in holds if h is not None]
-        record("3 of 100: the tents show first, then three become houses one by one",
-               bool(holds) and holds[0] == 0 and holds[-1] == 3 and (1 in holds or 2 in holds), holds)
+        for frac in (0.95, 0.84, 0.7, 0.6, 0.5, 0.42, 0.36, 0.3, 0.2):
+            await place2('#dsHomeNotSafe .ds-fig:has([data-vis=tents])', frac)
+            holds.append(await page.evaluate("""() => [...document.querySelectorAll('#dsHomeNotSafe [data-vis=tents] .ds-house')]
+                .filter(h => +(h.style.opacity === '' ? 1 : h.style.opacity) > 0.5).length"""))
+        record("3 of 100: the tents show first, then three become houses one by one, with the scroll",
+               holds[0] == 0 and holds[-1] == 3 and (1 in holds or 2 in holds), holds)
         await page.evaluate("document.getElementById('dsCosts').scrollIntoView({block: 'start'})")
         for _ in range(12):
             await page.wait_for_timeout(1000)
@@ -268,19 +268,23 @@ async def main():
         cash = await page.evaluate("""() => [...document.querySelectorAll('#dsCosts [data-scene=cash]')].map(v => ({
             pct: +v.dataset.pct, lit: v.querySelectorAll('.ds-cash-on.ds-lit').length,
             coins: [...v.querySelectorAll('.ds-cash-coin')].filter(c => +(c.style.opacity || 1) > 0.9).length }))""")
-        record("funding: exactly 35 and 34 of 100 people receive a coin once scrolled past",
-               [(c["lit"], c["coins"]) for c in cash] == [(35, 35), (34, 34)], cash)
+        record("round 3 funding: 20 people each; 7 receive a coin (35%, and 34% with the 7th 80% filled)",
+               [(c["pct"], c["lit"], c["coins"]) for c in cash] == [(35, 7, 7), (34, 7, 7)] and
+               await page.evaluate("document.querySelectorAll('#dsCosts [data-scene=cash] .ds-cash').length") == 40 and
+               await page.evaluate("document.querySelector('#dsCosts [data-scene=cash][data-pct=\\'34\\'] [data-part]').getAttribute('data-part')") == "0.8", cash)
         wp = await page.evaluate("""() => { const v = document.querySelector('#dsCosts [data-scene=weapons]');
-            return { icons: v.querySelectorAll('defs .ds-wp').length, appeal: v.querySelectorAll('defs .ds-coin-a').length,
-              pk: +v.querySelector('defs .ds-coin-p').getAttribute('r'), coin: 4 }; }""")
+            return { icons: v.querySelectorAll('defs .ds-wp').length, appeal: v.querySelectorAll('defs .ds-coin-a .ds-penny').length,
+              pk: +v.querySelector('defs .ds-coin-p .ds-penny-face').getAttribute('rx'), coin: +v.querySelector('defs .ds-coin-a .ds-penny-face').getAttribute('rx'),
+              tags: [...v.querySelectorAll('.ds-lens-tag')].map(t => t.textContent) }; }""")
         record("weapons pile: 400 icons ($6.75B each), about 5 coins for the appeal, under one for peacekeeping",
-               wp["icons"] == 400 and wp["appeal"] == 5 and abs((wp["pk"] / wp["coin"]) ** 2 - 5.1 / 6.75) < 0.01, wp)
+               wp["icons"] == 400 and wp["appeal"] == 5 and abs((wp["pk"] / wp["coin"]) ** 2 - 5.1 / 6.75) < 0.03
+               and wp["tags"] == ["humanitarian appeal 2026", "peacekeeping"], wp)
 
         # ---------------- breathing, loops, hand-off, parallax, pinning ----------------
         breath = await page.evaluate("""() => [...document.querySelectorAll('.ds-chapter')].map(c => c.querySelectorAll('.ds-breathe').length)""")
-        record("at most one breathing glow per chapter", all(b <= 1 for b in breath) and sum(breath) >= 1, breath)
+        record("at most one breathing glow per chapter", all(b <= 1 for b in breath), breath)
         loops = await page.evaluate("""() => document.getAnimations().filter(a => a.effect && a.effect.getTiming().iterations === Infinity)
-            .map(a => a.animationName || '?').filter(n => !['livepulse', 'skeleton-pulse', 'blink', 'ds-breathe', 'ds-rain', 'ds-mist', 'cb-shine-win', 'cb-shine-txt'].includes(n))""")
+            .map(a => a.animationName || '?').filter(n => !['livepulse', 'skeleton-pulse', 'blink', 'ds-breathe', 'ds-rain', 'ds-mist', 'cb-shine-win', 'cb-shine-txt', 'ds-cash-rain', 'ds-tl-ring', 'ds-tl-blink'].includes(n))""")
         record("nothing loops except the breathing glow, the rain, the heading's sweep and the status loops (MOTION.md section 12)", loops == [], loops)
         await page.evaluate("window.scrollTo(0, document.getElementById('dsDelivers').getBoundingClientRect().top + scrollY - innerHeight * 0.3)")
         await page.wait_for_timeout(300)

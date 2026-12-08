@@ -86,10 +86,75 @@
       delay: o.delay || 0, update: o.update, done: o.done, start: null };
     a.duration = o.duration || a.curve.T * 1000;
     a.update(a.from, 0); // starting state at once: nothing flashes before its first frame
+    if (CLOCK) return CLOCK.add(a);
     running.push(a);
     if (!ticking) { ticking = true; requestAnimationFrame(frame); }
     return a;
   }
+  function later(fn, ms) { if (CLOCK) CLOCK.later(fn, ms); else setTimeout(fn, ms); }
+
+  // ---------- the scroll clock (MOTION.md section 15) ----------
+  // A figure's whole movement - parts rising, digits rolling, bars, dots,
+  // its illustration - is recorded once on a virtual clock, then replayed
+  // as a function of the scroll: scrolling down plays it, scrolling up
+  // rewinds it, and it stops when the scroll stops. Nothing plays by itself.
+  var CLOCK = null;
+  function Recorder() { this.now = 0; this.tw = []; this.ev = []; this.total = 0; this.after = []; this.odos = []; }
+  // A landed odometer goes back to its plain text (so it reads and copies
+  // as the number itself); scrolling back up puts the columns back.
+  function odoRest(el) {
+    var o = el.__odo;
+    if (!o || el.__odoRest) return;
+    el.__odoRest = true;
+    el.textContent = o.final;
+    el.removeAttribute('aria-label');
+  }
+  function odoWake(el) {
+    var o = el.__odo;
+    if (!o || !el.__odoRest) return;
+    el.__odoRest = false;
+    el.innerHTML = o.html;
+    el.setAttribute('aria-label', o.final);
+    var strips = el.querySelectorAll('.odo-strip');
+    o.cols.forEach(function (c, i) { c.strip = strips[i]; });
+    o.unit = el.querySelector('.odo-unit');
+  }
+  Recorder.prototype.add = function (a) {
+    a.t0 = this.now + a.delay; a.t1 = a.t0 + a.duration;
+    this.tw.push(a);
+    this.ev.push({ t: a.t1, fn: function () { a.update(a.to, 0); if (a.done) a.done(); } });
+    this.total = Math.max(this.total, a.t1);
+    return a;
+  };
+  Recorder.prototype.later = function (fn, ms) {
+    var t = this.now + (ms || 0);
+    this.ev.push({ t: t, fn: fn }); this.total = Math.max(this.total, t);
+  };
+  Recorder.prototype.run = function () {
+    var prev = CLOCK, guard = 0;
+    CLOCK = this;
+    try {
+      while (this.ev.length && guard++ < 6000) {
+        var k = 0;
+        for (var i = 1; i < this.ev.length; i++) if (this.ev[i].t < this.ev[k].t) k = i;
+        var e = this.ev.splice(k, 1)[0];
+        this.now = e.t;
+        try { e.fn(); } catch (err) { console.warn('Story motion: a recorded step failed:', err); }
+      }
+    } finally { CLOCK = prev; }
+  };
+  // Not-started movements are set to their start (the earliest wins), then
+  // the started ones are applied in order, so every frame is exact both ways.
+  Recorder.prototype.render = function (T) {
+    var i, a;
+    for (i = this.tw.length - 1; i >= 0; i--) { a = this.tw[i]; if (T < a.t0) a.update(a.from, 0); }
+    for (i = 0; i < this.tw.length; i++) {
+      a = this.tw[i];
+      if (T < a.t0) continue;
+      var s = Math.min(a.curve.T, ((T - a.t0) / a.duration) * a.curve.T);
+      a.update(a.from + (a.to - a.from) * a.curve.x(s), 0);
+    }
+  };
   function lastFor(curve, duration) { return duration || curve.T * 1000; }
 
   // ---------- reveal: rise 32px into place ----------
@@ -187,6 +252,8 @@
     }
     var unit = /[A-Za-z]/.test(suffix) && /^\s/.test(suffix);
     el.setAttribute('aria-label', final);
+    // (o.html below lets a scroll-driven roll put the columns back after
+    // the plain number was restored.)
     // Only the figure itself is unbreakable; a word before it ("Sudan") or a
     // unit after it ("million") wraps at its space exactly as the plain text
     // does, so the rolling number never sticks out on a narrow phone.
@@ -201,7 +268,7 @@
     cols.forEach(function (c, i) { c.strip = strips[i]; });
     var unitEl = el.querySelector('.odo-unit');
     if (unitEl) unitEl.style.opacity = '0';
-    return (el.__odo = { final: final, cols: cols, unit: unitEl });
+    return (el.__odo = { final: final, cols: cols, unit: unitEl, html: el.innerHTML });
   }
   // Roll every column to its digit. The right-most spins furthest and lands
   // first; the left-most lands last, on the heavy spring. Fast digits blur
@@ -233,6 +300,12 @@
     });
     if (!n) finish();
     function finish() {
+      if (CLOCK) { // scroll-driven: the roll can rewind (see odoRest / odoWake)
+        CLOCK.odos.push(el);
+        if (o.unit) animate({ update: function (x) { if (o.unit) o.unit.style.opacity = String(Math.min(1, Math.max(0, x))); }, done: function () { if (done) done(); } });
+        else if (done) done();
+        return;
+      }
       var restore = function () { el.textContent = o.final; el.removeAttribute('aria-label'); el.__odo = null; if (done) done(); };
       if (o.unit) fadeIn(o.unit, 0, restore); else restore();
     }
@@ -293,7 +366,7 @@
         done: function () { f.style.transform = ''; f.style.willChange = ''; if (--left === 0 && done) done(); } });
       // A ranked bar's value label rolls and finishes as its bar settles.
       var label = oneByOne && f.closest('li') && f.closest('li').querySelector('.ds-rank-val');
-      if (label) setTimeout(function () { rollOdometer(label, duration); }, delay);
+      if (label) later(function () { rollOdometer(label, duration); }, delay);
     });
     if (!fills.length && done) done();
   }
@@ -346,7 +419,8 @@
   function api(unit) {
     var ch = chapterOf(unit);
     return { animate: animate, SPRING: SPRING, HEAVY: HEAVY, CHIP: CHIP, DOT: DOT, STEP: STEP, LIST_STEP: LIST_STEP,
-      roll: function (el, d) { rollOdometer(el, d); }, breathe: function (el) { breathe(ch, el); } };
+      roll: function (el, d) { rollOdometer(el, d); }, later: later,
+      breathe: function (el) { if (CLOCK) CLOCK.after.push(function () { breathe(ch, el); }); else breathe(ch, el); } };
   }
   function visOf(unit) {
     var el = unit.querySelector('[data-vis]');
@@ -427,7 +501,7 @@
     var p = unit.dataset.pattern;
     var ch = chapterOf(unit);
     var num = unit.matches('.ds-num') ? unit : unit.querySelector('.ds-num.ds-count');
-    var finished = function () { chipIn(unit); figureLanded(unit); landed(); };
+    var finished = function () { chipIn(unit); if (!CLOCK) figureLanded(unit); landed(); };
     // Returns roughly how long until it lands, so the next figure can be
     // brought in just before.
     if (p === 'V') {
@@ -443,7 +517,7 @@
     }
     if (p === 'B') {
       var grid = unit.querySelector('.ds-dots');
-      var t = lightDots(grid, function (lastDot) { breathe(ch, lastDot); finished(); });
+      var t = lightDots(grid, function (lastDot) { api(unit).breathe(lastDot); finished(); });
       if (num) rollOdometer(num, Math.max(700, t - 150));
       return t;
     } else if (p === 'C') {
@@ -452,7 +526,7 @@
       return 1200 + 4 * LIST_STEP;
     } else if (p === 'D') {
       var r = unit.querySelector('.ds-ring');
-      sweepRing(r, 1400, function (glow) { breathe(ch, glow); finished(); });
+      sweepRing(r, 1400, function (glow) { api(unit).breathe(glow); finished(); });
       if (num) rollOdometer(num, 1400);
       return 1400;
     } else if (p === 'E') {
@@ -504,7 +578,7 @@
     if (!unit.dataset.pattern) { rise(unit, delay); return; }
     prepare(unit);
     unit.removeAttribute('data-ds-pending');
-    if (unit.dataset.pattern === 'E') { setTimeout(function () { arrive(unit); }, delay); return; }
+    if (unit.dataset.pattern === 'E') { later(function () { arrive(unit); }, delay); return; }
     var ps = parts(unit);
     if (!ps.length) { rise(unit, delay, function () { arrive(unit); }); return; }
     ps.forEach(function (part, i) { rise(part, delay + i * STEP, i === ps.length - 1 ? function () { arrive(unit); } : null); });
@@ -590,7 +664,42 @@
     return;
   }
 
+  // One unit on the scroll: its movement recorded, then driven by its
+  // position (figures from 85% to 30% of the screen, text to 55%).
+  function scrollUnit(unit) {
+    var rec = new Recorder(), prev = CLOCK;
+    CLOCK = rec;
+    try {
+      var simple = unit.classList.contains('ds-head') || unit.classList.contains('cb-title') || unit.classList.contains('ds-caveat') || !unit.dataset.pattern;
+      if (simple) rise(unit, 0);
+      else revealUnit(unit, 0, function (u) { play(u, function () {}); });
+    } finally { CLOCK = prev; }
+    rec.run();
+    unit.removeAttribute('data-ds-pending');
+    if (!rec.tw.length) return;
+    var breathed = false;
+    var item = window.ScrollScenes.add(unit, { render: function (el, p) {
+      if (p >= 1) { rec.render(rec.total); rec.odos.forEach(odoRest); }
+      else { rec.odos.forEach(odoWake); rec.render(p * rec.total); }
+      if (p >= 1 && !breathed) { breathed = true; rec.after.forEach(function (f) { try { f(); } catch (e) {} }); }
+    } }, { end: unit.dataset.pattern ? 0.3 : 0.55 });
+    if (!item) rec.render(rec.total);
+  }
+  function armScroll(panel) {
+    panel.querySelectorAll('[data-ds-reveal]').forEach(function (u) {
+      if (u.__scrollArmed) return;
+      u.__scrollArmed = true;
+      try { scrollUnit(u); } catch (e) { console.warn('Story motion: shown without motion:', e); u.removeAttribute('data-ds-pending'); }
+    });
+    startScrollEffects();
+  }
+
   function arm(panel) {
+    if (!REDUCED) {
+      if (window.ScrollScenes) armScroll(panel);
+      else document.addEventListener('DOMContentLoaded', function () { if (window.ScrollScenes) armScroll(panel); }, { once: true });
+      return;
+    }
     var fold = window.innerHeight;
     panel.querySelectorAll('[data-ds-reveal]').forEach(function (u) {
       if (u.hasAttribute('data-ds-pending')) return;

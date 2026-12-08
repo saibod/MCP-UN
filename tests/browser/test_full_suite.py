@@ -243,36 +243,40 @@ async def main():
         record("the hero settles on the exact official value", settled == "117.8 million", settled)
         await page.close()
 
-        # Independent scroll-triggered activation: nothing starts until seen.
+        # Round 3: every figure is driven by the scroll. Far below, nothing has
+        # been touched; scrolled to, the digits roll; scrolled past, each lands
+        # on its exact text; scrolled back, it rewinds. Nothing plays by itself.
         page = await browser.new_page(viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/")
         await page.wait_for_timeout(600)
-        far = await page.evaluate("[...document.querySelectorAll('#dsDelivers .ds-fig')].map(s => s.hasAttribute('data-ds-pending'))")
-        record("offscreen waiting: chapter 5's figures wait until scrolled to", far and all(far), far)
-        await page.eval_on_selector("#dsDelivers", "el => el.scrollIntoView({block: 'start'})")
-        await page.wait_for_timeout(300)
+        far = await page.evaluate("[...document.querySelectorAll('#dsCosts .ds-num')].every(n => (n.getAttribute('aria-label') || n.textContent).trim().length > 0)")
+        record("scroll-driven: chapter 6's numbers carry their final value while far away", far, far)
+        for _ in range(2):
+            await page.evaluate("window.scrollBy(0, document.querySelector('#dsDelivers .ds-fig').getBoundingClientRect().top - innerHeight * 0.6)")
+            await page.wait_for_timeout(300)
+        await page.wait_for_timeout(700)
         moving = await page.evaluate("document.querySelectorAll('#dsDelivers .odo').length")
-        farther = await page.evaluate("document.querySelectorAll('#dsCosts .odo').length + document.querySelectorAll('#dsCosts [data-ds-pending]').length")
-        record("scroll activation: chapter 5's numbers start rolling once scrolled into view", moving > 0, moving)
-        record("no global start: chapter 6 still waits while chapter 5 rolls", farther > 0 and await page.evaluate("document.querySelectorAll('#dsCosts .odo').length") == 0, farther)
-        await page.wait_for_timeout(9000)
+        record("scroll activation: chapter 5's numbers roll as it is scrolled into view", moving > 0, moving)
+        for _ in range(3):
+            await page.evaluate("window.scrollBy(0, document.getElementById('dsCosts').getBoundingClientRect().top)")
+            await page.wait_for_timeout(400)
+        await page.wait_for_timeout(800)
         final = await page.eval_on_selector_all("#dsDelivers .ds-fig .ds-num", "els => els.slice(0, 3).map(e => e.textContent)")
         record("every rolled figure ends on its exact original text", final == ["3.2 billion", "154 million", "$0.43"], final)
-        # Run once: scrolling away and back never rebuilds or replays it.
-        await page.eval_on_selector("#liveMapSection", "el => el.scrollIntoView({block: 'start'})")
-        await page.wait_for_timeout(300)
-        await page.eval_on_selector("#dsDelivers", "el => el.scrollIntoView({block: 'start'})")
-        await page.wait_for_timeout(300)
+        for _ in range(2):
+            await page.evaluate("window.scrollBy(0, document.querySelector('#dsDelivers .ds-fig').getBoundingClientRect().top - innerHeight * 0.75)")
+            await page.wait_for_timeout(300)
+        await page.wait_for_timeout(700)
         again = await page.evaluate("document.querySelectorAll('#dsDelivers .odo').length")
-        record("run once: scrolling away and back never replays a number", again == 0, again)
+        record("scroll-driven: scrolling back up rewinds the numbers", again > 0, again)
         await page.close()
 
         # Mobile: one section at a time, no overflow.
         page = await browser.new_page(viewport={"width": 390, "height": 844})
         await page.goto(BASE + "/")
         await page.wait_for_timeout(600)
-        m_wait = await page.evaluate("[...document.querySelectorAll('#dsDelivers .ds-fig')].every(s => s.hasAttribute('data-ds-pending'))")
-        record("mobile: below-the-fold figures wait until scrolled to", m_wait)
+        m_wait = await page.evaluate("[...document.querySelectorAll('#dsDelivers .ds-num')].every(n => (n.getAttribute('aria-label') || n.textContent).trim().length > 0)")
+        record("mobile: below-the-fold figures are untouched until scrolled to", m_wait)
         await page.eval_on_selector("#dsDelivers .ds-fig", "el => el.scrollIntoView({block: 'center'})")
         await page.wait_for_timeout(900)
         m_after = await page.evaluate("!document.querySelector('#dsDelivers .ds-fig').hasAttribute('data-ds-pending')")

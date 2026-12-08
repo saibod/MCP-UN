@@ -55,26 +55,37 @@
     ['Lately.', 'The first three months of this year in Taiwan: Mandarin classes and a search for wild hot springs. Also still collecting bruises at BJJ tournaments, with varying levels of dignity.']
   ];
   // The route, in order. Only the place names are claimed.
-  var STOPS = ['Tunisia', 'Italy', 'France (Lyon)', 'Toronto', 'Copenhagen', 'Taiwan'];
+  // The route on the map, in order (round 3, step 7). Each stop's period and
+  // line come from Saber's own text on this page; no date is added.
+  var STOPS = [
+    { name: 'Tunisia', when: 'The beginning', line: 'Born in Tunisia, grew up between Italy and France.' },
+    { name: 'Italy', when: 'The beginning', line: 'Three languages at the dinner table, sometimes in one sentence.' },
+    { name: 'France (Lyon)', when: '2013 to 2017', line: 'Bachelor of Business Administration, IAE Lyon School of Management, Université Jean Moulin Lyon 3.' },
+    { name: 'Canada (Toronto)', when: 'During the bachelor programme', line: 'Exchange year, University of Toronto.' },
+    { name: 'Denmark (Copenhagen)', when: '2017 to 2019', line: 'Master of Science, Copenhagen Business School.' },
+    { name: 'Shenzhen (China)', when: '2017', line: 'International Sales Consultant, Yohi Brothers. Lived in the Chinese Silicon Valley.' },
+    { name: 'Taiwan', when: '2019 and recent return', line: 'Mandarin learner and guest lecturer, Tunghai University.' }
+  ];
+  window.ABOUT_STOPS = STOPS;
 
   // ---------- 3 · Boarding passes (wording unchanged) ----------
   var LANES = [['all', 'All'], ['study', 'Study'], ['work', 'Work'], ['un', 'UN'], ['side', 'Side quests']];
   var LANE_LABEL = { study: 'Study', work: 'Work', un: 'UN', side: 'Side quest' };
   var PASSES = [
-    { id: 'roots', when: 'The beginning', role: 'Roots', where: 'Tunisia, Italy and France', lane: 'side', links: [] },
+    { id: 'roots', when: 'The beginning', role: 'Life', where: 'Tunisia, Italy and France', note: 'The starting point of the journey.', lane: 'side', stop: 0, links: [] },
     { id: 'eduLyon', when: '2013 to 2017', role: 'Bachelor of Business Administration', where: 'IAE Lyon School of Management, Université Jean Moulin Lyon 3', lane: 'study',
-      links: [{ label: 'Visit IAE Lyon', url: 'https://iae.univ-lyon3.fr/' }] },
+      stop: 2, links: [{ label: 'Visit IAE Lyon', url: 'https://iae.univ-lyon3.fr/' }] },
     { id: 'uToronto', when: 'During the bachelor programme', role: 'Exchange year', where: 'University of Toronto', lane: 'study',
-      links: [{ label: 'Visit the University of Toronto', url: 'https://www.utoronto.ca/' }] },
-    { id: 'china', when: '2017', role: 'International Sales Consultant', where: 'Yohi Brothers', lane: 'work', links: [] },
+      stop: 3, links: [{ label: 'Visit the University of Toronto', url: 'https://www.utoronto.ca/' }] },
+    { id: 'china', when: '2017', role: 'International Sales Consultant', where: 'Yohi Brothers, Shenzhen', note: 'Lived in the Chinese Silicon Valley.', lane: 'work', stop: 5, links: [] },
     { id: 'cbs', when: '2017 to 2019', role: 'Master of Science', where: 'Copenhagen Business School', lane: 'study',
-      links: [{ label: 'Visit Copenhagen Business School', url: 'https://www.cbs.dk/' }] },
+      stop: 4, links: [{ label: 'Visit Copenhagen Business School', url: 'https://www.cbs.dk/' }] },
     { id: 'gavdi', when: '2018', role: 'Assistant Consultant', where: 'GAVDI', lane: 'work', links: [] },
-    { id: 'cbsDigitalAnalyst', when: '2018 to 2019', role: 'Digital Analyst', where: 'Copenhagen Business School', lane: 'work', links: [] },
+    { id: 'cbsDigitalAnalyst', when: '2018 to 2019', role: 'Digital Analyst', where: 'Copenhagen Business School', lane: 'work', stop: 4, links: [] },
     { id: 'chromologics', when: '2019', role: 'Business Developer', where: 'Chromologics', lane: 'work',
       links: [{ label: 'Visit Chromologics', url: 'https://chromologics.com/' }] },
     { id: 'taiwan', when: '2019 and recent return', role: 'Mandarin learner and guest lecturer', where: 'Tunghai University', lane: 'study',
-      links: [{ label: 'Visit Tunghai University', url: 'https://eng.thu.edu.tw/' }] },
+      stop: 6, links: [{ label: 'Visit Tunghai University', url: 'https://eng.thu.edu.tw/' }] },
     { id: 'unhcr', when: '2020 to 2026', role: 'Information Management Officer', where: 'UNHCR', lane: 'un',
       links: [{ label: 'Visit UNHCR', url: 'https://www.unhcr.org/' }] },
     { id: 'redi', when: '2020 to present', role: 'Career Coach and Mentor', where: 'ReDI School of Digital Integration', lane: 'side',
@@ -82,7 +93,7 @@
     { id: 'masterZ', when: '2022', role: 'Diploma in Blockchain and Digital Assets', where: 'Master Z', lane: 'study', links: [] },
     { id: 'innovationFellowship', when: '2023 to 2024', role: 'UNHCR Innovation Fellow', where: 'UNHCR Innovation Fellowship', lane: 'un',
       links: [{ label: 'Explore the Innovation Fellowship', url: 'https://www.unhcr.org/innovation/unhcr-innovation-fellowship' }] },
-    { id: 'boxing', when: 'Through 2023', role: 'Boxing and Fitness Coach', where: 'UN City Gym, Copenhagen', lane: 'side', links: [] },
+    { id: 'boxing', when: 'Through 2023', role: 'Boxing and Fitness Coach', where: 'UN City Gym, Copenhagen', lane: 'side', stop: 4, links: [] },
     { id: 'bjj', when: 'Ongoing side quest', role: 'Competitor, learner and collector of very specific bruises', where: 'Brazilian Jiu Jitsu and MMA', lane: 'side', links: [] },
     { id: 'intlMatters', when: 'Ongoing side project', role: 'Music from around the world', where: 'International Matters with Comperi', lane: 'side',
       links: [{ label: 'Listen to International Matters', url: 'https://youtube.com/@internationalmattermusic?si=GASdqYt905y2pNkl' },
@@ -207,6 +218,8 @@
       desc: 'A musical side project bringing together sounds, mixes and discoveries from different parts of the world.', linkLabel: 'Listen on YouTube', music: true },
     { id: 'comperi-resource', name: 'Comperi', creator: 'Comperi', category: 'creative', url: SC,
       desc: 'A seriously talented musical collaborator whose ears and skills I shamelessly borrow whenever the mix needs saving.', linkLabel: 'Listen on SoundCloud', music: true, collaborator: true },
+    { id: 'outside-resource', name: 'Outside', creator: 'Comperi', category: 'creative', url: 'https://outside.am/',
+      desc: 'Comperi is the DJ, and Outside is where you can explore more music projects.', linkLabel: 'Explore Outside', music: true },
     { id: 'vercel-resource', name: 'Temporary live website', creator: 'Saber', category: 'creative', url: 'https://outside-ochre.vercel.app/',
       desc: "The current public version of Saber's UN data and report explorer.", linkLabel: 'Open the live project', music: true }
   ];
@@ -250,7 +263,7 @@
     var chips = PRINCIPLES.map(function (p) {
       return '<li class="ab-principle" data-ab-reveal><span class="ab-principle-i" aria-hidden="true">' + p[0] + '</span><span><strong>' + esc(p[1]) + '</strong> ' + esc(p[2]) + '</span></li>';
     }).join('');
-    return section(1, 'abMission', "What I'm trying to do",
+    return section(2, 'abMission', "What I'm trying to do",
       '<div class="ab-pipe" data-scene="aboutPipe">' +
       '<span class="ab-pipe-track" aria-hidden="true"><span class="ab-pipe-fill"></span><span class="ab-pipe-carrier"><span class="ab-pipe-runner"></span></span></span>' +
       '<ol class="ab-stations">' + st + '</ol></div>' +
@@ -260,33 +273,38 @@
   }
 
   function story() {
-    var wide = !!(window.matchMedia && window.matchMedia('(min-width: 900px)').matches);
     var beats = BEATS.map(function (b) {
       return '<li class="ab-beat" data-ab-reveal><p><strong class="ab-beat-k">' + esc(b[0]) + '</strong> ' + esc(b[1]) + '</p></li>';
     }).join('');
     var stamps = STOPS.map(function (s, i) {
-      return '<li class="ab-stamp is-stamped" data-i="' + i + '"><span class="ab-stamp-n" aria-hidden="true">' + (i + 1) + '</span>' + esc(s) + '</li>';
+      return '<li class="ab-stamp is-stamped" data-i="' + i + '"><span class="ab-stamp-n" aria-hidden="true">' + (i + 1) + '</span>' + esc(s.name) + '</li>';
     }).join('');
-    return section(2, 'abStory', 'The story so far',
-      '<div class="ab-route"' + ' data-scene="aboutRoute"' + (wide ? ' data-sticky' : '') + '>' +
-      '<div class="ab-route-stage">' +
-      '<div class="ab-route-map" id="abRouteMap" role="img" aria-label="A dotted route on a world map: ' + esc(STOPS.join(', then ')) + '."></div>' +
+    var list = STOPS.map(function (s) { return '<li>' + esc(s.name + ' (' + s.when + '): ' + s.line) + '</li>'; }).join('');
+    // Round 3, step 7: the map is the star, nearly full width, pinned while a
+    // small plane flies the route as you scroll (about-motion.js).
+    return section(1, 'abStory', 'The story so far',
+      '<div class="ab-route" data-scene="aboutRoute" data-sticky>' +
+      '<div class="ab-route-stage" data-stage>' +
+      '<div class="ab-route-map" id="abRouteMap" role="img" aria-label="A dotted route on a world map: ' + esc(STOPS.map(function (s) { return s.name; }).join(', then ')) + '."></div>' +
+      '<div class="ab-route-tip" id="abRouteTip" role="status" aria-live="polite" hidden></div>' +
       '<ol class="ab-stamps" aria-label="Places, in order">' + stamps + '</ol>' +
-      '</div>' +
-      '<ol class="ab-beats">' + beats + '</ol></div>');
+      '</div><div class="sc-pin-space" aria-hidden="true"></div></div>' +
+      '<ol class="sr-only" aria-label="The places, with when and what">' + list + '</ol>' +
+      '<ol class="ab-beats">' + beats + '</ol>');
   }
 
   function passes() {
     var cards = PASSES.map(function (p) {
       var links = p.links.length ? '<span class="ab-pass-links">' + p.links.map(function (l) { return ext(l.url, l.label); }).join('') + '</span>' : '';
-      return '<li class="ab-pass" data-lane="' + p.lane + '" id="pass-' + p.id + '">' +
+      return '<li class="ab-pass" data-lane="' + p.lane + '"' + (p.stop != null ? ' data-stop="' + p.stop + '"' : '') + ' id="pass-' + p.id + '">' +
         '<div class="ab-pass-main">' +
         '<span class="ab-pass-k">Departure</span>' +
         '<span class="ab-pass-when">' + esc(p.when) + '</span>' +
         '<h3 class="ab-pass-role">' + esc(p.role) + '</h3>' +
-        '<p class="ab-pass-org">' + esc(p.where) + '</p>' + links +
+        '<p class="ab-pass-org">' + esc(p.where) + '</p>' +
+        (p.note ? '<p class="ab-pass-note">' + esc(p.note) + '</p>' : '') +
         '</div>' +
-        '<div class="ab-pass-stub"><span class="ab-pass-k">Lane</span><span class="ab-lane ab-lane-' + p.lane + '">' + esc(LANE_LABEL[p.lane]) + '</span></div></li>';
+        '<div class="ab-pass-stub"><span class="ab-pass-k">Lane</span><span class="ab-lane ab-lane-' + p.lane + '">' + esc(LANE_LABEL[p.lane]) + '</span>' + links + '</div></li>';
     }).join('') +
       '<li class="ab-pass ab-pass-cv" data-lane="cv" id="pass-cv">' +
       '<div class="ab-pass-main"><span class="ab-pass-k">Departure</span><span class="ab-pass-when">Soon</span>' +
@@ -297,21 +315,27 @@
       var n = l[0] === 'all' ? PASSES.length : PASSES.filter(function (p) { return p.lane === l[0]; }).length;
       return '<button type="button" class="ab-chip" data-lane="' + l[0] + '" aria-pressed="' + (i === 0) + '">' + esc(l[1]) + ' <span class="ab-chip-n">' + n + '</span></button>';
     }).join('');
+    // Round 3, step 8: vertical passes on a pinned deck; each slides up and
+    // tilts into place as you scroll, and the little map beside it shows
+    // where it happened.
     return section(3, 'abPasses', 'Boarding passes',
       '<div class="ab-chips" role="group" aria-label="Highlight boarding passes by lane">' + chips + '</div>' +
-      '<div class="ab-passes-wrap">' +
-      '<button type="button" class="ab-arrow ab-arrow-prev" data-dir="-1" aria-label="Earlier boarding passes"><span aria-hidden="true">←</span></button>' +
-      '<div class="ab-passes" id="abPassRow" tabindex="0" role="region" aria-label="Boarding passes. Scroll sideways, or use the arrow keys.">' +
+      '<div class="ab-deck-track" data-scene="aboutPasses" data-sticky>' +
+      '<div class="ab-deck-stage" data-stage>' +
+      '<div class="ab-deck-map" id="abMiniMap" aria-hidden="true"></div>' +
+      '<div class="ab-deck" id="abPassRow" tabindex="0" role="region" aria-label="Boarding passes. Scroll, or use the arrow keys, to go through them.">' +
       '<ol class="ab-pass-list">' + cards + '</ol></div>' +
-      '<button type="button" class="ab-arrow ab-arrow-next" data-dir="1" aria-label="Later boarding passes"><span aria-hidden="true">→</span></button>' +
-      '</div>');
+      '<div class="ab-deck-nav"><button type="button" class="ab-arrow ab-arrow-prev" data-dir="-1" aria-label="Previous boarding pass"><span aria-hidden="true">↑</span></button>' +
+      '<span class="ab-deck-count" id="abDeckCount" aria-hidden="true"></span>' +
+      '<button type="button" class="ab-arrow ab-arrow-next" data-dir="1" aria-label="Next boarding pass"><span aria-hidden="true">↓</span></button></div>' +
+      '</div><div class="sc-pin-space" aria-hidden="true"></div></div>');
   }
 
   function music() {
     var bars = '';
     // Twelve bars; at rest each holds its own height (no data, just a shape).
     for (var i = 0; i < 12; i++) bars += '<span style="--i:' + i + ';--h:' + (0.3 + ((i * 7) % 10) / 14).toFixed(2) + '"></span>';
-    return section(4, 'abMusic', 'The other soundtrack',
+    return section(5, 'abMusic', 'The other soundtrack',
       '<div class="ab-music">' +
       '<div class="ab-eq" aria-hidden="true">' + bars + '</div>' +
       '<p class="ab-music-copy" data-ab-reveal>Music is the other side of the story. I work with Comperi through International Matters. Comperi is seriously talented. I quite literally borrow his ears and skills, and together we bring music from all over the world to you. There\'s probably something in there your algorithm forgot to recommend.</p>' +
@@ -319,7 +343,9 @@
       '<div class="ab-music-cards">' +
       '<a class="ab-card ab-music-card" href="' + esc(YT) + '" target="_blank" rel="noopener noreferrer" data-ab-reveal><strong>International Matters</strong><span>sounds, mixes and discoveries from around the world.</span><span class="ext-link">Listen on YouTube<span class="ext-indicator" aria-hidden="true">&#8599;</span></span></a>' +
       '<a class="ab-card ab-music-card" href="' + esc(SC) + '" target="_blank" rel="noopener noreferrer" data-ab-reveal><strong>Comperi</strong><span>the ears behind the mix.</span><span class="ext-link">Listen on SoundCloud<span class="ext-indicator" aria-hidden="true">&#8599;</span></span></a>' +
+      '<a class="ab-card ab-music-card" href="https://outside.am/" target="_blank" rel="noopener noreferrer" data-ab-reveal><strong>Outside</strong><span>Comperi is the DJ, and Outside is where you can explore more music projects.</span><span class="ext-link">Explore Outside<span class="ext-indicator" aria-hidden="true">&#8599;</span></span></a>' +
       '</div>' +
+      '<p class="ab-small">The mixes are on SoundCloud, under Comperi.</p>' +
       '<p class="ab-small">Comperi is a collaborator on International Matters, not a solo Saber project. Full credit where it\'s due.</p>');
   }
 
@@ -346,7 +372,7 @@
     var crew = CREW.map(function (c) {
       return '<li class="ab-card ab-crew" data-ab-reveal><h3 class="ab-card-h">' + ext(c.url, c.name, 'ab-crew-link') + '</h3><p class="ab-crew-by">' + esc(c.by) + '</p><p>' + esc(c.text) + '</p></li>';
     }).join('');
-    return section(5, 'abReceipts', 'The receipts.',
+    return section(6, 'abReceipts', 'The receipts.',
       '<p class="ab-sub">Every number on this site comes from somewhere you can check. Here\'s the full list.</p>' +
       '<ul class="ab-stats" id="abStats">' + stats + '</ul>' +
       '<div class="ab-stats-wait" id="abStatsWait">' + skeleton('Counting the sources…') + '</div>' +
@@ -358,10 +384,10 @@
       '<div class="ab-lib" id="abLib">' + skeleton('Loading the report library…') + '</div>' +
       '<h3 class="ab-sub-h">The Dashboard\'s sources</h3>' +
       '<div class="ab-dsrc" id="abDashSrc"></div>' +
-      '<h3 class="ab-sub-h">Credits</h3>' +
-      '<ul class="ab-credits">' + credits + '</ul>' +
-      '<h3 class="ab-sub-h">The build crew</h3>' +
+      '<h3 class="ab-sub-h" id="abCrew">The build crew</h3>' +
       '<ul class="ab-crew-grid">' + crew + '</ul>' +
+      '<h3 class="ab-sub-h" id="abCredits">Credits</h3>' +
+      '<ul class="ab-credits">' + credits + '</ul>' +
       '<p class="ab-small">Spot a wrong number? Tell me, and I\'ll fix it and credit you. Calculated figures are marked † on the Dashboard, with the maths shown.</p>');
   }
 
@@ -388,7 +414,7 @@
         '<small>' + esc(r.desc) + (r.creator ? ' &middot; ' + esc(r.creator) : '') + '</small>' +
         '<span class="ext-link">Open<span class="ext-indicator" aria-hidden="true">&#8599;</span></span></a>';
     }).join('');
-    return section(6, 'abBrains', 'Borrowed brains and other rabbit holes',
+    return section(4, 'abBrains', 'Borrowed brains and other rabbit holes',
       '<p class="ab-sub">None of this came out of a digital vacuum. Here are the people, repos and tools that shaped it, or that are worth a look if humanitarian data, reproducible analysis and AI are your kind of rabbit hole.</p>' +
       '<p class="section-note">These are independent references and experiments, not endorsements by the UN. Repository and Space status may change.</p>' +
       '<div class="ab-chips" id="resourceFilters" role="group" aria-label="Filter by category">' + chips + '</div>' +
@@ -398,7 +424,9 @@
 
   function signoff() {
     return '<section class="ab-sec ab-signoff" id="abSignoff" aria-labelledby="abSignoffH" data-ab-name="Say hello">' +
-      '<div class="ab-signoff-face" aria-hidden="true"><img id="abSignoffImg" src="/static/img/saber-normal.svg" alt="" width="96" height="96" decoding="async"></div>' +
+      '<div class="ab-signoff-face" aria-hidden="true"><img id="abSignoffImg" src="/static/img/saber-normal.svg" alt="" width="96" height="96" decoding="async">' +
+      // Round 3, step 10: a small surprised bubble when the visitor reaches the very end.
+      '<p class="ab-endbubble" id="abEndBubble">' + esc(END_LINE) + '</p></div>' +
       '<div><h2 class="ab-head" id="abSignoffH"><span class="ab-head-n" aria-hidden="true">7</span>Want the longer version?</h2>' +
       '<p class="ab-sub">Message me. I have been reliably informed that I enjoy talking (cough cough, yapping) about technology.</p>' +
       '<div class="ab-cta">' +
@@ -408,10 +436,19 @@
       '</div></div></section>';
   }
 
+  // The end-of-page bubble. Saber's five options (round 3, step 10):
+  //   "Wow, you made it to the end!"            (used)
+  //   "Oh. You scrolled all the way down. Respect."
+  //   "Hey, you found the bottom! Snacks not included."
+  //   "Still here? I like you already."
+  //   "The end! Thanks for reading all of it, footnotes included."
+  var END_LINE = 'Wow, you made it to the end!';
+
   // ---------- render ----------
   var root = document.getElementById('aboutRoot');
   if (!root) return;
-  root.innerHTML = hero() + mission() + story() + passes() + music() + receipts() + brains() + signoff();
+  root.innerHTML = hero() + story() + mission() + passes() + brains() + music() + receipts() + signoff() +
+    '<div class="ab-end" id="abEnd" aria-hidden="true"></div>';
 
   // Buttons that scroll to a section (never touching the address, which
   // picks the tab).
@@ -570,7 +607,9 @@
     });
   }
 
-  // 5d · the report library: newest first, with agency and year chips.
+  // 5d · the report library (round 3, step 11): boxes grouped by agency,
+  // newest first, each with its date, type, a status chip and an Open link;
+  // a search field and agency and year chips.
   function renderLibrary() {
     var host = document.getElementById('abLib');
     if (!host) return;
@@ -585,40 +624,47 @@
       return '<div class="ab-chips" role="group" aria-label="' + label + '"><button type="button" class="ab-chip" data-' + kind + '="" aria-pressed="true">All</button>' +
         vals.map(function (v) { return '<button type="button" class="ab-chip" data-' + kind + '="' + esc(v) + '" aria-pressed="false">' + esc(v) + '</button>'; }).join('') + '</div>';
     }
-    var rows = docs.map(function (x) {
-      var d = x.d;
-      return '<tr data-agency="' + esc(x.a) + '" data-year="' + esc(x.y) + '">' +
-        '<td class="ab-lib-agency">' + esc(x.a) + '</td>' +
-        '<td class="ab-lib-title">' + esc(d.title) + (d.cached ? ' <span class="ab-full" title="Read in full: the text is saved on this site">📄 read in full</span>' : '') + '</td>' +
-        '<td class="ab-lib-year">' + esc(x.y || '–') + '</td>' +
-        '<td class="ab-lib-type">' + esc(d.publication_type || '') + '</td>' +
-        '<td class="ab-lib-link">' + ext(d.url, 'Open') + '</td></tr>';
+    var groups = agencies.map(function (ag) {
+      var items = docs.filter(function (x) { return x.a === ag; }).map(function (x) {
+        var d = x.d;
+        return '<li class="ab-libbox" data-agency="' + esc(x.a) + '" data-year="' + esc(x.y) + '" data-text="' + esc((x.a + ' ' + d.title + ' ' + (d.publication_type || '')).toLowerCase()) + '">' +
+          '<span class="ab-libbox-top"><span class="ab-libbox-date">' + esc(d.published || x.y || 'Date not stated') + '</span>' +
+          (d.cached ? '<span class="ab-status ab-status-full">📄 read in full</span>' : '<span class="ab-status">link only</span>') + '</span>' +
+          '<span class="ab-libbox-title">' + esc(d.title) + '</span>' +
+          '<span class="ab-libbox-foot"><span class="ab-libbox-type">' + esc(d.publication_type || '') + '</span>' + ext(d.url, 'Open') + '</span></li>';
+      }).join('');
+      return '<section class="ab-libgroup" data-agency="' + esc(ag) + '"><h4 class="ab-libgroup-h">' + esc(AGENCY_NAME[ag] || ag) + ' <span class="ab-chip-n"></span></h4><ul class="ab-libgrid">' + items + '</ul></section>';
     }).join('');
-    host.innerHTML = chipRow('agency', agencies, 'Filter reports by agency') + chipRow('year', years, 'Filter reports by year') +
-      '<p class="ab-count" id="abLibCount" aria-live="polite"></p>' +
-      '<div class="ab-lib-scroll" tabindex="0" role="region" aria-label="Report library table">' +
-      '<table class="ab-lib-table"><thead><tr><th scope="col">Agency</th><th scope="col">Title</th><th scope="col">Year</th><th scope="col">Type</th><th scope="col">Link</th></tr></thead>' +
-      '<tbody>' + rows + '</tbody></table></div>';
-    var f = { agency: '', year: '' };
+    host.innerHTML = '<label class="ab-search"><span class="sr-only">Search the report library</span><input type="search" id="abLibSearch" placeholder="Search reports…"></label>' +
+      chipRow('agency', agencies, 'Filter reports by agency') + chipRow('year', years, 'Filter reports by year') +
+      '<p class="ab-count" id="abLibCount" aria-live="polite"></p>' + groups;
+    var f = { agency: '', year: '', q: '' };
     function apply() {
-      var shown = 0, trs = host.querySelectorAll('tbody tr');
-      Array.prototype.forEach.call(trs, function (tr) {
-        var ok = (!f.agency || tr.getAttribute('data-agency') === f.agency) && (!f.year || tr.getAttribute('data-year') === f.year);
-        tr.hidden = !ok; if (ok) shown++;
+      var shown = 0, all = host.querySelectorAll('.ab-libbox');
+      Array.prototype.forEach.call(host.querySelectorAll('.ab-libgroup'), function (g) {
+        var n = 0;
+        Array.prototype.forEach.call(g.querySelectorAll('.ab-libbox'), function (li) {
+          var ok = (!f.agency || li.getAttribute('data-agency') === f.agency) && (!f.year || li.getAttribute('data-year') === f.year) &&
+            (!f.q || li.getAttribute('data-text').indexOf(f.q) >= 0);
+          li.hidden = !ok; if (ok) n++;
+        });
+        g.hidden = n === 0;
+        g.querySelector('.ab-chip-n').textContent = n;
+        shown += n;
       });
-      document.getElementById('abLibCount').textContent = shown + ' of ' + trs.length + ' reports';
+      document.getElementById('abLibCount').textContent = shown + ' of ' + all.length + ' reports';
     }
     ['agency', 'year'].forEach(function (kind) {
-      var chips = host.querySelectorAll('[data-' + kind + ']');
+      var chips = host.querySelectorAll('button[data-' + kind + ']');
       Array.prototype.forEach.call(chips, function (b) {
-        if (b.tagName !== 'BUTTON') return;
         b.addEventListener('click', function () {
           f[kind] = b.getAttribute('data-' + kind);
-          Array.prototype.forEach.call(chips, function (x) { if (x.tagName === 'BUTTON') x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          Array.prototype.forEach.call(chips, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
           apply();
         });
       });
     });
+    document.getElementById('abLibSearch').addEventListener('input', function (e) { f.q = (e.target.value || '').trim().toLowerCase(); apply(); });
     apply();
   }
 

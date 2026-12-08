@@ -1259,6 +1259,31 @@ async def health():
     return {"status": "ok", "ai_configured": bool(os.environ.get("KIMI_API_KEY")), "model": KIMI_MODEL}
 
 
+# The model IDs this deployment's Moonshot account can use, straight from
+# the provider's /models list: IDs only, never the key. A model switch is
+# chosen from this real list, not guessed (kimi-k2-6 vs kimi-k2.6 has bitten
+# this repo before). Cached for an hour.
+_kimi_models_cache = {"at": 0.0, "data": None}
+
+
+@app.get("/api/kimi-models")
+async def kimi_models():
+    if not os.environ.get("KIMI_API_KEY"):
+        return {"available": False, "reason": "KIMI_API_KEY is not set"}
+    now = time.time()
+    if _kimi_models_cache["data"] and now - _kimi_models_cache["at"] < 3600:
+        return _kimi_models_cache["data"]
+    try:
+        page = await kimi.models.list()
+        ids = sorted({getattr(m, "id", "") for m in getattr(page, "data", []) if getattr(m, "id", "")})
+    except Exception as e:
+        logger.warning(f"Listing Kimi models failed: {type(e).__name__}")
+        return {"available": False, "reason": type(e).__name__}
+    data = {"available": True, "base_url": KIMI_BASE_URL, "current": KIMI_MODEL, "ids": ids}
+    _kimi_models_cache.update(at=now, data=data)
+    return data
+
+
 @app.get("/api/map-config")
 async def map_config():
     # The CARTO basemap key is set as a Fly secret (CARTO_API_KEY), never in
