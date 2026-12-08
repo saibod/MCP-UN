@@ -1,0 +1,101 @@
+"""Part 0.4: the K3.1 Pro default, the override, and the one-time fallback."""
+import json
+import logging
+import os
+import subprocess
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
+import main as app_main
+from fastapi.testclient import TestClient
+
+client = TestClient(app_main.app)
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _model_with_env(**env):
+    e = {k: v for k, v in os.environ.items() if k != "KIMI_MODEL"}
+    e.update(env)
+    out = subprocess.run([sys.executable, "-c", "import main; print(main.KIMI_MODEL)"], cwd=ROOT, env=e,
+                         capture_output=True, text=True, timeout=60)
+    return out.stdout.strip().splitlines()[-1]
+
+
+def test_unset_env_sends_the_confirmed_k3_1_pro_id():
+    assert _model_with_env() == "kimi-k3.1-pro"
+
+
+def test_env_override_is_sent():
+    assert _model_with_env(KIMI_MODEL="kimi-k2.6") == "kimi-k2.6"
+
+
+def test_the_model_actually_sent_is_kimi_model(monkeypatch):
+    create = AsyncMock(return_value=SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="Hi.", tool_calls=None))], usage=None))
+    monkeypatch.setattr(app_main.kimi.chat.completions, "create", create)
+    r = client.post("/api/ask", json={"question": "How many refugees does UNHCR report for Uganda?"})
+    assert r.json()["model"] == app_main.KIMI_MODEL
+    assert create.call_args.kwargs["model"] == app_main.KIMI_MODEL
+    assert "temperature" not in create.call_args.kwargs
+
+
+class _ApiError(Exception):
+    def __init__(self, status, message):
+        super().__init__(message)
+        self.status_code = status
+        self.message = message
+
+
+def test_model_not_found_retries_once_with_k2_6_and_warns(monkeypatch, caplog):
+    sent = []
+
+    async def fake(**kw):
+        sent.append(kw["model"])
+        if kw["model"] == app_main.KIMI_MODEL:
+            raise _ApiError(404, "Not found the model kimi-k3.1-pro or Permission denied")
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="Answer from the backup.", tool_calls=None))], usage=None)
+
+    monkeypatch.setattr(app_main, "KIMI_MODEL", "kimi-k3.1-pro")
+    monkeypatch.setattr(app_main.kimi.chat.completions, "create", AsyncMock(side_effect=fake))
+    with caplog.at_level(logging.WARNING, logger="saber"):
+        r = client.post("/api/ask", json={"question": "How many refugees does UNHCR report for Chad?"})
+    assert sent == ["kimi-k3.1-pro", "kimi-k2.6"]
+    assert r.json()["answer"] == "Answer from the backup."
+    assert r.json()["model"] == "kimi-k2.6"
+    warn = [rec.getMessage() for rec in caplog.records if rec.levelno == logging.WARNING]
+    assert any("kimi-k3.1-pro" in m and "kimi-k2.6" in m for m in warn), warn
+
+
+def test_401_is_not_a_model_problem_no_fallback(monkeypatch):
+    create = AsyncMock(side_effect=_ApiError(401, "Invalid Authentication"))
+    monkeypatch.setattr(app_main.kimi.chat.completions, "create", create)
+    r = client.post("/api/ask", json={"question": "How many refugees does UNHCR report for Chad?"})
+    assert create.call_count == 1
+    assert "didn't answer" in r.json()["answer"]
+
+
+def test_429_and_timeouts_are_not_model_problems():
+    assert not app_main._is_model_problem(_ApiError(429, "rate limit"))
+    assert not app_main._is_model_problem(TimeoutError("timed out"))
+    assert app_main._is_model_problem(_ApiError(400, "invalid temperature: only 1 is allowed for this model"))
+
+
+def test_reasoning_is_kept_out_of_the_answer_and_replayed_for_k3(monkeypatch):
+    calls = []
+
+    async def fake(**kw):
+        calls.append(kw)
+        if len(calls) == 1:
+            tc = SimpleNamespace(id="c1", type="function", function=SimpleNamespace(name="get_verified_figure", arguments=json.dumps({"topic": "forcibly displaced 2025"})))
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="", tool_calls=[tc], reasoning_content="thinking about it"))], usage=None)
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="117.8 million at end-2025.", tool_calls=None, reasoning_content="more thoughts"))], usage=None)
+
+    monkeypatch.setattr(app_main, "KIMI_MODEL", "kimi-k3.1-pro")
+    monkeypatch.setattr(app_main.kimi.chat.completions, "create", AsyncMock(side_effect=fake))
+    r = client.post("/api/ask", json={"question": "How many people were forcibly displaced at end-2025?"}).json()
+    assert r["answer"] == "117.8 million at end-2025."
+    assert "thought" not in r["answer"]
+    replayed = [m for m in calls[1]["messages"] if m.get("role") == "assistant" and m.get("tool_calls")]
+    assert replayed and replayed[0]["reasoning_content"] == "thinking about it"
+    assert [s["tier"] for s in r["sources"]] and all(s["tier"] == "dashboard" for s in r["sources"])

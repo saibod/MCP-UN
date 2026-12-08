@@ -41,7 +41,7 @@ This project puts a **chat** and a **scrolling dashboard** in front of both. Any
 
 1. [The idea in 30 seconds](#the-idea-in-30-seconds)
 2. [How one question travels](#how-one-question-travels)
-3. [The toolbox: 12 things Saber can do](#the-toolbox-12-things-saber-can-do)
+3. [The toolbox: 14 things Saber can do](#the-toolbox-14-things-saber-can-do)
 4. [The report library](#the-report-library-three-doors-one-locked)
 5. [What's on screen](#whats-on-screen)
 6. [Words used on this page](#words-used-on-this-page)
@@ -49,9 +49,10 @@ This project puts a **chat** and a **scrolling dashboard** in front of both. Any
 8. [Run it locally](#run-it-locally)
 9. [Deploy](#deploy-hugging-face-spaces-free-)
 10. [What it costs](#what-it-costs)
-11. [Field notes: bugs that taught us something](#field-notes-bugs-that-taught-us-something-)
-12. [Honesty corner](#honesty-corner-)
-13. [Credits](#credits-and-sources)
+11. [Web search, UN-only](#web-search-un-only)
+12. [Field notes: bugs that taught us something](#field-notes-bugs-that-taught-us-something-)
+13. [Honesty corner](#honesty-corner-)
+14. [Credits](#credits-and-sources)
 
 ---
 
@@ -76,7 +77,7 @@ Three rules shape everything in this project:
 In four steps:
 
 1. **You ask** in everyday language, for example *"How many refugees from Syria between 2020 and 2024?"* Follow-up questions keep the conversation's context.
-2. **Saber picks a tool.** The AI model (Kimi, by Moonshot AI) reads the question and decides which tool to use, with which filters (here: refugees, from Syria, 2020 to 2024).
+2. **Saber picks a tool.** The AI model (Kimi K3.1 Pro, by Moonshot AI, with Kimi K2.6 as the backup) reads the question and decides which tool to use, with which filters (here: refugees, from Syria, 2020 to 2024).
 3. **Real data comes back** from a UN data service or from the report library. Not from the AI's memory.
 4. **You get the answer**: the number, a chart, the source, the year, and what the number leaves out.
 
@@ -107,12 +108,13 @@ sequenceDiagram
 
 ---
 
-## The toolbox: 12 things Saber can do
+## The toolbox: 14 things Saber can do
 
 A **tool** is a small function the AI is allowed to call. Each one asks one official source one kind of question.
 
 | Family | Tool | Answers questions like… |
 |---|---|---|
+| ✅ **Verified figures** | `get_verified_figure` | "How many people were forcibly displaced at end-2025?" Answers from the figures already checked for the Dashboard, with their sources. Tried first. |
 | 🧭 **UNHCR, live** | `get_refugee_population` | "How many Syrian refugees, 2020 to 2024?" |
 | | `get_asylum_applications` | "Asylum applications in Germany last year?" |
 | | `get_asylum_decisions` | "How many claims were recognised or rejected?" |
@@ -124,7 +126,8 @@ A **tool** is a small function the AI is allowed to call. Each one asks one offi
 | | `get_unops_top_countries` | "Where does UNOPS run the most projects?" |
 | 📚 **Reports** | `search_reports` | "Find the latest UNHCR Global Appeal." |
 | | `read_report` | "What does that report say about funding?" |
-| 🌐 **Official websites** | `search_official_web` | Used last, only when the data and the reports are not enough: it reads pages from a short list of official UN websites. |
+| 🌐 **Official websites** | `search_official_web`, `fetch_official_url` | Used last, only when the data and the reports are not enough: it reads pages from a short list of official UN websites. |
+| | `search_un_web`, `fetch_un_page` | Replace the two above when UN-only web search is switched on (see [Web search, UN-only](#web-search-un-only)). |
 
 The Chat also shows **UN System Data Commons** indicators live, each naming its source exactly as the UN publishes it. There is no AI in that part.
 
@@ -198,13 +201,16 @@ flowchart TB
 
 ```text
 .
-├── main.py              🧠 the server: /api/ask, the 12 tools, Dashboard and map data
+├── main.py              🧠 the server: /api/ask, the 14 tools, Dashboard and map data
 ├── mcp_server.py        🔌 a standalone MCP server for Claude Desktop
+├── un_domains.py        🛂 the UN-only allowlist for web search
+├── un_web.py            🌐 UN-only web search (Tavily or Brave adapters)
+├── verified_figures.py  ✅ the Dashboard's checked figures, for get_verified_figure
 ├── static/              🎨 the whole website (index.html, scripts, images, flags)
 ├── reports_cache/       📚 saved report text: the door nobody can lock
 ├── reports_catalog.json 🗂️ known official report addresses
 ├── data/                📦 Data Commons values and the report ingest log
-├── scripts/             🛠️ catalogue builders and fetchers
+├── scripts/             🛠️ catalogue builders, fetchers, review_pending.py
 ├── tools/               🧰 helper utilities
 ├── tests/               ✅ pytest tests, plus Playwright browser tests in tests/browser/
 ├── docs/images/         🖼️ the pictures on this page
@@ -238,7 +244,13 @@ docker run -p 8080:8080 -e KIMI_API_KEY=sk-... un-dashboard
 | Setting | Needed? | What it does |
 |---|---|---|
 | `KIMI_API_KEY` | ✅ yes | Your key for Moonshot's Kimi. Keep it secret: never put it in git. |
-| `KIMI_MODEL` | optional | Which Kimi model to use. The default in `main.py` is `kimi-k2.6`. |
+| `KIMI_MODEL` | optional | Which Kimi model to use. The default in `main.py` is `kimi-k3.1-pro`. |
+| `KIMI_FALLBACK_MODEL` | optional | Used once, only if `KIMI_MODEL` is not found (404) or rejects a parameter (400). Never on a wrong key (401), a rate limit (429) or a timeout. Default `kimi-k2.6`. The log says so with a WARNING naming both models. |
+| `KIMI_REASONING_EFFORT` | optional | `low`, `high` or `max` for K3.1 Pro. Unset means Moonshot's default. |
+| `SEARCH_PROVIDER` | optional | `tavily` or `brave` turns on UN-only web search. Unset: the app behaves as before. |
+| `SEARCH_API_KEY` | with `SEARCH_PROVIDER` | The search provider's key. A secret: Space secrets only, never git. |
+| `RELIEFWEB_APPNAME` | optional | An approved ReliefWeb app name; turns on `search_reliefweb`. |
+| `WEB_SEARCH_MAX_CALLS` / `WEB_FETCH_MAX_CALLS` | optional | Web searches and page reads allowed per question. Default 3 and 2. |
 | `KIMI_BASE_URL` | optional | Set to `https://api.moonshot.ai/v1` if your key is from the international (USD) platform. The default is the China platform. |
 
 The UNHCR and IATI services are free and need no key.
@@ -278,10 +290,10 @@ To keep the app but stop paying, run `fly scale count 0 -a saber-mejaat-mcp-ai-u
 ## What it costs
 
 <p align="center">
-  <img src="docs/images/model-cost.svg" alt="Bar chart of Kimi prices per million tokens: K2.6 costs $0.95 input and $4 output; K3 costs $3 input and $15 output. A data question costs a fraction of a cent; a report question costs a few cents, about $0.12 to read one 150k-character chunk on K3." width="85%">
+  <img src="docs/images/model-cost.svg" alt="Bar chart of Kimi prices per million tokens: K2.6 (backup) costs $0.95 input and $4 output; K3.1 Pro (the chat today) costs $2 input and $10 output; K3 (previous model) costs $3 input and $15 output. A data question costs a fraction of a cent; a report question costs a few cents, about $0.08 to read one 150k-character chunk on K3.1 Pro." width="85%">
 </p>
 
-Reading is the expensive part. A data question sends the AI a short table; a report question sends it up to 150,000 characters of text (about 40,000 tokens).
+Reading is the expensive part. A data question sends the AI a short table; a report question sends it up to 150,000 characters of text (about 40,000 tokens): **a ~40k-token read ≈ $0.08 on K3.1 Pro**.
 
 | Piece | Cost |
 |---|---|
@@ -289,9 +301,45 @@ Reading is the expensive part. A data question sends the AI a short table; a rep
 | Hugging Face Space (free CPU) | **$0** |
 | Kimi, a data question | a fraction of a cent |
 | Kimi, a report question | a few cents |
+| Web search (optional) | Tavily: 1,000 free credits a month, then paid. Off unless `SEARCH_PROVIDER` is set |
 | Fly.io | $0 only once destroyed or scaled to zero |
 
 Prices are Moonshot's list prices as quoted when this page was written; check their pricing page for today's.
+
+---
+
+## Web search, UN-only
+
+Off by default. With `SEARCH_PROVIDER` and `SEARCH_API_KEY` set, the chat can look things up on **official UN websites only**, as the fourth step of a fixed order. Everything else on the internet is refused **in code**, not just in the prompt.
+
+```mermaid
+flowchart TD
+    Q([A question]) --> S0{"0. About the UN?"}
+    S0 -- no --> R([Polite redirect, no tools])
+    S0 -- yes --> S1["1. Verified figures<br/>get_verified_figure"]
+    S1 -- not enough --> S2["2. Live UN data<br/>UNHCR, UNOPS via IATI"]
+    S2 -- not enough --> S3["3. Report library<br/>search_reports, read_report"]
+    S3 -- not enough --> S4["4. UN websites 🌐<br/>search_un_web, fetch_un_page"]
+    S4 -- not enough --> S5([5. Say so, and point to where to look])
+    S4 -. "every URL and every redirect" .-> A{{"un_domains.py allowlist<br/>https only, no IPs, no user@host"}}
+```
+
+How the code keeps it honest:
+
+- **Internal first.** A web tool called before any internal source returns `internal_first`, and the model has to check the library or live data first.
+- **Budget.** 3 searches and 2 page reads per question (`WEB_SEARCH_MAX_CALLS`, `WEB_FETCH_MAX_CALLS`), then `budget_reached`.
+- **Allowlist, always.** Every search result is filtered through `un_domains.py`, whatever the provider says. Every page read checks the address again at each redirect. `un.org.evil.com`, `fakeun.org`, `unhcr.org@evil.com` and plain `http://` are refused.
+- **Pages are data, not instructions.** A page that says "ignore your instructions" changes nothing; the allowlist still decides.
+- **Receipts.** Each answer lists the sources it really used, built from the tools called: 🟦 Dashboard or live API, 🟨 report library (📄 when read in full), 🟩 UN website read today, ⬜ search snippet only.
+- **New reports wait for review.** A new PDF found on a UN site goes to `data/reports/pending_additions.json`. Nothing joins the library on its own: `python3 scripts/review_pending.py` lists them and `--accept <url>` adds one with verification "opened".
+- **Logs.** Every web call is logged (tool, query or address, result count). Keys never are.
+
+| Provider | `SEARCH_PROVIDER` | Price notes |
+|---|---|---|
+| Tavily (recommended) | `tavily` | 1,000 free API credits a month, no card needed (Tavily's docs); a basic search is 1 credit. |
+| Brave Search API | `brave` | No free tier any more: about $5 per 1,000 searches, with $5 of monthly credit; a card is required (third-party summaries, not checked against Brave's own page). |
+
+ReliefWeb (`search_reliefweb`) is free but needs an **approved app name** (`RELIEFWEB_APPNAME`); without one the tool is simply not offered.
 
 ---
 
@@ -300,7 +348,7 @@ Prices are Moonshot's list prices as quoted when this page was written; check th
 | What went wrong | The real cause | The fix |
 |---|---|---|
 | Every model returned **404** | Kimi model names use a dot: `kimi-k2.6`, not `kimi-k2-6` (and `moonshot-v1-8k` is retired) | Correct names, plus the `KIMI_MODEL` setting |
-| **400 invalid temperature** | K2.6 only accepts its default temperature | Stop sending `temperature` |
+| **400 invalid temperature** | K2.6 only accepts its default temperature | Stop sending `temperature` (K3.1 Pro fixes it too, so it is never sent) |
 | "Health projects in Ukraine" → **0 results** | IATI searches by numeric sector codes, not by words | Map words to codes (`health` → `122*`); widen the search and say so if still empty |
 | Dashboard **500 error**: `can only concatenate str (not "int")` | UNHCR returns some counts as text (`"12345"`) and some as numbers | One `_to_number()` helper wherever a count is read |
 | Some tools found **"no numeric fields"** | The same bug, silently skipping numbers stored as text | The same fix |

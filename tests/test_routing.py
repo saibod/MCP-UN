@@ -1,3 +1,4 @@
+import os
 """Proves the three question-routing paths behave exactly as required:
 Saber and outside-scope questions never call Kimi, retrieval or any UN
 connector; UN questions do call Kimi, with the pinned model and thinking
@@ -61,9 +62,12 @@ def test_un_question_calls_kimi_with_pinned_model_and_thinking_disabled(monkeypa
     assert data["category"] == "un_question"
     mock_create.assert_called_once()
     _, kwargs = mock_create.call_args
-    assert kwargs["model"] == "kimi-k2.6"
     assert kwargs["model"] == app_main.KIMI_MODEL
-    assert kwargs["extra_body"] == {"thinking": {"type": "disabled"}}
+    if app_main.KIMI_MODEL.startswith("kimi-k3"):
+        # K3.1 Pro always thinks and rejects the K2 switch, temperature and the like.
+        assert "extra_body" not in kwargs and "temperature" not in kwargs
+    else:
+        assert kwargs["extra_body"] == {"thinking": {"type": "disabled"}}
 
 
 def test_un_question_records_to_recently_asked_on_success(monkeypatch):
@@ -110,5 +114,7 @@ def test_kimi_model_is_pinned_not_guessed():
     # See main.py's KIMI_BASE_URL/KIMI_MODEL block - verified against Moonshot's
     # own docs (kimi-k2.6 is the official model id on api.moonshot.ai/v1 and
     # api.moonshot.cn/v1), not guessed.
-    assert app_main.KIMI_MODEL == "kimi-k2.6"
+    if not os.environ.get("KIMI_MODEL"):
+        assert app_main.KIMI_MODEL == "kimi-k3.1-pro"
+    assert app_main.KIMI_FALLBACK_MODEL == "kimi-k2.6"
     assert app_main.KIMI_THINKING_DISABLED == {"thinking": {"type": "disabled"}}

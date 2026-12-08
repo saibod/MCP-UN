@@ -132,8 +132,12 @@ def test_kimi_model_still_pinned_and_thinking_disabled_after_new_intents(monkeyp
     monkeypatch.setattr(app_main.kimi.chat.completions, "create", mock_create)
     client.post("/api/ask", json={"question": "How many refugees does UNHCR report this year?"})
     _, kwargs = mock_create.call_args
-    assert kwargs["model"] == "kimi-k2.6" == app_main.KIMI_MODEL
-    assert kwargs["extra_body"] == {"thinking": {"type": "disabled"}}
+    assert kwargs["model"] == app_main.KIMI_MODEL  # round 3: K3.1 Pro by default (see test_model_switch.py)
+    assert "temperature" not in kwargs
+    if app_main.KIMI_MODEL.startswith("kimi-k2"):
+        assert kwargs["extra_body"] == {"thinking": {"type": "disabled"}}
+    else:
+        assert "extra_body" not in kwargs  # K3.1 Pro: no K2 thinking switch
 
 
 def test_data_sources_question_not_recorded_to_public_recently_asked(monkeypatch):

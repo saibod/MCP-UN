@@ -204,8 +204,8 @@ def test_kimi_model_still_pinned_for_unops_flow(monkeypatch):
     monkeypatch.setattr(app_main.kimi.chat.completions, "create", mock_create)
     client.post("/api/ask", json={"question": "How many UNOPS projects are active in Kenya right now?"})
     _, kwargs = mock_create.call_args
-    assert kwargs["model"] == "kimi-k2.6" == app_main.KIMI_MODEL
-    assert kwargs["extra_body"] == {"thinking": {"type": "disabled"}}
+    assert kwargs["model"] == app_main.KIMI_MODEL  # round 3: K3.1 Pro by default (see test_model_switch.py)
+    assert "temperature" not in kwargs
 
 
 def test_no_raw_tool_names_or_underscores_in_canonical_unops_answers():

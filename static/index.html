@@ -668,6 +668,14 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 }
 .answer-links a:hover { background: rgba(245,158,11,0.2); }
 .answer-data-note { font-size: 0.82rem; color: var(--text-secondary); font-style: italic; margin-top: 0.8rem; }
+/* Source chips (Part D): neutral chips; the square glyph carries the tier,
+   so no new colour is introduced. */
+.answer-sources { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.9rem 0 0; padding: 0; }
+.answer-source { display: inline-flex; align-items: center; gap: 0.35rem; max-width: 100%; padding: 0.2rem 0.55rem; border: 1px solid var(--border); border-radius: 999px; background: var(--quiet-surface); font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-secondary); }
+.answer-source a, .answer-source span:not(.answer-source-mark):not(.sr-only) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 28ch; color: inherit; }
+.answer-source a { text-decoration: underline; text-underline-offset: 2px; }
+.answer-source a:hover { color: var(--accent-text); }
+.answer-web-note { font-size: 0.78rem; color: var(--muted); margin-top: 0.6rem; }
 
 /* Thinking / success indicator - real preloaded SVG images with onerror
    fallback to pure text, so a missing/broken asset can never show a broken
@@ -3851,13 +3859,25 @@ async function ask() {
     }, 4500);
   }, 8000);
 
+  // While a UN-website search runs, the thinking label says so. The page
+  // asks /api/ask-status about this request's random op id; it only reads.
+  const opId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  let stagePoll = setInterval(async () => {
+    try {
+      const s = await (await fetch('/api/ask-status?op=' + encodeURIComponent(opId))).json();
+      const label = statusEl.querySelector('.thinking-status:not(.ready):not(.error) .thinking-label');
+      if (label) label.textContent = s.stage === 'web' ? 'Checking official UN websites…' : 'Thinking…';
+    } catch (e) { /* the status line is a nicety; the answer does not depend on it */ }
+  }, 1500);
+
   try {
     // 2. Thinking stays visible for the whole request...
     const r = await fetch('/api/ask', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: q, history: conversationHistory, session_id: SESSION_ID })
+      body: JSON.stringify({ question: q, history: conversationHistory, session_id: SESSION_ID, op_id: opId })
     });
+    clearInterval(stagePoll);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const d = await r.json();
 
@@ -3873,6 +3893,27 @@ async function ask() {
     // Report") - always AFTER the answer, never in place of it.
     if (d.data_note) {
       h += `<p class="answer-data-note">${escapeHtml(d.data_note)}</p>`;
+    }
+    // Source chips: built server-side from the tools actually called, never
+    // from the model's text. The square says how the source was used.
+    if (d.sources && d.sources.length) {
+      const TIER = {
+        dashboard: ['🟦', 'Dashboard'], live_api: ['🟦', 'Live API'],
+        library: ['🟨', 'Report library'], web_read: ['🟩', 'UN website, read today'],
+        web_snippet: ['⬜', 'UN website, search snippet only']
+      };
+      h += `<ul class="answer-sources" aria-label="Sources used">` + d.sources.map(s => {
+        const t = TIER[s.tier] || ['⬜', 'Source'];
+        const mark = s.tier === 'library' && s.in_full ? '📄' : t[0];
+        const label = escapeHtml(s.title || s.url || t[1]);
+        const meta = escapeHtml(t[1] + (s.date ? ' · ' + s.date : ''));
+        const body = /^https:\/\//.test(s.url || '')
+          ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${label}</a>` : `<span>${label}</span>`;
+        return `<li class="answer-source" data-tier="${escapeHtml(s.tier || '')}" title="${meta}"><span class="answer-source-mark" aria-hidden="true">${mark}</span>${body}<span class="sr-only"> (${meta})</span></li>`;
+      }).join('') + `</ul>`;
+    }
+    if (d.web_used) {
+      h += `<p class="answer-web-note">Part of this answer comes from official UN websites, checked just now. It's not in this site's report library yet.</p>`;
     }
     if (d.links && d.links.length) {
       h += `<div class="answer-links">` + d.links.map(l =>
@@ -3914,6 +3955,7 @@ async function ask() {
   } finally {
     clearTimeout(longWaitTimer);
     clearInterval(longWaitRotation);
+    clearInterval(stagePoll);
     btn.disabled = false;
     answerTurn.scrollIntoView({ behavior: PREFERS_REDUCED_MOTION ? 'auto' : 'smooth', block: 'end' });
   }

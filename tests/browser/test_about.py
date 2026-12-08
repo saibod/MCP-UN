@@ -137,7 +137,7 @@ async def main():
         record("every resource card kept (plus Outside), build tools moved out", res["n"] == 37 and res["build"] == 0, res["n"])
         record("resource chips show live counts", counts_ok, res["chips"])
         crew = await page.evaluate("[...document.querySelectorAll('.ab-crew .ab-card-h')].map(h => h.textContent.replace('↗','').trim())")
-        record("the build crew lists the six tools", crew == ["Claude Code", "OpenAI Codex", "Kimi K2.6", "Kimi K3", "Xirp", "Face Looker"], crew)
+        record("the build crew lists the six tools", crew == ["Claude Code", "OpenAI Codex", "Kimi K3.1 Pro", "Kimi K2.6", "Xirp", "Face Looker"], crew)
         await page.click('#resourceFilters .ab-chip[data-filter="creative"]')
         creative = await page.evaluate("[...document.querySelectorAll('#resourceGrid .ab-res')].filter(c => !c.hidden).length")
         record("the Creative filter shows the 4 music cards", creative == 4, creative)

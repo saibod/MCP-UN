@@ -35,8 +35,11 @@ def setup_function(_):
 
 # ---------------- Model + thinking-mode configuration ----------------
 
-def test_production_model_still_pinned_to_kimi_k2_6():
-    assert app_main.KIMI_MODEL == "kimi-k2.6"
+def test_production_model_is_k3_1_pro_with_k2_6_fallback():
+    # Round 3, Part 0: K3.1 Pro by its exact Moonshot ID, K2.6 as the fallback.
+    if not os.environ.get("KIMI_MODEL"):
+        assert app_main.KIMI_MODEL == app_main.DEFAULT_KIMI_MODEL == "kimi-k3.1-pro"
+    assert app_main.KIMI_FALLBACK_MODEL == "kimi-k2.6"
 
 
 def test_thinking_mode_supports_disabled_adaptive_enabled():
@@ -283,9 +286,10 @@ async def test_kimi_create_falls_back_to_disabled_when_enabled_thinking_rejected
             raise RuntimeError("this account does not support thinking=enabled")
         return _fake_final_response("Fallback answer.")
 
+    monkeypatch.setattr(app_main, "KIMI_MODEL", "kimi-k2.6")  # the K2 thinking switch only exists on K2.x
     monkeypatch.setattr(app_main.kimi.chat.completions, "create", AsyncMock(side_effect=fake_create))
-    resp = await app_main._kimi_create([{"role": "user", "content": "hi"}], thinking_enabled=True)
-    assert resp.choices[0].message.content == "Fallback answer."
+    resp, used = await app_main._kimi_create([{"role": "user", "content": "hi"}], thinking_enabled=True)
+    assert resp.choices[0].message.content == "Fallback answer." and used == "kimi-k2.6"
     assert len(calls) == 2
     assert calls[0]["extra_body"] == app_main.KIMI_THINKING_ENABLED
     assert calls[1]["extra_body"] == app_main.KIMI_THINKING_DISABLED
@@ -306,6 +310,7 @@ async def test_kimi_create_does_not_retry_when_already_disabled(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_multi_tool_call_enables_thinking_on_synthesis_in_adaptive_mode(monkeypatch):
+    monkeypatch.setattr(app_main, "KIMI_MODEL", "kimi-k2.6")  # the K2 path keeps its adaptive synthesis
     monkeypatch.setattr(app_main, "KIMI_THINKING_MODE", "adaptive")
     calls = []
 
@@ -328,6 +333,7 @@ async def test_multi_tool_call_enables_thinking_on_synthesis_in_adaptive_mode(mo
 
 @pytest.mark.asyncio
 async def test_simple_single_tool_call_keeps_thinking_disabled_in_adaptive_mode(monkeypatch):
+    monkeypatch.setattr(app_main, "KIMI_MODEL", "kimi-k2.6")  # the K2 path keeps its adaptive synthesis
     monkeypatch.setattr(app_main, "KIMI_THINKING_MODE", "adaptive")
     calls = []
 
@@ -345,6 +351,7 @@ async def test_simple_single_tool_call_keeps_thinking_disabled_in_adaptive_mode(
 
 
 def test_thinking_mode_disabled_never_enables_thinking_even_for_comparison_question(monkeypatch):
+    monkeypatch.setattr(app_main, "KIMI_MODEL", "kimi-k2.6")
     monkeypatch.setattr(app_main, "KIMI_THINKING_MODE", "disabled")
     calls = []
 

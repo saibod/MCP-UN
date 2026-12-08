@@ -585,3 +585,16 @@ elements.
 
 **To confirm with Saber:** the copper colours and the back-ease overshoot are
 new values the brief asked for but did not give in numbers.
+
+## 16. Chat source chips (December 2026)
+
+Each answer can end with a row of **source chips**, built from the tools the
+server really called. They are static: no motion of their own; they arrive
+with the answer.
+
+| Part | Values |
+|---|---|
+| Chip | `--quiet-surface` fill, `--border` edge, `--text-secondary` text, `--font-mono` 0.7rem; link hover `--accent-text` |
+| Tier | carried by the square glyph only (🟦 Dashboard or live API, 🟨 report library, 📄 read in full, 🟩 UN website read today, ⬜ search snippet only), so **no new colour** is added |
+| Web note | one quiet line in `--muted`, 0.78rem, when a UN website was used |
+| Status | the thinking label swaps its text to "Checking official UN websites…" while a web search runs; the existing thinking dots keep their 1.1s rhythm |
