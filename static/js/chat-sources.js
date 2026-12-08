@@ -2,7 +2,7 @@
 // The Chat's source switch. Two sources, named plainly, as two columns
 // that are also the switch choosing which one answers:
 //
-//   Saber MCP Chat      The chatbot (the default, on the left): live UNHCR
+//   UN MCP Chat      The chatbot (the default, on the left): live UNHCR
 //                       and UNOPS APIs, reports from official UN pages and
 //                       allowlisted UN websites.
 //   Official UN System  UN System Data Commons, live from the UN's own
@@ -40,7 +40,7 @@
   ];
 
   // "Choose your model": two columns that are also the switch
-  // choosing which source answers. Saber MCP Chat (the chatbot, built on the
+  // choosing which source answers. UN MCP Chat (the chatbot, built on the
   // UN's own data APIs and reports) is on the left and the default; Official
   // UN System, on the right, shows the UN's Data Commons charts as
   // published, with no AI in between.
@@ -53,7 +53,7 @@
     },
     working: {
       id: 'working',
-      name: 'Saber MCP Chat',
+      name: 'UN MCP Chat',
       kind: 'Resources and APIs',
       blurb: 'The chatbot below. It is connected to the live UNHCR and UNOPS data APIs, and to a library of over 130 official reports from UNHCR, UNICEF, WHO, UNEP, UNFPA and UNOPS: appeals, annual and results reports, Global Trends, World Health Statistics and flagship reports, each taken from the agency’s own site. Long documents that are hard to find and slow to read become something you can simply ask, in everyday language.'
     }
@@ -86,7 +86,7 @@
           '</button>';
       }).join('') +
       '</div>' +
-      '<p class="ds-line cb-under" data-ds-reveal>Saber MCP Chat is selected to start with: it is the chat just below. Switch to Official UN System at any time to browse the UN’s own charts instead.</p>';
+      '<p class="ds-line cb-under" data-ds-reveal>UN MCP Chat is selected to start with: it is the chat just below. Switch to Official UN System at any time to browse the UN’s own charts instead.</p>';
     wireSelector(host);
     showLiveStatus();
     showArchiveStatus();

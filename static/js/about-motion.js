@@ -382,7 +382,8 @@
   // face follows the pointer; the bubble pops in at the very end of the page
   // and goes when the reader scrolls back up.
   safe('end face', function () {
-    if (window.SaberEnd) window.SaberEnd.wire(document.getElementById('abEndFace'), document.getElementById('abEnd'), panel);
+    if (window.SaberEndBlock) window.SaberEndBlock.wire(document.getElementById('abEndBlock'), document.getElementById('abEnd'), panel);
+    else if (window.SaberEnd) window.SaberEnd.wire(document.getElementById('abEndFace'), document.getElementById('abEnd'), panel);
   });
 
   // ---------- page level: progress line, back to top, side dots, parallax ----------

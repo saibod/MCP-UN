@@ -75,15 +75,5 @@
 
   window.SaberEnd = { LINE: LINE, html: html, wire: wire };
 
-  // The Dashboard's own end (index.html: #dsEndFaceHost, then the #dsEnd marker).
-  function dashboardEnd() {
-    var host = document.getElementById('dsEndFaceHost');
-    if (!host || host.firstChild) return;
-    host.innerHTML = html({ face: 'dsEndFace', img: 'dsEndImg', bubble: 'dsEndBubble' });
-    // Guarded like the rest of the page's set-up: if anything here fails, the face stays, still, and nothing else breaks.
-    try { wire(document.getElementById('dsEndFace'), document.getElementById('dsEnd'), document.getElementById('tab-dashboard')); }
-    catch (err) { if (window.console) console.warn('End face: no bubble or gaze', err); }
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dashboardEnd, { once: true });
-  else dashboardEnd();
+  // The Dashboard's end is built by end-block.js (round 5), which uses this component.
 })();

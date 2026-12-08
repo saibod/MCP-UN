@@ -439,19 +439,11 @@
       '<div class="ab-masonry" id="resourceGrid">' + cards + '</div>');
   }
 
+  // Round 5: the shared end block (end-block.js) replaces "Want the longer version?".
   function signoff() {
-    return '<section class="ab-sec ab-signoff" id="abSignoff" aria-labelledby="abSignoffH" data-ab-name="Say hello">' +
-      // Round 4, step 4: the end face and its bubble are one shared component
-      // (end-face.js), the same at the end of the Dashboard.
-      '<div class="ab-signoff-face">' + endFace({ face: 'abEndFace', img: 'abSignoffImg', bubble: 'abEndBubble' }) + '</div>' +
-      '<div><h2 class="ab-head" id="abSignoffH">Want the longer version?</h2>' +
-      '<p class="ab-sub">Message me. I have been reliably informed that I enjoy talking (cough cough, yapping) about technology.</p>' +
-      '<div class="ab-cta">' +
-      '<a class="ab-btn" href="https://www.linkedin.com/in/sabermj/" target="_blank" rel="noopener">LinkedIn</a>' +
-      '<a class="ab-btn ab-btn-quiet" href="mailto:saibo.mj@outlook.com">Contact me</a>' +
-      '<a class="ab-btn ab-btn-quiet" href="https://github.com/saibod/MCP-UN" target="_blank" rel="noopener">GitHub <span class="new-pill">New</span></a>' +
-      '</div></div></section>';
+    return window.SaberEndBlock ? window.SaberEndBlock.html('abEnd') : '';
   }
+
 
   // The end-of-page bubble. Saber's five options (round 3, step 10); in
   // round 4 he chose the first, with a second sentence: "Wow, you made it to
