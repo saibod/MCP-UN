@@ -31,10 +31,21 @@
     face.__wired = true;
     var bubble = face.querySelector('.sb-endbubble'), img = face.querySelector('.sb-endface-img');
     var active = function () { return !panel || panel.classList.contains('active'); };
-    if (end && bubble && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) {
-        es.forEach(function (e) { bubble.classList.toggle('is-shown', e.isIntersecting && active()); });
-      }, { threshold: 0 }).observe(end);
+    if (end && bubble) {
+      var watched = false;
+      try {
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver(function (es) {
+            es.forEach(function (e) { bubble.classList.toggle('is-shown', e.isIntersecting && active()); });
+          }, { threshold: 0 }).observe(end);
+          watched = true;
+        }
+      } catch (err) { /* no observer: the scroll check below does the same job */ }
+      if (!watched) {
+        var check = function () { var r = end.getBoundingClientRect(); bubble.classList.toggle('is-shown', active() && r.top < window.innerHeight && r.bottom >= 0); };
+        window.addEventListener('scroll', check, { passive: true });
+        check();
+      }
     }
     // The eyes: the header portrait's own gaze functions, if the page has them.
     var canGaze = typeof computeGazeTarget === 'function' && typeof snapAxisWithHysteresis === 'function' && typeof loadGazeImage === 'function';
@@ -69,7 +80,9 @@
     var host = document.getElementById('dsEndFaceHost');
     if (!host || host.firstChild) return;
     host.innerHTML = html({ face: 'dsEndFace', img: 'dsEndImg', bubble: 'dsEndBubble' });
-    wire(document.getElementById('dsEndFace'), document.getElementById('dsEnd'), document.getElementById('tab-dashboard'));
+    // Guarded like the rest of the page's set-up: if anything here fails, the face stays, still, and nothing else breaks.
+    try { wire(document.getElementById('dsEndFace'), document.getElementById('dsEnd'), document.getElementById('tab-dashboard')); }
+    catch (err) { if (window.console) console.warn('End face: no bubble or gaze', err); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dashboardEnd, { once: true });
   else dashboardEnd();

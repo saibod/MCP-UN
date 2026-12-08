@@ -1,11 +1,15 @@
-"""The About tab (Saber's "Rewrite the About tab" brief, December 2026).
+"""The About tab (Saber's "Rewrite the About tab" brief, December 2026; round 4).
 
-Checks: sections 0 to 7 render at desktop and at 375px; every counter matches
-the data it is read from; every Dashboard source appears exactly once in the
-receipts; no agency logo or emblem anywhere on the tab; reduced motion means
-nothing moves; the boarding passes, filters and links work.
+Checks: the intro and sections 1 to 6 render at desktop and at 375px; every
+counter matches the data it is read from; every Dashboard source appears
+exactly once in the receipts; no agency logo or emblem anywhere on the tab;
+reduced motion means nothing moves; the journey (round 4, steps 5 and 6):
+the boarding passes in Saber's order and wording, the seven places in his
+order, each pass flying the plane, the camera on each flight, faded trails,
+the ping-pong between Copenhagen and Taiwan, the same frames scrolling down
+and back up; the side dots; the end bubble.
 """
-import asyncio, pathlib, re, sys
+import asyncio, math, pathlib, re, sys
 from playwright.async_api import async_playwright
 
 BASE = "http://127.0.0.1:8099"
@@ -22,6 +26,179 @@ async def offline_libs(page):
     # Leaflet and Chart.js are not needed on About; keep the test independent of the network.
     await page.route("**/unpkg.com/**", lambda r: r.abort())
     await page.route("**/cdn.jsdelivr.net/**", lambda r: r.abort())
+
+
+# Saber's passes (round 4, step 6), in his order: id, role, when.
+PASSES = [
+    ("roots", "Life", "The beginning"),
+    ("eduLyon", "Bachelor of Business Administration", "2013 to 2017"),
+    ("uToronto", "Exchange year", "During the bachelor programme"),
+    ("china", "International Sales Consultant", "2017"),
+    ("cbs", "Master of Science", "2017 to 2019"),
+    ("gavdi", "Assistant Consultant", "2018"),
+    ("cbsDigitalAnalyst", "Digital Analyst", "2018 to 2019"),
+    ("chromologics", "Business Developer", "2019"),
+    ("taiwan", "Mandarin learner and guest lecturer", "2019 and recent return"),
+    ("unhcr", "Assistant", "2020 to 2023"),
+    ("masterZ", "Diploma in Blockchain and Digital Assets", "2022"),
+    ("redi", "Career Coach and Mentor", "2020 to 2026"),
+    ("innovationFellowship", "UNHCR Innovation Fellow", "2023 to 2024"),
+    ("boxing", "Boxing and Fitness Coach", "2023 to 2024"),
+    ("imo", "Information Management Officer", "2023 to April 2026"),
+    ("bjj", "Competitor and learner", "Ongoing"),
+    ("intlMatters", "Music from around the world", "Ongoing side project"),
+    ("vibeCoding", "Saber UN MCP", "Current experiment"),
+    ("next", "Next: new opportunities in the tech space.", "Coming soon"),
+]
+PLACES = ["Tunisia", "Italy", "France (Lyon)", "Canada (Toronto)", "Shenzhen (China)", "Denmark (Copenhagen)", "Taiwan"]
+END_LINE = "Wow, you made it to the end! That was a lot of scrolling."
+
+# Put the journey's screen at progress `at` (0..1 of its runway) and wait
+# until the scene has drawn that exact frame.
+JAT = """async (at) => {
+  const t = document.getElementById('abJourney'), s = t.__screen;
+  const y = t.getBoundingClientRect().top + scrollY - s.top + s.run * at;
+  s.instant = true;
+  window.scrollTo({ top: Math.round(y), behavior: 'instant' });
+  for (let k = 0; k < 240; k++) {
+    await new Promise(r => requestAnimationFrame(r));
+    const tgt = Math.min(1, Math.max(0, Math.round(s.top - t.getBoundingClientRect().top) / s.run));
+    if (k > 2 && s.sp !== null && Math.abs(s.sp - tgt) < 1e-9) break;
+  }
+  return s.sp;
+}"""
+# Wait for a smooth scroll to stop, then for the scene to catch up.
+SETTLE = """async () => {
+  const t = document.getElementById('abJourney'), s = t.__screen;
+  let last = -1, same = 0;
+  for (let k = 0; k < 900 && same < 15; k++) {
+    await new Promise(r => requestAnimationFrame(r));
+    const y = scrollY; same = y === last ? same + 1 : 0; last = y;
+  }
+  for (let k = 0; k < 240; k++) {
+    await new Promise(r => requestAnimationFrame(r));
+    const tgt = Math.min(1, Math.max(0, Math.round(s.top - t.getBoundingClientRect().top) / s.run));
+    if (s.sp !== null && Math.abs(s.sp - tgt) < 1e-9) break;
+  }
+  return scrollY;
+}"""
+JSTATE = """() => {
+  const t = document.getElementById('abJourney'), s = t.__screen, it = t.__sceneItem;
+  const svg = document.querySelector('#abJourneyMap svg');
+  const vb = svg.getAttribute('viewBox').split(/[ ,]+/).map(Number);
+  const tr = document.querySelector('#abJourneyMap .ab-plane').getAttribute('transform') || '';
+  const m = tr.match(/translate\\(([-\\d.]+)[ ,]+([-\\d.]+)\\)/);
+  const passes = [...t.querySelectorAll('.ab-pass')];
+  const ce = passes.find(p => p.classList.contains('is-current'));
+  const legs = [...t.querySelectorAll('.ab-jleg')];
+  const stops = [...t.querySelectorAll('.ab-jstop')];
+  const deck = document.getElementById('abPassRow').getBoundingClientRect();
+  const pr = ce ? ce.getBoundingClientRect() : null;
+  const cs = getComputedStyle(s.stage), st = s.stage.getBoundingClientRect();
+  return { p: it.p, vb, plane: m ? [+m[1], +m[2]] : null,
+    cur: passes.filter(p => p.classList.contains('is-current')).map(p => p.id.replace('pass-', '')),
+    past: legs.filter(l => l.classList.contains('is-past')).length,
+    now: legs.filter(l => l.classList.contains('is-now')).length,
+    named: stops.filter(g => g.querySelector('.ab-jlbl').style.opacity === '1').map(g => +g.dataset.i),
+    lit: stops.filter(g => g.querySelector('.ab-jdot').style.opacity === '1').map(g => +g.dataset.i),
+    // Each name in view: inside the map's view and clear of every other place's dot.
+    labels: (() => { const k = vb[2] / svg.getBoundingClientRect().width, S = window.ABOUT_GEO.stops;
+      return stops.filter(g => g.querySelector('.ab-jlbl').style.opacity === '1').map(g => {
+        const t = g.querySelector('.ab-jlbl'), b = t.getBBox(), i = +g.dataset.i, r = 4.5 * k;
+        const inside = b.x >= vb[0] && b.x + b.width <= vb[0] + vb[2] && b.y >= vb[1] && b.y + b.height <= vb[1] + vb[3];
+        const hits = S.map((s, m) => (m !== i && s.x > b.x - r && s.x < b.x + b.width + r && s.y > b.y - r && s.y < b.y + b.height + r) ? t.textContent + ' covers ' + s.name : '').filter(Boolean);
+        return { name: t.textContent, inside, hits, halo: +t.getAttribute('stroke-width') / k }; }); })(),
+    deckMid: (deck.top + deck.bottom) / 2, passMid: pr ? (pr.top + pr.bottom) / 2 : null,
+    top: st.top + parseFloat(cs.paddingTop), bottom: st.bottom - parseFloat(cs.paddingBottom), vh: innerHeight,
+    count: document.getElementById('abDeckCount').textContent };
+}"""
+
+
+def near(a, b, tol):
+    return a is not None and b is not None and all(abs(x - y) <= tol for x, y in zip(a, b))
+
+
+async def journey_checks(page, label, full):
+    """The journey, pass by pass, down and back up. `full`: every check (desktop)."""
+    meta = await page.evaluate("""() => ({
+        passes: [...document.querySelectorAll('#abJourney .ab-pass')].map(p => ({ id: p.id.replace('pass-', ''),
+            from: p.dataset.from == null ? null : +p.dataset.from, to: p.dataset.to == null ? null : +p.dataset.to,
+            at: p.dataset.at == null ? null : +p.dataset.at })),
+        stops: window.ABOUT_GEO.stops.map(s => [s.x, s.y]), w: window.ABOUT_GEO.w, PLAY: ScrollScenes.PLAY,
+        live: document.getElementById('abJourney').classList.contains('ab-journey-live') })""")
+    P, S, N, PLAY = meta["passes"], meta["stops"], len(meta["passes"]), meta["PLAY"]
+    record(f"{label}: the journey plays (live scene)", meta["live"])
+    ends, here = [], None
+    for q in P:
+        here = q["to"] if q["from"] is not None else (q["at"] if q["at"] is not None else here)
+        ends.append(here)
+
+    fracs = [0.3, 0.64, 0.95] if full else [0.95]
+    seq = [(k, f) for k in range(N) for f in fracs]
+    fwd, bad = {}, []
+    for k, f in seq:
+        await page.evaluate(JAT, PLAY * (k + f) / N)
+        st = await page.evaluate(JSTATE)
+        fwd[(k, f)] = st
+        q = P[k]
+        legs_before = sum(1 for j in range(k) if P[j]["from"] is not None)
+        why = []
+        if st["cur"] != [q["id"]]: why.append(f"current {st['cur']}")
+        if st["past"] != legs_before: why.append(f"trails {st['past']} != {legs_before}")
+        if f == 0.95:
+            if not near(st["plane"], S[ends[k]], 0.5): why.append(f"plane {st['plane']} not at stop {ends[k]}")
+            want = sorted({q["from"], q["to"]}) if q["from"] is not None else [q["at"]]
+            if sorted(st["named"]) != want: why.append(f"named {st['named']} != {want}")
+            if st["now"] != (1 if q["from"] is not None else 0): why.append(f"now {st['now']}")
+            if st["passMid"] is None or abs(st["passMid"] - st["deckMid"]) > 2: why.append(f"pass not centred in the deck ({st['passMid']} vs {st['deckMid']})")
+            if st["count"] != f"{k + 1} / {N}": why.append(f"count {st['count']}")
+            vx, vy, vw, vh = st["vb"]
+            for s_i in (want if q["from"] is not None else [q["at"]]):
+                x, y = S[s_i]
+                if not (vx < x < vx + vw and vy < y < vy + vh): why.append(f"stop {s_i} outside the camera {st['vb']}")
+            seen = set()
+            for j in range(k + 1):
+                if P[j]["from"] is not None: seen |= {P[j]["from"], P[j]["to"]}
+                elif P[j]["at"] is not None: seen.add(P[j]["at"])
+            if sorted(st["lit"]) != sorted(seen): why.append(f"lit {st['lit']} != {sorted(seen)}")
+            for L in st["labels"]:
+                if not L["inside"]: why.append(f"name {L['name']} cut off at the edge")
+                if L["hits"]: why.append(f"{L['hits']}")
+                if abs(L["halo"] - 4) > 0.05: why.append(f"halo of {L['name']} is {L['halo']:.1f}px, not 4px")
+        if f == 0.64 and q["from"] is not None:
+            a, b = S[q["from"]], S[q["to"]]
+            if st["plane"] is None or math.dist(st["plane"], a) < 2 or math.dist(st["plane"], b) < 2: why.append(f"mid-flight plane {st['plane']}")
+            if st["now"] != 1: why.append("no flight drawn mid-flight")
+        if abs((st["top"] + st["bottom"]) / 2 - st["vh"] / 2) > 2 or st["top"] < 0 or st["bottom"] > st["vh"]:
+            why.append(f"stage not centred ({st['top']:.0f}-{st['bottom']:.0f} of {st['vh']})")
+        if why: bad.append((q["id"], f, why[:3]))
+    record(f"{label}: each pass, in turn, is current, centred in the deck, flies the plane to its place and lights it; the camera holds the flight; the stage stays centred",
+           not bad, bad[:4])
+
+    # The camera comes close for a short flight and pulls back for a long one.
+    w0 = fwd[(0, 0.95)]["vb"][2]
+    k_long = next(k for k, q in enumerate(P) if q["id"] == "china")
+    record(f"{label}: the camera zooms to each flight (short flight close, long flight wide)",
+           w0 < 0.3 * meta["w"] and fwd[(k_long, 0.95)]["vb"][2] > 2 * w0, (round(w0), round(fwd[(k_long, 0.95)]["vb"][2]), meta["w"]))
+
+    # After Taiwan, the plane goes back and forth between Copenhagen (5) and Taiwan (6).
+    t_i = next(k for k, q in enumerate(P) if q["id"] == "taiwan")
+    after = [(q["from"], q["to"]) for q in P[t_i + 1:]]
+    ping = all(set(x) == {5, 6} for x in after) and all(after[j][0] == after[j - 1][1] for j in range(1, len(after))) and after[0][0] == 6
+    record(f"{label}: after Taiwan the plane goes back and forth between Copenhagen and Taiwan, pass by pass", ping, after)
+
+    if full:
+        # Back up: every frame is the same as on the way down.
+        diff = []
+        for k, f in reversed(seq):
+            await page.evaluate(JAT, PLAY * (k + f) / N)
+            st, a = await page.evaluate(JSTATE), fwd[(k, f)]
+            same = (near(st["vb"], a["vb"], 0.05) and near(st["plane"], a["plane"], 0.05) and st["cur"] == a["cur"]
+                    and st["past"] == a["past"] and st["now"] == a["now"] and st["named"] == a["named"] and st["lit"] == a["lit"])
+            if not same: diff.append((P[k]["id"], f))
+        record(f"{label}: scrolling back up plays the journey backwards (same frames both ways)", not diff, diff[:4])
+        st = await page.evaluate(JSTATE)
+        record(f"{label}: back at the start, no trails are left", st["past"] == 0 and st["cur"] == ["roots"], (st["past"], st["cur"]))
 
 
 async def main():
@@ -47,18 +224,35 @@ async def main():
         await page.wait_for_function("document.querySelector('.ab-stat[data-stat=\"reports\"]') && !document.querySelector('.ab-stat[data-stat=\"reports\"]').hidden", timeout=8000)
 
         ids = await page.evaluate("[...document.querySelectorAll('#aboutRoot > section')].map(s => s.id)")
-        record("sections 0 to 7 render in order", ids == ["abHero", "abStory", "abMission", "abPasses", "abBrains", "abMusic", "abReceipts", "abSignoff"], ids)
-        heads = await page.evaluate("[...document.querySelectorAll('#aboutRoot h2')].map(h => h.textContent.replace(/^\\d/, '').trim())")
-        record("section titles from the brief", heads == ["The story so far", "What I'm trying to do", "Boarding passes", "Borrowed brains and other rabbit holes",
-                                                         "The other soundtrack", "The receipts.", "Want the longer version?"], heads)
+        record("the intro and sections 1 to 6 render in order", ids == ["abHero", "abStory", "abMission", "abBrains", "abMusic", "abReceipts", "abSignoff"], ids)
+        heads = await page.evaluate("[...document.querySelectorAll('#aboutRoot h2')].map(h => [h.querySelector('.ab-head-n') && h.querySelector('.ab-head-n').textContent, h.textContent.replace(/^\\d/, '').trim()])")
+        record("section numbers and titles", heads == [["1", "The story so far"], ["2", "What I'm trying to do"], ["3", "Borrowed brains and other rabbit holes"],
+                                                     ["4", "The other soundtrack"], ["5", "The receipts."], ["6", "Want the longer version?"]], heads)
         hero = await page.inner_text("#abHero")
         record("hero copy", "Six years of UN data work, one personal side project, and an unreasonable number of open browser tabs." in hero, hero[:120])
         record("the disclaimer sits near the top", "Not an official UN product, and not endorsed by any UN agency." in hero)
         foot = await page.inner_text(".site-footer")
         record("the footer disclaimer (every tab)", "A personal prototype by Saber. Built with public UN sources, Claude Code, Codex and Kimi. Not an official UN product and not endorsed by any UN agency." in foot)
         old = await page.evaluate("""() => ({ x: document.querySelectorAll('#tab-about .xsection').length,
-            longer: document.getElementById('tab-about').textContent.includes('open a chapter below') })""")
-        record("the accordion timeline and the old 'open a chapter below' line are gone", old == {"x": 0, "longer": False}, old)
+            longer: document.getElementById('tab-about').textContent.includes('open a chapter below'),
+            passes: !!document.getElementById('abPasses'), route: !!document.getElementById('abRouteMap') })""")
+        record("the accordion, the old route map and the separate passes section are gone", old == {"x": 0, "longer": False, "passes": False, "route": False}, old)
+        txt = await page.evaluate("document.getElementById('tab-about').textContent")
+        record("no MMA anywhere on the tab", not re.search(r"\bMMA\b|mixed martial", txt, re.I))
+
+        # ---------- story: the five cards ----------
+        # Layout boxes (offsetTop), so a card part-way through its scroll reveal still measures true.
+        beats = await page.evaluate("""() => [...document.querySelectorAll('.ab-beat')].map(b => [b.querySelector('.ab-beat-k').textContent, b.offsetTop, b.offsetTop + b.offsetHeight])""")
+        un = next((b for b in beats if b[0] == "The UN years."), None)
+        late = next((b for b in beats if b[0] == "Lately."), None)
+        rows = {}
+        for b in beats:
+            if b[0] != "The UN years.": rows.setdefault(b[1], []).append(b[2])
+        record("story cards: five, The UN years runs down to the bottom of Lately, cards in a row end at the same line",
+               len(beats) == 5 and un and late and abs(un[2] - late[2]) <= 1 and all(max(v) - min(v) <= 1 for v in rows.values()), beats)
+        un_text = await page.evaluate("[...document.querySelectorAll('.ab-beat')].find(b => b.textContent.startsWith('The UN years')).textContent")
+        record("The UN years names the projects (data from scratch, CRM, knowledge management tools, AI projects, Innovation Fellow AI pilots)",
+               all(s in un_text for s in ("from scratch", "CRM", "knowledge management tools", "AI projects", "AI pilots as an Innovation Fellow")), un_text)
 
         # ---------- counters match the data ----------
         truth = await page.evaluate("""async () => {
@@ -85,7 +279,7 @@ async def main():
         record("the library search narrows the boxes", 0 < found < truth["reports"], found)
         await page.fill("#abLibSearch", "")
 
-        # ---------- each Dashboard source appears once in 5e ----------
+        # ---------- each Dashboard source appears once in the receipts ----------
         dup = await page.evaluate("""() => {
             const ids = [...document.querySelectorAll('#abDashSrc [data-src-id]')].map(x => x.dataset.srcId);
             const want = window.DASHBOARD_SOURCES.map(s => s.id);
@@ -104,27 +298,42 @@ async def main():
         panel = await page.inner_text("#abConstPanel")
         record("focusing an agency fills the side panel", "library" in panel or "Dashboard" in panel, panel[:80])
 
-        # ---------- boarding passes ----------
-        n_pass = await page.evaluate("document.querySelectorAll('.ab-pass:not(.ab-pass-cv)').length")
-        record("17 boarding passes plus the CV pass", n_pass == 17 and await page.evaluate("!!document.getElementById('pass-cv')"), n_pass)
-        cv = await page.evaluate("[document.getElementById('cvDownloadBtn').textContent, document.getElementById('cvDownloadBtn').getAttribute('aria-disabled')]")
-        record("the CV pass says 'coming soon' until the file exists", cv == ["CV coming soon", "true"], cv)
-        await page.click('#abPasses .ab-chip[data-lane="un"]')
+        # ---------- the journey: passes and places ----------
+        got = await page.evaluate("""() => [...document.querySelectorAll('#abJourney .ab-pass')].map(p => [p.id.replace('pass-', ''),
+            p.querySelector('.ab-pass-role').textContent, p.querySelector('.ab-pass-when').textContent])""")
+        record("19 boarding passes in Saber's order, with his titles and dates", [tuple(g) for g in got] == PASSES,
+               [g for g, w in zip([tuple(x) for x in got], PASSES) if g != w][:3] or len(got))
+        first = await page.evaluate("[document.querySelector('#pass-roots .ab-pass-note').textContent, document.querySelector('#pass-china .ab-pass-org').textContent, document.querySelector('#pass-china .ab-pass-note').textContent]")
+        record("Saber's wording: the first pass is 'Life'; Yohi Brothers is in Shenzhen",
+               first == ["Born in Tunisia, raised in Italy and seasoned in France. In between, three cultures with great food.", "Yohi Brothers, Shenzhen",
+                         "Lived and breathed the Chinese Silicon Valley experience, exploring the biggest tech market in the world every weekend."], first)
+        drives = await page.evaluate("[...document.querySelectorAll('#abJourney .ab-pass')].every(p => (p.dataset.from != null && p.dataset.to != null) || p.dataset.at != null)")
+        record("every pass drives the map (a flight, or a place)", drives)
+        places = await page.evaluate("[window.ABOUT_STOPS.map(s => s.name), [...document.querySelectorAll('#abJourneyMap .ab-jstop .ab-jlbl')].map(t => t.textContent)]")
+        record("the seven places in Saber's order", places[0] == PLACES and places[1] == ["Tunisia", "Italy", "Lyon", "Toronto", "Shenzhen", "Copenhagen", "Taiwan"], places)
+        legs_ok = await page.evaluate("""() => { const P = [...document.querySelectorAll('#abJourney .ab-pass')].filter(p => p.dataset.from != null);
+            return P.slice(0, 6).map(p => [+p.dataset.from, +p.dataset.to]); }""")
+        record("the first flights follow the places in order", legs_ok == [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]], legs_ok)
+        cv = await page.evaluate("[document.getElementById('cvDownloadBtn').textContent, document.getElementById('cvDownloadBtn').getAttribute('aria-disabled'), !!document.querySelector('#pass-next #cvDownloadBtn'), !!document.getElementById('pass-cv')]")
+        record("the last pass, Next, carries the CV link, 'coming soon' until the file exists", cv == ["CV coming soon", "true", True, False], cv)
+        await page.click('#abJourneyChips .ab-chip[data-lane="un"]')
         dim = await page.evaluate("""() => [...document.querySelectorAll('.ab-pass')].map(p => [p.dataset.lane, p.classList.contains('is-dim'), !p.hidden])""")
         record("a lane chip dims the other passes and hides none",
                all(vis for _, _, vis in dim) and all(d == (lane != "un") for lane, d, _ in dim), dim[:4])
-        await page.click('#abPasses .ab-chip[data-lane="all"]')
-        await page.evaluate("document.querySelector('.ab-deck-track').scrollIntoView()")
-        await page.wait_for_timeout(400)
-        await page.focus("#abPassRow")
-        y0 = await page.evaluate("scrollY")
-        await page.keyboard.press("ArrowDown"); await page.wait_for_timeout(900)
-        y1 = await page.evaluate("scrollY")
-        record("the arrow keys move to the next boarding pass", y1 > y0, f"{y0} -> {y1}")
-        first = await page.evaluate("[document.querySelector('#pass-roots .ab-pass-role').textContent, document.querySelector('#pass-china .ab-pass-org').textContent, document.querySelector('#pass-china .ab-pass-note').textContent]")
-        record("the first pass is 'Life'; Yohi Brothers is in Shenzhen", first == ["Life", "Yohi Brothers, Shenzhen", "Lived in the Chinese Silicon Valley."], first)
-        stops = await page.evaluate("[...document.querySelectorAll('#abRouteMap .ab-map-stop')].map(g => g.getAttribute('aria-label').split(',')[0])")
-        record("the map has the seven places in order", stops == ["Tunisia", "Italy", "France (Lyon)", "Canada (Toronto)", "Denmark (Copenhagen)", "Shenzhen (China)", "Taiwan"], stops)
+        await page.click('#abJourneyChips .ab-chip[data-lane="all"]')
+
+        # ---------- the journey: the scene, down and back up ----------
+        await journey_checks(page, "desktop", True)
+        N, PLAY = len(PASSES), await page.evaluate("ScrollScenes.PLAY")
+        await page.evaluate(JAT, PLAY * (2 + 0.62) / N)
+        await page.evaluate("document.getElementById('abPassRow').focus({ preventScroll: true })")
+        await page.keyboard.press("ArrowDown"); await page.evaluate(SETTLE)
+        c1 = (await page.evaluate(JSTATE))["cur"]
+        await page.keyboard.press("ArrowUp"); await page.evaluate(SETTLE)
+        c2 = (await page.evaluate(JSTATE))["cur"]
+        await page.click(".ab-arrow-next"); await page.evaluate(SETTLE)
+        c3 = (await page.evaluate(JSTATE))["cur"]
+        record("the arrow keys and buttons move one boarding pass", (c1, c2, c3) == (["china"], ["uToronto"], ["china"]), (c1, c2, c3))
 
         # ---------- borrowed brains ----------
         res = await page.evaluate("""() => ({ n: document.querySelectorAll('#resourceGrid .ab-res').length,
@@ -158,15 +367,28 @@ async def main():
         # ---------- sign-off and page level ----------
         so = await page.evaluate("[...document.querySelectorAll('#abSignoff a')].map(a => a.textContent.trim())")
         record("sign-off buttons: LinkedIn, Contact me, GitHub (New)", [re.sub(r"\s+", " ", x) for x in so] == ["LinkedIn", "Contact me", "GitHub New"], so)
-        await page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)"); await page.wait_for_timeout(700)
+        dots = await page.evaluate("""() => { const n = document.querySelector('.ab-dotnav'), r = n.getBoundingClientRect();
+            return { labels: [...n.querySelectorAll('.ds-dot-btn')].map(b => b.getAttribute('aria-label')), right: r.left > innerWidth / 2 }; }""")
+        record("six side dots on the right: Intro, Journey, Rabbit holes, Music, Build crew, Credits",
+               dots == {"labels": ["Intro", "Journey", "Rabbit holes", "Music", "Build crew", "Credits"], "right": True}, dots)
+        await page.evaluate("window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })"); await page.wait_for_timeout(700)
         top = await page.evaluate("document.querySelector('.ab-totop').classList.contains('is-shown')")
-        dots = await page.evaluate("document.querySelectorAll('.ab-dotnav .ds-dot-btn').length")
-        bubble = await page.evaluate("document.getElementById('abEndBubble').classList.contains('is-shown')")
-        record("back to top appears further down; seven side dots", top and dots == 7, (top, dots))
-        record("at the very end, the bubble pops in over the portrait", bubble)
-        await page.click(".ab-totop"); await page.wait_for_function("window.scrollY < 5", timeout=6000)
+        bub = await page.evaluate("[document.getElementById('abEndBubble').classList.contains('is-shown'), document.getElementById('abEndBubble').textContent]")
+        record("back to top appears further down", top)
+        record("at the very end, the bubble pops in over the portrait, with Saber's line", bub == [True, END_LINE], bub)
+        await page.evaluate("window.scrollBy({ top: -innerHeight, behavior: 'instant' })"); await page.wait_for_timeout(500)
+        gone = await page.evaluate("document.getElementById('abEndBubble').classList.contains('is-shown')")
+        record("scrolling back up hides the bubble", not gone)
+        await page.click(".ab-totop"); await page.wait_for_function("window.scrollY < 5", timeout=8000)
         record("back to top returns to the top", await page.evaluate("window.scrollY") < 5)
         record("no errors on the About tab", not errors, errors[:3])
+        await page.close()
+
+        # ---------- laptop: the journey fits and stays centred ----------
+        page = await browser.new_page(viewport={"width": 1366, "height": 700})
+        await offline_libs(page)
+        await page.goto(BASE + "/#about"); await page.wait_for_timeout(1200)
+        await journey_checks(page, "laptop", False)
         await page.close()
 
         # ---------- 375px ----------
@@ -175,7 +397,8 @@ async def main():
         await offline_libs(page)
         await page.goto(BASE + "/#about"); await page.wait_for_timeout(1500)
         vis = await page.evaluate("""() => [...document.querySelectorAll('#aboutRoot > section')].map(s => s.getBoundingClientRect().height > 50)""")
-        record("375px: all eight sections render", len(vis) == 8 and all(vis), vis)
+        record("375px: all seven sections render", len(vis) == 7 and all(vis), vis)
+        await journey_checks(page, "375px", False)
         H = await page.evaluate("document.documentElement.scrollHeight")
         widest = 0
         for y in range(0, H, 700):
@@ -194,18 +417,24 @@ async def main():
         g0 = await page.inner_text("#abGreet"); await page.wait_for_timeout(2800); g1 = await page.inner_text("#abGreet")
         record("reduced motion: the greeting holds still", g0 == g1 == "Hello, I'm Saber", (g0, g1))
         moving = []
-        for sid in ("abMission", "abStory", "abPasses", "abMusic", "abReceipts", "abBrains", "abSignoff"):
+        for sid in ("abMission", "abStory", "abJourney", "abMusic", "abReceipts", "abBrains", "abSignoff"):
             await page.evaluate(f"document.getElementById('{sid}').scrollIntoView()"); await page.wait_for_timeout(250)
             moving += await page.evaluate("""() => document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.target
                 && a.effect.target.closest && a.effect.target.closest('#tab-about')).map(a => a.effect.target.className + ' ' + (a.animationName || a.transitionProperty || ''))""")
         record("reduced motion: no animation runs anywhere on the tab", not moving, moving[:5])
         final = await page.evaluate("""() => ({ pre: document.querySelectorAll('#tab-about .ab-pre').length,
-            stamps: [...document.querySelectorAll('.ab-stamp')].every(s => getComputedStyle(s).opacity === '1'),
             stations: [...document.querySelectorAll('.ab-station')].every(s => !s.classList.contains('is-wait')),
             odo: [...document.querySelectorAll('.ab-stat:not([hidden]) .ab-odo')].every(o => o.textContent === o.getAttribute('aria-label')),
-            eq: document.querySelector('.ab-eq').classList.contains('is-playing') })""")
-        record("reduced motion: every final state shows at once",
-               final == {"pre": 0, "stamps": True, "stations": True, "odo": True, "eq": False}, final)
+            eq: document.querySelector('.ab-eq').classList.contains('is-playing'),
+            live: document.getElementById('abJourney').classList.contains('ab-journey-live'),
+            screen: !!document.getElementById('abJourney').__screen,
+            trails: [...document.querySelectorAll('.ab-jleg')].every(l => l.classList.contains('is-past')) && document.querySelectorAll('.ab-jleg').length === 16,
+            lit: [...document.querySelectorAll('.ab-jstop .ab-jdot')].every(d => d.style.opacity === '1'),
+            passes: [...document.querySelectorAll('#abJourney .ab-pass')].every(p => !p.style.transform && getComputedStyle(p).opacity === '1'),
+            bubble: getComputedStyle(document.getElementById('abEndBubble')).transitionDuration })""")
+        record("reduced motion: every final state shows at once (the whole route drawn, every pass in a plain list)",
+               {k: v for k, v in final.items() if k != "bubble"} == {"pre": 0, "stations": True, "odo": True, "eq": False, "live": False, "screen": False,
+                                                                    "trails": True, "lit": True, "passes": True}, final)
         await ctx.close()
         await browser.close()
 

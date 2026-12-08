@@ -536,6 +536,10 @@ stamp pressed, every station lit, every number final, the greeting fixed on
 rhythm reuse existing values because the briefs gave none; the stamps' small
 overshoot is the brief's "scale bounce".
 
+**Round 4:** the route map, the stamps, the row of boarding passes and the
+sign-off glance are gone. The journey and the shared end face replace them
+(section 18).
+
 ## 14. Dashboard and Chat details (December 2026)
 
 From Saber's notes after the About release. Sections 1–13 still apply.
@@ -579,9 +583,9 @@ elements.
 | Pennies | the pile builds, the pennies appear, the magnifier glides to the appeal pennies, holds, then moves to the peacekeeping penny; a label rides above the lens | copper tokens `--ds-copper-hi`, `--ds-copper`, `--ds-copper-lo`, `--ds-copper-rim` (decorative money, never a data mark) |
 | Funding people | coins drop one at a time into the funded people's hands, and they light up in `--un-blue`; the unfunded wait outside under a light rain | rain: **1.4s** linear loop (it shows time, like decision D), paused off screen, none under reduced motion |
 | Sahel glass map | glass land fades up, 3 pins drop with a small bounce, the route draws, the glass label rises 24px | `--ds-glass-bg`, `--ds-glass-edge`, `--un-blue` route |
-| About map | the dotted route draws, a small plane flies along it, each landing pulses, the stop's stamp presses in | `--accent1` (Saber's own route) |
-| Boarding passes | vertical passes slide up and tilt into place (70% and 5°), hold, then move away (95% and 4°); the mini map's plane flies to the pass's place | `--accent1` for Saber's places |
-| End bubble | pops in over the portrait at the very end of About (0.6 → 1.06 → 1 over `--motion-base`), hides when you scroll back up | no motion under reduced motion |
+| About map | the dotted route draws, a small plane flies along it, each landing pulses, the stop's stamp presses in | `--accent1` (Saber's own route). *Replaced in round 4 by the journey (section 18)* |
+| Boarding passes | vertical passes slide up and tilt into place (70% and 5°), hold, then move away (95% and 4°); the mini map's plane flies to the pass's place | `--accent1` for Saber's places. *Replaced in round 4 by the journey (section 18)* |
+| End bubble | pops in over the portrait at the very end of About (0.6 → 1.06 → 1 over `--motion-base`), hides when you scroll back up | no motion under reduced motion. *Shared with the Dashboard in round 4 (section 18)* |
 
 **To confirm with Saber:** the copper colours and the back-ease overshoot are
 new values the brief asked for but did not give in numbers.
@@ -639,5 +643,113 @@ only their order changed. The scroll replaces the clock, as in section 15.
 **To confirm with Saber:** the 4vh edge margin; how far a drawing may shrink
 to fit a laptop window (35%); the length. The Dashboard is now about 46
 window-heights of scrolling at 1440 by 900 (was 18), 50 at 1366 by 700 (was
-22) and 57 on a phone (was 26). The About page barely changes (24 at 1440 by
-900, was 22). One number sets it: about 40vh of scroll per figure.
+22) and 57 on a phone (was 26). The About page, with the journey of section
+18, is about 25 window-heights at 1440 by 900 (was 22), 30 at 1366 by 700 and
+50 on a phone. One number sets it: about 40vh of scroll per figure.
+
+## 18. Round 4, steps 2 to 7: the plate, the flags, the end face, the journey (December 2026)
+
+From Saber's round 4 brief and his answers (8 December 2026). Section 17
+still applies: each of these is a screen, played from 0 to 85% of its
+runway, held to 100%, then let go. All values below are the existing tokens
+of sections 3 and 4 unless marked new. Implemented in
+`static/js/story-scroll.js` (plate, circle, flags), `static/js/end-face.js`
+(the end face), `static/js/about-motion.js` (the journey). Checked by
+`tests/browser/test_scene_sequence.py`, `tests/browser/test_end_face.py` and
+`tests/browser/test_about.py`.
+
+### The food scene (step 2)
+
+One thing at a time, in Saber's order: plate, crumbs, label, bins row by
+row, magnifier. The plate is drawn at 5 times its size first, then shrinks to
+its true size before the bins come, so the comparison stays honest.
+
+| Part | Movement | Window (share of the scene) |
+|---|---|---|
+| Plate, and "Delivered" (left, above the plate) | fades in, at 5× | 0 to 8% |
+| 7 crumbs | fall `--rise-sm` onto the plate and fade in, one after another (section 17's 92% rule) | 8 to 32% |
+| "2.3M tonnes of food delivered by WFP" | fades in, rising `--rise-sm` | 32 to 40% |
+| The plate shrinks to its true size | 5× → 1×, `--ease-out` | 40 to 48% |
+| "Wasted" (over the bins, right) | fades in | 48 to 52% |
+| The bins | rise `--rise-sm` and fade in, one row after another (they rose 8px before round 4) | 52 to 80% |
+| The magnifier | fades in, then glides in from the bottom left, its handle down and to the left, so it never covers a label | 80 to 96% |
+| The glass line under the drawing | fades in | 96 to 100% |
+
+### The UNOPS circle and the 198 flags (step 3)
+
+The circle's loop, then the expertise coming in, the knowledge ring, and the
+expertise leaving (0-55%, 58-72%, 73-85%, 86-100% of the circle's turn). The
+flags only start once the circle is done. Their card's number comes in during
+the circle's last 8%, which is within section 17's rule. The flag carousel
+runs from 0 to 50%, fades out over 50 to 54%, then the 198 tiles settle one
+after another (55 to 92%), each at full strength. The scene holds after
+that. The flag images load as soon as the scene comes near, so no tile is
+ever blank.
+
+### The end face (step 4)
+
+One component (`end-face.js`) at the very end of About and of the Dashboard,
+so the two always match.
+
+| Part | Value |
+|---|---|
+| Portrait | follows the pointer with the header portrait's own frames and maths; only while it can be seen, with a fine pointer |
+| Bubble | Saber's line: "Wow, you made it to the end! That was a lot of scrolling." It pops in when the very end of the page is reached: 0.6 → 1.06 → 1 over `--motion-base` on `--ease-out` (section 15's end bubble). It leaves over `--motion-fast` when the reader scrolls back up |
+| Place | centred on the Dashboard; beside the sign-off on About |
+| Reduced motion | the bubble just appears and disappears, with no bounce or fade. The eyes still switch frames, as section 8 allows |
+
+### The About journey (steps 5 and 6)
+
+One centred screen. The map is on the left and takes most of the width; the
+boarding passes are on the right, bigger than before. On phones the map sits
+on top and the passes below. Each of the 19 passes has an equal turn of the
+scroll. Within its turn:
+
+| Phase | Movement | Share of the pass's turn |
+|---|---|---|
+| Deck | the passes glide so this one sits in the middle of the deck, in full; the others fade back (1 − 0.65 × distance, down to 0.35) | 0 to 22%, `--ease-out` |
+| Camera | the map's view glides from the last flight to this one, framing both ends of the flight: a translate and a scale of the whole map, through the SVG `viewBox` (zoom on a log scale, so it feels even) | 22 to 40%, `--ease-out` |
+| Flight | the plane flies the dotted route, turning with it; the flown part draws in behind it, like a chart line drawing in | 40 to 88%, smoothstep |
+| Landing | a ring pulses once at the arrival: scale 1 → 4 (6 to 24px on screen) while its opacity goes 0.9 → 0, as the round 3 map's pulse did | 88 to 100% (a pass with no flight pulses at its place, 40 to 60%) |
+
+- **Order of places (Saber's):** Tunisia, Italy, France (Lyon), Toronto,
+  Shenzhen, Copenhagen, Taiwan. After Taiwan, the plane goes back and forth
+  between Copenhagen and Taiwan, one flight per pass, as the last passes go
+  by.
+- **Trails:** earlier flights stay as thin, faded trails (opacity 0.35, 2px).
+  The flight in progress is 3px at full strength. A place not reached yet is
+  a dim dot (0.3); it lights when the plane lands.
+- **Names:** only the two ends of the current flight are named, in full,
+  including the place the plane is heading to. Each name goes on the side
+  facing the middle of the map. If another place's dot is in the way, or the
+  name would not fit in the view, it moves to the other side, or else
+  centred above its dot. For example, "Taiwan" goes to the right of its dot,
+  clear of Shenzhen. The halo around the letters stays 2px at any zoom.
+- **Constant size:** the plane, the dots, the labels and the lines keep the
+  same size on screen at every zoom.
+- **Both ways:** it is all driven by the scroll. Scrolling up flies every leg
+  backwards, frame for frame.
+- **Arrows and keys:** move one pass (the page scrolls to the middle of that
+  pass's turn). The count ("10 / 19") has a fixed width, so nothing beside
+  it moves.
+- **Colour:** `--accent1` for Saber's route, plane, dots and pulses (his
+  personal colour, never data). The land uses the old map's `--data-5` and
+  `--data-4` fills. Shapes: Natural Earth (public domain), 1:110m for the
+  world and 1:50m for Europe and the Mediterranean.
+- **Runway (new, to confirm):** about **24vh of scroll per pass**, which
+  makes the journey about 5.4 window-heights long. That is more than section
+  17's 200vh cap for a screen; this screen alone may run to 600vh. At 200vh,
+  each of the 19 passes would get about 10vh, too short for its four phases.
+- **Reduced motion, no JavaScript, any error:** nothing is pinned. The map
+  shows the whole route with every flight drawn and every place lit, and the
+  passes are a plain list.
+
+### Side dots and the story cards (steps 5 and 7)
+
+- **Side dots:** on the right of the About page (the Dashboard's are on the
+  left), six of them: Intro, Journey, Rabbit holes, Music, Build crew,
+  Credits.
+- **Story cards:** no new motion; they reveal as in section 15. On desktop
+  (900px and up), "The UN years" runs down the right across both rows, so
+  its bottom meets the bottom of "Lately". Cards in a row end at the same
+  line.

@@ -215,18 +215,18 @@
       st.crumbs.forEach(function (c, i) {
         var x = seqP(p, i, n, 0.08, 0.32);
         c.style.opacity = f2(smooth(x * 3));
-        c.setAttribute('transform', 'translate(0 ' + f2(-9 * (1 - ease(x))) + ')');
+        c.setAttribute('transform', 'translate(0 ' + f2(-6 * (1 - ease(x))) + ')'); // falls --rise-sm
       });
       if (st.lbl) {
         var l = smooth(seg(p, 0.32, 0.4));
         st.lbl.style.opacity = f2(l);
-        st.lbl.setAttribute('transform', 'translate(' + f2(8 * (1 - l)) + ' 0)');
+        st.lbl.setAttribute('transform', 'translate(0 ' + f2(6 * (1 - l)) + ')'); // rises --rise-sm
       }
       if (st.wasted) st.wasted.style.opacity = f2(smooth(seg(p, 0.48, 0.52)));
       var nr = st.rows.length;
       st.rows.forEach(function (row, r) {
         var o = smooth(seqP(p, r, nr, 0.52, 0.8));
-        for (var i = 0; i < row.length; i++) { row[i].style.opacity = f2(o); row[i].style.transform = 'translateY(' + f2(8 * (1 - o)) + 'px)'; }
+        for (var i = 0; i < row.length; i++) { row[i].style.opacity = f2(o); row[i].style.transform = 'translateY(' + f2(6 * (1 - o)) + 'px)'; } // --rise-sm
       });
       if (!st.svg.__lensHover) { // the visitor's pointer holds the magnifier
         var q = ease(seg(p, 0.82, 0.96));

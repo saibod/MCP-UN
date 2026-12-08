@@ -181,9 +181,11 @@
       var pos = i === 0 ? 0 : i - 1 + ease(seg(f, 0, 0.22));
       if (!st.live) pos = 0;
       if (st.live && st.deck && st.list) {
-        var dh = st.deck.clientHeight;
-        if (!st.centres || st.deckH !== dh) {
-          st.deckH = dh;
+        // Measured again whenever the deck or the passes change size (a resize,
+        // a late font): the pass in place must sit exactly in the middle.
+        var dh = st.deck.clientHeight, dw = st.deck.clientWidth, lh = st.list.offsetHeight;
+        if (!st.centres || st.deckH !== dh || st.deckW !== dw || st.listH !== lh) {
+          st.deckH = dh; st.deckW = dw; st.listH = lh;
           st.centres = st.items.map(function (it) { return it.el.offsetTop + it.el.offsetHeight / 2; });
         }
         var a0 = Math.floor(pos), b0 = Math.min(N - 1, a0 + 1), c = st.centres[a0] + (st.centres[b0] - st.centres[a0]) * (pos - a0);
@@ -203,6 +205,12 @@
         var asp = r.width / r.height;
         st.items.forEach(function (it) { it.view = frame(it.leg ? [it.leg.a, it.leg.b, legAt(it.leg, 0.5)] : [G.stops[it.at]], asp); });
         st.whole = frame(G.stops, asp);
+        // Each place name's width at 12 units (12px when one unit is one pixel), to place it clear of the other places.
+        st.lw = M.stops.map(function (g) { var t = g.childNodes[2]; t.setAttribute('font-size', '12'); return t.getComputedTextLength() || 7.5 * t.textContent.length; });
+        if (document.fonts && document.fonts.status !== 'loaded' && !st.fontWait) {
+          st.fontWait = true;
+          document.fonts.ready.then(function () { st.size = null; }); // measured again with the real font, at the next frame
+        }
       }
       if (!st.size) return;
       var cur = st.items[i], prev = st.items[Math.max(0, i - 1)];
@@ -234,20 +242,44 @@
       var named = {};
       if (st.live) { if (cur.leg) { named[cur.from] = 1; named[cur.to] = 1; } else named[cur.at] = 1; }
       var land = cur.leg ? seg(f, 0.88, 1) : seg(f, 0.4, 0.6);
+      // A name's box for a side: -1 left of the dot, 1 right of it, 0 centred above it.
+      // It must stay inside the view and clear of every other place's dot.
+      function labelBox(n, side) {
+        var s = G.stops[n], lw = st.lw[n] * k;
+        var x0 = side < 0 ? s.x - 9 * k - lw : side > 0 ? s.x + 9 * k : s.x - lw / 2;
+        var base = side === 0 ? s.y - 11 * k : s.y - 7 * k;
+        return { x0: x0, x1: x0 + lw, y0: base - 10 * k, y1: base + 3 * k, base: base };
+      }
+      function clear(n, b) {
+        if (b.x0 < vx + 4 * k || b.x1 > vx + w - 4 * k || b.y0 < vy + 4 * k) return false;
+        for (var m = 0; m < G.stops.length; m++) {
+          if (m === n) continue;
+          var o = G.stops[m];
+          // the other dot, with room around it, and the strip just below the name (so a name never reads as another place's)
+          if (o.x > b.x0 - 6 * k && o.x < b.x1 + 6 * k && o.y > b.y0 - 6 * k && o.y < Math.max(b.y1, G.stops[n].y) + 12 * k) return false;
+        }
+        return true;
+      }
       M.stops.forEach(function (g, n) {
         var dot = g.childNodes[1], pulse = g.childNodes[0], lbl = g.childNodes[2];
-        g.style.opacity = seen[n] ? '1' : '0.3';
+        // A place not reached yet is a dim dot; its name, when it is where the plane is going, stays readable.
+        dot.style.opacity = seen[n] ? '1' : '0.3';
         dot.setAttribute('r', (4.5 * k).toFixed(3));
         lbl.style.opacity = named[n] ? '1' : '0';
+        lbl.setAttribute('font-size', (12 * k).toFixed(3));
+        lbl.setAttribute('stroke-width', (4 * k).toFixed(3)); // the halo, 2px around the letters at any zoom
         if (named[n]) {
-          // The name sits on the side facing the middle of the map, so it is never cut off at an edge.
-          var left = G.stops[n].x > vx + w / 2;
-          lbl.setAttribute('font-size', (12 * k).toFixed(3));
-          lbl.setAttribute('text-anchor', left ? 'end' : 'start');
-          lbl.setAttribute('x', f2(G.stops[n].x + (left ? -9 : 9) * k)); lbl.setAttribute('y', f2(G.stops[n].y - 7 * k));
+          // First the side facing the middle of the map, then the other side, then centred above the dot.
+          var toward = G.stops[n].x > vx + w / 2 ? -1 : 1, sides = [toward, -toward, 0], b = null;
+          for (var q = 0; q < sides.length && !b; q++) { var c = labelBox(n, sides[q]); if (clear(n, c)) { b = c; b.side = sides[q]; } }
+          if (!b) { b = labelBox(n, toward); b.side = toward; }
+          lbl.setAttribute('text-anchor', b.side < 0 ? 'end' : b.side > 0 ? 'start' : 'middle');
+          lbl.setAttribute('x', f2(b.side < 0 ? b.x1 : b.side > 0 ? b.x0 : G.stops[n].x)); lbl.setAttribute('y', f2(b.base));
         }
         var on = st.live && n === cur.end && land > 0 && land < 1;
-        pulse.setAttribute('r', ((6 + 18 * land) * k).toFixed(3));
+        // The ring grows by a scale (1 to 4: 6 to 24px on screen) and fades, like the round 3 map's pulse.
+        pulse.setAttribute('r', (6 * k).toFixed(3));
+        pulse.style.transform = 'scale(' + f2(1 + 3 * land) + ')';
         pulse.style.opacity = on ? f2(0.9 * (1 - land)) : '0';
       });
     }
