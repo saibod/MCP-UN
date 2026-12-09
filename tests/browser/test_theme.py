@@ -72,6 +72,9 @@ async def main():
                 record("Dashboard: the SVG scenes follow the theme", d["scene"] != l["scene"], (d["scene"], l["scene"]))
                 record("Dashboard: the map tiles follow the theme (dark tiles, then light)", "dark_all" in d["tile"] and "voyager" in l["tile"], (d["tile"][-40:], l["tile"][-40:]))
             if d["canvases"] or l["canvases"]:
+                # A canvas off screen is paused (it redraws once back in view): look at it in view.
+                await page.evaluate("document.querySelector('canvas[data-theme-drawn]').scrollIntoView({ block: 'center', behavior: 'instant' })"); await page.wait_for_timeout(900)
+                l = await page.evaluate(STATE)
                 record(f"{tab}: the canvases redraw with the theme", d["canvases"] != l["canvases"], (d["canvases"], l["canvases"]))
             record(f"{tab}: no sideways overflow in either theme", not d["wide"] and not l["wide"])
             await ctx.close()

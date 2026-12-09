@@ -10,6 +10,7 @@ def record(name, ok, detail=""):
 
 
 async def ask_mocked(page, answer_text, tool_used="search_reports"):
+    await page.route("**/api/ask-stream", lambda r: asyncio.ensure_future(r.abort()))  # round 5: the page falls back to /api/ask, faked below
     await page.route("**/api/ask", lambda route: asyncio.ensure_future(route.fulfill(
         status=200, content_type="application/json",
         body=json.dumps({"answer": answer_text, "tool_used": tool_used, "tool_args": {}, "chart": None, "category": "un_question"})

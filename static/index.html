@@ -4101,11 +4101,11 @@ function renderThinkingStatus(statusEl) {
 // Round 5: what the thinking label says while a tool runs (from the streamed "stage" events).
 function toolStageLabel(name) {
   if (!name) return 'Thinking…';
-  if (name === 'get_verified_figure') return 'Checking the verified figures…';
+  if (/verified_fig/.test(name)) return 'Checking the verified figures…';
   if (/^get_unops/.test(name)) return 'Reading UNOPS data via IATI…';
   if (/^get_/.test(name)) return 'Reading the UNHCR API…';
-  if (name === 'search_reports') return 'Searching the report library…';
-  if (name === 'read_report') return 'Reading the report…';
+  if (/^search_rep/.test(name)) return 'Searching the report library…';
+  if (/^read_rep/.test(name)) return 'Reading the report…';
   return 'Checking official UN websites…';
 }
 // Round 5: the answer streamed (server-sent events) so its first words show as

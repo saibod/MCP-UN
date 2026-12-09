@@ -94,13 +94,15 @@
     ctx = canvas.getContext('2d');
     var place = function () { canvas.style.left = num.offsetLeft + 'px'; canvas.style.top = num.offsetTop + 'px'; };
     var resample = function () { place(); sample(); };
-    if ('IntersectionObserver' in window) {
+    try {
       new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) queue(); }).observe(track);
-    } else visible = true;
+    } catch (e) { visible = true; } // no observer: draw on every scroll instead
     window.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', function () { clearTimeout(start.t); start.t = setTimeout(resample, 150); });
-    window.addEventListener('saber-theme-change', function () { color = ''; queue(); });
-    if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', function () { color = ''; queue(); }); }
+    // The theme colours glide for --motion-base when the theme changes: draw now and again once they have settled.
+    var retheme = function () { color = ''; queue(); setTimeout(function () { color = ''; queue(); }, 700); };
+    window.addEventListener('saber-theme-change', retheme);
+    if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', retheme); }
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(resample);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 0); }, { once: true });

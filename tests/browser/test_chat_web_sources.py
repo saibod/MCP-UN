@@ -33,6 +33,7 @@ async def main():
                 await release.wait()
                 await route.fulfill(status=200, content_type="application/json", body=json.dumps(WEB_ANSWER))
 
+            await page.route("**/api/ask-stream", lambda r: asyncio.ensure_future(r.abort()))  # round 5: the page falls back to /api/ask, faked below
             await page.route("**/api/ask", lambda r: asyncio.ensure_future(ask_route(r)))
             await page.route("**/api/ask-status*", lambda r: asyncio.ensure_future(r.fulfill(status=200, content_type="application/json", body='{"stage": "web"}')))
             await page.goto(BASE + "/#chat")
@@ -59,6 +60,7 @@ async def main():
 
         # No sources, no web: nothing extra is drawn.
         page = await browser.new_page(viewport={"width": 1440, "height": 900})
+        await page.route("**/api/ask-stream", lambda r: asyncio.ensure_future(r.abort()))  # round 5: the page falls back to /api/ask, faked below
         await page.route("**/api/ask", lambda r: asyncio.ensure_future(r.fulfill(status=200, content_type="application/json",
                          body=json.dumps({"answer": "Plain answer.", "chart": None, "category": "un_question"}))))
         await page.goto(BASE + "/#chat")

@@ -35,8 +35,8 @@ async def main():
 
         opts = await page.eval_on_selector_all(
             ".src-opt", "els => els.map(e => ({src: e.dataset.source, checked: e.getAttribute('aria-checked')}))")
-        record("both sources are offered: Saber MCP Chat on the left, Official UN System on the right", [o["src"] for o in opts] == ["working", "official"], opts)
-        record("Saber MCP Chat (which holds the chat) is the default",
+        record("both sources are offered: UN MCP Chat on the left, Official UN System on the right", [o["src"] for o in opts] == ["working", "official"], opts)
+        record("UN MCP Chat (which holds the chat) is the default",
                any(o["src"] == "working" and o["checked"] == "true" for o in opts), opts)
 
         group_role = await page.eval_on_selector(".src-switch", "el => el.getAttribute('role')")
@@ -61,11 +61,11 @@ async def main():
         record("...in more than two sentences, but not too long", 3 <= sentences <= 7 and len(intro.split()) <= 140,
                (sentences, len(intro.split())))
         names = await page.eval_on_selector_all(".src-opt-name", "els => els.map(e => e.textContent)")
-        record("the columns are named Saber MCP Chat and Official UN System", names == ["Saber MCP Chat", "Official UN System"], names)
+        record("the columns are named UN MCP Chat and Official UN System", names == ["UN MCP Chat", "Official UN System"], names)
         blurbs = " ".join(await page.eval_on_selector_all(".src-opt-blurb", "els => els.map(e => e.textContent)"))
         record("Official UN System names the Data Commons role: live, official, no AI",
                "UN’s own data platform" in blurbs and "no AI" in blurbs, blurbs)
-        record("Saber MCP Chat says what it is built on: the UNHCR and UNOPS APIs and the six agencies' official reports",
+        record("UN MCP Chat says what it is built on: the UNHCR and UNOPS APIs and the six agencies' official reports",
                "live UNHCR and UNOPS data APIs" in blurbs and "over 130 official reports" in blurbs
                and all(a in blurbs for a in ["UNHCR", "UNICEF", "WHO", "UNEP", "UNFPA", "UNOPS"]), blurbs)
         record("...and what that gives you: long documents you can simply ask, in everyday language",
@@ -73,7 +73,7 @@ async def main():
         status = await page.evaluate("""() => [document.getElementById('cbLiveStatus').textContent,
             document.getElementById('cbArchiveStatus').textContent]""")
         record("Official UN System shows its connection status, with no invented date", status[0] == "Live · connects when you choose it", status)
-        record("Saber MCP Chat shows its live resources", "Live UNHCR and UNOPS APIs" in status[1] and re.search(r"\d+ reports from 6 UN agencies · \d+ read in full", status[1]), status)
+        record("UN MCP Chat shows its live resources", "Live UNHCR and UNOPS APIs" in status[1] and re.search(r"\d+ reports from 6 UN agencies · \d+ read in full", status[1]), status)
 
         # ---------------- the chatbot comes straight after the sources ----------------
         gone = await page.evaluate("""() => ({ midYear: !!document.getElementById('workingSetMidYear'),
@@ -155,7 +155,7 @@ async def main():
         record("aria-checked follows the keyboard selection", checked == ["false", "true"], checked)
         await page.keyboard.press("Home")
         await page.wait_for_timeout(300)
-        record("Home returns to the first column, Saber MCP Chat",
+        record("Home returns to the first column, UN MCP Chat",
                await page.evaluate("document.activeElement.dataset.source") == "working")
         await page.close()
 

@@ -30,6 +30,7 @@ async def main():
         page = await browser.new_page(viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/#chat")
         await page.wait_for_timeout(300)
+        await page.route("**/api/ask-stream", lambda r: asyncio.ensure_future(r.abort()))  # round 5: the page falls back to /api/ask, faked below
         await page.route("**/api/ask", lambda route: asyncio.ensure_future(
             _delayed_json(route, 800, {"answer": "UNHCR reports 117.8 million displaced.", "tool_used": "get_refugee_population",
                                         "tool_args": {}, "chart": None, "category": "un_question"})
@@ -67,6 +68,7 @@ async def main():
         page = await browser.new_page(viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/#chat")
         await page.wait_for_timeout(300)
+        await page.route("**/api/ask-stream", lambda r: asyncio.ensure_future(r.abort()))  # round 5: the page falls back to /api/ask, faked below
         await page.route("**/api/ask", lambda route: asyncio.ensure_future(route.fulfill(status=500, content_type="application/json", body=json.dumps({"answer": "should not be used"}))))
         await page.fill("#question", "trigger an http error")
         await page.click("#askBtn")
@@ -79,6 +81,7 @@ async def main():
         page = await browser.new_page(viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/#chat")
         await page.wait_for_timeout(300)
+        await page.route("**/api/ask-stream", lambda r: asyncio.ensure_future(r.abort()))  # round 5: the page falls back to /api/ask, faked below
         await page.route("**/api/ask", lambda route: asyncio.ensure_future(route.abort("connectionrefused")))
         await page.fill("#question", "trigger a network error")
         await page.click("#askBtn")
@@ -91,6 +94,7 @@ async def main():
         page = await browser.new_page(viewport={"width": 1440, "height": 900})
         await page.goto(BASE + "/#chat")
         await page.wait_for_timeout(300)
+        await page.route("**/api/ask-stream", lambda r: asyncio.ensure_future(r.abort()))  # round 5: the page falls back to /api/ask, faked below
         await page.route("**/api/ask", lambda route: asyncio.ensure_future(route.fulfill(
             status=200, content_type="application/json",
             body=json.dumps({"answer": "Here is the trend.", "tool_used": "get_refugee_population", "tool_args": {},

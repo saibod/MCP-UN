@@ -53,6 +53,7 @@ class Server:
                  "tool_used": None, "tool_args": {}, "chart": None, "category": "other", "links": []}))
         await ctx.route("**/api/recent-questions", recent)
         await ctx.route("**/api/most-asked-topics", topics)
+        await ctx.route("**/api/ask-stream", lambda r: asyncio.ensure_future(r.abort()))  # round 5: the page falls back to /api/ask, faked below
         await ctx.route("**/api/ask", ask)
         await ctx.route("https://unpkg.com/**", lambda r: r.abort())
         await ctx.route("https://cdn.jsdelivr.net/**", lambda r: r.abort())

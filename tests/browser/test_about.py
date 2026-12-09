@@ -385,8 +385,8 @@ async def main():
         record("the equaliser has 12 bars", bars == 12, bars)
 
         # ---------- sign-off and page level ----------
-        so = await page.evaluate("[...document.querySelectorAll('#abSignoff a')].map(a => a.textContent.trim())")
-        record("sign-off buttons: LinkedIn, Contact me, GitHub (New)", [re.sub(r"\s+", " ", x) for x in so] == ["LinkedIn", "Contact me", "GitHub New"], so)
+        so = await page.evaluate("[...document.querySelectorAll('#abEndBlock .eb-cta a')].map(a => [a.textContent.trim(), a.getAttribute('href')])")
+        record("end block buttons: Message me (email), LinkedIn, GitHub", [x[0] for x in so] == ["Message me", "LinkedIn", "GitHub"] and so[0][1].startswith("mailto:"), so)
         dots = await page.evaluate("""() => { const n = document.querySelector('.ab-dotnav'), r = n.getBoundingClientRect();
             return { labels: [...n.querySelectorAll('.ds-dot-btn')].map(b => b.getAttribute('aria-label')), right: r.left > innerWidth / 2 }; }""")
         record("seven side dots on the right, one per section",
@@ -442,7 +442,7 @@ async def main():
         g0 = await page.inner_text("#abGreet"); await page.wait_for_timeout(2800); g1 = await page.inner_text("#abGreet")
         record("reduced motion: the greeting holds still", g0 == g1 == "Hello, I'm Saber", (g0, g1))
         moving = []
-        for sid in ("abMission", "abTrip", "abJourney", "abReceipts", "abLibrary", "abBrains", "abMusic", "abDashSources", "abSignoff"):
+        for sid in ("abMission", "abTrip", "abJourney", "abReceipts", "abLibrary", "abBrains", "abMusic", "abDashSources", "abEndBlock"):
             await page.evaluate(f"document.getElementById('{sid}').scrollIntoView()"); await page.wait_for_timeout(250)
             moving += await page.evaluate("""() => document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.target
                 && a.effect.target.closest && a.effect.target.closest('#tab-about')).map(a => a.effect.target.className + ' ' + (a.animationName || a.transitionProperty || ''))""")

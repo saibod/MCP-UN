@@ -48,7 +48,8 @@ def record(name, ok, detail=""):
 
 
 def real_console_errors(console_errors):
-    return [e for e in console_errors if "404" not in e and "ERR_TUNNEL" not in e and "/static/faces/" not in e]
+    return [e for e in console_errors if "404" not in e and "ERR_TUNNEL" not in e and "/static/faces/" not in e
+            and "ERR_FAILED" not in e]  # round 5: the streamed request these tests block on purpose (the page then uses /api/ask)
 
 
 async def delayed_ask_route(route):
@@ -278,6 +279,7 @@ async def main():
         await page.wait_for_timeout(800)
         await page.click("#tabbtn-chat")
         await page.wait_for_timeout(300)
+        await page.route("**/api/ask-stream", lambda r: asyncio.ensure_future(r.abort()))  # round 5: the page falls back to /api/ask, faked below
         await page.route("**/api/ask", lambda route: asyncio.ensure_future(delayed_ask_route(route)))
         await page.fill("#question", "Long wait test question")
         await page.click("#askBtn")
@@ -307,6 +309,7 @@ async def main():
         await page.wait_for_timeout(800)
         await page.click("#tabbtn-chat")
         await page.wait_for_timeout(300)
+        await page.route("**/api/ask-stream", lambda r: asyncio.ensure_future(r.abort()))  # round 5: the page falls back to /api/ask, faked below
         await page.route("**/api/ask", lambda route: asyncio.ensure_future(delayed_ask_route(route)))
         await page.fill("#question", "priority arbitration test")
         await page.click("#askBtn")

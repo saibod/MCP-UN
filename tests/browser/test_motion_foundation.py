@@ -128,7 +128,7 @@ async def main():
                 if curve not in CURVES:
                     bad_curve.add(f"{r['label']} {prop} {curve}")
                 allowed = {"transform", "opacity"}
-                if "xsection-body" in r["cls"].split():
+                if {"xsection-body", "ab-exp-body", "cu-body"} & set(r["cls"].split()):  # decision A (round 5: About 6 and 7, the curtain panel)
                     allowed.add("grid-template-rows")  # decision A (matched by class: many panels also carry an id)
                 if "ds-intro-arrow-line" in r["cls"]:
                     allowed.add("stroke-dashoffset")  # the intro arrow draws itself (MOTION.md section 14, like decision M)

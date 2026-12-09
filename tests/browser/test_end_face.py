@@ -75,11 +75,12 @@ async def main():
         st = await page.evaluate(STATE, "dsEndBubble")
         record("Dashboard: at the very end the bubble pops in with Saber's line", st["shown"] and st["text"] == LINE, (st["shown"], st["text"]))
         record("Dashboard: the pop is the small bounce over --motion-base (520ms)",
-               any(n == "sb-pop-c" and d == 520 for n, d in st["anims"]), st["anims"])
+               any(n == "sb-pop" and d == 520 for n, d in st["anims"]), st["anims"])
         await page.wait_for_timeout(700)
         st = await page.evaluate(STATE, "dsEndBubble")
-        record("Dashboard: face and bubble are centred, the bubble above the face, all in view",
-               abs(st["bubbleMid"] - st["faceMid"]) < 2 and abs(st["faceMid"] - st["vw"] / 2) < 24 and st["above"] and st["inView"] and st["opacity"] == "1", st)
+        # Round 5: the face sits on the left of the end block, with the bubble anchored over it.
+        record("Dashboard: the bubble sits above the face, on the left of the end block, all in view",
+               st["faceMid"] < st["vw"] / 2 and st["above"] and st["inView"] and st["opacity"] == "1", st)
         src0 = st["src"]
         box = await page.evaluate("(() => { const r = document.getElementById('dsEndImg').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
         await page.mouse.move(5, 5); await page.wait_for_timeout(120)
@@ -103,7 +104,7 @@ async def main():
         await page.evaluate(TO_END); await page.wait_for_timeout(900)
         st = await page.evaluate(STATE, "dsEndBubble")
         bub = await page.evaluate("(() => { const r = document.getElementById('dsEndBubble').getBoundingClientRect(); return [r.left, r.right]; })()")
-        record("phone: the bubble shows, centred, inside the screen", st["shown"] and abs(st["bubbleMid"] - st["faceMid"]) < 2 and bub[0] >= 0 and bub[1] <= 390, (st["shown"], bub))
+        record("phone: the bubble shows inside the screen", st["shown"] and bub[0] >= 0 and bub[1] <= 390, (st["shown"], bub))
         await ctx.close()
 
         # ---------- reduced motion ----------
@@ -111,8 +112,8 @@ async def main():
         await page.evaluate(TO_END); await page.wait_for_timeout(300)
         st = await page.evaluate(STATE, "dsEndBubble")
         tr = await page.evaluate("getComputedStyle(document.getElementById('dsEndBubble')).transitionDuration")
-        record("reduced motion: the bubble simply appears, centred (no bounce, no fade)",
-               st["shown"] and not st["anims"] and tr == "0s" and st["opacity"] == "1" and abs(st["bubbleMid"] - st["faceMid"]) < 2, (st, tr))
+        record("reduced motion: the bubble simply appears (no bounce, no fade)",
+               st["shown"] and not st["anims"] and tr == "0s" and st["opacity"] == "1", (st, tr))
         await ctx.close()
         await browser.close()
 
