@@ -593,6 +593,20 @@ UN_KEYWORDS = (
 )
 
 
+# The agency written as an abbreviation: "WHO" in capitals, as a whole word
+# ("WHO's" too). Lower-case "who" stays an ordinary word. A question typed
+# all in capitals ("WHO MADE YOU?") says nothing about the agency, so it is
+# not counted.
+_WHO_AGENCY = re.compile(r"(?<![A-Za-z])WHO(?![A-Za-z])")
+
+
+def mentions_who_agency(question: str) -> bool:
+    letters = [c for c in question if c.isalpha()]
+    if letters and sum(c.isupper() for c in letters) / len(letters) > 0.6:
+        return False
+    return bool(_WHO_AGENCY.search(question))
+
+
 def classify_question(question: str, history: list = None) -> str:
     q = f" {question.lower().strip()} "
     # Routing order: privacy, then data sources/capabilities, then UN
@@ -604,7 +618,7 @@ def classify_question(question: str, history: list = None) -> str:
         return "privacy"
     if match_data_sources_question(question):
         return "data_sources"
-    if any(kw in q for kw in UN_KEYWORDS):
+    if any(kw in q for kw in UN_KEYWORDS) or mentions_who_agency(question):
         return "un_question"
     if any(kw in q for kw in SABER_KEYWORDS):
         return "saber"

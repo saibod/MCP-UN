@@ -97,6 +97,18 @@ def test_classify_question_saber():
     assert app_main.classify_question("who made you?") == "saber"
 
 
+def test_classify_question_who_agency_in_capitals():
+    # "WHO" in capitals is the World Health Organization; lower-case "who" is a normal word.
+    for q in ("What does WHO say about Gaza hospitals?", "WHO's latest report on cholera",
+              "How many attacks on health care did WHO record in 2024?"):
+        assert app_main.classify_question(q) == "un_question", q
+    assert app_main.classify_question("who made you?") == "saber"
+    assert app_main.classify_question("Who made you?") == "saber"
+    assert app_main.classify_question("WHO MADE YOU?") == "saber"   # all capitals: not the agency
+    assert app_main.classify_question("who won the football world cup?") == "outside_scope"
+    assert app_main.classify_question("WHOLESALE prices of bread?") == "outside_scope"
+
+
 def test_classify_question_un():
     assert app_main.classify_question("how many refugees are there in Uganda?") == "un_question"
 
