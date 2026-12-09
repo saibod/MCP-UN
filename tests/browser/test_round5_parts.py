@@ -58,20 +58,20 @@ async def curtain(b):
             record(G, "closed by default inside section 1, nothing loaded yet, content not focusable",
                    st == {"exp": "false", "inert": True, "h": 0, "mounted": 0, "title": "How does it work? Behind the curtain", "inSec1": True} and not imgs, (st, imgs))
         await page.click("#abCurtain .cu-btn")
-        await page.wait_for_timeout(1700 if rm != "reduce" else 400)
-        o = await page.evaluate("""() => { const c = document.getElementById('abCurtain'), l = c.querySelector('.cu-left');
+        await page.wait_for_timeout(1000 if rm != "reduce" else 400)
+        o = await page.evaluate("""() => { const c = document.getElementById('abCurtain');
           return { exp: c.querySelector('.cu-btn').getAttribute('aria-expanded'), revealed: c.classList.contains('is-revealed'),
                    parts: [...c.querySelectorAll('.cu-part h4')].map(h => h.textContent), svg: !!c.querySelector('#cuPipeline svg'),
-                   left: l.getBoundingClientRect().right - c.querySelector('.cu-stage').getBoundingClientRect().left, drapeShown: getComputedStyle(l).display !== 'none',
-                   text: c.querySelector('.cu-content').textContent }; }""")
-        record(G, f"{rm}: the + opens it; the curtains part and show the six parts from the README",
-               o["exp"] == "true" and o["revealed"] and len(o["parts"]) == 6 and o["svg"] and (o["left"] <= 2 or not o["drapeShown"]), {k: o[k] for k in ("exp", "revealed", "parts", "svg", "left")})
+                   drapes: c.querySelectorAll('.cu-drape, .cu-rail, .cu-door-frame, .cu-door-leaf').length,
+                   doors: [...c.querySelectorAll('.cu-door')].map(d => d.textContent.slice(0, 20)),
+                   op: +getComputedStyle(c.querySelector('.cu-content')).opacity, text: c.querySelector('.cu-content').textContent }; }""")
+        record(G, f"{rm}: the + opens it plainly (no curtains, no door drawings) and shows the six parts from the README",
+               o["exp"] == "true" and o["revealed"] and len(o["parts"]) == 6 and o["svg"] and o["drapes"] == 0 and o["op"] == 1, {k: o[k] for k in ("exp", "revealed", "parts", "svg", "drapes", "op")})
+        record(G, f"{rm}: the three doors are a plain readable list", len(o["doors"]) == 3 and "the cache" in o["doors"][0], o["doors"])
         record(G, f"{rm}: the model names match the code (Kimi K3.1 Pro, Kimi K2.6 as the backup)",
                "Kimi K3.1 Pro" in o["text"] and "Kimi K2.6 as the backup" in o["text"])
         record(G, f"{rm}: the locked door says 403 Forbidden; 14 tools in five families",
                "403 Forbidden" in o["text"] and await page.evaluate("document.querySelectorAll('#abCurtain .cu-tab').length") == 5)
-        if rm == "reduce":
-            record(G, "reduced motion: no curtains, a plain fade", not o["drapeShown"])
         await page.click("#abCurtain .cu-btn"); await page.wait_for_timeout(1200)
         c = await page.evaluate("""() => { const c = document.getElementById('abCurtain'), body = c.querySelector('.cu-body');
           return [c.querySelector('.cu-btn').getAttribute('aria-expanded'), body.hasAttribute('inert'), Math.round(body.getBoundingClientRect().height)]; }""")
@@ -190,10 +190,41 @@ async def chat(b):
     await ctx.close()
 
 
+async def followups(b):
+    """Round 5 follow-up: the glass funnel, the number matrix, sections 4 and 5, the name UN MCP Chat."""
+    G = "test_followups"
+    for rm in ("no-preference", "reduce"):
+        ctx, page = await open_page(b, "/#about", reduced_motion=rm)
+        await page.locator(".ab-funnel").scroll_into_view_if_needed()
+        await page.wait_for_timeout(2000 if rm != "reduce" else 600)
+        f = await page.evaluate("""() => { const st = document.querySelector('.ab-funnel').closest('.ab-station'), c = st.querySelector('.ab-funnel-canvas'),
+              mx = document.querySelector('.ab-think-mx'), r = mx.getBoundingClientRect(), fr = document.querySelector('.ab-funnel').getBoundingClientRect();
+          return { pdfIcons: st.querySelectorAll('.ab-pdf, .ab-pdfs, img').length, glass: !!st.querySelector('.ab-funnel-glass .ab-fg-body'),
+                   tilt: getComputedStyle(document.querySelector('.ab-funnel')).transform !== 'none', particles: +document.querySelector('.ab-funnel').dataset.particles,
+                   count: st.querySelector('.ab-funnel-count').textContent, out: !st.querySelector('.ab-funnel-out').hidden,
+                   label: st.querySelector('.ab-funnel-out').textContent, meta: st.querySelector('[data-ab-count="reports"]').textContent,
+                   mx: [Math.round(r.width), Math.round(r.height)], mxTag: mx.tagName, fw: Math.round(fr.width) }; }""")
+        live = re.match(r"\d+", f["meta"] or "")
+        if rm == "no-preference":
+            record(G, "the PDF station is a tilted glass funnel with pages and letters pouring in",
+                   f["glass"] and f["tilt"] and f["particles"] > 20 and not f["pdfIcons"], f)
+            record(G, "the thinking station is a number matrix, the same 72px as the old icon", f["mxTag"] == "CANVAS" and f["mx"] == [72, 72], f["mx"])
+        else:
+            record(G, "reduced motion: a still funnel frame", f["glass"] and f["particles"] > 0, f["particles"])
+        record(G, f"{rm}: the counter rolls up to the live report count, then '+ live API data'",
+               bool(live) and f["out"] and f["count"] == live.group(0) and "reports + live API data" in f["label"], (f["count"], f["meta"], f["label"]))
+        await ctx.close()
+    ctx, page = await open_page(b, "/#about")
+    n = await page.evaluate("""() => { const t = document.title, body = document.body.innerText;
+      return { title: t, oldName: /Saber UN MCP|Saber's chat|Ask Saber/i.test(body + t), product: body.includes('UN MCP Chat') }; }""")
+    record(G, "the product is called UN MCP Chat (Saber is only the author)", "UN MCP Chat" in n["title"] and not n["oldName"] and n["product"], n)
+    await ctx.close()
+
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/opt/pw-browsers/chromium")
-        for f in (curtain, end_block, hero, journey, chat):
+        for f in (curtain, followups, end_block, hero, journey, chat):
             try:
                 await f(b)
             except Exception as e:

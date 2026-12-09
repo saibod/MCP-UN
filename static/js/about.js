@@ -119,7 +119,7 @@
       note: "Wanted to bring in the international side of music. Music connects us all, so let's listen to tracks from around the world.",
       links: [{ label: 'Listen to International Matters', url: 'https://youtube.com/@internationalmattermusic?si=GASdqYt905y2pNkl' },
               { label: 'Discover Comperi on SoundCloud', url: 'https://on.soundcloud.com/TkCxhBABopUuaZk90C' }] },
-    { id: 'vibeCoding', when: 'Current experiment', role: 'Saber UN MCP', where: 'Personal open source project', lane: 'side', leg: [6, 5],
+    { id: 'vibeCoding', when: 'Current experiment', role: 'UN MCP Chat', where: 'Personal open source project', lane: 'side', leg: [6, 5],
       note: 'Working on this project since the summer, to further develop how APIs and an MCP network could work in the UN sphere.',
       links: [{ label: 'Open the temporary live website', url: 'https://outside-ochre.vercel.app/' },
               { label: 'View the GitHub repository', url: 'https://github.com/saibod/MCP-UN' }] },
@@ -241,7 +241,7 @@
     { id: 'outside-resource', name: 'Outside', creator: 'Comperi', category: 'creative', url: 'https://outside.am/',
       desc: 'Comperi is the DJ, and Outside is where you can explore more music projects.', linkLabel: 'Explore Outside', music: true },
     { id: 'vercel-resource', name: 'Temporary live website', creator: 'Saber', category: 'creative', url: 'https://outside-ochre.vercel.app/',
-      desc: "The current public version of Saber's UN data and report explorer.", linkLabel: 'Open the live project', music: true }
+      desc: 'The current public version of UN MCP Chat, the UN data and report explorer.', linkLabel: 'Open the live project', music: true }
   ];
   window.ABOUT_RESOURCES = RESOURCE_ENTRIES;
 
@@ -275,12 +275,19 @@
     var st = STATIONS.map(function (s, i) {
       var vis = '';
       if (s.key === 'pdfs') {
-        vis = '<span class="ab-pdfs" aria-hidden="true"><span class="ab-pdf">PDF</span><span class="ab-pdf">PDF</span><span class="ab-pdf">PDF</span></span>' +
-          '<span class="ab-st-meta" data-ab-count="reports" hidden></span>';
+        // Round 5 follow-up: a glass funnel (funnel.js). Pages and letters pour in, few come
+        // out, into a counter that rolls up to the live report count.
+        vis = '<span class="ab-funnel" aria-hidden="true"><canvas class="ab-funnel-canvas"></canvas>' +
+          '<svg class="ab-funnel-glass" viewBox="0 0 120 96" focusable="false">' +
+          '<path class="ab-fg-body" d="M14 16 L54 72 L54 88 L66 88 L66 72 L106 16 Z"/>' +
+          '<path class="ab-fg-shine" d="M24 20 L56 66"/>' +
+          '<ellipse class="ab-fg-rim" cx="60" cy="16" rx="46" ry="7"/></svg></span>' +
+          '<span class="ab-funnel-out" hidden><span class="ab-funnel-count" aria-hidden="true">0</span><span aria-hidden="true"> reports + live API data</span></span>' +
+          '<span class="ab-st-meta sr-only" data-ab-count="reports" hidden></span>';
       } else if (s.key === 'pipes') {
         vis = '<span class="ab-pipes"><span class="ab-pipe-chip">UNHCR API</span><span class="ab-pipe-chip">UNOPS (IATI)</span><span class="ab-pipe-chip">UN Data Commons</span></span>';
       } else if (s.key === 'think') {
-        vis = '<img class="ab-think" src="/static/img/saber-thinking.svg" alt="" width="72" height="72" loading="lazy" decoding="async">';
+        vis = '<canvas class="ab-think ab-think-mx" aria-hidden="true"></canvas>'; // round 5: falling numbers (matrix-thinking.js), same 72px
       } else {
         vis = '<span class="ab-bubble"><span class="ab-bubble-num">117.8 million</span><span class="ab-bubble-chip">UNHCR Global Trends 2025</span></span>';
       }
@@ -388,7 +395,8 @@
       '<h3 class="ab-sub-h">Live data pipes</h3>' +
       '<ul class="ab-live-grid" id="abLive">' + pipes + '</ul>' +
       '<p class="ab-small">Spot a wrong number? Tell me, and I\'ll fix it and credit you. Calculated figures are marked † on the Dashboard, with the maths shown.</p>') +
-      section(4, 'abLibrary', 'The report library', '<div class="ab-lib" id="abLib">' + skeleton('Loading the report library…') + '</div>');
+      section(4, 'abLibrary', 'The report library', '<div class="ab-lib" id="abLib">' + skeleton('Loading the report library…') + '</div>', '',
+        'Every report the chat can read, grouped by agency, with a search');
   }
   function dashSources() {
     return section(7, 'abDashSources', "The Dashboard's sources", '<div class="ab-dsrc" id="abDashSrc"></div>', '', 'Every source behind the Dashboard figures');
@@ -436,7 +444,7 @@
       '<p class="section-note">These are independent references and experiments, not endorsements by the UN. Repository and Space status may change.</p>' +
       '<div class="ab-chips" id="resourceFilters" role="group" aria-label="Filter by category">' + chips + '</div>' +
       '<p class="sr-only" id="abResCount" aria-live="polite"></p>' +
-      '<div class="ab-masonry" id="resourceGrid">' + cards + '</div>');
+      '<div class="ab-masonry" id="resourceGrid">' + cards + '</div>', '', 'People, repositories and tools worth a look');
   }
 
   // Round 5: the shared end block (end-block.js) replaces "Want the longer version?".

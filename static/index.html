@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#08090d" media="(prefers-color-scheme: dark)">
-<title>Saber, UN MCP Live Data and Report Explorer</title>
+<title>UN MCP Chat, live UN data and report explorer</title>
 <link rel="icon" type="image/webp" href="/static/faces/gaze_px0p0_py0p0_256.webp">
 <!-- Doto: open licensed (OFL) dotted-display font, used only for the
      heading system (see .heading-dotted below) - inspired by, not copied
@@ -102,7 +102,6 @@
   --tent-sky-1: rgba(110, 130, 150, 0.16);
   --tent-sky-2: rgba(110, 130, 150, 0.04);
   /* Round 5, Parts D to F: the curtain, the matcha, the matrix strip. */
-  --curtain-1: #2b0b12; --curtain-2: #14040a; --curtain-rail: #3a3d4a;
   --m-wood: #6b4a2b; --m-wood-edge: #4a321c; --m-chawan: #2a2d36; --m-rim: #f59e0b; --m-tea: #8fbf6a; --m-foam: #b7d98f;
   --m-bamboo: #d9c48e; --m-water: #7cc4f0; --m-steam: rgba(231, 233, 238, 0.5);
   --matrix: #34d399;
@@ -184,7 +183,6 @@
   --track: #e7e5df;
   --tent-sky-1: rgba(70, 95, 120, 0.14);
   --tent-sky-2: rgba(70, 95, 120, 0.03);
-  --curtain-1: #7a2a1d; --curtain-2: #4e170f; --curtain-rail: #5d6272;
   --m-wood: #b07a4a; --m-wood-edge: #8a5a34; --m-chawan: #ece6da; --m-rim: #b45309; --m-bamboo: #b89a55; --m-water: #4aa8e0; --m-steam: rgba(52, 56, 70, 0.35);
   --matrix: #047857;
   color-scheme: light;
@@ -240,7 +238,6 @@
   --track: #e7e5df;
   --tent-sky-1: rgba(70, 95, 120, 0.14);
   --tent-sky-2: rgba(70, 95, 120, 0.03);
-  --curtain-1: #7a2a1d; --curtain-2: #4e170f; --curtain-rail: #5d6272;
   --m-wood: #b07a4a; --m-wood-edge: #8a5a34; --m-chawan: #ece6da; --m-rim: #b45309; --m-bamboo: #b89a55; --m-water: #4aa8e0; --m-steam: rgba(52, 56, 70, 0.35);
   --matrix: #047857;
   color-scheme: light;
@@ -2352,22 +2349,9 @@ a.ab-btn:active { transform: scale(0.97); }
 .cu.is-open .cu-body { grid-template-rows: 1fr; }
 .cu.is-closing .cu-body { grid-template-rows: 1fr; }
 .cu-clip { min-height: 0; overflow: hidden; }
-.cu-stage { position: relative; margin-top: 1rem; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: var(--panel); min-height: 340px; }
+.cu-stage { position: relative; margin-top: 1rem; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: var(--panel); }
 .cu-content { padding: 1.5rem 1.5rem 2rem; opacity: 0; transition: opacity var(--motion-base) var(--ease-out); }
 .cu.is-revealed .cu-content { opacity: 1; }
-/* The curtains: fabric folds from gradients, a thin amber trim, a rail on top. */
-.cu-rail { position: absolute; left: 0; right: 0; top: 0; height: 10px; z-index: 3; background: var(--curtain-rail); box-shadow: 0 2px 6px var(--shadow-2); }
-.cu-drape { position: absolute; top: 0; bottom: 0; width: 50.5%; z-index: 2; pointer-events: none;
-  background: repeating-linear-gradient(90deg, var(--curtain-1) 0 18px, var(--curtain-2) 30px, var(--curtain-1) 46px), var(--curtain-1);
-  box-shadow: inset 0 -3px 0 var(--accent1); transform: translateX(var(--off, 0)); transition: transform var(--motion-base) var(--ease-in-out); }
-.cu-left { left: 0; border-right: 2px solid var(--accent1); --off: -101%; transform-origin: 0 0; }
-.cu-right { right: 0; border-left: 2px solid var(--accent1); --off: 101%; transform-origin: 100% 0; }
-.cu.is-covered .cu-drape { transform: none; }
-.cu.is-parting .cu-left { animation: cu-part-l var(--motion-slow) var(--ease-out) both; }
-.cu.is-parting .cu-right { animation: cu-part-r var(--motion-slow) var(--ease-out) both; }
-/* The sway: the hem trails a little (a slight skew that settles), no bounce. */
-@keyframes cu-part-l { 0% { transform: none; } 70% { transform: translateX(-92%) skewX(-1.5deg); } 100% { transform: translateX(-101%); } }
-@keyframes cu-part-r { 0% { transform: none; } 70% { transform: translateX(92%) skewX(1.5deg); } 100% { transform: translateX(101%); } }
 .cu-part { margin-top: 2rem; }
 .cu-part:first-child { margin-top: 0; }
 .cu-part h4 { font-family: var(--font-heading); font-size: 1.05rem; margin: 0 0 0.75rem; color: var(--text); }
@@ -2407,19 +2391,15 @@ a.ab-btn:active { transform: scale(0.97); }
 .cu-tools { display: grid; gap: 0.5rem; }
 .cu-tool { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; color: var(--text-secondary); font-size: 0.9rem; }
 .cu-note { font-size: 0.85rem !important; color: var(--muted) !important; }
-.cu-doors { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.cu-door p { font-size: 0.88rem; margin: 0.5rem 0 0; }
-.cu-door-frame { height: 110px; border: 3px solid var(--data-3); border-bottom: 0; border-radius: 10px 10px 0 0; perspective: 600px; background: var(--quiet-surface); }
-.cu-door-leaf { height: 100%; background: var(--data-4); border-radius: 6px 6px 0 0; transform-origin: 0 50%; display: grid; place-items: center; transform: rotateY(0); transition: transform var(--motion-slow) var(--ease-out); }
-.cu.is-revealed .cu-door:not(.is-locked) .cu-door-leaf { transform: rotateY(-62deg); }
-.cu.is-revealed .cu-door:nth-child(2) .cu-door-leaf { transition-delay: var(--motion-stagger); }
-.cu-lock { font-size: 1.4rem; }
+.cu-doors { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
+.cu-door { display: flex; gap: 0.75rem; align-items: baseline; }
+.cu-door-n { font-family: var(--font-mono); font-weight: 700; color: var(--accent-text); min-width: 1.4em; }
+.cu-door p { font-size: 0.92rem; margin: 0; }
 .cu-403 { font-family: var(--font-mono); font-weight: 700; color: var(--danger-text) !important; }
 .cu-screens { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.4rem; }
-@media (max-width: 640px) { .cu-versus, .cu-doors { grid-template-columns: minmax(0, 1fr); } .cu-content { padding: 1.1rem; } }
+@media (max-width: 640px) { .cu-versus { grid-template-columns: minmax(0, 1fr); } .cu-content { padding: 1.1rem; } }
 @media (prefers-reduced-motion: reduce) {
-  .cu-drape, .cu-rail { display: none; }
-  .cu-body, .cu-reveal, .cu-door-leaf, .cu-node rect { transition: none; }
+  .cu-body, .cu-reveal, .cu-node rect { transition: none; }
   .cu-content { transition: opacity var(--motion-fast) var(--ease-in-out); }
   .cu-reveal { opacity: 1; }
 }
@@ -2493,6 +2473,20 @@ a.ab-btn:active { transform: scale(0.97); }
 .mx-canvas { display: block; width: min(100%, 420px); height: 72px; }
 .mx-canvas.is-still { animation: mx-pulse 1.6s var(--ease-in-out) infinite alternate; }
 @keyframes mx-pulse { from { opacity: 0.55; } to { opacity: 1; } }
+
+
+/* Round 5 follow-up: section 1's glass funnel (funnel.js) and the falling numbers at "Thinking". */
+.ab-funnel { position: relative; display: block; width: 120px; height: 96px; transform: perspective(320px) rotateX(14deg) rotate(-7deg); }
+.ab-funnel-glass, .ab-funnel-canvas { position: absolute; left: 0; top: 0; width: 120px; height: 96px; }
+.ab-funnel-canvas { z-index: 1; }
+.ab-funnel-glass { overflow: visible; }
+.ab-fg-body { fill: var(--ds-glass-bg); stroke: var(--ds-glass-edge); stroke-width: 1.2; stroke-linejoin: round; }
+.ab-fg-rim { fill: none; stroke: var(--ds-glass-edge); stroke-width: 1.4; }
+.ab-fg-shine { fill: none; stroke: var(--ds-gloss-hi); stroke-width: 2; stroke-linecap: round; opacity: 0.5; }
+.ab-funnel-out { display: block; font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-secondary); }
+.ab-funnel-out[hidden] { display: block; visibility: hidden; } /* keeps its line: no layout shift */
+.ab-funnel-count { font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.ab-think-mx { background: var(--quiet-surface); }
 
 /* Browse sources (round 3, step 11): a grid of boxes, grouped by organisation. */
 .source-lib-tools { display: grid; gap: 0.6rem; margin: 0.5rem 0 0.75rem; }
@@ -4374,6 +4368,7 @@ async function ask() {
 <script src="/static/js/curtain.js"></script>
 <script src="/static/js/hero-crowd.js"></script>
 <script src="/static/js/matrix-thinking.js"></script>
+<script src="/static/js/funnel.js"></script>
 
 <!-- 2. External libraries, and everything that needs them -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">

@@ -16,11 +16,11 @@
   </g>
   <line x1="236" y1="290" x2="300" y2="290" stroke="#64748b" stroke-width="2.5" marker-end="url(#a)"/>
 
-  <!-- 2 Saber picks a tool -->
+  <!-- 2 UN MCP Chat picks a tool -->
   <g transform="translate(306,200)">
     <rect width="220" height="180" rx="16" fill="#0f172a"/>
     <text x="110" y="48" text-anchor="middle" font-size="30">🧠</text>
-    <text x="110" y="84" text-anchor="middle" font-size="18" font-weight="700" fill="#f8fafc">2 · Saber picks a tool</text>
+    <text x="110" y="84" text-anchor="middle" font-size="15" font-weight="700" fill="#f8fafc">2 · UN MCP Chat picks a tool</text>
     <text x="110" y="110" text-anchor="middle" font-size="14" fill="#94a3b8">Kimi (Moonshot) reads the</text>
     <text x="110" y="130" text-anchor="middle" font-size="14" fill="#94a3b8">question and chooses which</text>
     <text x="110" y="150" text-anchor="middle" font-size="14" fill="#94a3b8">tool to call, with which filters</text>
@@ -61,5 +61,5 @@
     <text x="87" y="144" text-anchor="middle" font-size="13" fill="#64748b">+ what it leaves out</text>
   </g>
 
-  <text x="600" y="530" text-anchor="middle" font-size="15" fill="#64748b">No data found? Saber says so. It's allowed to fetch, not to fill gaps from memory.</text>
+  <text x="600" y="530" text-anchor="middle" font-size="15" fill="#64748b">No data found? UN MCP Chat says so. It's allowed to fetch, not to fill gaps from memory.</text>
 </svg>

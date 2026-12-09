@@ -23,8 +23,7 @@
     '<span class="cu-title">How does it work? Behind the curtain</span><span class="ab-exp-icon" aria-hidden="true">+</span></button></h3>' +
     '<div class="cu-body" id="cuBody" inert><div class="cu-clip">' +
     '<div class="cu-stage"><div class="cu-content" id="cuContent"></div>' +
-    '<div class="cu-rail" aria-hidden="true"></div>' +
-    '<div class="cu-drape cu-left" aria-hidden="true"></div><div class="cu-drape cu-right" aria-hidden="true"></div></div>' +
+    '</div>' +
     '</div></div></div>';
 
   var root = host.querySelector('.cu'), btn = root.querySelector('.cu-btn'), body = root.querySelector('.cu-body');
@@ -53,7 +52,7 @@
     var reports = liveCount('reports'), agencies = liveCount('agencies');
     var steps = [
       ['You ask', 'in everyday language, for example “How many refugees from Syria between 2020 and 2024?” Follow-up questions keep the conversation\'s context.'],
-      ['Saber picks a tool.', 'The AI model (Kimi K3.1 Pro, by Moonshot AI, with Kimi K2.6 as the backup) reads the question and decides which tool to use, with which filters.'],
+      ['UN MCP Chat picks a tool.', 'The AI model (Kimi K3.1 Pro, by Moonshot AI, with Kimi K2.6 as the backup) reads the question and decides which tool to use, with which filters.'],
       ['Real data comes back', 'from the UNHCR API, UNOPS via IATI, UN Data Commons or the report library. Not from the AI\'s memory.'],
       ['You get the answer:', 'the number, a chart, the source, the year, and what the number leaves out.']
     ].map(function (s, i) { return '<li class="cu-step" style="--i:' + i + '"><span class="cu-step-n">' + (i + 1) + '</span><p><strong>' + esc(s[0]) + '</strong> ' + esc(s[1]) + '</p></li>'; }).join('');
@@ -74,21 +73,20 @@
       return '<div class="cu-tools" role="tabpanel" id="cuPanel' + i + '" aria-labelledby="cuTab' + i + '"' + (i ? ' hidden' : '') + '>' +
         f[2].map(function (t) { return '<div class="cu-tool"><code class="cu-chip">' + esc(t[0]) + '</code><span>' + esc(t[1]) + '</span></div>'; }).join('') + '</div>';
     }).join('');
-    var door = function (n, title, line, locked) {
-      return '<li class="cu-door' + (locked ? ' is-locked' : '') + '"><div class="cu-door-frame" aria-hidden="true"><div class="cu-door-leaf">' +
-        (locked ? '<span class="cu-lock">🔒</span>' : '') + '</div></div>' +
-        '<p><strong>Door ' + n + ', ' + esc(title) + '.</strong> ' + esc(line) + '</p>' + (locked ? '<p class="cu-403">403 Forbidden</p>' : '') + '</li>';
+    var door = function (n, title, line, locked) { // a plain list (round 5 follow-up: no door drawing over the words)
+      return '<li class="cu-door' + (locked ? ' is-locked' : '') + '"><span class="cu-door-n" aria-hidden="true">' + (locked ? '🔒' : n) + '</span>' +
+        '<p><strong>Door ' + n + ', ' + esc(title) + '.</strong> ' + esc(line) + (locked ? ' <span class="cu-403">403 Forbidden</span>' : '') + '</p></li>';
     };
     content.innerHTML =
       '<section class="cu-part"><h4>How one question travels</h4>' +
-      '<figure class="cu-figure"><div class="cu-svg" id="cuPipeline" role="img" aria-label="Four steps: you ask in plain language; Saber, powered by Kimi, picks a tool; real data comes back from the UNHCR API, UNOPS via IATI, UN Data Commons or the report library; the answer arrives with a chart, source and year."></div></figure>' +
+      '<figure class="cu-figure"><div class="cu-svg" id="cuPipeline" role="img" aria-label="Four steps: you ask in plain language; UN MCP Chat, powered by Kimi, picks a tool; real data comes back from the UNHCR API, UNOPS via IATI, UN Data Commons or the report library; the answer arrives with a chart, source and year."></div></figure>' +
       '<ol class="cu-steps">' + steps + '</ol></section>' +
       '<section class="cu-part"><h4>The same trip, as the code sees it</h4><div class="cu-diagram-wrap" id="cuDiagram">' + diagram + '</div></section>' +
       '<section class="cu-part"><h4>Why use tools instead of just asking the AI?</h4>' +
       '<p>A language model will happily make up a number that sounds right. Here it never needs to: every number in an answer was handed to it by a tool a moment earlier.</p>' +
       '<div class="cu-versus"><div class="cu-vs cu-vs-guess"><p class="cu-vs-k">From the model\'s memory</p><p class="cu-vs-num" aria-label="a made-up number">?.? million</p><p>Sounds right. No source, no year.</p></div>' +
       '<div class="cu-vs cu-vs-tool"><p class="cu-vs-k">Handed over by a tool</p><p class="cu-vs-num"><code class="cu-chip">get_refugee_population</code></p><p>The UNHCR API\'s own number, with its source and year.</p></div></div></section>' +
-      '<section class="cu-part"><h4>The toolbox: 14 things Saber can do</h4>' +
+      '<section class="cu-part"><h4>The toolbox: 14 things UN MCP Chat can do</h4>' +
       '<p>A tool is a small function the AI is allowed to call. Each one asks one official source one kind of question. They are tried in this order: verified figures first, live data next, reports next, official websites last.</p>' +
       '<div class="cu-tabs" role="tablist" aria-label="Tool families">' + families + '</div>' + panels +
       '<p class="cu-note">The Chat also shows UN System Data Commons indicators live, each naming its source exactly as the UN publishes it. There is no AI in that part.</p></section>' +
@@ -156,21 +154,16 @@
     setOpen(true);
     body.removeAttribute('inert');
     root.classList.remove('is-closing');
-    root.classList.add('is-open', 'is-covered');
-    if (REDUCED) { root.classList.remove('is-covered'); root.classList.add('is-revealed'); return; }
-    // The curtains cover the stage while it opens, then part.
-    busy = setTimeout(function () {
-      root.classList.remove('is-covered'); root.classList.add('is-revealed', 'is-parting');
-      busy = setTimeout(function () { root.classList.remove('is-parting'); }, ms('--motion-slow', 900));
-    }, ms('--motion-base', 520));
+    root.classList.add('is-open', 'is-revealed'); // plain open: the panel grows and the text fades in (no curtains)
   }
   function close() {
     clearTimeout(busy);
     setOpen(false);
     body.setAttribute('inert', '');
-    if (REDUCED) { root.classList.remove('is-open', 'is-revealed'); return; }
-    root.classList.remove('is-parting', 'is-revealed'); root.classList.add('is-closing', 'is-covered');
-    busy = setTimeout(function () { root.classList.remove('is-open', 'is-closing', 'is-covered'); }, ms('--motion-base', 520));
+    root.classList.remove('is-revealed');
+    if (REDUCED) { root.classList.remove('is-open'); return; }
+    root.classList.add('is-closing');
+    busy = setTimeout(function () { root.classList.remove('is-open', 'is-closing'); }, ms('--motion-base', 520));
   }
   btn.addEventListener('click', function () { if (btn.getAttribute('aria-expanded') === 'true') close(); else open(); });
   window.SaberCurtain = { open: open, close: close };

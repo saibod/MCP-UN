@@ -17,10 +17,10 @@ small table; tests/test_deploy_config.py keeps the two ports in step.
 -->
 
 <p align="center">
-  <img src="docs/images/hero.svg" alt="A stack of PDF pages flows through Saber, a smiling chat assistant, and comes out as one answer: 117.8 million forcibly displaced at end-2025, with its source, UNHCR Global Trends 2025." width="100%">
+  <img src="docs/images/hero.svg" alt="A stack of PDF pages flows through UN MCP Chat, a smiling chat assistant, and comes out as one answer: 117.8 million forcibly displaced at end-2025, with its source, UNHCR Global Trends 2025." width="100%">
 </p>
 
-# Saber · UN Data Dashboard 🌍
+# UN MCP Chat · UN Data Dashboard 🌍
 
 **Ask the UN's data a question in plain language. Get the number, the year, and the receipt.**
 
@@ -41,7 +41,7 @@ This project puts a **chat** and a **scrolling dashboard** in front of both. Any
 
 1. [The idea in 30 seconds](#the-idea-in-30-seconds)
 2. [How one question travels](#how-one-question-travels)
-3. [The toolbox: 14 things Saber can do](#the-toolbox-14-things-saber-can-do)
+3. [The toolbox: 14 things UN MCP Chat can do](#the-toolbox-14-things-un-mcp-chat-can-do)
 4. [The report library](#the-report-library-three-doors-one-locked)
 5. [What's on screen](#whats-on-screen)
 6. [Words used on this page](#words-used-on-this-page)
@@ -71,13 +71,13 @@ Three rules shape everything in this project:
 ## How one question travels
 
 <p align="center">
-  <img src="docs/images/pipeline.svg" alt="Four steps: you ask in plain language; Saber, powered by Kimi, picks a tool; real data comes back from the UNHCR API, UNOPS via IATI, UN Data Commons or the report library; the answer arrives with a chart, source and year." width="100%">
+  <img src="docs/images/pipeline.svg" alt="Four steps: you ask in plain language; UN MCP Chat, powered by Kimi, picks a tool; real data comes back from the UNHCR API, UNOPS via IATI, UN Data Commons or the report library; the answer arrives with a chart, source and year." width="100%">
 </p>
 
 In four steps:
 
 1. **You ask** in everyday language, for example *"How many refugees from Syria between 2020 and 2024?"* Follow-up questions keep the conversation's context.
-2. **Saber picks a tool.** The AI model (Kimi K3.1 Pro, by Moonshot AI, with Kimi K2.6 as the backup) reads the question and decides which tool to use, with which filters (here: refugees, from Syria, 2020 to 2024).
+2. **UN MCP Chat picks a tool.** The AI model (Kimi K3.1 Pro, by Moonshot AI, with Kimi K2.6 as the backup) reads the question and decides which tool to use, with which filters (here: refugees, from Syria, 2020 to 2024).
 3. **Real data comes back** from a UN data service or from the report library. Not from the AI's memory.
 4. **You get the answer**: the number, a chart, the source, the year, and what the number leaves out.
 
@@ -108,7 +108,7 @@ sequenceDiagram
 
 ---
 
-## The toolbox: 14 things Saber can do
+## The toolbox: 14 things UN MCP Chat can do
 
 A **tool** is a small function the AI is allowed to call. Each one asks one official source one kind of question.
 
@@ -169,7 +169,7 @@ flowchart TB
       A2 --> A3[Live map: UNHCR + UNOPS<br/>records by country]
     end
     subgraph Chat["💬 Chat: ask anything"]
-      B1[Saber MCP Chat<br/>APIs + report library] --- B2[Official UN System<br/>Data Commons, no AI]
+      B1[UN MCP Chat<br/>APIs + report library] --- B2[Official UN System<br/>Data Commons, no AI]
     end
     subgraph About["👋 About: who and why"]
       C1[The story, every source,<br/>and the rabbit holes]

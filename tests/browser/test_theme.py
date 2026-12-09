@@ -33,7 +33,7 @@ STATE = """() => ({ bg: """ + PAGE_BG + """,
   theme: window.siteTheme && window.siteTheme(),
   scene: (() => { const e = document.querySelector('#dashStory .ds-ret-path, #dashStory svg [class]'); return e ? getComputedStyle(e).stroke + getComputedStyle(e).fill : ''; })(),
   tile: (() => { const t = document.querySelector('#leafletMap img.leaflet-tile'); return t ? t.src : ''; })(),
-  canvases: [...document.querySelectorAll('canvas[data-theme-drawn]')].map(c => c.dataset.themeDrawn),
+  canvases: [...document.querySelectorAll('canvas[data-theme-drawn]')].filter(c => c.getClientRects().length).map(c => c.dataset.themeDrawn),
   wide: document.documentElement.scrollWidth > innerWidth + 1 })"""
 
 
@@ -73,7 +73,7 @@ async def main():
                 record("Dashboard: the map tiles follow the theme (dark tiles, then light)", "dark_all" in d["tile"] and "voyager" in l["tile"], (d["tile"][-40:], l["tile"][-40:]))
             if d["canvases"] or l["canvases"]:
                 # A canvas off screen is paused (it redraws once back in view): look at it in view.
-                await page.evaluate("document.querySelector('canvas[data-theme-drawn]').scrollIntoView({ block: 'center', behavior: 'instant' })"); await page.wait_for_timeout(900)
+                await page.evaluate("[...document.querySelectorAll('canvas[data-theme-drawn]')].find(c => c.getClientRects().length).scrollIntoView({ block: 'center', behavior: 'instant' })"); await page.wait_for_timeout(900)
                 l = await page.evaluate(STATE)
                 record(f"{tab}: the canvases redraw with the theme", d["canvases"] != l["canvases"], (d["canvases"], l["canvases"]))
             record(f"{tab}: no sideways overflow in either theme", not d["wide"] and not l["wide"])

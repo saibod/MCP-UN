@@ -27,13 +27,13 @@
   </g>
   <polygon points="842,235 862,245 842,255" fill="#38bdf8"/>
 
-  <!-- Saber in the middle -->
+  <!-- UN MCP Chat in the middle -->
   <g transform="translate(600,245)">
     <circle r="88" fill="#1e293b" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6 8"/>
     <circle r="56" fill="#38bdf8"/>
     <circle cx="-18" cy="-8" r="7" fill="#0f172a"/><circle cx="18" cy="-8" r="7" fill="#0f172a"/>
     <path d="M -20 16 Q 0 32 20 16" stroke="#0f172a" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <text y="118" text-anchor="middle" font-size="16" fill="#cbd5e1">Saber: fetches, reads,</text>
+    <text y="118" text-anchor="middle" font-size="16" fill="#cbd5e1">UN MCP Chat: fetches, reads,</text>
     <text y="138" text-anchor="middle" font-size="16" fill="#cbd5e1">never invents</text>
   </g>
 

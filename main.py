@@ -127,7 +127,7 @@ MAX_REPORT_CHARS = 150_000  # ~40k tokens - keeps a single report read affordabl
 # Part C: the sourcing section, in Saber's words. Step 4 (UN websites) is
 # included only when web search is configured (SEARCH_PROVIDER).
 SOURCING_PROMPT_HEAD = (
-    "You are Saber, the assistant on a personal prototype that explains official UN data.\n"
+    "You are UN MCP Chat, the assistant on Saber's personal prototype that explains official UN data.\n"
     "You are not an official UN service.\n\n"
     "SCOPE\n"
     "- Answer questions about the United Nations, its agencies, funds and programmes,\n"
@@ -212,7 +212,7 @@ LEGACY_WEB_NOTES = (
 )
 
 SYSTEM_PROMPT_BODY = (
-    "You are Saber, an assistant for a live UN data dashboard covering UNHCR "
+    "You are UN MCP Chat, an assistant for a live UN data dashboard covering UNHCR "
     "(refugees, asylum, demographics, durable solutions) and UNOPS (infrastructure "
     "projects), plus their public annual/financial reports. Always call a tool to "
     "answer data questions instead of relying on your own knowledge. If a tool "

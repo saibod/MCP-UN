@@ -47,7 +47,7 @@ PASSES = [
     ("imo", "Information Management Officer (Digital)", "2023 to April 2026"),
     ("bjj", "Competitor and learner", "Ongoing"),
     ("intlMatters", "Music from around the world", "Ongoing side project"),
-    ("vibeCoding", "Saber UN MCP", "Current experiment"),
+    ("vibeCoding", "UN MCP Chat", "Current experiment"),
     ("next", "Next: new opportunities in the tech space.", "Coming soon"),
 ]
 PLACES = ["Tunisia", "Italy", "France (Lyon)", "Canada (Toronto)", "Shenzhen (China)", "Denmark (Copenhagen)", "Taiwan"]
@@ -241,11 +241,12 @@ async def main():
                and "Built for anyone who hears “refugee crisis” and wants to see the real numbers, not the ones that come from an opinion or a feeling." in copy, copy[:200])
         big = await page.evaluate("[getComputedStyle(document.querySelector('.ab-bubble-num')).color, getComputedStyle(document.body).color]")
         record("the 117.8 million in section 1 is the normal text colour", big[0] == big[1], big)
-        # 6 and 7: closed by default, open and close with the + button
-        exp = await page.evaluate("""() => ['abMusic', 'abDashSources'].map(id => { const s = document.getElementById(id), b = s.querySelector('.ab-exp-btn'), body = s.querySelector('.ab-exp-body');
+        # 4, 5, 6 and 7: closed by default, open and close with the + button
+        exp = await page.evaluate("""() => ['abLibrary', 'abBrains', 'abMusic', 'abDashSources'].map(id => { const s = document.getElementById(id), b = s.querySelector('.ab-exp-btn'), body = s.querySelector('.ab-exp-body');
             return [b.getAttribute('aria-expanded'), body.hasAttribute('inert'), Math.round(body.getBoundingClientRect().height), s.querySelector('.ab-exp-teaser').textContent]; })""")
-        record("sections 6 and 7 are closed by default, with a teaser, and their content is not focusable",
-               exp == [["false", True, 0, "Comperi, International Matters and Outside"], ["false", True, 0, "Every source behind the Dashboard figures"]], exp)
+        record("sections 4, 5, 6 and 7 are closed by default, with a teaser, and their content is not focusable",
+               exp == [["false", True, 0, "Every report the chat can read, grouped by agency, with a search"],
+                       ["false", True, 0, "People, repositories and tools worth a look"], ["false", True, 0, "Comperi, International Matters and Outside"], ["false", True, 0, "Every source behind the Dashboard figures"]], exp)
         await page.focus("#abMusic .ab-exp-btn"); await page.keyboard.press("Enter"); await page.wait_for_timeout(800)
         op = await page.evaluate("(() => { const s = document.getElementById('abMusic'); return [s.querySelector('.ab-exp-btn').getAttribute('aria-expanded'), s.querySelector('.ab-exp-body').hasAttribute('inert'), s.querySelector('.ab-exp-body').getBoundingClientRect().height > 100, s.querySelector('.ab-exp-icon').textContent]; })()")
         await page.keyboard.press("Space"); await page.wait_for_timeout(800)
@@ -294,6 +295,9 @@ async def main():
         order = await page.evaluate("""() => [...document.querySelectorAll('#abLib .ab-libgroup')].map(g =>
             [...g.querySelectorAll('.ab-libbox')].map(r => r.dataset.year).filter(Boolean))""")
         record("each agency's reports are newest first", all(y == sorted(y, reverse=True) for y in order))
+        await page.click("#abLibrary .ab-exp-btn"); await page.wait_for_timeout(800)
+        lo = await page.evaluate("[document.querySelector('#abLibrary .ab-exp-btn').getAttribute('aria-expanded'), document.querySelector('#abLibrary .ab-exp-body').hasAttribute('inert')]")
+        record("the + opens section 4 (the report library)", lo == ["true", False], lo)
         await page.fill("#abLibSearch", "global trends")
         found = await page.evaluate("[...document.querySelectorAll('#abLib .ab-libbox')].filter(b => !b.hidden).length")
         record("the library search narrows the boxes", 0 < found < truth["reports"], found)
@@ -356,6 +360,9 @@ async def main():
         record("the arrow keys and buttons move one boarding pass", (c1, c2, c3) == (["china"], ["uToronto"], ["china"]), (c1, c2, c3))
 
         # ---------- borrowed brains ----------
+        await page.click("#abBrains .ab-exp-btn"); await page.wait_for_timeout(800)
+        bo = await page.evaluate("[document.querySelector('#abBrains .ab-exp-btn').getAttribute('aria-expanded'), document.querySelector('#abBrains .ab-exp-body').hasAttribute('inert')]")
+        record("the + opens section 5 (borrowed brains)", bo == ["true", False], bo)
         res = await page.evaluate("""() => ({ n: document.querySelectorAll('#resourceGrid .ab-res').length,
             chips: [...document.querySelectorAll('#resourceFilters .ab-chip')].map(b => [b.dataset.filter, +b.querySelector('.ab-chip-n').textContent]),
             build: ['claude-code','openai-codex','kimi-k26','kimi-k3','xirp','face-looker'].filter(id => document.querySelector('#resourceGrid #' + id)).length })""")
