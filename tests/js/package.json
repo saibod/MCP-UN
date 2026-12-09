@@ -1,0 +1,7 @@
+{
+  "name": "mcp-un-js-tests",
+  "private": true,
+  "description": "Unit tests for the site's front-end components, run in jsdom (test-only; nothing here ships with the site).",
+  "scripts": { "test": "node --test" },
+  "devDependencies": { "jsdom": "24.1.3" }
+}

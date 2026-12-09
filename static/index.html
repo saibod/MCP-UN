@@ -2154,8 +2154,12 @@ a.ab-btn:active { transform: scale(0.97); }
 .ab-in { transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out); }
 
 /* page level: reading progress, back to top */
-.ab-progress { position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 60; pointer-events: none; }
-.ab-progress span { display: block; height: 100%; background: var(--accent-dynamic); transform-origin: left center; transform: scaleX(0); }
+/* The reading-progress line: one shared component (progress-bar.js), coloured per tab
+   by --progress-color (About: the theme accent; Dashboard: UN blue). */
+.sb-progress { position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 60; pointer-events: none; }
+.sb-progress[hidden] { display: none; }
+.sb-progress-fill { display: block; height: 100%; background: var(--progress-color, var(--accent-dynamic)); transform-origin: left center; transform: scaleX(0); }
+@media (prefers-reduced-motion: reduce) { .sb-progress-fill { transition: none; } }
 .ab-totop {
   position: fixed; right: 18px; bottom: 18px; z-index: 30; width: 42px; height: 42px; padding: 0; display: grid; place-items: center; border-radius: 50%;
   border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 1.1rem; cursor: pointer;
@@ -4366,6 +4370,7 @@ async function ask() {
      so they load after the marker (MOTION.md section 13). -->
 <script src="/static/js/about-geo.js"></script>
 <script src="/static/js/about-motion.js"></script>
+<script src="/static/js/progress-bar.js"></script>
 <script src="/static/js/curtain.js"></script>
 <script src="/static/js/hero-crowd.js"></script>
 <script src="/static/js/matrix-thinking.js"></script>

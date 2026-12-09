@@ -388,11 +388,7 @@
 
   // ---------- page level: progress line, back to top, side dots, parallax ----------
   safe('page', function () {
-    var bar = document.createElement('div');
-    bar.className = 'ab-progress'; bar.setAttribute('aria-hidden', 'true');
-    bar.innerHTML = '<span></span>';
-    panel.appendChild(bar);
-    var fill = bar.firstChild;
+    // The reading-progress line is the shared component (progress-bar.js, round 5).
 
     var top = document.createElement('button');
     top.type = 'button'; top.className = 'ab-totop'; top.setAttribute('aria-label', 'Back to top');
@@ -435,7 +431,6 @@
       queued = false;
       if (!active()) return;
       var doc = document.documentElement, max = Math.max(1, doc.scrollHeight - window.innerHeight), y = window.scrollY || doc.scrollTop;
-      fill.style.transform = 'scaleX(' + clamp01(y / max).toFixed(4) + ')';
       var shown = y > window.innerHeight;
       top.classList.toggle('is-shown', shown);
       top.tabIndex = shown ? 0 : -1;
