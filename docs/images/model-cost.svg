@@ -7,7 +7,7 @@
     <line x1="90" y1="340" x2="560" y2="340"/><line x1="90" y1="282.5" x2="560" y2="282.5"/><line x1="90" y1="225" x2="560" y2="225"/><line x1="90" y1="167.5" x2="560" y2="167.5"/><line x1="90" y1="110" x2="560" y2="110"/>
   </g>
   <g font-size="13" fill="#94a3b8" text-anchor="end"><text x="80" y="344">$0</text><text x="80" y="286">$4</text><text x="80" y="229">$8</text><text x="80" y="171">$12</text><text x="80" y="114">$16</text></g>
-  <!-- K2.6 (backup): 0.95 -> 13.66 ; 4 -> 57.5 -->
+  <!-- K2.6 (the fast lane): 0.95 -> 13.66 ; 4 -> 57.5 -->
   <rect x="105" y="326.34" width="50" height="13.66" rx="3" fill="#38bdf8"/>
   <rect x="161" y="282.5" width="50" height="57.5" rx="3" fill="#0369a1"/>
   <text x="130" y="318.3" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">$0.95</text>
@@ -23,7 +23,7 @@
   <text x="440" y="288.9" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">$3</text>
   <text x="496" y="116.4" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">$15</text>
   <g font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle"><text x="158" y="368">Kimi K2.6</text><text x="313" y="368">Kimi K3.1 Pro</text><text x="468" y="368">Kimi K3</text></g>
-  <g font-size="12" fill="#64748b" text-anchor="middle"><text x="158" y="384">backup</text><text x="313" y="384">the chat today</text><text x="468" y="384">previous model</text></g>
+  <g font-size="12" fill="#64748b" text-anchor="middle"><text x="158" y="384">the fast lane</text><text x="313" y="384">the deep lane</text><text x="468" y="384">previous model</text></g>
   <!-- legend -->
   <g font-size="13" fill="#334155"><rect x="130" y="396" width="14" height="14" rx="3" fill="#38bdf8"/><text x="150" y="408">input (what UN MCP Chat reads)</text><rect x="380" y="396" width="14" height="14" rx="3" fill="#0369a1"/><text x="400" y="408">output (what UN MCP Chat writes)</text></g>
   <!-- side notes -->

@@ -132,9 +132,9 @@ def test_kimi_model_still_pinned_and_thinking_disabled_after_new_intents(monkeyp
     monkeypatch.setattr(app_main.kimi.chat.completions, "create", mock_create)
     client.post("/api/ask", json={"question": "How many refugees does UNHCR report this year?"})
     _, kwargs = mock_create.call_args
-    assert kwargs["model"] == app_main.KIMI_MODEL  # round 3: K3.1 Pro by default (see test_model_switch.py)
+    assert kwargs["model"] == app_main.KIMI_FAST_MODEL  # December 2026: the fast lane (K2.6) routes and writes
     assert "temperature" not in kwargs
-    if app_main.KIMI_MODEL.startswith("kimi-k2"):
+    if app_main.KIMI_FAST_MODEL.startswith("kimi-k2"):
         assert kwargs["extra_body"] == {"thinking": {"type": "disabled"}}
     else:
         assert kwargs.get("extra_body") in (None, {"reasoning_effort": app_main.KIMI_FAST_EFFORT})  # K3.1 Pro: no K2 thinking switch, only the round 5 low effort

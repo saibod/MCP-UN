@@ -309,8 +309,11 @@ async def test_kimi_create_does_not_retry_when_already_disabled(monkeypatch):
 # ---------------- Adaptive thinking wired into /api/ask synthesis call ----------------
 
 @pytest.mark.asyncio
-async def test_multi_tool_call_enables_thinking_on_synthesis_in_adaptive_mode(monkeypatch):
-    monkeypatch.setattr(app_main, "KIMI_MODEL", "kimi-k2.6")  # the K2 path keeps its adaptive synthesis
+async def test_multi_tool_turn_stays_on_the_fast_lane_with_thinking_disabled(monkeypatch):
+    # December 2026 (two lanes): several tools in one turn are normal parallel
+    # lookups now; they no longer switch thinking on. Only the deep lane thinks.
+    monkeypatch.setattr(app_main, "KIMI_FAST_MODEL", "kimi-k2.6")
+    monkeypatch.setattr(app_main, "KIMI_DEEP_MODEL", "kimi-k2.6")
     monkeypatch.setattr(app_main, "KIMI_THINKING_MODE", "adaptive")
     calls = []
 
@@ -328,12 +331,14 @@ async def test_multi_tool_call_enables_thinking_on_synthesis_in_adaptive_mode(mo
     monkeypatch.setattr(app_main, "get_top_hosting_countries", AsyncMock(return_value={"text": "data2", "chart": None}))
     r = client.post("/api/ask", json={"question": "How many refugees does Uganda host?"})
     assert r.status_code == 200
-    assert calls[1]["extra_body"] == app_main.KIMI_THINKING_ENABLED
+    assert calls[1]["extra_body"] == app_main.KIMI_THINKING_DISABLED
+    assert r.json()["lane"] == 1
 
 
 @pytest.mark.asyncio
 async def test_simple_single_tool_call_keeps_thinking_disabled_in_adaptive_mode(monkeypatch):
-    monkeypatch.setattr(app_main, "KIMI_MODEL", "kimi-k2.6")  # the K2 path keeps its adaptive synthesis
+    monkeypatch.setattr(app_main, "KIMI_FAST_MODEL", "kimi-k2.6")
+    monkeypatch.setattr(app_main, "KIMI_DEEP_MODEL", "kimi-k2.6")
     monkeypatch.setattr(app_main, "KIMI_THINKING_MODE", "adaptive")
     calls = []
 
@@ -351,7 +356,8 @@ async def test_simple_single_tool_call_keeps_thinking_disabled_in_adaptive_mode(
 
 
 def test_thinking_mode_disabled_never_enables_thinking_even_for_comparison_question(monkeypatch):
-    monkeypatch.setattr(app_main, "KIMI_MODEL", "kimi-k2.6")
+    monkeypatch.setattr(app_main, "KIMI_FAST_MODEL", "kimi-k2.6")
+    monkeypatch.setattr(app_main, "KIMI_DEEP_MODEL", "kimi-k2.6")
     monkeypatch.setattr(app_main, "KIMI_THINKING_MODE", "disabled")
     calls = []
 
@@ -366,6 +372,28 @@ def test_thinking_mode_disabled_never_enables_thinking_even_for_comparison_quest
             r = client.post("/api/ask", json={"question": "Why do these refugee figures differ between reports?"})
     assert r.status_code == 200
     assert calls[1]["extra_body"] == app_main.KIMI_THINKING_DISABLED
+
+
+def test_adaptive_comparison_on_a_k2_deep_model_thinks_on_the_final_call_only(monkeypatch):
+    # Back-compat mode (KIMI_MODEL=kimi-k2.6 for both lanes): the deep lane's
+    # one final call switches K2 thinking on; the routing call keeps it off.
+    monkeypatch.setattr(app_main, "KIMI_FAST_MODEL", "kimi-k2.6")
+    monkeypatch.setattr(app_main, "KIMI_DEEP_MODEL", "kimi-k2.6")
+    monkeypatch.setattr(app_main, "KIMI_THINKING_MODE", "adaptive")
+    calls = []
+
+    async def fake_create(**kwargs):
+        calls.append(kwargs)
+        if len(calls) == 1:
+            return _fake_tool_call_response("get_refugee_population", {"year_from": 2024, "year_to": 2025})
+        return _fake_final_response("Answer.")
+
+    with __import__("unittest").mock.patch.object(app_main.kimi.chat.completions, "create", AsyncMock(side_effect=fake_create)):
+        with __import__("unittest").mock.patch.object(app_main, "get_refugee_population", AsyncMock(return_value={"text": "data", "chart": None})):
+            r = client.post("/api/ask", json={"question": "Why do these refugee figures differ between reports?"})
+    assert r.json()["lane"] == 2 and len(calls) == 2
+    assert calls[0]["extra_body"] == app_main.KIMI_THINKING_DISABLED
+    assert calls[1]["extra_body"] == app_main.KIMI_THINKING_ENABLED
 
 
 # ---------------- Insufficient-evidence / fallback answer still honest ----------------

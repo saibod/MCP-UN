@@ -15,6 +15,14 @@ client = TestClient(app_main.app)
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def _models_with_env(**env):
+    e = {k: v for k, v in os.environ.items() if k not in ("KIMI_MODEL", "KIMI_FAST_MODEL", "KIMI_DEEP_MODEL")}
+    e.update(env)
+    out = subprocess.run([sys.executable, "-c", "import main; print(main.KIMI_FAST_MODEL, main.KIMI_DEEP_MODEL)"], cwd=ROOT, env=e,
+                         capture_output=True, text=True, timeout=60)
+    return tuple(out.stdout.strip().splitlines()[-1].split())
+
+
 def _model_with_env(**env):
     e = {k: v for k, v in os.environ.items() if k != "KIMI_MODEL"}
     e.update(env)
@@ -31,13 +39,20 @@ def test_env_override_is_sent():
     assert _model_with_env(KIMI_MODEL="kimi-k2.6") == "kimi-k2.6"
 
 
-def test_the_model_actually_sent_is_kimi_model(monkeypatch):
+def test_a_normal_question_is_sent_to_the_fast_model(monkeypatch):
     create = AsyncMock(return_value=SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="Hi.", tool_calls=None))], usage=None))
     monkeypatch.setattr(app_main.kimi.chat.completions, "create", create)
     r = client.post("/api/ask", json={"question": "How many refugees does UNHCR report for Uganda?"})
-    assert r.json()["model"] == app_main.KIMI_MODEL
-    assert create.call_args.kwargs["model"] == app_main.KIMI_MODEL
+    assert r.json()["model"] == app_main.KIMI_FAST_MODEL and r.json()["lane"] == 1
+    assert create.call_args.kwargs["model"] == app_main.KIMI_FAST_MODEL
     assert "temperature" not in create.call_args.kwargs
+
+
+def test_two_lane_defaults_and_back_compat():
+    assert _models_with_env() == ("kimi-k2.6", "kimi-k3.1-pro")
+    assert _models_with_env(KIMI_MODEL="kimi-k3.1-pro") == ("kimi-k3.1-pro", "kimi-k3.1-pro")  # KIMI_MODEL alone: both lanes
+    assert _models_with_env(KIMI_MODEL="kimi-k3.1-pro", KIMI_FAST_MODEL="kimi-k2.6") == ("kimi-k2.6", "kimi-k3.1-pro")
+    assert _models_with_env(KIMI_DEEP_MODEL="kimi-k3") == ("kimi-k2.6", "kimi-k3")
 
 
 class _ApiError(Exception):
@@ -47,20 +62,23 @@ class _ApiError(Exception):
         self.message = message
 
 
-def test_model_not_found_retries_once_with_k2_6_and_warns(monkeypatch, caplog):
+def test_deep_model_not_found_the_fast_model_writes_and_warns(monkeypatch, caplog):
     sent = []
 
     async def fake(**kw):
         sent.append(kw["model"])
-        if kw["model"] == app_main.KIMI_MODEL:
+        if kw["model"] == "kimi-k3.1-pro":
             raise _ApiError(404, "Not found the model kimi-k3.1-pro or Permission denied")
         return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="Answer from the backup.", tool_calls=None))], usage=None)
 
-    monkeypatch.setattr(app_main, "KIMI_MODEL", "kimi-k3.1-pro")
+    monkeypatch.setattr(app_main, "KIMI_FAST_MODEL", "kimi-k2.6")
+    monkeypatch.setattr(app_main, "KIMI_DEEP_MODEL", "kimi-k3.1-pro")
     monkeypatch.setattr(app_main.kimi.chat.completions, "create", AsyncMock(side_effect=fake))
     with caplog.at_level(logging.WARNING, logger="saber"):
-        r = client.post("/api/ask", json={"question": "How many refugees does UNHCR report for Chad?"})
-    assert sent == ["kimi-k3.1-pro", "kimi-k2.6"]
+        r = client.post("/api/ask", json={"question": "Compare the refugees hosted by Chad and Uganda."})
+    # routing on the fast model, one deep attempt (404), then the fast model writes
+    assert sent == ["kimi-k2.6", "kimi-k3.1-pro", "kimi-k2.6"]
+    assert r.json()["lane"] == 2
     assert r.json()["answer"] == "Answer from the backup."
     assert r.json()["model"] == "kimi-k2.6"
     warn = [rec.getMessage() for rec in caplog.records if rec.levelno == logging.WARNING]
@@ -91,9 +109,11 @@ def test_reasoning_is_kept_out_of_the_answer_and_replayed_for_k3(monkeypatch):
             return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="", tool_calls=[tc], reasoning_content="thinking about it"))], usage=None)
         return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="117.8 million at end-2025.", tool_calls=None, reasoning_content="more thoughts"))], usage=None)
 
-    monkeypatch.setattr(app_main, "KIMI_MODEL", "kimi-k3.1-pro")
+    # A K3 model in a tool loop gets its reasoning back (back-compat: KIMI_MODEL=kimi-k3.1-pro for both lanes).
+    monkeypatch.setattr(app_main, "KIMI_FAST_MODEL", "kimi-k3.1-pro")
+    monkeypatch.setattr(app_main, "KIMI_DEEP_MODEL", "kimi-k3.1-pro")
     monkeypatch.setattr(app_main.kimi.chat.completions, "create", AsyncMock(side_effect=fake))
-    r = client.post("/api/ask", json={"question": "How many people were forcibly displaced at end-2025?"}).json()
+    r = client.post("/api/ask", json={"question": "What does the Dashboard say about forced displacement?"}).json()
     assert r["answer"] == "117.8 million at end-2025."
     assert "thought" not in r["answer"]
     replayed = [m for m in calls[1]["messages"] if m.get("role") == "assistant" and m.get("tool_calls")]
@@ -111,10 +131,10 @@ def test_out_of_tool_rounds_the_final_call_keeps_tools_with_choice_none_and_asks
         tc = SimpleNamespace(id=f"c{len(calls)}", type="function", function=SimpleNamespace(name="get_verified_figure", arguments=json.dumps({"topic": "x"})))
         return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="", tool_calls=[tc]))], usage=None)
 
-    monkeypatch.setattr(app_main, "KIMI_MODEL", "kimi-k3.1-pro")
     monkeypatch.setattr(app_main.kimi.chat.completions, "create", AsyncMock(side_effect=fake))
     r = client.post("/api/ask", json={"question": "How many refugees does UNHCR report for Chad?"}).json()
-    assert len(calls) == app_main.MAX_TOOL_ROUNDS + 1
+    assert app_main.MAX_FAST_TOOL_ROUNDS == 2
+    assert len(calls) == app_main.MAX_FAST_TOOL_ROUNDS + 1
     assert calls[-1]["tools"] and calls[-1]["tool_choice"] == "none"
     assert calls[-1]["messages"][-1]["role"] == "user" and "Write your answer now" in calls[-1]["messages"][-1]["content"]
     assert r["answer"] == "UNOPS runs 3 health projects in Ukraine."

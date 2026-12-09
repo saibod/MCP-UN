@@ -92,6 +92,66 @@ def trim_sources(sources, topic, keep=2):
     return sorted(sources, key=lambda s: str(s.get("published", "")), reverse=True)[:keep]
 
 
+# ---------- lane 0 (December 2026): a confident match answers with no model ----------
+# Same token tables as lookup(), but matched against each figure's LABEL only
+# (not its long detail text), and only when every word of the question that
+# carries meaning is in that label. Anything wider (a range of years, a
+# comparison, "why", a trend, a ranking) goes to the model.
+_LANE0_BLOCK = re.compile(r"\b(between|since|trend|trends over|over time|compare|compared|comparison|versus|vs\.?|why|how has|changed?|"
+                          r"differ\w*|breakdown|by country|each year|per year|history|which|where|who|list|top|rank\w*)\b")
+_GENERIC = {"unhcr", "global", "world", "worldwide", "globally", "there", "currently", "now", "right", "today", "around",
+            "altogether", "overall", "does", "do", "did", "has", "have", "had", "been", "be", "so", "far", "date",
+            "approximately", "about", "roughly", "estimated", "estimate", "according", "site", "dashboard", "nations",
+            "united", "as", "on", "it", "they", "this", "that", "were", "are", "is", "was", "official", "figure",
+            "figures", "count", "counted", "tell", "me", "please", "can", "you", "give"}
+
+
+def _label_keys(e):
+    keys = _tokens(e.get("label")) | _tokens(str(e.get("id", "")).replace("-", " ").replace("_", " "))
+    keys |= set(re.findall(r"(?:19|20)\d\d", str(e.get("period") or "")))
+    if e.get("kind") == "unhcr-global-trends":
+        keys |= {"global", "trends"}
+    return keys
+
+
+def _metric(e):
+    return re.sub(r"-(?:19|20)\d\d$", "", str(e.get("id", ""))) if e.get("kind") == "unhcr-global-trends" else e.get("id")
+
+
+def match(question):
+    """(figure, previous year's figure or None) when one verified figure
+    answers the question outright; None otherwise."""
+    q = (question or "").lower()
+    if _LANE0_BLOCK.search(q) or len(set(re.findall(r"\b(?:19|20)\d\d\b", q))) > 1:
+        return None
+    want = _tokens(question) - _GENERIC
+    if len(want) < 2:
+        return None
+    entries = _entries()
+    hits = [e for e in entries if want <= _label_keys(e)]
+    if not hits or len({_metric(e) for e in hits}) != 1:
+        return None
+    hit = sorted(hits, key=lambda e: str(e.get("period") or ""), reverse=True)[0]
+    prev = None
+    if hit["kind"] == "unhcr-global-trends":
+        y = re.findall(r"(?:19|20)\d\d", str(hit.get("id")))
+        if y:
+            prev = next((e for e in entries if e.get("id") == f"{_metric(hit)}-{int(y[-1]) - 1}"), None)
+    out = {k: v for k, v in hit.items() if k != "_t"}
+    out["sources"] = trim_sources(out["sources"], question)
+    return out, ({k: v for k, v in prev.items() if k != "_t"} if prev else None)
+
+
+def chartable(topic, hits):
+    """The figure worth a chart from a tool call: the best hit, only when every
+    word of the topic is in its label, and at least two (else no chart). So a
+    country's question never gets a world figure's card."""
+    want = _tokens(topic) - _GENERIC
+    if len(want) < 2:
+        return None
+    return next((h for h in hits or [] if want <= _label_keys(h)), None)
+
+
 async def get_verified_figure(topic=""):
     hits = lookup(topic)
     for h in hits:

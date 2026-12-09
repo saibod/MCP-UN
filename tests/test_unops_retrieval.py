@@ -204,7 +204,7 @@ def test_kimi_model_still_pinned_for_unops_flow(monkeypatch):
     monkeypatch.setattr(app_main.kimi.chat.completions, "create", mock_create)
     client.post("/api/ask", json={"question": "How many UNOPS projects are active in Kenya right now?"})
     _, kwargs = mock_create.call_args
-    assert kwargs["model"] == app_main.KIMI_MODEL  # round 3: K3.1 Pro by default (see test_model_switch.py)
+    assert kwargs["model"] == app_main.KIMI_FAST_MODEL  # December 2026: the fast lane (K2.6) routes and writes
     assert "temperature" not in kwargs
 
 

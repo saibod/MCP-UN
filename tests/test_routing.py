@@ -62,8 +62,8 @@ def test_un_question_calls_kimi_with_pinned_model_and_thinking_disabled(monkeypa
     assert data["category"] == "un_question"
     mock_create.assert_called_once()
     _, kwargs = mock_create.call_args
-    assert kwargs["model"] == app_main.KIMI_MODEL
-    if app_main.KIMI_MODEL.startswith("kimi-k3"):
+    assert kwargs["model"] == app_main.KIMI_FAST_MODEL  # December 2026: the fast lane
+    if app_main.KIMI_FAST_MODEL.startswith("kimi-k3"):
         # K3.1 Pro always thinks and rejects the K2 switch, temperature and the like.
         assert kwargs.get("extra_body") in (None, {"reasoning_effort": app_main.KIMI_FAST_EFFORT}) and "temperature" not in kwargs  # round 5: K3.1 Pro gets only the low-effort setting
     else:

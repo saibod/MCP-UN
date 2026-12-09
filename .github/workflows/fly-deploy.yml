@@ -76,3 +76,11 @@ jobs:
         run: flyctl volumes list -a saber-mejaat-mcp-ai-un
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      - name: Check the live app answers
+        # Read-only. /api/health returns only the status and the model names
+        # each chat lane uses (fast_model, deep_model), never a key. If
+        # fast_model says kimi-k3.1-pro, a KIMI_MODEL secret is pinning both
+        # lanes to it (see the README's settings table).
+        if: success()
+        run: curl -fsS --retry 6 --retry-delay 5 --retry-all-errors https://saber-mejaat-mcp-ai-un.fly.dev/api/health

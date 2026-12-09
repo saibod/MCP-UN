@@ -16,6 +16,7 @@ warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("saber")
 import un_domains, un_web, verified_figures  # round 3, Parts A-B
+import chat_charts  # December 2026: chart specs for the chat
 
 app = FastAPI(title="UN Data Dashboard")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -42,23 +43,51 @@ app.mount("/static", StaticFiles(directory=static_path), name="static")
 # .cn account (RMB top-up) -> https://api.moonshot.cn/v1
 # .ai account (USD top-up) -> https://api.moonshot.ai/v1
 KIMI_BASE_URL = os.environ.get("KIMI_BASE_URL", "https://api.moonshot.cn/v1")
-# Part 0 (round 3): the default model is Kimi K3.1 Pro, by the exact ID
-# Moonshot's /models list returns for this account (see /api/kimi-models;
-# kimi-k2-6 vs kimi-k2.6 has bitten this repo before). KIMI_MODEL overrides
-# it. If a request fails because of the model itself (404 model not found,
+# Model IDs are the exact ones Moonshot's /models list returns for this
+# account (see /api/kimi-models; kimi-k2-6 vs kimi-k2.6 has bitten this repo
+# before). If a call fails because of the model itself (404 model not found,
 # or a 400 naming the model or an unsupported parameter), it is retried once
-# with KIMI_FALLBACK_MODEL and a WARNING names both. Never on 401, 429 or a
+# with a backup (see _backup_model: the deep model's answer is then written
+# by the fast model) and a WARNING names both. Never on 401, 429 or a
 # timeout: those are not model problems.
 DEFAULT_KIMI_MODEL = "kimi-k3.1-pro"
-KIMI_MODEL = os.environ.get("KIMI_MODEL", DEFAULT_KIMI_MODEL)
+DEFAULT_FAST_MODEL = "kimi-k2.6"
+# Two lanes (December 2026). The fast model (thinking off) picks the tools and
+# writes most answers; the deep model (K3.1 Pro, which always thinks) writes
+# only the final answer of a question that needs real reasoning. KIMI_MODEL is
+# kept for back-compat: set on its own, it is used for both lanes.
+_ENV_MODEL = os.environ.get("KIMI_MODEL", "").strip()
+_ENV_FAST = os.environ.get("KIMI_FAST_MODEL", "").strip()
+_ENV_DEEP = os.environ.get("KIMI_DEEP_MODEL", "").strip()
+if _ENV_MODEL and not _ENV_FAST and not _ENV_DEEP:
+    KIMI_FAST_MODEL = KIMI_DEEP_MODEL = _ENV_MODEL
+else:
+    KIMI_FAST_MODEL = _ENV_FAST or DEFAULT_FAST_MODEL
+    KIMI_DEEP_MODEL = _ENV_DEEP or DEFAULT_KIMI_MODEL
+KIMI_MODEL = KIMI_DEEP_MODEL  # the old name: the deep lane's model (shown by /api/health)
 KIMI_FALLBACK_MODEL = os.environ.get("KIMI_FALLBACK_MODEL", "kimi-k2.6")
+MAX_FAST_TOOL_ROUNDS = 2  # lane 1: at most two rounds of tools, then the answer
+# A cap on every model call (December 2026). Seen in the baseline: K2.6, asked to
+# answer after a report search with no tools left, wrote "Let me read the
+# report..." in a loop for 12 minutes. Thinking counts against the cap, so a
+# call that thinks gets more room.
+KIMI_MAX_TOKENS_FAST = int(os.environ.get("KIMI_MAX_TOKENS_FAST", "1200") or 1200)
+KIMI_MAX_TOKENS_DEEP = int(os.environ.get("KIMI_MAX_TOKENS_DEEP", "8000") or 8000)
+ANSWER_CACHE_TTL = float(os.environ.get("ANSWER_CACHE_TTL", str(6 * 3600)))
+ANSWER_CACHE_MAX = 500
 # K3.1 Pro always thinks (it cannot be switched off) and fixes temperature,
 # top_p, n and the penalties, so none of those are sent. Its reasoning comes
 # back as reasoning_content, kept out of the visible answer and replayed in
 # the conversation for multi-step tool calls. reasoning_effort (low | high |
-# max) is sent only when set here; unset uses Moonshot's default.
+# max): KIMI_REASONING_EFFORT, when set, goes with every K3 call; otherwise
+# a K3 call that is not meant to think gets KIMI_FAST_EFFORT and the deep
+# lane's call gets KIMI_DEEP_EFFORT.
 KIMI_REASONING_EFFORT = os.environ.get("KIMI_REASONING_EFFORT", "").strip().lower()
 KIMI_FAST_EFFORT = os.environ.get("KIMI_FAST_EFFORT", "low").strip().lower()
+# The deep lane's one thinking call (December 2026). Measured on the same
+# question: Moonshot's default effort took 27 to 48 s, "high" 15 to 18 s with
+# an answer as good. KIMI_REASONING_EFFORT, when set, still wins.
+KIMI_DEEP_EFFORT = os.environ.get("KIMI_DEEP_EFFORT", "high").strip().lower()
 # Round 5 speed patch: hard limits so a slow source can never hold an answer.
 TOOL_TIMEOUT_API = float(os.environ.get("TOOL_TIMEOUT_API", "8"))
 TOOL_TIMEOUT_READ = float(os.environ.get("TOOL_TIMEOUT_READ", "15"))
@@ -123,6 +152,9 @@ REPORT_USER_AGENT = "SaberUNDataBot/1.0 (+https://saber-mejaat-mcp-ai-un.fly.dev
 MAX_PDF_BYTES = 30 * 1024 * 1024  # 30MB download cap
 MAX_REPORT_PAGES = 150
 MAX_REPORT_CHARS = 150_000  # ~40k tokens - keeps a single report read affordable on K3 pricing
+# December 2026: one answer reads at most this much report text in total, so two
+# reports read together share it (each excerpt then says it was shortened).
+REPORT_BUDGET_PER_ANSWER = MAX_REPORT_CHARS
 
 # Part C: the sourcing section, in Saber's words. Step 4 (UN websites) is
 # included only when web search is configured (SEARCH_PROVIDER).
@@ -164,20 +196,6 @@ SOURCING_PROMPT_TAIL = (
     "END EVERY ANSWER WITH A \"Sources\" LINE, each source tagged with where it came from:\n"
     "[Dashboard] [Live API] [Report library] [UN website, read today] [UN website, snippet only]\n\n"
 )
-
-
-def build_system_prompt(web_enabled=None):
-    """The system prompt for one request: Saber's sourcing section (with
-    step 4 only when web search is on), then the persona and style lines,
-    then the legacy online-research notes only when web search is off (so
-    the app behaves exactly as before)."""
-    if web_enabled is None:
-        web_enabled = web_search_enabled()
-    head = SOURCING_PROMPT_HEAD + (SOURCING_STEP_4 if web_enabled else "") + SOURCING_PROMPT_TAIL.replace("{n}", "5" if web_enabled else "4")
-    body = SYSTEM_PROMPT_BODY
-    if web_enabled:
-        body = body.replace(LEGACY_WEB_NOTES, "")
-    return head + body
 
 
 LEGACY_WEB_NOTES = (
@@ -358,6 +376,74 @@ SYSTEM_PROMPT_BODY = (
     "hint that 'deeper thinking' happened. The visitor only ever sees the "
     "finished, sourced answer."
 )
+
+
+# ---------- the prompt in sections (December 2026) ----------
+# A short core goes with every question; each section is added only when the
+# question's tools need it (report rules with the report tools, web rules with
+# the web tools, and so on). The sections are cut out of the texts above, so
+# every rule keeps its exact words and lives in one place.
+# tests/test_prompt_sections.py checks that no rule was lost.
+CHART_RULE = (
+    "CHARTS\n"
+    "- When a chart is shown, the chart carries the numbers. Write at most 3 short sentences: the headline number with "
+    "its year, one line of context, and any caveat. No lists of figures the chart already shows. End with the Sources line.\n"
+    "- Without a chart, keep the answer under 150 words unless the reader asks for more detail.\n\n"
+)
+# Added to a tool's result when its data became a chart, so the model knows
+# the reader already sees it (the chart itself is built from the data, never
+# by the model).
+CHART_SHOWN_NOTE = ("\n\n[Note from this app, not from the source: a chart of these figures ({title}) is already shown to the "
+                    "reader above your answer. Follow the CHARTS rule: at most 3 short sentences, no table or list of these figures.]")
+DEEP_LENGTH_RULE = "This question needs careful reasoning: you may write up to 150 words. Keep every rule above."
+_BODY_PARAS = [x for x in SYSTEM_PROMPT_BODY.replace(LEGACY_WEB_NOTES, "").split("\n\n") if x.strip()]
+
+
+def _para(start):
+    return next(x for x in _BODY_PARAS if x.startswith(start)) + "\n\n"
+
+
+_NUMBERS_START = SOURCING_PROMPT_TAIL.index("RULES FOR NUMBERS")
+_WEB_START = SOURCING_PROMPT_TAIL.index("WEB CONTENT")
+_SOURCES_START = SOURCING_PROMPT_TAIL.index("END EVERY ANSWER")
+PROMPT_SECTIONS = {
+    "reports": lambda: _para("For report questions") + _para("Canonical legal and glossary") + _para("When a report snapshot, a live API"),
+    "unops": lambda: _para("For UNOPS, IATI is a supporting") + _para("Every factual UNOPS answer"),
+    "displacement": lambda: _para("The Dashboard of this same site") + _para("Mid-Year Trends 2026 is cached"),
+    "web": lambda: SOURCING_PROMPT_TAIL[_WEB_START:_SOURCES_START] + _para("When a report snapshot, a live API") + _para("If, after checking the repository"),
+    "followup": lambda: _para("Short replies inherit intent"),
+}
+ALL_SECTIONS = ("reports", "unops", "displacement", "web", "followup")
+
+
+def build_system_prompt(web_enabled=None, sections=None):
+    """The system prompt for one request. `sections` names the optional parts
+    to add to the core (None = all of them, the full prompt as before). Step 4
+    (UN websites) and the web rules come only with the "web" section; with web
+    search off, the web section also carries the older online-research notes.
+    "followup" (short replies inherit intent) comes only with a conversation."""
+    if web_enabled is None:
+        web_enabled = web_search_enabled()
+    secs = set(ALL_SECTIONS if sections is None else sections)
+    step4 = web_enabled and "web" in secs
+    tail = SOURCING_PROMPT_TAIL.replace("{n}", "5" if step4 else "4")
+    tail_core = tail[:tail.index("WEB CONTENT")] + tail[tail.index("END EVERY ANSWER"):]
+    core = (SOURCING_PROMPT_HEAD + (SOURCING_STEP_4 if step4 else "") + tail_core + CHART_RULE +
+            _para("You are UN MCP Chat, an assistant") + _para("Never narrate your own retrieval") +
+            _para("Never mention a tool name") + _para("Tone: keep it warm") +
+            _para("When two official sources disagree"))
+    extra, seen = "", set()
+    for name in ALL_SECTIONS:
+        if name not in secs:
+            continue
+        text = PROMPT_SECTIONS[name]()
+        if name == "web" and not web_enabled:
+            text += LEGACY_WEB_NOTES
+        for para in [x + "\n\n" for x in text.split("\n\n") if x.strip()]:
+            if para not in seen:
+                seen.add(para)
+                extra += para
+    return core + extra + _para("Your internal reasoning process").rstrip()
 
 
 def web_search_enabled():
@@ -590,6 +676,10 @@ UN_KEYWORDS = (
     "humanitarian", "sdg", "sustainable development goal",
     "resettlement", "durable solution", "repatriation",
     "iati", "procurement", "un data", "un report", "un project",
+    # December 2026: the UN Data Commons indicators the chat can now chart
+    "data commons", "life expectancy", "child mortality", "infant mortality", "under-5 mortality", "under-five mortality",
+    "measles", "dtp3", "undernourish", "child wasting", "school enrolment", "school enrollment", "primary enrolment",
+    "development assistance", "gdp",
 )
 
 
@@ -1043,7 +1133,9 @@ TOOLS = [
             "name": "get_refugee_population",
             "description": (
                 "Get UNHCR Refugee Data Finder population figures by country of origin and "
-                "year range. Returns refugees, asylum-seekers, IDPs and stateless people as "
+                "year range: the people who fled FROM a country. For how many people a country "
+                "HOSTS, or to compare host countries, use get_top_hosting_countries instead. "
+                "Returns refugees, asylum-seekers, IDPs and stateless people as "
                 "FOUR SEPARATE series - never add them together. Statelessness overlaps with "
                 "the other categories, and the IDP field is UNHCR's own operational caseload, "
                 "not the all-conflict IDP total behind the Global Trends headline. This tool "
@@ -1129,7 +1221,10 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "get_top_hosting_countries",
-            "description": "Rank which countries host the most refugees/displaced people in a given year. Use for 'which countries host the most refugees' type questions.",
+            "description": ("Rank which countries host the most refugees/displaced people in a given year. Use for 'which countries host "
+                            "the most refugees' type questions, for how many people one country hosts, and to compare host countries "
+                            "('refugees hosted by Türkiye and Germany'): one call returns each host's total. Set limit high enough "
+                            "(up to 50) to include every country asked about."),
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -1371,7 +1466,8 @@ async def root():
 
 @app.get("/api/health")
 async def health():
-    return {"status": "ok", "ai_configured": bool(os.environ.get("KIMI_API_KEY")), "model": KIMI_MODEL}
+    return {"status": "ok", "ai_configured": bool(os.environ.get("KIMI_API_KEY")), "model": KIMI_MODEL,
+            "fast_model": KIMI_FAST_MODEL, "deep_model": KIMI_DEEP_MODEL}
 
 
 # The model IDs this deployment's Moonshot account can use, straight from
@@ -1394,7 +1490,7 @@ async def kimi_models():
     except Exception as e:
         logger.warning(f"Listing Kimi models failed: {type(e).__name__}")
         return {"available": False, "reason": type(e).__name__}
-    data = {"available": True, "base_url": KIMI_BASE_URL, "current": KIMI_MODEL, "ids": ids}
+    data = {"available": True, "base_url": KIMI_BASE_URL, "current": KIMI_MODEL, "fast": KIMI_FAST_MODEL, "deep": KIMI_DEEP_MODEL, "ids": ids}
     _kimi_models_cache.update(at=now, data=data)
     return data
 
@@ -2279,13 +2375,14 @@ def _extract_report_text(url, data, content_type):
 # UNOPS canonical, data_sources, privacy, saber, outside_scope, Recently
 # Asked/Most Asked Topics classification, interface easter eggs) never
 # calls Kimi at all, so thinking is structurally irrelevant to them.
-_THINKING_TRIGGER_PATTERNS = (
+_DEEP_TRIGGER_PATTERNS = (
     r"\bwhy\b.*\b(differ|disagree|don'?t match|do not match|conflict)",
     r"\bcompare\b", r"\bcomparison\b", r"\bversus\b", r"\bvs\.?\b",
     r"\bdiscrepanc", r"\bconflicting\b", r"\binconsistent\b",
     r"\bmethodolog", r"\bhow (is|are) .*\b(calculated|counted|measured|defined)\b",
-    r"\blatest\b", r"\bmost current\b", r"\bmost recent\b", r"\bup to date\b", r"\bnewer\b",
 )
+_RECENCY_PATTERNS = (r"\blatest\b", r"\bmost current\b", r"\bmost recent\b", r"\bup to date\b", r"\bnewer\b")
+_THINKING_TRIGGER_PATTERNS = _DEEP_TRIGGER_PATTERNS + _RECENCY_PATTERNS
 
 
 def classify_thinking_need(question: str, multi_tool: bool = False, data_note=None) -> bool:
@@ -2300,6 +2397,42 @@ def classify_thinking_need(question: str, multi_tool: bool = False, data_note=No
     return any(re.search(p, q) for p in _THINKING_TRIGGER_PATTERNS)
 
 
+def needs_deep_lane(question: str, data_note=None) -> bool:
+    """Lane 2 (December 2026): the deep model writes the answer only for a
+    question that needs real reasoning (a comparison, figures that disagree,
+    a method) or after a tool flagged a caveat (data_note). Unlike
+    classify_thinking_need, "latest" or "most recent" alone does not count:
+    finding the newest source is retrieval, and the date rules cover it.
+    Several tools in one turn do not count either (parallel lookups are
+    normal now)."""
+    if data_note:
+        return True
+    q = (question or "").lower()
+    return any(re.search(p, q) for p in _DEEP_TRIGGER_PATTERNS)
+
+
+def _is_looping(text, probe=40, times=3, min_period=20):
+    """True when the text ends with the same block written `times` times in a
+    row (a degenerate loop: the model is repeating itself, not answering).
+    Bullets that merely end the same way are not a loop: the whole block,
+    from one repeat to the next, has to be identical."""
+    n = len(text or "")
+    if n < probe * times:
+        return False
+    j = text.rfind(text[-probe:], 0, n - 1)
+    if j < 0:
+        return False
+    period = n - probe - j
+    if period < min_period or period * times > n:
+        return False
+    block = text[-period:]
+    return text.endswith(block * times)
+
+
+def _max_tokens_for(model, thinking_enabled):
+    return KIMI_MAX_TOKENS_DEEP if (thinking_enabled or not _uses_k2_thinking_switch(model)) else KIMI_MAX_TOKENS_FAST
+
+
 def _strip_reasoning(message) -> str:
     """Single choke point that guarantees Kimi's internal reasoning never
     reaches the browser, regardless of which field or inline format a
@@ -2311,6 +2444,9 @@ def _strip_reasoning(message) -> str:
     <think>...</think> tags directly into the visible content."""
     content = getattr(message, "content", None) or ""
     content = re.sub(r"<think>.*?</think>", "", content, flags=re.DOTALL | re.IGNORECASE).strip()
+    if _is_looping(content):
+        logger.warning("model output repeated itself; dropped (the honest 'could not verify' answer is used)")
+        return ""
     return content
 
 
@@ -2328,7 +2464,7 @@ def _messages_for(model, messages):
 
 
 async def _kimi_call(model, messages, tools=None, tool_choice=None, thinking_enabled=False):
-    kwargs = {"model": model, "messages": _messages_for(model, messages)}
+    kwargs = {"model": model, "messages": _messages_for(model, messages), "max_tokens": _max_tokens_for(model, thinking_enabled)}
     if _uses_k2_thinking_switch(model):
         kwargs["extra_body"] = KIMI_THINKING_ENABLED if thinking_enabled else KIMI_THINKING_DISABLED
     elif KIMI_REASONING_EFFORT in ("low", "high", "max"):
@@ -2339,6 +2475,8 @@ async def _kimi_call(model, messages, tools=None, tool_choice=None, thinking_ena
         # ask for KIMI_FAST_EFFORT ("low" by default). Set KIMI_FAST_EFFORT=default
         # to switch this off. The safety rules live in the system prompt either way.
         kwargs["extra_body"] = {"reasoning_effort": KIMI_FAST_EFFORT}
+    elif thinking_enabled and KIMI_DEEP_EFFORT in ("low", "high", "max"):
+        kwargs["extra_body"] = {"reasoning_effort": KIMI_DEEP_EFFORT}
     if tools is not None:
         kwargs["tools"] = tools
         kwargs["tool_choice"] = tool_choice or "auto"
@@ -2355,18 +2493,20 @@ async def _kimi_call(model, messages, tools=None, tool_choice=None, thinking_ena
 async def _kimi_call_stream(model, messages, tools, tool_choice, thinking_enabled, on_text):
     """The same call, streamed: answer text goes to on_text as it arrives. Returns
     an object shaped like a normal response (choices[0].message, usage)."""
-    kwargs = {"model": model, "messages": _messages_for(model, messages), "stream": True}
+    kwargs = {"model": model, "messages": _messages_for(model, messages), "stream": True, "max_tokens": _max_tokens_for(model, thinking_enabled)}
     if _uses_k2_thinking_switch(model):
         kwargs["extra_body"] = KIMI_THINKING_ENABLED if thinking_enabled else KIMI_THINKING_DISABLED
     elif KIMI_REASONING_EFFORT in ("low", "high", "max"):
         kwargs["extra_body"] = {"reasoning_effort": KIMI_REASONING_EFFORT}
     elif not thinking_enabled and KIMI_FAST_EFFORT in ("low", "high", "max"):
         kwargs["extra_body"] = {"reasoning_effort": KIMI_FAST_EFFORT}
+    elif thinking_enabled and KIMI_DEEP_EFFORT in ("low", "high", "max"):
+        kwargs["extra_body"] = {"reasoning_effort": KIMI_DEEP_EFFORT}
     if tools is not None:
         kwargs["tools"] = tools
         kwargs["tool_choice"] = tool_choice or "auto"
     stream = await kimi.chat.completions.create(**kwargs)
-    content, reasoning, calls, usage, sent = [], [], {}, None, False
+    content, reasoning, calls, usage, sent, looped, n = [], [], {}, None, False, False, 0
     async for chunk in stream:
         u = getattr(chunk, "usage", None) or getattr((chunk.choices or [SimpleNamespace(usage=None)])[0], "usage", None)
         if u:
@@ -2390,6 +2530,20 @@ async def _kimi_call_stream(model, messages, tools, tool_choice, thinking_enable
             if not calls:
                 sent = True
                 await on_text(d.content)
+            n += 1
+            if n % 25 == 0 and _is_looping("".join(content)):
+                looped = True
+                break
+    if looped:
+        # The model is repeating itself: stop reading, clear what the page shows.
+        logger.warning("Kimi %s repeated itself while streaming; cut after %d chunks", model, n)
+        try:
+            await stream.close()
+        except Exception:
+            pass
+        if sent:
+            await on_text(None)
+        content, sent = [], False
     tool_calls = [SimpleNamespace(id=c["id"], type="function", function=SimpleNamespace(name=c["name"], arguments=c["arguments"]))
                   for _, c in sorted(calls.items())] or None
     if tool_calls and sent:
@@ -2398,10 +2552,10 @@ async def _kimi_call_stream(model, messages, tools, tool_choice, thinking_enable
     return SimpleNamespace(choices=[SimpleNamespace(message=msg)], usage=usage)
 
 
-async def _kimi_create_stream(messages, on_text, tools=None, tool_choice=None, thinking_enabled=False, model=None):
+async def _kimi_create_stream(messages, on_text, tools=None, tool_choice=None, thinking_enabled=False, model=None, lane="fast"):
     """Streamed when possible; if the stream fails before any text, the normal
-    call (with its fallback model) answers instead."""
-    use = model or KIMI_MODEL
+    call (with its backup model) answers instead."""
+    use = model or _lane_model(lane)
     sent = {"any": False}
 
     async def _relay(t):
@@ -2413,11 +2567,34 @@ async def _kimi_create_stream(messages, on_text, tools=None, tool_choice=None, t
     except Exception as e:
         if sent["any"]:
             raise
-        logger.warning("Kimi stream failed (%r); answering without streaming", e)
-        resp, m = await _kimi_create(messages, tools=tools, tool_choice=tool_choice, thinking_enabled=thinking_enabled, model=model)
+        backup = _backup_model(use) if (model is None and _is_model_problem(e)) else None
+        if backup:
+            # The model itself failed (404, or a 400 naming it): don't ask it twice.
+            logger.warning("Kimi model %s failed (%s %s); retrying once with fallback model %s",
+                           use, _status_of(e), type(e).__name__, backup)
+            model, thinking_enabled = backup, thinking_enabled and _uses_k2_thinking_switch(backup)
+        elif not _status_of(e) in (401, 403, 429):
+            logger.warning("Kimi stream failed (%r); answering without streaming", e)
+        else:
+            raise
+        resp, m = await _kimi_create(messages, tools=tools, tool_choice=tool_choice, thinking_enabled=thinking_enabled, model=model, lane=lane)
         if not resp.choices[0].message.tool_calls and resp.choices[0].message.content:
             await on_text(resp.choices[0].message.content)
         return resp, m
+
+
+def _usage_detail(resp):
+    """For the ASK_TIMING debug list only: one call's tokens, and its hidden
+    reasoning (tokens when the API reports them, else the characters)."""
+    u = getattr(resp, "usage", None)
+    msg = (getattr(resp, "choices", None) or [SimpleNamespace(message=None)])[0].message
+    rc = getattr(msg, "reasoning_content", None) or ""
+    det = getattr(u, "completion_tokens_details", None)
+    rt = getattr(det, "reasoning_tokens", None) if det is not None else None
+    if rt is None and isinstance(det, dict):
+        rt = det.get("reasoning_tokens")
+    return {"prompt_tokens": int(getattr(u, "prompt_tokens", 0) or 0), "completion_tokens": int(getattr(u, "completion_tokens", 0) or 0),
+            "reasoning_tokens": int(rt) if rt is not None else None, "reasoning_chars": len(rc)}
 
 
 def _status_of(e):
@@ -2437,21 +2614,40 @@ def _is_model_problem(e):
     return False
 
 
-async def _kimi_create(messages, tools=None, tool_choice=None, thinking_enabled=False, model=None):
-    """One model call: KIMI_MODEL, retried once with KIMI_FALLBACK_MODEL only
+def _lane_model(lane):
+    """The model of a lane, read at call time (so a test or a restart can change it)."""
+    return KIMI_DEEP_MODEL if lane == "deep" else KIMI_FAST_MODEL
+
+
+def _backup_model(primary):
+    """Who answers when a model fails because of the model itself: the deep
+    model's answer is written by the fast model; the fast model's work goes to
+    KIMI_FALLBACK_MODEL, or to the deep model when they are the same."""
+    if primary == KIMI_DEEP_MODEL and KIMI_FAST_MODEL != primary:
+        return KIMI_FAST_MODEL
+    for m in (KIMI_FALLBACK_MODEL, KIMI_DEEP_MODEL, KIMI_FAST_MODEL):
+        if m and m != primary:
+            return m
+    return None
+
+
+async def _kimi_create(messages, tools=None, tool_choice=None, thinking_enabled=False, model=None, lane="fast"):
+    """One model call on the lane's model, retried once with _backup_model only
     when the failure is the model's own (see _is_model_problem). Returns
     (response, model_used). `model` pins a later call of the same request to
     the model that already answered (no second failed try)."""
-    if model and model != KIMI_MODEL:
+    if model:
         return await _kimi_call(model, messages, tools, tool_choice, thinking_enabled), model
+    primary = _lane_model(lane)
     try:
-        return await _kimi_call(KIMI_MODEL, messages, tools, tool_choice, thinking_enabled), KIMI_MODEL
+        return await _kimi_call(primary, messages, tools, tool_choice, thinking_enabled), primary
     except Exception as e:
-        if not (KIMI_FALLBACK_MODEL and KIMI_FALLBACK_MODEL != KIMI_MODEL and _is_model_problem(e)):
+        backup = _backup_model(primary)
+        if not (backup and _is_model_problem(e)):
             raise
         logger.warning("Kimi model %s failed (%s %s); retrying once with fallback model %s",
-                       KIMI_MODEL, _status_of(e), type(e).__name__, KIMI_FALLBACK_MODEL)
-        return await _kimi_call(KIMI_FALLBACK_MODEL, messages, tools, tool_choice, thinking_enabled), KIMI_FALLBACK_MODEL
+                       primary, _status_of(e), type(e).__name__, backup)
+        return await _kimi_call(backup, messages, tools, tool_choice, thinking_enabled and _uses_k2_thinking_switch(backup)), backup
 
 
 # ============ OFFICIAL ONLINE RESEARCH (allowlisted, SSRF-safe) ============
@@ -2667,14 +2863,98 @@ RELIEFWEB_TOOL_SPEC = {"type": "function", "function": {
     "parameters": {"type": "object", "properties": {"query": {"type": "string"}, "limit": {"type": "integer"}}, "required": ["query"]}}}
 
 
-def tools_for_request():
+def tools_for_request(names=None):
     """The tools offered to the model. With web search off (SEARCH_PROVIDER
-    unset) the list is exactly as before; with it on, the new UN-only tools
-    replace the old entry-point stub and fetcher."""
+    unset) the web tools are the old entry-point stub and fetcher; with it on,
+    the new UN-only tools replace them. `names` (from route_intents) keeps only
+    those tools; None offers the full set."""
     if not web_search_enabled():
-        return TOOLS
-    base = [t for t in TOOLS if t["function"]["name"] not in ("search_official_web", "fetch_official_url")]
-    return base + WEB_TOOLS_SPEC + ([RELIEFWEB_TOOL_SPEC] if un_web.reliefweb_enabled() else [])
+        full = TOOLS + [DC_TOOL_SPEC]
+    else:
+        base = [t for t in TOOLS if t["function"]["name"] not in ("search_official_web", "fetch_official_url")]
+        full = base + [DC_TOOL_SPEC] + WEB_TOOLS_SPEC + ([RELIEFWEB_TOOL_SPEC] if un_web.reliefweb_enabled() else [])
+    if names is None:
+        return full
+    return [t for t in full if t["function"]["name"] in names]
+
+
+# ---------- which tools a question needs (December 2026) ----------
+# A cheap keyword pre-classifier: each intent brings a few tools, the verified
+# figures always come along, and a question that matches nothing gets the
+# full set. Fewer tools means a shorter request and an easier choice.
+_INTENT_KEYWORDS = {
+    "unhcr_population": ("refugee", "displaced", "displacement", "idp", "stateless", "host", "fled", "flee", "forced from home",
+                         "unhcr", "country of origin", "countries of origin", "people of concern", "forcibly"),
+    "unhcr_asylum": ("asylum", "recognition rate", "rejected", "claims"),
+    "unhcr_demographics": ("demographic", "age group", "age and sex", "by sex", "by age", "women and girls", "gender"),
+    "unhcr_solutions": ("returned", "returnee", "returns", "resettle", "naturali", "durable solution", "local integration"),
+    "unops": ("unops", "iati", "infrastructure project", "procurement", "projects in", "project in"),
+    "reports": ("report", "appeal", "annual", "publication", "plan", "document", "pdf", "say about", "says about", "according to",
+                "unicef", "world health organization", "unep", "unfpa", "results", "strategy", "funding", "funded", "budget",
+                "requirement", "global trends", "mid-year"),
+    "datacommons": ("life expectancy", "gdp", "economy", "mortality", "immuni", "vaccin", "measles", "dtp", "wasting",
+                    "undernourish", "hunger", "enrol", "school", "development assistance", "oda ", "aid received",
+                    "per 100,000", "per capita", "population of"),
+    "web": ("news", "this week", "this month", "yesterday", "just announced", "press release", "breaking"),
+}
+_INTENT_TOOLS = {
+    "unhcr_population": ("get_refugee_population", "get_top_hosting_countries", "get_top_origin_countries"),
+    "unhcr_asylum": ("get_asylum_applications", "get_asylum_decisions"),
+    "unhcr_demographics": ("get_demographics",),
+    "unhcr_solutions": ("get_durable_solutions",),
+    "unops": ("get_unops_projects", "get_unops_top_countries"),
+    "reports": ("search_reports", "read_report"),
+    "datacommons": ("get_un_data_commons",),
+    "web": ("search_reports", "read_report", "search_un_web", "fetch_un_page", "search_reliefweb", "fetch_official_url", "search_official_web"),
+}
+
+
+def _intents_of(text):
+    t = f" {(text or '').lower()} "
+    found = [k for k, words in _INTENT_KEYWORDS.items() if any(w in t for w in words)]
+    if mentions_who_agency(text or "") and "reports" not in found:
+        found.append("reports")
+    return found
+
+
+def route_intents(question, history=None):
+    """The question's intents; for a short follow-up with none of its own, the
+    intents of the last question asked before it. [] means: no idea."""
+    found = _intents_of(question)
+    if not found and history:
+        for h in reversed(history):
+            if h.get("role") == "user":
+                found = _intents_of(h.get("content", ""))
+                if found:
+                    break
+    return found
+
+
+def tool_names_for(intents):
+    """The tools for these intents (None = the full set)."""
+    if not intents:
+        return None
+    names = {"get_verified_figure"}
+    for i in intents:
+        names.update(_INTENT_TOOLS.get(i, ()))
+    return names
+
+
+def prompt_sections_for(intents, tools, history):
+    """The optional prompt sections these tools and this conversation need."""
+    names = {t["function"]["name"] for t in tools}
+    secs = set()
+    if names & {"search_reports", "read_report"}:
+        secs.add("reports")
+    if names & {"get_unops_projects", "get_unops_top_countries"}:
+        secs.add("unops")
+    if any(i.startswith("unhcr") for i in intents) or names & {"get_refugee_population", "get_top_hosting_countries", "get_top_origin_countries"}:
+        secs.add("displacement")
+    if names & {"search_un_web", "fetch_un_page", "search_reliefweb", "fetch_official_url", "search_official_web"}:
+        secs.add("web")
+    if history:
+        secs.add("followup")
+    return secs
 
 
 def _catalog_urls():
@@ -3390,6 +3670,91 @@ def _dc_age_days(fetched_at):
         return None
 
 
+# ---------- the chat's Data Commons tool (December 2026) ----------
+# Reads the same weekly snapshot as /api/datacommons, but returns every
+# observation (the whole series), not only the latest, so the chat can draw
+# a line. One facet per place: the one Data Commons lists first, as the card
+# does. Nothing is computed or filled in.
+DC_INDICATORS = {
+    "population": "Count_Person",
+    "gdp": "Amount_EconomicActivity_GrossDomesticProduction_Nominal",
+    "gdp_per_capita": "Amount_EconomicActivity_GrossDomesticProduction_Nominal_PerCapita",
+    "life_expectancy": "LifeExpectancy_Person",
+    "refugees_per_100k": "undata/sdg/SM_POP_REFG_OR",
+    "measles_immunization": "worldBank/SH_IMM_MEAS",
+    "dtp3_immunization": "worldBank/SH_IMM_IDPT",
+    "under5_mortality": "worldBank/SH_DYN_MORT",
+    "infant_mortality": "worldBank/SP_DYN_IMRT_IN",
+    "child_wasting": "worldBank/SH_STA_WAST_ZS",
+    "undernourishment": "undata/sdg/SN_ITK_DEFC",
+    "primary_enrolment": "worldBank/SE_PRM_NENR",
+    "oda_received": "worldBank/DT_ODA_ALLD_CD",
+}
+_DC_PLACE_ALIASES = {"turkey": "türkiye", "turkiye": "türkiye", "drc": "dr congo", "democratic republic of the congo": "dr congo",
+                     "congo": "dr congo", "earth": "world", "global": "world", "the world": "world", "syrian arab republic": "syria"}
+
+
+def _dc_place(name, places):
+    n = (name or "").strip().lower()
+    n = _DC_PLACE_ALIASES.get(n, n)
+    for ent, label in places.items():
+        if label.lower() == n or ent.lower() == n or ent.split("/")[-1].lower() == n:
+            return ent, label
+    return None
+
+
+async def get_un_data_commons(indicator, places=None):
+    loaded = _dc_load()
+    if not loaded:
+        return {"text": "The UN Data Commons snapshot is not available on this server right now.", "chart": None}
+    obs, facets = loaded
+    var = DC_INDICATORS.get((indicator or "").strip().lower())
+    if not var:
+        return {"text": f"'{indicator}' is not one of the Data Commons indicators this site keeps. Choose one of: {', '.join(DC_INDICATORS)}.", "chart": None}
+    label = (obs.get("variables") or {}).get(var, var)
+    want = places if isinstance(places, list) else [places] if places else ["World"]
+    found, missing = [], []
+    for p in want[:6]:
+        hit = _dc_place(str(p), obs.get("places") or {})
+        (found.append(hit) if hit else missing.append(str(p)))
+    series, lines, src_row = {}, [f"UN Data Commons, {label} (snapshot fetched {str(obs.get('fetched_at', ''))[:10]}):"], None
+    for ent, place in found:
+        rows = [r for r in obs.get("observations", []) if r["variable"] == var and r["entity"] == ent]
+        if not rows:
+            missing.append(place)
+            continue
+        first_facet = rows[0].get("facet_id", "")
+        rows = sorted((r for r in rows if r.get("facet_id", "") == first_facet), key=lambda r: str(r.get("date", "")))
+        f = facets.get(first_facet, {})
+        src_row = src_row or {"provenance_url": rows[0].get("provenance_url") or f.get("provenanceUrl", ""),
+                              "import": rows[0].get("import_name") or f.get("importName") or f.get("provenanceId", "")}
+        series[place] = [(str(r.get("date")), r.get("value")) for r in rows]
+        lines.append(f"{place}: " + "; ".join(f"{r.get('date')} {r.get('value')}" for r in rows) +
+                     f" (source: {rows[0].get('provenance_url') or f.get('provenanceUrl', '')})")
+    if missing:
+        lines.append(f"No values in this snapshot for: {', '.join(missing)}. Places available: {', '.join((obs.get('places') or {}).values())}.")
+    if not series:
+        return {"text": "\n".join(lines), "chart": None}
+    src = chat_charts.source(f"UN Data Commons: {label}" + (f" ({src_row['import']})" if src_row and src_row.get("import") else ""),
+                             (src_row or {}).get("provenance_url") or obs.get("base_url", ""), str(obs.get("fetched_at", ""))[:10])
+    spec = chat_charts.line(label, series, "", src)
+    return {"text": "\n".join(lines), "chart": None, "spec": spec, "dc_source": src}
+
+
+TOOL_MAP["get_un_data_commons"] = get_un_data_commons
+DC_TOOL_SPEC = {"type": "function", "function": {
+    "name": "get_un_data_commons",
+    "description": ("Step 2 (live official data). Development indicators from the UN System Data Commons, the whole "
+                    "yearly series per place: population, GDP, life expectancy, child and infant mortality, immunization, "
+                    "wasting, undernourishment, primary enrolment, aid received, refugees per 100,000. Places: World and "
+                    "26 countries (Syria, Afghanistan, Sudan, South Sudan, Ukraine, Venezuela, Myanmar, DR Congo, Türkiye, "
+                    "Germany, Colombia, Uganda, Iran, Chad, Pakistan, Lebanon, Jordan, Bangladesh, Ethiopia and others)."),
+    "parameters": {"type": "object", "properties": {
+        "indicator": {"type": "string", "enum": list(DC_INDICATORS)},
+        "places": {"type": "array", "items": {"type": "string"}, "description": "Country names or 'World', at most 6"}},
+        "required": ["indicator"]}}}
+
+
 def _dc_refresh_blocking():
     """Runs the same fetcher as the workflow. It writes its files only once
     everything has arrived, so a failure leaves the previous snapshot."""
@@ -3586,8 +3951,8 @@ async def active_estimate(surface: str = "chat", session_id: str = ""):
 
 
 # ============ THE ANSWER ORDER, ENFORCED IN CODE (round 3, Part B) ============
-MAX_TOOL_ROUNDS = 4  # round 5: capped at 4 (it never loops: the last call writes the answer)
-INTERNAL_TOOL_NAMES = {"get_verified_figure", "get_refugee_population", "get_asylum_applications", "get_asylum_decisions",
+MAX_TOOL_ROUNDS = MAX_FAST_TOOL_ROUNDS  # December 2026: two lanes, at most 2 tool rounds (was 4 in round 5)
+INTERNAL_TOOL_NAMES = {"get_verified_figure", "get_un_data_commons", "get_refugee_population", "get_asylum_applications", "get_asylum_decisions",
                        "get_demographics", "get_durable_solutions", "get_top_hosting_countries", "get_top_origin_countries",
                        "get_unops_projects", "get_unops_top_countries", "search_reports", "read_report"}
 WEB_TOOL_NAMES = {"search_un_web", "fetch_un_page", "search_reliefweb"}
@@ -3626,10 +3991,21 @@ class AskContext:
         self.fetches = 0
         self.web_used = False
         self.tools_called = []
-        self.last_tool, self.last_args, self.chart, self.data_note = None, {}, None, None
+        self.last_tool, self.last_args, self.data_note = None, {}, None
+        self.charts = []  # every chart of this answer, in the order the data arrived (December 2026)
+        self.report_chars = 0  # report text handed to the model so far (REPORT_BUDGET_PER_ANSWER)
         self.sources = []
         self.snippets = {}
         self.read_urls = set()
+
+    @property
+    def chart(self):
+        """The first chart (the old single-chart field, kept for back-compat)."""
+        return self.charts[0] if self.charts else None
+
+    def add_chart(self, spec):
+        if spec and chat_charts.validate(spec) and not any(c["type"] == spec["type"] and c["title"] == spec["title"] for c in self.charts):
+            self.charts.append(spec)
 
     def add_source(self, title, url, tier, date=None, **extra):
         if not url or any(s["url"] == url and s["tier"] == tier for s in self.sources):
@@ -3690,14 +4066,31 @@ async def run_tool(fn, args, ctx):
         return f"The data source failed to respond ({type(e).__name__}). Tell the user to try again in a moment."
     except TypeError as e:
         return f"Bad arguments for {fn}: {e}"
-    if result.get("chart"):
-        ctx.chart = result.get("chart")
+    for spec in _specs_for(fn, args, result):
+        ctx.add_chart(spec)
     ctx.data_note = result.get("data_note") or ctx.data_note
     _note_sources(fn, args, result, ctx)
     if fn in WEB_TOOL_NAMES:
         logger.info("web call %s latency_ms=%d blocked=%s domains=%s", fn, int((time.time() - t0) * 1000),
                     result.get("error") == "blocked_by_site", [r.get("domain") for r in result.get("results", [])])
     return result.get("text", "")
+
+
+def _specs_for(fn, args, result):
+    """The chart specs for one tool result, built here from the tool's own
+    data (never by the model)."""
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    if result.get("spec"):
+        return [result["spec"]]
+    if fn == "get_verified_figure":
+        hit = verified_figures.chartable(args.get("topic", ""), result.get("figures") or [])
+        return chat_charts.from_verified(hit) if hit else []
+    if result.get("chart"):
+        key = "unops" if fn.startswith("get_unops") else "unhcr"
+        title, url = LIVE_API_SOURCES[key]
+        spec = chat_charts.from_tool(fn, result["chart"], chat_charts.source(title, url, today))
+        return [spec] if spec else []
+    return []
 
 
 def _note_sources(fn, args, result, ctx):
@@ -3707,6 +4100,10 @@ def _note_sources(fn, args, result, ctx):
         for f in result.get("figures", []):
             for s in f.get("sources", []):
                 ctx.add_source(s.get("title"), s.get("url"), "dashboard", s.get("published"))
+    elif fn == "get_un_data_commons":
+        src = result.get("dc_source") or {}
+        if src.get("url"):
+            ctx.add_source(src.get("title"), src.get("url"), "live_api", src.get("date"))
     elif fn.startswith("get_unops"):
         title, url = LIVE_API_SOURCES["unops"]
         ctx.add_source(title, url, "live_api", today)
@@ -3735,12 +4132,85 @@ def _note_sources(fn, args, result, ctx):
         ctx.add_source(result.get("source_url"), result.get("source_url"), "web_read", today)
 
 
+# ---------- the answer cache (December 2026) ----------
+# In memory, per machine: the same first question (no conversation before it)
+# asked again within ANSWER_CACHE_TTL gets the same sourced answer without a
+# model call. Only answers with sources and no web use are kept.
+from collections import OrderedDict
+_ANSWER_CACHE = OrderedDict()
+
+
+def _cache_key(question, intents, lane):
+    q = re.sub(r"[^a-z0-9 ]+", "", re.sub(r"\s+", " ", (question or "").lower())).strip()
+    return (q, tuple(sorted(intents)), lane, KIMI_FAST_MODEL, KIMI_DEEP_MODEL)
+
+
+def _cache_get(key):
+    hit = _ANSWER_CACHE.get(key)
+    if not hit:
+        return None
+    if time.time() - hit[0] > ANSWER_CACHE_TTL:
+        _ANSWER_CACHE.pop(key, None)
+        return None
+    _ANSWER_CACHE.move_to_end(key)
+    return json.loads(hit[1])
+
+
+def _cache_put(key, result):
+    _ANSWER_CACHE[key] = (time.time(), json.dumps({k: v for k, v in result.items() if k != "_timing"}))
+    _ANSWER_CACHE.move_to_end(key)
+    while len(_ANSWER_CACHE) > ANSWER_CACHE_MAX:
+        _ANSWER_CACHE.popitem(last=False)
+
+
+def _lane0_figure_answer(hit, prev):
+    """Lane 0: a verified figure, written from a template (no model)."""
+    src = (hit.get("sources") or [{}])[0]
+    line = f"**{hit.get('value')}**: {hit.get('label')}"
+    if hit.get("period") and str(hit.get("period")).lower() not in str(hit.get("label", "")).lower():
+        line += f" ({hit.get('period')})"
+    line += "."
+    if src.get("title"):
+        line += f"\n\nSources: [Dashboard] {src.get('title')}" + (f" ({src.get('published')})" if src.get("published") else "")
+    return line
+
+
+def _report_stat(answer, ctx):
+    """Report answers get no chart, unless they quote a figure the Dashboard
+    already holds: then that figure's stat card (exact display match only)."""
+    if ctx.charts or not ({"search_reports", "read_report"} & set(ctx.tools_called)) or not answer:
+        return None
+    text = answer.replace("\u00a0", " ")
+    for e in verified_figures._entries():
+        v = str(e.get("value") or "")
+        if not isinstance(chat_charts.parse_display(v), float):
+            continue
+        variants = {v, v.replace("M", " million").replace("B", " billion").replace("≈", "").strip()}
+        if any(len(x) > 3 and x in text for x in variants):
+            return chat_charts.from_verified({k: x for k, x in e.items() if k != "_t"})[0]
+    return None
+
+
 async def _answer(req, emit=None):
     _touch_session("chat", req.session_id)
+    t0 = time.time()
+    # Hidden debug flag (round 5): ASK_TIMING=1 adds a "_timing" list to the answer:
+    # every model call and tool call, with start and end in ms from the request.
+    timing = [] if os.environ.get("ASK_TIMING") == "1" else None
+
+    async def _emit(ev):
+        if emit is not None:
+            await emit(ev)
+
+    def _timed(out):
+        if timing is not None:
+            out["_timing"] = timing + [{"kind": "total", "end": int((time.time() - t0) * 1000)}]
+        return out
 
     question = (req.question or "").strip()
     if not question:
         return {"answer": "", "tool_used": None, "tool_args": {}, "chart": None, "category": "empty"}
+    await _emit({"type": "stage", "stage": "routing"})
 
     # Client sends back its own running transcript (kept simple - no server-side
     # session store needed). Cap it so a long chat doesn't runaway on token cost.
@@ -3754,21 +4224,22 @@ async def _answer(req, emit=None):
     if category == "privacy":
         # Never sent to Kimi, never stored in the public "recently asked"
         # list (that guard only records category == "un_question").
-        return {"answer": PRIVACY_ANSWER, "tool_used": None, "tool_args": {}, "chart": None, "category": "privacy"}
+        return {"answer": PRIVACY_ANSWER, "tool_used": None, "tool_args": {}, "chart": None, "category": "privacy", "lane": 0, "models": []}
 
     if category == "data_sources":
         # Answered straight from the fixed source manifest above - never
         # sent to Kimi, and never given the outside_scope refusal.
-        return {"answer": DATA_SOURCES_ANSWER, "tool_used": None, "tool_args": {}, "chart": None, "category": "data_sources", "links": DATA_SOURCES_LINKS}
+        return {"answer": DATA_SOURCES_ANSWER, "tool_used": None, "tool_args": {}, "chart": None, "category": "data_sources", "links": DATA_SOURCES_LINKS, "lane": 0, "models": []}
 
     if category == "saber":
         # Never sent to Kimi or the UN retrieval pipeline, and never stored
         # in the public "recently asked" list.
-        return {"answer": SABER_QUESTION_ANSWER, "tool_used": None, "tool_args": {}, "chart": None, "category": "saber", "links": SABER_LINKS}
+        return {"answer": SABER_QUESTION_ANSWER, "tool_used": None, "tool_args": {}, "chart": None, "category": "saber", "links": SABER_LINKS, "lane": 0, "models": []}
 
     if category == "outside_scope":
-        return {"answer": OUTSIDE_SCOPE_ANSWER, "tool_used": None, "tool_args": {}, "chart": None, "category": "outside_scope"}
+        return {"answer": OUTSIDE_SCOPE_ANSWER, "tool_used": None, "tool_args": {}, "chart": None, "category": "outside_scope", "lane": 0, "models": []}
 
+    # ===== Lane 0: no model at all =====
     # Canonical legal/glossary definitions bypass search_reports/read_report
     # and the Kimi call entirely - answered straight from a fixed, source-
     # linked registry, so a failed report search can never block a
@@ -3777,10 +4248,11 @@ async def _answer(req, emit=None):
     if definition_key:
         definition = CANONICAL_DEFINITIONS[definition_key]
         _record_qualifying_question(question, req.session_id)
-        return {
-            "answer": definition["answer"], "tool_used": None, "tool_args": {}, "chart": None,
-            "category": "un_question", "links": definition["links"],
-        }
+        logger.info("/api/ask lane=0 kind=definition latency_ms=%d", int((time.time() - t0) * 1000))
+        return _timed({
+            "answer": definition["answer"], "tool_used": None, "tool_args": {}, "chart": None, "charts": [],
+            "category": "un_question", "links": definition["links"], "lane": 0, "models": [],
+        })
 
     # Broad, organization-wide UNOPS questions bypass IATI/Kimi entirely and
     # are answered straight from UNOPS's own verified 2025 reporting - see
@@ -3790,54 +4262,99 @@ async def _answer(req, emit=None):
         canonical = UNOPS_CANONICAL_ANSWERS[unops_key]
         answer_text = canonical["answer"] + "\n" + _format_unops_sources_block(canonical["sources"])
         _record_qualifying_question(question, req.session_id)
-        return {
-            "answer": answer_text, "tool_used": None, "tool_args": {}, "chart": None,
+        logger.info("/api/ask lane=0 kind=unops_canonical latency_ms=%d", int((time.time() - t0) * 1000))
+        return _timed({
+            "answer": answer_text, "tool_used": None, "tool_args": {}, "chart": None, "charts": [],
             "category": "un_question", "links": _unops_links(canonical["sources"]),
-            "source_mode": "report", "reporting_period": "2025",
-        }
+            "source_mode": "report", "reporting_period": "2025", "lane": 0, "models": [],
+        })
+
+    # A verified Dashboard figure that answers the question outright: a
+    # template and its stat card, straight from the same sourced constants.
+    vf = None if history else verified_figures.match(question)
+    if vf:
+        hit, prev = vf
+        specs = chat_charts.from_verified(hit, prev)
+        for spec in specs:
+            await _emit({"type": "chart", "chart": spec})
+        ctx0 = AskContext(question)
+        for s0 in hit.get("sources", []):
+            ctx0.add_source(s0.get("title"), s0.get("url"), "dashboard", s0.get("published"))
+        _record_qualifying_question(question, req.session_id)
+        logger.info("/api/ask lane=0 kind=verified_figure figure=%s latency_ms=%d", hit.get("id"), int((time.time() - t0) * 1000))
+        return _timed({
+            "answer": _lane0_figure_answer(hit, prev), "tool_used": None, "tool_args": {}, "chart": specs[0], "charts": specs,
+            "category": "un_question", "data_note": hit.get("caveat") or None, "sources": ctx0.sources_out(),
+            "web_used": False, "lane": 0, "models": [], "tools_called": [],
+        })
 
     if not os.environ.get("KIMI_API_KEY"):
         return {"answer": "KIMI_API_KEY is not set. Run: fly secrets set KIMI_API_KEY=sk-...", "tool_used": None, "category": "un_question"}
 
+    # ===== Lanes 1 and 2 =====
     web_on = web_search_enabled()
+    intents = route_intents(question, history)
+    tools = tools_for_request(tool_names_for(intents))
+    sections = prompt_sections_for(intents, tools, history) if intents else set(ALL_SECTIONS) - ({"followup"} if not history else set())
+    lane = 2 if needs_deep_lane(question) else 1
+    cache_key = _cache_key(question, intents, lane) if not history else None
+    if cache_key:
+        cached = _cache_get(cache_key)
+        if cached:
+            for spec in cached.get("charts") or []:
+                await _emit({"type": "chart", "chart": spec})
+            logger.info("/api/ask lane=%s cached=true latency_ms=%d", cached.get("lane"), int((time.time() - t0) * 1000))
+            _record_qualifying_question(question, req.session_id)
+            cached["cached"] = True
+            return _timed(cached)
+
     messages = [
-        {"role": "system", "content": build_system_prompt(web_on)},
+        {"role": "system", "content": build_system_prompt(web_on, sections)},
         *history,
         {"role": "user", "content": question},
     ]
     operation_id = (req.op_id or "")[:64] or uuid.uuid4().hex
     _set_stage(operation_id, "thinking")
     ctx = AskContext(question)
-    tools = tools_for_request()
-    t0 = time.time()
-    models, usage = [], {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
-
-    # Hidden debug flag (round 5): ASK_TIMING=1 adds a "_timing" list to the answer:
-    # every model call and tool call, with start and end in ms from the request.
-    timing = [] if os.environ.get("ASK_TIMING") == "1" else None
+    models, call_lanes, usage = [], [], {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
 
     async def _on_text(t):
-        if emit is not None:
-            await emit({"type": "text", "delta": t} if t is not None else {"type": "reset"})
+        await _emit({"type": "text", "delta": t} if t is not None else {"type": "reset"})
 
-    async def _kimi_timed(*a, **k):
+    async def _kimi_timed(msgs, stream=True, **k):
         s0 = time.time()
-        r = await (_kimi_create_stream(a[0], _on_text, *a[1:], **k) if emit is not None else _kimi_create(*a, **k))
+        call_lanes.append(k.get("lane", "fast"))
+        if emit is not None and stream:
+            r = await _kimi_create_stream(msgs, _on_text, **k)
+        else:
+            r = await _kimi_create(msgs, **k)
         if timing is not None:
-            timing.append({"kind": "model", "name": r[1], "start": int((s0 - t0) * 1000), "end": int((time.time() - t0) * 1000)})
+            timing.append({"kind": "model", "name": r[1], "lane": k.get("lane", "fast"), "start": int((s0 - t0) * 1000),
+                           "end": int((time.time() - t0) * 1000), **_usage_detail(r[0])})
         return r
 
-    async def _tool_timed(name, args):
+    async def _tool_timed(name, args, report_share=None):
         s0 = time.time()
-        if emit is not None:
-            await emit({"type": "stage", "stage": "tool", "tool": name})
+        await _emit({"type": "stage", "stage": "tool", "tool": name})
         limit = TOOL_TIMEOUT_READ if name in SLOW_TOOLS else TOOL_TIMEOUT_API
+        before = len(ctx.charts)
         try:
             text = await asyncio.wait_for(run_tool(name, args, ctx), timeout=limit)
         except asyncio.TimeoutError:
             logger.warning("tool %s timed out after %ss", name, limit)
             text = (f"The {name} source did not answer within {int(limit)} seconds. Tell the reader that this source "
                     "did not answer in time and do not give a number from it; never guess.")
+        # Charts first: each one goes to the page the moment its data is here.
+        for spec in ctx.charts[before:]:
+            await _emit({"type": "chart", "chart": spec})
+        if len(ctx.charts) > before:
+            text = (text or "") + CHART_SHOWN_NOTE.format(title=ctx.charts[before]["title"])
+        if name == "read_report" and text:
+            share = report_share if report_share is not None else max(0, REPORT_BUDGET_PER_ANSWER - ctx.report_chars)
+            if len(text) > share:
+                text = (text[:share].rstrip() + f"\n\n[Note from this app: this excerpt was shortened to {share:,} characters so the answer stays quick "
+                        "(several reports were read for this question). If the answer could be further on, say so.]")
+            ctx.report_chars += len(text)
         if timing is not None:
             timing.append({"kind": "tool", "name": name, "start": int((s0 - t0) * 1000), "end": int((time.time() - t0) * 1000), "size": len(text or "")})
         return text
@@ -3848,78 +4365,100 @@ async def _answer(req, emit=None):
         for k in usage:
             usage[k] += int(getattr(u, k, 0) or 0)
 
+    async def _run_round(msg):
+        assistant = {"role": "assistant", "content": msg.content or "", "tool_calls": [
+            {"id": tc.id, "type": tc.type, "function": {"name": tc.function.name, "arguments": tc.function.arguments}}
+            for tc in msg.tool_calls]}
+        rc = getattr(msg, "reasoning_content", None)
+        if rc:
+            assistant["reasoning_content"] = rc
+        messages.append(assistant)
+        parsed = []
+        for tc in msg.tool_calls:
+            try:
+                args = json.loads(tc.function.arguments or "{}")
+            except ValueError:
+                args = {}
+            if tc.function.name in WEB_TOOL_NAMES:
+                _set_stage(operation_id, "web")
+            parsed.append((tc, args))
+        # Reports read together share what is left of the answer's report budget.
+        reads = sum(1 for tc, _ in parsed if tc.function.name == "read_report")
+        share = max(20_000, (REPORT_BUDGET_PER_ANSWER - ctx.report_chars) // reads) if reads else None
+        # Independent calls run together (round 5); web tools keep their order rules, so they run one by one.
+        if len(parsed) > 1 and not any(tc.function.name in WEB_TOOL_NAMES for tc, _ in parsed):
+            texts = await asyncio.gather(*[_tool_timed(tc.function.name, a, share) for tc, a in parsed])
+        else:
+            texts = [await _tool_timed(tc.function.name, a, share) for tc, a in parsed]
+        for (tc, _), text in zip(parsed, texts):
+            messages.append({"role": "tool", "tool_call_id": tc.id, "content": text})
+        _set_stage(operation_id, "thinking")
+
     try:
-        answer = None
-        for round_no in range(MAX_TOOL_ROUNDS):
-            resp, model = await _kimi_timed(messages, tools=tools, tool_choice="auto", thinking_enabled=False,
-                                             model=models[-1] if models else None)
+        answer, fast_pin = None, None
+        # The fast model picks the tools (lane 2 too); in lane 1 it also writes.
+        for round_no in range(MAX_FAST_TOOL_ROUNDS):
+            resp, model = await _kimi_timed(messages, stream=(lane == 1), tools=tools, tool_choice="auto",
+                                            thinking_enabled=False, model=fast_pin, lane="fast")
+            fast_pin = model
             _count(resp, model)
             msg = resp.choices[0].message
             if not msg.tool_calls:
-                answer = _strip_reasoning(msg)
+                if lane == 1:
+                    answer = _strip_reasoning(msg)
                 break
-            assistant = {"role": "assistant", "content": msg.content or "", "tool_calls": [
-                {"id": tc.id, "type": tc.type, "function": {"name": tc.function.name, "arguments": tc.function.arguments}}
-                for tc in msg.tool_calls]}
-            rc = getattr(msg, "reasoning_content", None)
-            if rc:
-                assistant["reasoning_content"] = rc
-            messages.append(assistant)
-            parsed = []
-            for tc in msg.tool_calls:
-                try:
-                    args = json.loads(tc.function.arguments or "{}")
-                except ValueError:
-                    args = {}
-                if tc.function.name in WEB_TOOL_NAMES:
-                    _set_stage(operation_id, "web")
-                parsed.append((tc, args))
-            # Independent calls run together (round 5); web tools keep their order rules, so they run one by one.
-            if len(parsed) > 1 and not any(tc.function.name in WEB_TOOL_NAMES for tc, _ in parsed):
-                texts = await asyncio.gather(*[_tool_timed(tc.function.name, a) for tc, a in parsed])
-            else:
-                texts = [await _tool_timed(tc.function.name, a) for tc, a in parsed]
-            for (tc, _), text in zip(parsed, texts):
-                messages.append({"role": "tool", "tool_call_id": tc.id, "content": text})
-            _set_stage(operation_id, "thinking")
-            if _uses_k2_thinking_switch(model):
-                # K2.x (the fallback) keeps the flow it always had: one tool
-                # round, then the answer, with adaptive thinking.
-                want_thinking = KIMI_THINKING_MODE == "enabled" or (
-                    KIMI_THINKING_MODE == "adaptive" and classify_thinking_need(question, multi_tool=len(msg.tool_calls) > 1, data_note=ctx.data_note))
-                final, model = await _kimi_timed(messages, thinking_enabled=want_thinking, model=model)
-                _count(final, model)
-                answer = _strip_reasoning(final.choices[0].message)
-                break
-        if answer is None:
-            # Out of tool rounds: one last call to write the answer.
-            want_thinking = KIMI_THINKING_MODE == "enabled" or (
-                KIMI_THINKING_MODE == "adaptive" and classify_thinking_need(question, multi_tool=len(ctx.tools_called) > 1, data_note=ctx.data_note))
-            # The tools stay declared (tool_choice "none") because the history
+            await _run_round(msg)
+            if lane == 1 and needs_deep_lane(question, ctx.data_note):
+                lane = 2  # a tool flagged a conflict or caveat: the deep model writes
+            if lane == 2 and not any(tc.function.name == "search_reports" for tc in msg.tool_calls):
+                break  # one routing round is enough, unless a search still needs its read
+        has_tool_turns = any(m.get("role") == "tool" for m in messages)
+        if answer is None and lane == 2:
+            # One thinking call: the deep model writes from the tool results.
+            if has_tool_turns:
+                nudge = ("Write your answer now, using only the tool results above. Do not call more tools. "
+                         "If they don't answer the question, say what you could not find. ")
+            else:  # nothing was looked up: the answer comes from the verified figures and rules in your instructions
+                nudge = ("Write your answer now, from the verified figures and rules in your instructions. Do not give any other number. "
+                         "If they don't answer the question, say what you could not find. ")
+            messages.append({"role": "user", "content": nudge + DEEP_LENGTH_RULE})
+            final, model = await _kimi_timed(messages, tools=tools if has_tool_turns else None,
+                                             tool_choice="none" if has_tool_turns else None,
+                                             thinking_enabled=KIMI_THINKING_MODE != "disabled", lane="deep")
+            _count(final, model)
+            answer = _strip_reasoning(final.choices[0].message)
+        elif answer is None:
+            # Out of tool rounds: one last fast call to write the answer. The
+            # tools stay declared (tool_choice "none") because the history
             # holds tool calls; an explicit nudge stops an empty reply.
             messages.append({"role": "user", "content": "Write your answer now, using only the tool results above. Do not call more tools. If they don't answer the question, say what you could not find."})
-            final, model = await _kimi_timed(messages, tools=tools, tool_choice="none", thinking_enabled=want_thinking,
-                                              model=models[-1] if models else None)
+            final, model = await _kimi_timed(messages, tools=tools, tool_choice="none",
+                                             thinking_enabled=KIMI_THINKING_MODE == "enabled", model=fast_pin, lane="fast")
             _count(final, model)
             answer = _strip_reasoning(final.choices[0].message)
         answer = answer or NO_UN_SOURCE_ANSWER
-        logger.info("/api/ask [%s] model=%s tools=%s web=%s latency_ms=%d tokens=%s", operation_id,
-                    ",".join(dict.fromkeys(models)), ctx.tools_called, ctx.web_used, int((time.time() - t0) * 1000), usage)
+        extra = _report_stat(answer, ctx)
+        if extra:
+            ctx.add_chart(extra)
+            await _emit({"type": "chart", "chart": extra})
+        deep_calls = call_lanes.count("deep")
+        logger.info("/api/ask [%s] lane=%d models=%s deep_calls=%d tools=%s web=%s cached=false latency_ms=%d tokens=%s", operation_id,
+                    lane, ",".join(models), deep_calls, ctx.tools_called, ctx.web_used, int((time.time() - t0) * 1000), usage)
         _record_qualifying_question(question, req.session_id)
         out = {
-            "answer": answer, "tool_used": ctx.last_tool, "tool_args": ctx.last_args, "chart": ctx.chart,
+            "answer": answer, "tool_used": ctx.last_tool, "tool_args": ctx.last_args, "chart": ctx.chart, "charts": list(ctx.charts),
             "category": "un_question", "data_note": ctx.data_note, "sources": ctx.sources_out(),
-            "web_used": ctx.web_used, "model": models[-1] if models else KIMI_MODEL, "usage": usage,
-            "tools_called": ctx.tools_called,
+            "web_used": ctx.web_used, "model": models[-1] if models else KIMI_FAST_MODEL, "models": models, "lane": lane,
+            "usage": usage, "tools_called": ctx.tools_called,
         }
-        if timing is not None:
-            out["_timing"] = timing + [{"kind": "total", "end": int((time.time() - t0) * 1000)}]
-        return out
+        if cache_key and out["sources"] and not ctx.web_used and answer != NO_UN_SOURCE_ANSWER:
+            _cache_put(cache_key, out)
+        return _timed(out)
     except Exception as e:
         logger.warning(f"/api/ask [{operation_id}] failed: {e!r}")
         return {
             "answer": "The data service didn't answer this time. Please try again in a moment. Adding a country or year may also help.",
-            "tool_used": None, "chart": None, "category": "un_question", "sources": [],
+            "tool_used": None, "chart": None, "charts": [], "category": "un_question", "sources": [],
         }
     finally:
         _STAGES.pop(operation_id, None)

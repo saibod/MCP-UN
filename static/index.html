@@ -806,6 +806,45 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .chart-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem; margin-top: 0.75rem; }
 .chart-wrap canvas { max-height: 320px; }
 
+/* ---------- Chat charts (chat-charts.js, December 2026; MOTION.md section 21) ----------
+   Charts come first: they sit above the answer's words and arrive as soon as
+   their data does. Data marks in --un-blue and the --data-* ladder. */
+.turn-charts { display: grid; gap: 0.75rem; }
+.turn-charts:empty { display: none; }
+.turn-charts:not(:empty) + .turn-content { margin-top: 0.9rem; }
+.cc-chart { margin: 0.75rem 0 0; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 1rem 1.25rem;
+  opacity: 0; transform: translateY(var(--rise-lg)); transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out); }
+.cc-chart.is-in { opacity: 1; transform: none; }
+.cc-chart.cc-still { transition: none; opacity: 1; transform: none; }
+.cc-title { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin: 0 0 0.6rem; }
+.cc-canvas { position: relative; width: 100%; }
+.cc-note { font-size: 0.78rem; color: var(--muted); margin: 0.6rem 0 0; }
+.cc-source { display: flex; align-items: center; gap: 0.35rem; margin: 0.7rem 0 0; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-secondary);
+  background: var(--quiet-surface); border: 1px solid var(--border); border-radius: 999px; padding: 0.2rem 0.6rem; width: fit-content; max-width: 100%; }
+.cc-source a { color: inherit; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-source a:hover, .cc-source a:focus-visible { color: var(--accent-text); text-decoration: underline; }
+.cc-stat-num { font-size: 2.3rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; color: var(--un-blue); margin: 0; font-variant-numeric: tabular-nums; }
+.cc-stat-label { margin: 0.35rem 0 0; color: var(--text); font-size: 0.92rem; }
+.cc-stat-year { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); margin-left: 0.25rem; }
+.cc-stat-delta { margin: 0.3rem 0 0; font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-secondary); }
+.cc-stat-delta span { color: var(--muted); }
+.cc-share { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+.cc-dots { display: grid; grid-template-columns: repeat(10, 10px); gap: 4px; }
+.cc-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--rule); position: relative; }
+.cc-dot.is-on::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--un-blue);
+  opacity: 0; transition: opacity var(--motion-base) var(--ease-out); transition-delay: var(--d, 0ms); }
+.cc-chart.is-in .cc-dot.is-on::after, .cc-chart.cc-still .cc-dot.is-on::after { opacity: 1; }
+.cc-chart.cc-still .cc-dot.is-on::after { transition: none; }
+.cc-share-label { margin: 0; color: var(--text); font-size: 0.92rem; max-width: 22rem; }
+.cc-share-label strong { font-size: 1.6rem; color: var(--un-blue); display: block; }
+.cc-skeleton { display: grid; gap: 0.55rem; margin: 0.75rem 0 0; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem; min-height: 140px; align-content: start; }
+.cc-skeleton > .skeleton-bar:nth-child(2) { width: 78%; }
+.cc-skeleton > .skeleton-bar:nth-child(3) { width: 56%; }
+@media (prefers-reduced-motion: reduce) {
+  .cc-chart { transition: none; opacity: 1; transform: none; }
+  .cc-dot.is-on::after { transition: none; opacity: 1; }
+}
+
 /* ---------- Dashboard tab ---------- */
 /* Dashboard reads wider than the shared 1040px .container (About stays
    narrow via its own .about-header override further down) - wide enough
@@ -2807,6 +2846,7 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
 <script src="/static/js/sahel-geo.js"></script>
 <script src="/static/js/dashboard-story.js"></script>
 <script src="/static/js/chat-sources.js"></script>
+<script src="/static/js/chat-charts.js"></script>
 <!-- The scroll story's motion (MOTION.md section 10): after both renderers,
      before first paint, so first-screen numbers start from their zero state. -->
 <!-- The illustrations' own movements (MOTION.md section 11), played by story-motion.js. -->
@@ -4099,7 +4139,9 @@ function renderThinkingStatus(statusEl) {
 // Round 5: what the thinking label says while a tool runs (from the streamed "stage" events).
 function toolStageLabel(name) {
   if (!name) return 'Thinking…';
+  if (name === 'routing') return 'Finding the right source…';
   if (/verified_fig/.test(name)) return 'Checking the verified figures…';
+  if (/data_commons/.test(name)) return 'Reading UN Data Commons…';
   if (/^get_unops/.test(name)) return 'Reading UNOPS data via IATI…';
   if (/^get_/.test(name)) return 'Reading the UNHCR API…';
   if (/^search_rep/.test(name)) return 'Searching the report library…';
@@ -4109,7 +4151,9 @@ function toolStageLabel(name) {
 // Round 5: the answer streamed (server-sent events) so its first words show as
 // soon as they are written. Falls back to the plain request if streaming fails
 // before anything arrived. Returns exactly what /api/ask returns.
-async function askStreaming(payload, onText, onStage) {
+// December 2026: "chart" events arrive as soon as a tool's data is here,
+// before any words; onChart draws them (chat-charts.js).
+async function askStreaming(payload, onText, onStage, onChart) {
   let started = false;
   try {
     const r = await fetch('/api/ask-stream', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
@@ -4128,7 +4172,8 @@ async function askStreaming(payload, onText, onStage) {
         started = true;
         if (ev.type === 'text') onText(ev.delta, false);
         else if (ev.type === 'reset') onText('', true);
-        else if (ev.type === 'stage') onStage(ev.tool);
+        else if (ev.type === 'stage') onStage(ev.stage === 'routing' ? 'routing' : ev.tool);
+        else if (ev.type === 'chart' && onChart) onChart(ev.chart);
         else if (ev.type === 'done') result = ev.result;
       }
     }
@@ -4148,6 +4193,10 @@ window.addEventListener('hashchange', () => { if (location.hash === '#chat') war
 document.addEventListener('DOMContentLoaded', () => {
   if (location.hash === '#chat') warmChat();
   const t = document.getElementById('tabbtn-chat'); if (t) t.addEventListener('click', warmChat);
+  // December 2026: also when the visitor reaches for the question box, so the
+  // first question reuses an open connection.
+  const qb = document.getElementById('question');
+  if (qb) ['focus', 'pointerenter'].forEach(ev => qb.addEventListener(ev, warmChat, { once: true }));
 });
 function renderReadyStatus(statusEl) {
   statusEl.classList.remove('idle-fade');
@@ -4202,8 +4251,25 @@ async function ask() {
   statusEl.className = 'turn-status';
   const contentEl = document.createElement('div');
   contentEl.className = 'turn-content';
+  // Charts first (December 2026): they sit above the words and arrive as soon as their data does.
+  const chartsEl = document.createElement('div');
+  chartsEl.className = 'turn-charts';
   answerTurn.appendChild(statusEl);
+  answerTurn.appendChild(chartsEl);
   answerTurn.appendChild(contentEl);
+  const drawn = new Set();
+  // A data tool brings a chart; a report tool brings words. Both get the grey
+  // placeholder while they work; it goes when the chart lands or the first words arrive.
+  const DATA_TOOL = /^get_(?!verified)|^search_rep|^read_rep/; // prefixes: no tool's full name is ever in the page
+  function removeSkeleton() { const sk = chartsEl.querySelector('.cc-skeleton'); if (sk) sk.remove(); }
+  function drawChart(spec) {
+    if (!window.ChatCharts || !window.ChatCharts.valid(spec)) return;
+    const k = window.ChatCharts.key(spec);
+    if (drawn.has(k)) return;
+    drawn.add(k);
+    removeSkeleton();
+    chartsEl.appendChild(window.ChatCharts.render(spec));
+  }
 
   // 1. Submission immediately displays the thinking image.
   renderThinkingStatus(statusEl);
@@ -4258,6 +4324,7 @@ async function ask() {
       (delta, reset) => {
         // The words as they are written, as plain text; the finished answer replaces them below.
         streamed = reset ? '' : streamed + (delta || '');
+        if (streamed) removeSkeleton();
         contentEl.classList.add('answer-streaming');
         contentEl.textContent = streamed;
       },
@@ -4265,9 +4332,13 @@ async function ask() {
         streamedStage = true;
         const label = statusEl.querySelector('.thinking-status:not(.ready):not(.error) .thinking-label');
         if (label) label.textContent = toolStageLabel(tool);
-      });
+        // A data or report tool started: a grey placeholder holds the place.
+        if (tool && DATA_TOOL.test(tool) && window.ChatCharts && !chartsEl.querySelector('.cc-skeleton')) chartsEl.appendChild(window.ChatCharts.skeleton());
+      },
+      drawChart);
     clearInterval(stagePoll);
     contentEl.classList.remove('answer-streaming');
+    removeSkeleton();
 
     // ...and while the answer and any chart are being rendered. Internal
     // tool/function names (d.tool_used) are never rendered here - the
@@ -4311,14 +4382,19 @@ async function ask() {
     // 3. Display the completed answer.
     contentEl.innerHTML = h;
 
-    if (d.chart && d.chart.labels && d.chart.labels.length) {
-      const canvasId = `chart-${chartCounter++}`;
-      const wrap = document.createElement('div');
-      wrap.className = 'chart-wrap';
-      wrap.innerHTML = `<canvas id="${canvasId}"></canvas>`;
-      contentEl.appendChild(wrap);
-      renderChartInto(canvasId, d.chart);
-    }
+    // Charts already drawn from the stream are not drawn again.
+    const specs = (d.charts && d.charts.length) ? d.charts : (d.chart ? [d.chart] : []);
+    specs.forEach(spec => {
+      if (window.ChatCharts && window.ChatCharts.valid(spec)) { drawChart(spec); return; }
+      if (spec && spec.labels && spec.labels.length) { // an old-shape chart (back-compat)
+        const canvasId = `chart-${chartCounter++}`;
+        const wrap = document.createElement('div');
+        wrap.className = 'chart-wrap';
+        wrap.innerHTML = `<canvas id="${canvasId}"></canvas>`;
+        contentEl.appendChild(wrap);
+        renderChartInto(canvasId, spec);
+      }
+    });
 
     // 4. Only now, with the answer already visible, replace the status
     // with the okay image.

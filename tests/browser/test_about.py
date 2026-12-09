@@ -374,6 +374,10 @@ async def main():
         record("resource chips show live counts", counts_ok, res["chips"])
         crew = await page.evaluate("[...document.querySelectorAll('.ab-crew .ab-card-h')].map(h => h.textContent.replace('↗','').trim())")
         record("the build crew lists the six tools", crew == ["Claude Code", "OpenAI Codex", "Kimi K3.1 Pro", "Kimi K2.6", "Xirp", "Face Looker"], crew)
+        kimi = await page.evaluate("Object.fromEntries([...document.querySelectorAll('.ab-card.ab-crew')].map(c => [c.querySelector('.ab-card-h').textContent.replace('↗','').trim(), c.textContent]))")
+        record("the Kimi cards say the two lanes (December 2026)",
+               "The fast lane, routes questions and writes most answers." in kimi.get("Kimi K2.6", "")
+               and "The deep lane, called in for comparisons and tricky questions." in kimi.get("Kimi K3.1 Pro", ""), kimi)
         await page.click('#resourceFilters .ab-chip[data-filter="creative"]')
         creative = await page.evaluate("[...document.querySelectorAll('#resourceGrid .ab-res')].filter(c => !c.hidden).length")
         record("the Creative filter shows the 4 music cards", creative == 4, creative)

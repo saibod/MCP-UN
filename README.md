@@ -41,7 +41,7 @@ This project puts a **chat** and a **scrolling dashboard** in front of both. Any
 
 1. [The idea in 30 seconds](#the-idea-in-30-seconds)
 2. [How one question travels](#how-one-question-travels)
-3. [The toolbox: 14 things UN MCP Chat can do](#the-toolbox-14-things-un-mcp-chat-can-do)
+3. [The toolbox: 15 things UN MCP Chat can do](#the-toolbox-15-things-un-mcp-chat-can-do)
 4. [The report library](#the-report-library-three-doors-one-locked)
 5. [What's on screen](#whats-on-screen)
 6. [Words used on this page](#words-used-on-this-page)
@@ -77,9 +77,9 @@ Three rules shape everything in this project:
 In four steps:
 
 1. **You ask** in everyday language, for example *"How many refugees from Syria between 2020 and 2024?"* Follow-up questions keep the conversation's context.
-2. **UN MCP Chat picks a tool.** The AI model (Kimi K3.1 Pro, by Moonshot AI, with Kimi K2.6 as the backup) reads the question and decides which tool to use, with which filters (here: refugees, from Syria, 2020 to 2024).
+2. **UN MCP Chat picks a tool.** A fast AI model (Kimi K2.6, by Moonshot AI, with its thinking switched off) reads the question and decides which tool to use, with which filters (here: refugees, from Syria, 2020 to 2024). Only comparisons and tricky questions call in a deeper model (Kimi K3.1 Pro), once, to write the final answer. See [Two lanes](#two-lanes-fast-by-default-deep-only-when-needed).
 3. **Real data comes back** from a UN data service or from the report library. Not from the AI's memory.
-4. **You get the answer**: the number, a chart, the source, the year, and what the number leaves out.
+4. **You get the answer**: the chart first (as soon as the data is in), then a few words: the number, the source, the year, and what the number leaves out.
 
 The same trip, as the code sees it (GitHub draws this diagram for you):
 
@@ -94,21 +94,45 @@ sequenceDiagram
 
     You->>UI: "Refugees from Syria, 2020 to 2024?"
     UI->>API: question + the last 12 messages of the chat
-    API->>LLM: question + the list of available tools
+    API->>LLM: question + the few tools this kind of question needs
     LLM-->>API: call get_refugee_population(origin=SYR, 2020..2024)
     API->>UN: a real request to the UN service
     UN-->>API: rows of real numbers
-    API->>LLM: here is what the tool returned
-    LLM-->>API: a plain-language answer + its sources
-    API-->>UI: answer text + chart data
-    UI-->>You: answer, bar chart, receipt 🧾
+    API-->>UI: the chart, built from those rows, at once
+    API->>LLM: here is what the tool returned (the chart is already shown)
+    LLM-->>API: a short plain-language answer + its sources
+    API-->>UI: the answer, word by word
+    UI-->>You: chart, answer, receipt 🧾
 ```
+
+### Two lanes: fast by default, deep only when needed
+
+Kimi K3.1 Pro always thinks before it answers, and that thinking cannot be switched off. Thinking is invisible, but it blocks: no word can appear until it's done. So the chat now works like the UN's own Data Commons explorer, which uses an AI model only to map a question to the right data, then draws straight from the data. **The model routes, the data draws, the text stays short.**
+
+```mermaid
+flowchart TD
+    Q([Your question]) --> L0{"Answered by data<br/>the site already holds?"}
+    L0 -- "a definition, a UNOPS overview,<br/>a verified Dashboard figure" --> A0["⚡ Lane 0: no AI at all<br/>a fixed answer + its stat card"]
+    L0 -- no --> R["Kimi K2.6, thinking off<br/>picks 1 or 2 rounds of tools<br/>(only the tools this kind of question needs)"]
+    R --> C["📈 the chart appears<br/>as soon as the data is in"]
+    C --> D{"A comparison, figures that disagree,<br/>or a tool flagged a caveat?"}
+    D -- no --> A1["🚀 Lane 1: K2.6 writes<br/>3 short sentences + Sources"]
+    D -- yes --> A2["🧠 Lane 2: Kimi K3.1 Pro writes<br/>one thinking call, up to 150 words"]
+```
+
+- **Lane 0, no model.** Definitions, UNOPS overviews and figures the Dashboard has already verified are answered straight from the site's own data, with the figure's stat card. Under a second.
+- **Lane 1, fast (the default).** Kimi K2.6, with thinking off, picks the tools (at most two rounds) and writes. The model only sees the 3 to 6 tools the question needs and the rules those tools need, not all of them.
+- **Lane 2, deep.** For comparisons, "why do these differ" and figures a tool flagged, K2.6 still picks the tools, and Kimi K3.1 Pro writes only the final answer: one thinking call instead of two to four. If K3.1 Pro is unavailable, K2.6 writes it and the log says so with a WARNING.
+- **Charts first.** Charts are built by the server from the tools' own numbers, never by the AI, and appear as soon as the data arrives, before the words. When a chart is shown, the text is at most three short sentences.
+- **Asked before?** The same first question, asked again within 6 hours, is answered from memory (with its sources), with no model call.
+
+`scripts/time_chat.py` measures it; the numbers are in [docs/perf/](docs/perf/).
 
 **Why use tools instead of just asking the AI?** A language model will happily make up a number that sounds right. Here it never needs to: every number in an answer was handed to it by a tool a moment earlier.
 
 ---
 
-## The toolbox: 14 things UN MCP Chat can do
+## The toolbox: 15 things UN MCP Chat can do
 
 A **tool** is a small function the AI is allowed to call. Each one asks one official source one kind of question.
 
@@ -124,6 +148,7 @@ A **tool** is a small function the AI is allowed to call. Each one asks one offi
 | | `get_top_origin_countries` | "Where do most people flee from?" |
 | 🏗️ **UNOPS, live via IATI** | `get_unops_projects` | "Health projects in Ukraine?" |
 | | `get_unops_top_countries` | "Where does UNOPS run the most projects?" |
+| 📈 **UN Data Commons** | `get_un_data_commons` | "How has life expectancy in Afghanistan changed?" The whole yearly series, from the site's weekly Data Commons snapshot, with each value's source. |
 | 📚 **Reports** | `search_reports` | "Find the latest UNHCR Global Appeal." |
 | | `read_report` | "What does that report say about funding?" |
 | 🌐 **Official websites** | `search_official_web`, `fetch_official_url` | Used last, only when the data and the reports are not enough: it reads pages from a short list of official UN websites. |
@@ -131,7 +156,7 @@ A **tool** is a small function the AI is allowed to call. Each one asks one offi
 
 The Chat also shows **UN System Data Commons** indicators live, each naming its source exactly as the UN publishes it. There is no AI in that part.
 
-Every data tool returns **chart data** as well as text, so answers come with a bar or line chart instead of a wall of digits.
+Every data tool returns **chart data** as well as text. The server builds each chart from the tool's own numbers (the AI never writes one) and sends it as soon as the data is in, before the words: a stat card, a ranking, a line over the years, a stacked bar or a 100-dot grid, each with its source.
 
 ---
 
@@ -201,7 +226,8 @@ flowchart TB
 
 ```text
 .
-├── main.py              🧠 the server: /api/ask, the 14 tools, Dashboard and map data
+├── main.py              🧠 the server: /api/ask, the two lanes, the 15 tools, Dashboard and map data
+├── chat_charts.py       📈 the chat's chart specs, built from the tools' data
 ├── mcp_server.py        🔌 a standalone MCP server for Claude Desktop
 ├── un_domains.py        🛂 the UN-only allowlist for web search
 ├── un_web.py            🌐 UN-only web search (Tavily or Brave adapters)
@@ -244,9 +270,15 @@ docker run -p 8080:8080 -e KIMI_API_KEY=sk-... un-dashboard
 | Setting | Needed? | What it does |
 |---|---|---|
 | `KIMI_API_KEY` | ✅ yes | Your key for Moonshot's Kimi. Keep it secret: never put it in git. |
-| `KIMI_MODEL` | optional | Which Kimi model to use. The default in `main.py` is `kimi-k3.1-pro`. |
-| `KIMI_FALLBACK_MODEL` | optional | Used once, only if `KIMI_MODEL` is not found (404) or rejects a parameter (400). Never on a wrong key (401), a rate limit (429) or a timeout. Default `kimi-k2.6`. The log says so with a WARNING naming both models. |
-| `KIMI_REASONING_EFFORT` | optional | `low`, `high` or `max` for K3.1 Pro. Unset means Moonshot's default. |
+| `KIMI_FAST_MODEL` | optional | The fast lane: picks the tools and writes most answers, thinking off. Default `kimi-k2.6`. |
+| `KIMI_DEEP_MODEL` | optional | The deep lane: writes only the final answer of comparisons and tricky questions. Default `kimi-k3.1-pro`. |
+| `KIMI_MODEL` | optional | Kept for older setups: set on its own (without the two above), it is used for **both** lanes. Leave it unset to get the two lanes. |
+| `KIMI_FALLBACK_MODEL` | optional | If the deep model fails because of the model itself, the fast model writes the answer. If the fast model fails that way, this one is used, once. Only on a model not found (404) or a rejected parameter (400). Never on a wrong key (401), a rate limit (429) or a timeout. Default `kimi-k2.6`. The log says so with a WARNING naming both models. |
+| `KIMI_REASONING_EFFORT` | optional | `low`, `high` or `max` for K3.1 Pro, on every call. Unset means each lane's own setting below. |
+| `KIMI_DEEP_EFFORT` | optional | The deep lane's thinking effort. Default `high`: measured at 15 to 18 s for a deep answer, against 27 to 48 s at Moonshot's default, with answers as good. |
+| `KIMI_MAX_TOKENS_FAST` / `KIMI_MAX_TOKENS_DEEP` | optional | A cap on each model call: 1200 when thinking is off, 8000 when it is on (thinking counts against it). Stops a model that repeats itself. |
+| `ANSWER_CACHE_TTL` | optional | How long, in seconds, a sourced first answer is kept in memory and reused. Default 21600 (6 hours). |
+| `ASK_TIMING` | optional | `1` adds a timing list to each answer, for `scripts/time_chat.py`. Off in production. |
 | `SEARCH_PROVIDER` | optional | `tavily` or `brave` turns on UN-only web search. Unset: the app behaves as before. |
 | `SEARCH_API_KEY` | with `SEARCH_PROVIDER` | The search provider's key. A secret: Space secrets only, never git. |
 | `RELIEFWEB_APPNAME` | optional | An approved ReliefWeb app name; turns on `search_reliefweb`. |
@@ -290,10 +322,10 @@ To keep the app but stop paying, run `fly scale count 0 -a saber-mejaat-mcp-ai-u
 ## What it costs
 
 <p align="center">
-  <img src="docs/images/model-cost.svg" alt="Bar chart of Kimi prices per million tokens: K2.6 (backup) costs $0.95 input and $4 output; K3.1 Pro (the chat today) costs $2 input and $10 output; K3 (previous model) costs $3 input and $15 output. A data question costs a fraction of a cent; a report question costs a few cents, about $0.08 to read one 150k-character chunk on K3.1 Pro." width="85%">
+  <img src="docs/images/model-cost.svg" alt="Bar chart of Kimi prices per million tokens: K2.6 (the fast lane) costs $0.95 input and $4 output; K3.1 Pro (the deep lane) costs $2 input and $10 output; K3 (previous model) costs $3 input and $15 output. A data question costs a fraction of a cent; a report question costs a few cents, about $0.08 to read one 150k-character chunk on K3.1 Pro." width="85%">
 </p>
 
-Reading is the expensive part. A data question sends the AI a short table; a report question sends it up to 150,000 characters of text (about 40,000 tokens): **a ~40k-token read ≈ $0.08 on K3.1 Pro**.
+Reading is the expensive part. A data question sends the AI a short table; a report question sends it up to 150,000 characters of text (about 40,000 tokens): **a ~40k-token read ≈ $0.08 on K3.1 Pro**. Since December 2026 most questions run on K2.6 (the fast lane), which costs less per token, and K3.1 Pro writes only the final answer of deep questions.
 
 | Piece | Cost |
 |---|---|

@@ -37,6 +37,7 @@
       ['get_durable_solutions', 'Resettlement, returns, naturalisation?'], ['get_top_hosting_countries', 'Who hosts the most people?'],
       ['get_top_origin_countries', 'Where do most people flee from?']]],
     ['🏗️', 'UNOPS, live via IATI', [['get_unops_projects', 'Health projects in Ukraine?'], ['get_unops_top_countries', 'Where does UNOPS run the most projects?']]],
+    ['📈', 'UN Data Commons', [['get_un_data_commons', 'How has life expectancy in Afghanistan changed? The whole yearly series, with each value\'s source.']]],
     ['📚', 'Reports', [['search_reports', 'Find the latest UNHCR Global Appeal.'], ['read_report', 'What does that report say about funding?']]],
     ['🌐', 'Official websites', [['search_official_web', 'Used last, only when the data and the reports are not enough.'], ['fetch_official_url', 'Reads pages from a short list of official UN websites.']]]
   ];
@@ -52,9 +53,9 @@
     var reports = liveCount('reports'), agencies = liveCount('agencies');
     var steps = [
       ['You ask', 'in everyday language, for example “How many refugees from Syria between 2020 and 2024?” Follow-up questions keep the conversation\'s context.'],
-      ['UN MCP Chat picks a tool.', 'The AI model (Kimi K3.1 Pro, by Moonshot AI, with Kimi K2.6 as the backup) reads the question and decides which tool to use, with which filters.'],
+      ['UN MCP Chat picks a tool.', 'A fast AI model (Kimi K2.6, by Moonshot AI, with its thinking switched off) reads the question and decides which tool to use, with which filters. Only comparisons and tricky questions call in a deeper model (Kimi K3.1 Pro), once, to write the final answer.'],
       ['Real data comes back', 'from the UNHCR API, UNOPS via IATI, UN Data Commons or the report library. Not from the AI\'s memory.'],
-      ['You get the answer:', 'the number, a chart, the source, the year, and what the number leaves out.']
+      ['You get the answer:', 'the chart first, as soon as the data is in, then a few words: the number, the source, the year, and what the number leaves out.']
     ].map(function (s, i) { return '<li class="cu-step" style="--i:' + i + '"><span class="cu-step-n">' + (i + 1) + '</span><p><strong>' + esc(s[0]) + '</strong> ' + esc(s[1]) + '</p></li>'; }).join('');
     var nodeW = 150, gap = 40, W = NODES.length * nodeW + (NODES.length - 1) * gap;
     var diagram = '<svg class="cu-diagram" viewBox="0 0 ' + W + ' 120" role="img" aria-label="The same trip, as the code sees it: your question goes to Kimi, Kimi calls a tool, the tool asks a UN data service or the report library, and the answer comes back with a chart.">' +
@@ -86,7 +87,7 @@
       '<p>A language model will happily make up a number that sounds right. Here it never needs to: every number in an answer was handed to it by a tool a moment earlier.</p>' +
       '<div class="cu-versus"><div class="cu-vs cu-vs-guess"><p class="cu-vs-k">From the model\'s memory</p><p class="cu-vs-num" aria-label="a made-up number">?.? million</p><p>Sounds right. No source, no year.</p></div>' +
       '<div class="cu-vs cu-vs-tool"><p class="cu-vs-k">Handed over by a tool</p><p class="cu-vs-num"><code class="cu-chip">get_refugee_population</code></p><p>The UNHCR API\'s own number, with its source and year.</p></div></div></section>' +
-      '<section class="cu-part"><h4>The toolbox: 14 things UN MCP Chat can do</h4>' +
+      '<section class="cu-part"><h4>The toolbox: 15 things UN MCP Chat can do</h4>' +
       '<p>A tool is a small function the AI is allowed to call. Each one asks one official source one kind of question. They are tried in this order: verified figures first, live data next, reports next, official websites last.</p>' +
       '<div class="cu-tabs" role="tablist" aria-label="Tool families">' + families + '</div>' + panels +
       '<p class="cu-note">The Chat also shows UN System Data Commons indicators live, each naming its source exactly as the UN publishes it. There is no AI in that part.</p></section>' +

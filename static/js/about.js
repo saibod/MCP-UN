@@ -148,13 +148,14 @@
     ['Original illustrations drawn for this site', '']
   ];
   // The build crew. These used to be the "Build tools" cards in section 6.
-  // main.py defaults KIMI_MODEL to "kimi-k3.1-pro" and falls back to
-  // KIMI_FALLBACK_MODEL ("kimi-k2.6") only if K3.1 Pro is unavailable.
+  // December 2026, two lanes: main.py's KIMI_FAST_MODEL ("kimi-k2.6") routes
+  // and writes most answers; KIMI_DEEP_MODEL ("kimi-k3.1-pro") writes only the
+  // final answer of comparisons and tricky questions.
   var CREW = [
     { name: 'Claude Code', by: 'Anthropic', url: 'https://code.claude.com/docs/en/overview', text: 'Did most of the original vibe coding. Very patient with my 2 a.m. ideas.' },
     { name: 'OpenAI Codex', by: 'OpenAI', url: 'https://developers.openai.com/codex', text: 'Inspected, refined and tested. The second pair of eyes.' },
-    { name: 'Kimi K3.1 Pro', by: 'Moonshot AI', url: 'https://platform.kimi.com/docs/introduction', text: "The model behind the chat. Fetches and reads, doesn't invent." },
-    { name: 'Kimi K2.6', by: 'Moonshot AI', url: 'https://platform.kimi.com/docs/guide/kimi-k2-6-quickstart', text: 'The backup, used only if K3.1 Pro is unavailable.' },
+    { name: 'Kimi K3.1 Pro', by: 'Moonshot AI', url: 'https://platform.kimi.com/docs/introduction', text: 'The deep lane, called in for comparisons and tricky questions.' },
+    { name: 'Kimi K2.6', by: 'Moonshot AI', url: 'https://platform.kimi.com/docs/guide/kimi-k2-6-quickstart', text: 'The fast lane, routes questions and writes most answers.' },
     { name: 'Xirp', by: 'Spotify', url: 'https://xirp.spotify.com/', text: 'For hopping between coding agents without losing the plot.' },
     { name: 'Face Looker', by: 'kylan02', url: 'https://github.com/kylan02/face_looker', text: 'Why my portrait keeps staring at your cursor.' }
   ];

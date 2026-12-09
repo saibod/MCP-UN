@@ -1,0 +1,237 @@
+{
+ "stat": {
+  "type": "stat",
+  "title": "Forcibly displaced people, end of 2025",
+  "unit": "",
+  "source": {
+   "title": "UNHCR Global Trends: Forced Displacement in 2025",
+   "url": "https://www.unhcr.org/sites/default/files/2026-06/global-trends-report-2025.pdf",
+   "date": "2026-06"
+  },
+  "values": [
+   {
+    "label": "Forcibly displaced people, end of 2025",
+    "display": "117.8M",
+    "value": 117800000.0,
+    "year": "2025"
+   }
+  ],
+  "labels": [
+   "Forcibly displaced people, end of 2025"
+  ],
+  "datasets": [
+   {
+    "label": "Forcibly displaced people, end of 2025",
+    "data": [
+     117800000.0
+    ]
+   }
+  ],
+  "delta": {
+   "value": -5400000.0,
+   "display": "−5.4M",
+   "label": "vs end of 2024 (calculated)"
+  }
+ },
+ "share": {
+  "type": "share",
+  "title": "Most people forced to flee stay in their own country",
+  "unit": "%",
+  "source": {
+   "title": "Global Trends: Forced Displacement in 2025 (report)",
+   "url": "https://www.unhcr.org/sites/default/files/2026-06/global-trends-report-2025.pdf",
+   "date": "2026-06-11"
+  },
+  "values": [
+   {
+    "label": "Most people forced to flee stay in their own country",
+    "value": 58.0
+   },
+   {
+    "label": "Others",
+    "value": 42.0
+   }
+  ],
+  "labels": [
+   "Most people forced to flee stay in their own country",
+   "Others"
+  ],
+  "datasets": [
+   {
+    "label": "%",
+    "data": [
+     58.0,
+     42.0
+    ]
+   }
+  ]
+ },
+ "bar": {
+  "type": "bar",
+  "title": "Top hosting countries, 2024 (fixture values)",
+  "unit": "people",
+  "source": {
+   "title": "UNHCR Refugee Statistics API",
+   "url": "https://api.unhcr.org/population/v1/",
+   "date": "2026-12-09"
+  },
+  "values": [
+   {
+    "label": "A",
+    "value": 300
+   },
+   {
+    "label": "C",
+    "value": 200
+   },
+   {
+    "label": "B",
+    "value": 100
+   }
+  ],
+  "labels": [
+   "A",
+   "C",
+   "B"
+  ],
+  "datasets": [
+   {
+    "label": "people",
+    "data": [
+     300,
+     200,
+     100
+    ]
+   }
+  ]
+ },
+ "line": {
+  "type": "line",
+  "title": "Fixture series",
+  "unit": "",
+  "source": {
+   "title": "UNHCR Refugee Statistics API",
+   "url": "https://api.unhcr.org/population/v1/",
+   "date": "2026-12-09"
+  },
+  "values": [
+   {
+    "label": "Place A",
+    "points": [
+     {
+      "x": "2020",
+      "y": 10,
+      "provisional": false
+     },
+     {
+      "x": "2021",
+      "y": 12,
+      "provisional": false
+     },
+     {
+      "x": "2022",
+      "y": 13,
+      "provisional": true
+     }
+    ]
+   },
+   {
+    "label": "Place B",
+    "points": [
+     {
+      "x": "2020",
+      "y": 5,
+      "provisional": false
+     },
+     {
+      "x": "2021",
+      "y": 7,
+      "provisional": false
+     }
+    ]
+   }
+  ],
+  "labels": [
+   "2020",
+   "2021",
+   "2022"
+  ],
+  "datasets": [
+   {
+    "label": "Place A",
+    "data": [
+     10,
+     12,
+     13
+    ]
+   },
+   {
+    "label": "Place B",
+    "data": [
+     5,
+     7,
+     null
+    ]
+   }
+  ]
+ },
+ "stacked": {
+  "type": "stacked",
+  "title": "Fixture categories by year",
+  "unit": "people",
+  "source": {
+   "title": "UNHCR Refugee Statistics API",
+   "url": "https://api.unhcr.org/population/v1/",
+   "date": "2026-12-09"
+  },
+  "values": [
+   {
+    "label": "2023",
+    "parts": [
+     {
+      "label": "Refugees",
+      "value": 10
+     },
+     {
+      "label": "Asylum-seekers",
+      "value": 3
+     }
+    ]
+   },
+   {
+    "label": "2024",
+    "parts": [
+     {
+      "label": "Refugees",
+      "value": 11
+     },
+     {
+      "label": "Asylum-seekers",
+      "value": 4
+     }
+    ]
+   }
+  ],
+  "labels": [
+   "2023",
+   "2024"
+  ],
+  "datasets": [
+   {
+    "label": "Refugees",
+    "data": [
+     10,
+     11
+    ]
+   },
+   {
+    "label": "Asylum-seekers",
+    "data": [
+     3,
+     4
+    ]
+   }
+  ],
+  "note": "Categories are reported separately: the height of a bar is not a total of displaced people."
+ }
+}

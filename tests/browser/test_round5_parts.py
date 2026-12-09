@@ -68,10 +68,11 @@ async def curtain(b):
         record(G, f"{rm}: the + opens it plainly (no curtains, no door drawings) and shows the six parts from the README",
                o["exp"] == "true" and o["revealed"] and len(o["parts"]) == 6 and o["svg"] and o["drapes"] == 0 and o["op"] == 1, {k: o[k] for k in ("exp", "revealed", "parts", "svg", "drapes", "op")})
         record(G, f"{rm}: the three doors are a plain readable list", len(o["doors"]) == 3 and "the cache" in o["doors"][0], o["doors"])
-        record(G, f"{rm}: the model names match the code (Kimi K3.1 Pro, Kimi K2.6 as the backup)",
-               "Kimi K3.1 Pro" in o["text"] and "Kimi K2.6 as the backup" in o["text"])
-        record(G, f"{rm}: the locked door says 403 Forbidden; 14 tools in five families",
-               "403 Forbidden" in o["text"] and await page.evaluate("document.querySelectorAll('#abCurtain .cu-tab').length") == 5)
+        record(G, f"{rm}: the model names match the code (Kimi K2.6 the fast lane, Kimi K3.1 Pro the deeper model)",
+               "Kimi K2.6" in o["text"] and "thinking switched off" in o["text"] and "deeper model (Kimi K3.1 Pro)" in o["text"])
+        record(G, f"{rm}: the locked door says 403 Forbidden; 15 tools in six families",
+               "403 Forbidden" in o["text"] and "15 things" in o["text"] and await page.evaluate("document.querySelectorAll('#abCurtain .cu-tab').length") == 6
+               and await page.evaluate("document.querySelectorAll('#abCurtain .cu-tool').length") == 15)
         await page.click("#abCurtain .cu-btn"); await page.wait_for_timeout(1200)
         c = await page.evaluate("""() => { const c = document.getElementById('abCurtain'), body = c.querySelector('.cu-body');
           return [c.querySelector('.cu-btn').getAttribute('aria-expanded'), body.hasAttribute('inert'), Math.round(body.getBoundingClientRect().height)]; }""")

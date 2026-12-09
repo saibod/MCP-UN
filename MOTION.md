@@ -790,3 +790,29 @@ All values reuse sections 3 and 4; colours are tokens (section 19).
 pour rate (about 70 pieces a second, 1 in 10 out) and the tray's 5px overshoot
 are new small values; the brief asked for "slightly tilted", "hundreds of tiny
 pages" and "a tiny bounce". The curtain's sway is gone with the curtains.
+
+## 21. Chat charts, charts first (December 2026)
+
+Each answer's charts are drawn by `static/js/chat-charts.js` from specs the
+server builds from the tools' own data (`chat_charts.py`). They arrive as
+soon as their data does, above the answer's words. All values reuse sections
+3, 4, 8 and 10; colours are tokens (section 19). Checked by
+`tests/js/chat-charts.test.js` and `tests/test_two_lanes.py`.
+
+| Element | Movement | Values |
+|---|---|---|
+| Chart card (stat, bar, line, stacked, share) | enters like the answer block (section 7): fades in and rises | opacity and `--rise-lg` over `--motion-base`, `--ease-out` |
+| Bar, line, stacked | Chart.js draws in, once, when seen (the site's `drawWhenSeen`) | `--motion-slow`, `'easeOutQuint'` (section 4) |
+| Share (100 dots) | the lit dots fade in as a diagonal wave from the top left | each dot `--motion-base` on `--ease-out`, **12ms** per diagonal step (pattern B, section 10) |
+| Stat card | no movement of its own: the number is final when it appears | — |
+| Placeholder | while a data or report tool runs, the site's skeleton bars hold the place; they go when the chart lands or the first words arrive | the skeleton's 1.6s pulse on `--ease-in-out` (section 3) |
+| Reduced motion | every chart in its final state at once; Chart.js `animation: false`; the skeleton is a still grey bar | — |
+
+**Colour.** Data marks use `--un-blue`, then the `--data-1`, `--data-2`,
+`--data-3` ladder (`--chart-3` and `--chart-4` only past four series). Never
+orange (section 1). The stat number and the lit dots are `--un-blue`; empty
+dots are `--rule`. A provisional point on a line is hollow (`--panel` fill).
+
+**To confirm with Saber:** the brief asked for a "shimmer" on the chart
+placeholder. MOTION.md has no shimmer, so the placeholder uses the site's
+existing skeleton pulse (opacity, 1.6s). A moving sweep would be a new motion.

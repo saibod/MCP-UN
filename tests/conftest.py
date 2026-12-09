@@ -23,6 +23,7 @@ def _reset_in_memory_state():
     lists (_recent_questions, _active_sessions) - reset them before and
     after every test so tests can't leak state into each other."""
     app_main._recent_questions.clear()
+    app_main._ANSWER_CACHE.clear()
     _clear_active_sessions()
     yield
     app_main._recent_questions.clear()
