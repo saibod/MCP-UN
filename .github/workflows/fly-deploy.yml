@@ -43,6 +43,18 @@ jobs:
       - name: Install flyctl
         uses: superfly/flyctl-actions/setup-flyctl@master
 
+      - name: Record the release that is live now (for rollback)
+        # Round 6: read-only. Keeps the image of the current release, so a
+        # failed live check below can put it straight back.
+        id: before
+        run: |
+          flyctl releases -a saber-mejaat-mcp-ai-un --image | head -6
+          img=$(flyctl releases -a saber-mejaat-mcp-ai-un --image --json | jq -r '[.[] | select(.Status == "complete" or .status == "complete")][0] | (.ImageRef // .imageRef // .image_ref // empty)')
+          echo "Previous image: $img"
+          echo "image=$img" >> "$GITHUB_OUTPUT"
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
       - name: Deploy
         # --remote-only builds on Fly's builders rather than needing Docker
         # on the runner.
@@ -84,3 +96,36 @@ jobs:
         # lanes to it (see the README's settings table).
         if: success()
         run: curl -fsS --retry 6 --retry-delay 5 --retry-all-errors https://saber-mejaat-mcp-ai-un.fly.dev/api/health
+
+      # ---- Round 6: live checks, and an automatic rollback if the page fails them ----
+      - name: Set up the live checks
+        if: success()
+        run: |
+          python -m pip install --quiet playwright==1.48.0
+          python -m playwright install --with-deps chromium
+
+      - name: Live check - every tab loads without script errors
+        id: livecheck
+        if: success()
+        run: python scripts/live_smoke.py pages https://saber-mejaat-mcp-ai-un.fly.dev
+
+      - name: Live check - time one sample chat question
+        if: success()
+        continue-on-error: true
+        run: python scripts/live_smoke.py time https://saber-mejaat-mcp-ai-un.fly.dev
+
+      - name: Live check - the Dashboard's seven draft questions
+        # Information only: says which drafts get a sourced answer live.
+        if: success()
+        continue-on-error: true
+        run: python scripts/live_smoke.py drafts https://saber-mejaat-mcp-ai-un.fly.dev
+
+      - name: Roll back to the previous release
+        # Only when the deploy or the live page check failed, and only if the
+        # previous image was recorded. Same single-machine setting as above.
+        if: failure() && steps.before.outputs.image != ''
+        run: |
+          echo "Rolling back to ${{ steps.before.outputs.image }}"
+          flyctl deploy --image "${{ steps.before.outputs.image }}" --ha=false
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

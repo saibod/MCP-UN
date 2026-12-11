@@ -68,23 +68,27 @@ Rules for colour in motion:
 
 ## 2. Type
 
-| Role | Font | Size | Notes |
-|---|---|---|---|
-| Headings, card titles, board labels | **Doto** (dot-matrix, self-hosted), via `--font-heading` | per element | Weight 800, line-height 1.2, letter-spacing 0.01em |
-| Hero name (`.header-text h1`) | Doto | 1.85rem; 1.3rem at ≤640px | |
-| Headline figures (`.us-big`) | system sans | 2.3rem | Weight 800, line-height 1.05, letter-spacing −0.02em |
-| Section headings (`h2`) | Doto | 1.3rem on Dashboard, 1.15rem on About | |
-| Card values (`.fact-value`, `.my-value`) | system sans | 1.35rem | Weight 800 |
-| Rotating intro line (`.intro-text`) | system sans | 0.98rem; 0.82rem on mobile | Multilingual: never in Doto, which has no Arabic or CJK letters |
-| Tabs | system sans | 0.88rem | Weight 600 |
-| Body and prose | system sans | mostly 0.82–0.95rem | |
-| Source lines, small labels, list figures | monospace, via `--font-mono` | 0.64–0.72rem | |
+Round 6 (December 2026) replaced the 41 loose sizes with **one scale of eight
+steps**, defined once on `:root` in `static/index.html`. Every `font-size` in
+the stylesheet is one of these tokens; the only exceptions are SVG labels drawn
+inside a drawing's `viewBox` (they scale with the drawing) and `em` sizes on
+icon glyphs. Checked by `tests/browser/test_type_scale.py`.
 
-- **Body text is the system sans-serif stack** (`-apple-system,
-  BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`), **not monospace**.
-  Monospace is used only for small labels, source lines and figures in lists.
-- Base size is the browser default, 16px. The stylesheet uses 42 different
-  font sizes (36 in rem, 6 in em or px). That is outside the scope of motion: leave it alone.
+| Token | Value | Used for |
+|---|---|---|
+| `--fs-hero` | `clamp(56px, 8vw, 112px)` | "117.8 million" (one line from 1024px up; `min(var(--fs-hero), 11.2vw)` keeps it on one line on phones) |
+| `--fs-stat` | `clamp(40px, 5vw, 72px)` | stat numbers; in cards `clamp(40px, Ncqw, var(--fs-stat))` so they fit their card |
+| `--fs-title` | `clamp(28px, 3.2vw, 44px)` | page titles: the Dashboard intro line, "Ask the UN's data." |
+| `--fs-section` | `clamp(22px, 2.4vw, 32px)` | section titles, the site title, big card values |
+| `--fs-lead` | `clamp(17px, 1.4vw, 20px)` | lead lines, card values, chart titles |
+| `--fs-body` | 16px (15px at ≤640px), line-height `--lh-body` 1.6 | body text |
+| `--fs-small` | 14px | secondary text, buttons, tabs |
+| `--fs-label` | 12.5px | captions, source lines, labels. Never below 12px |
+
+- Prose is kept to `--measure` (68ch, 60 to 75 characters). Card padding is `--pad-card`, `clamp(16px, 1.8vw, 24px)`.
+- **Body text is the system sans-serif stack**, not monospace. Monospace
+  (`--font-mono`) is for small labels, source lines and figures in lists.
+  Doto (`--font-heading`) is for headings and big figures.
 - **Motion never animates font size, weight or letter-spacing.**
 
 ## 3. Timing
@@ -212,7 +216,9 @@ Delight is the result of getting the rest right, not an extra layer on top.
 - **Shape**: pills `999px`, portrait `50%`, cards mostly `14px` or `16px`.
   Radii never animate.
 - **Depth**: the existing shadows only. No new shadows, no translucent
-  frosted layers.
+  frosted layers. One approved exception (round 6 brief): the sticky navbar
+  is a translucent `--nav-bg` layer with a 12px backdrop blur, and shows a
+  hairline and a faint shadow once the page has scrolled 8px (section 22).
 
 ## 6. Never
 
@@ -816,3 +822,50 @@ dots are `--rule`. A provisional point on a line is hollow (`--panel` fill).
 **To confirm with Saber:** the brief asked for a "shimmer" on the chart
 placeholder. MOTION.md has no shimmer, so the placeholder uses the site's
 existing skeleton pulse (opacity, 1.6s). A moving sweep would be a new motion.
+
+## 22. Round 6: the navbar, the one-screen chat, calls to action (December 2026)
+
+Every value below reuses sections 3 and 4; colours are tokens (sections 1 and 19).
+Everything listed has a reduced-motion final state and causes no layout shift.
+
+### The navbar (Part A)
+
+| Element | Movement | Values |
+|---|---|---|
+| Bar | sticky at the top on every tab, `--nav-h` tall (56px; 52px at ≤640px), above the content, the side dots and the Journey, below modals | — |
+| Hairline and shadow | fade in once the page has scrolled 8px, out at the top | opacity, `--motion-fast`, `--ease-out` |
+| Active-tab underline | slides from the old tab to the new one and resizes to the label | transform only (`translateX` + `scaleX`), `--motion-fast`, `--ease-out` |
+| Tab, "Ask the data" button | hover lifts the button by `--lift`; a press dips to 97% (decision G) | transform, `--motion-fast` |
+| Reduced motion | the underline jumps to its place; no lift, no dip | — |
+
+Offsets follow the bar: anchors use `scroll-margin-top: calc(var(--nav-h) + 16px)`;
+the Journey stage sits at `top: var(--nav-h)` and centres in the space under the bar.
+
+### The one-screen chat (Part E)
+
+| Moment | Movement | Values |
+|---|---|---|
+| First message | the empty state fades out with a small rise | opacity and `−--rise-sm`, `--motion-fast`, `--ease-in-out` |
+| | the composer glides from the column to the bottom dock | FLIP transform, `--motion-base`, `--ease-out` |
+| Your question, the answer | enter as in section 7 (unchanged) | `--rise-sm` / `--rise-lg`, `--motion-base`, one `--motion-stagger` apart |
+| Waiting | the matrix strip and the rotating thinking messages (sections 20 and 7) | unchanged |
+| Copy, Retry | fade in on hover or keyboard focus; always shown on touch screens | opacity, `--motion-fast` |
+| Jump to latest | fades in when the reader is not at the bottom | opacity, `--motion-fast` |
+| New chat | the thread clears and the empty state fades back in with a small rise | opacity and `--rise-sm`, `--motion-base`, `--ease-out` |
+| Thread edges | a fixed 20px fade at the top and bottom of the scrolling thread (a mask, not motion) | — |
+| Reduced motion | every switch is instant; actions and the jump button simply appear | — |
+
+Scrolling follows new words only when the reader is already at the bottom. The composer's
+height changes with its text (1 to 6 lines); that is input, not animation, so it is not eased.
+
+### Calls to action (Part F)
+
+| Kind | Look | Hover / focus / press |
+|---|---|---|
+| Primary ("Ask the data", "Ask the UN's data →") | `--accent1` fill, `--on-accent` text, pill | lift by `--lift`, press 97%, focus ring in `--accent-text`; `--motion-fast` |
+| Secondary ("Message me", chips) | outline in `--border`, pill | border and text turn `--accent-text`; lift, press 97% |
+| Link ("Ask the chat about this →") | `--accent-text`, no underline at rest | underline; the arrow moves `--lift` to the right (transform, `--motion-fast`) |
+| Follow-up chips | outline in `--accent-text` at 45%, text in `--accent-text` | border at full strength, faint tint |
+
+All pass 4.5:1 for text in light and dark (`tests/browser/test_contrast_scan.py`, `test_ctas.py`).
+

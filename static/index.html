@@ -3272,8 +3272,8 @@ let tabPillAnim = null;
 function tabContentBlocks(panel) {
   const blocks = [];
   const walk = (el) => {
-    if (el.matches('.site-header, .input-box, #chatThread, [hidden]')) return;
-    if (el.querySelector('.input-box, #question, #chatThread')) { [...el.children].forEach(walk); return; }
+    if (el.matches('.site-header, .input-box, .composer, #chatThread, [hidden]')) return;
+    if (el.querySelector('.site-header, .input-box, .composer, #question, #chatThread')) { [...el.children].forEach(walk); return; }
     blocks.push(el);
   };
   [...panel.children].forEach(walk);
