@@ -192,6 +192,19 @@ async def reduced(b):
     record("reduced motion: the composer docks and the empty state goes at once, with no animation", st[0] == "conversation" and st[1] and not st[2], st)
     await ctx.close()
 
+async def from_dashboard(b):
+    """The default tab is the Dashboard: opening Chat from there (tab click or the
+    navbar's Ask the data) must show the full one-line composer, not one squashed
+    to its padding with the placeholder cut in half."""
+    for w, h in ((1440, 800), (390, 844)):
+        ctx = await b.new_context(viewport={"width": w, "height": h})
+        await ctx.route("https://cdn.jsdelivr.net/**", lambda r: r.abort()); await ctx.route("https://unpkg.com/**", lambda r: r.abort())
+        pg = await ctx.new_page(); await pg.goto(BASE + "/#dashboard"); await pg.wait_for_timeout(800)
+        await pg.click("nav[aria-label=Main] a:has-text('Chat')"); await pg.wait_for_timeout(600)
+        m = await pg.evaluate("(() => { const t = document.getElementById('question'), cs = getComputedStyle(t); return [t.clientHeight, parseFloat(cs.lineHeight) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)]; })()")
+        record(f"@{w}: opened from the Dashboard, the composer shows a full line ({m[0]}px of {m[1]:.0f}px)", m[0] >= m[1] - 1, m)
+        await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/opt/pw-browsers/chromium")
@@ -199,6 +212,7 @@ async def main():
             for w, h in SIZES:
                 await run_size(b, w, h, theme)
         await reduced(b)
+        await from_dashboard(b)
         await b.close()
     ok = sum(1 for _, o in results if o)
     print(f"\n{ok}/{len(results)} passed"); sys.exit(0 if ok == len(results) else 1)

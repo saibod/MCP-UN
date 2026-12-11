@@ -89,6 +89,11 @@
 
   // ---------- composer ----------
   function grow() {
+    // While the Chat tab is hidden the box measures 0, which would squash the
+    // composer to its padding and cut the placeholder in half. Keep the CSS
+    // one-line height until it is on screen; the observer in init() measures
+    // again the moment it appears.
+    if (!input.getClientRects().length) return;
     input.style.height = 'auto';
     var cs = getComputedStyle(input);
     var line = parseFloat(cs.lineHeight) || 24;
@@ -225,6 +230,14 @@
     jump.addEventListener('click', function () { stick = true; toBottom(true); input.focus({ preventScroll: true }); });
     if (typeof MutationObserver === 'function') new MutationObserver(follow).observe(thread, { childList: true, subtree: true, characterData: true });
     if (typeof ResizeObserver === 'function') new ResizeObserver(follow).observe(thread);
+    // Re-measure when the composer appears (tab switch) or changes width.
+    if (typeof ResizeObserver === 'function') {
+      var lastW = 0;
+      new ResizeObserver(function () {
+        var w = composer.clientWidth;
+        if (w && w !== lastW) { lastW = w; grow(); }
+      }).observe(composer);
+    }
     var nb = $('chatNewBtn'); if (nb) nb.addEventListener('click', function () { if (typeof newChat === 'function') newChat(); input.focus({ preventScroll: true }); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
