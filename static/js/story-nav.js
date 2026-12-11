@@ -40,7 +40,11 @@
       // Chapters off screen skip layout (content-visibility), so the first
       // jump can land short once the chapters it passed are drawn at their
       // real height: check again when the scroll has ended.
-      var fix = function () { if (Math.abs(t.getBoundingClientRect().top) > 4) t.scrollIntoView({ behavior: 'auto', block: 'start' }); };
+      // The target stops below the sticky navbar (its scroll-margin-top, round 6).
+      var fix = function () {
+        var want = parseFloat(getComputedStyle(t).scrollMarginTop) || 0;
+        if (Math.abs(t.getBoundingClientRect().top - want) > 4) t.scrollIntoView({ behavior: 'auto', block: 'start' });
+      };
       if ('onscrollend' in window) window.addEventListener('scrollend', fix, { once: true });
       else setTimeout(fix, 900);
     });

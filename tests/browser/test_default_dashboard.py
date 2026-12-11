@@ -12,17 +12,18 @@ async def check_default(page, label):
     await page.goto(BASE + "/")
     await page.wait_for_timeout(600)
     state = await page.evaluate("""() => ({
-        dashSelected: document.getElementById('tabbtn-dashboard').getAttribute('aria-selected'),
+        dashSelected: document.getElementById('tabbtn-dashboard').getAttribute('aria-current'),
         dashTabindex: document.getElementById('tabbtn-dashboard').tabIndex,
         dashPanelActive: document.getElementById('tab-dashboard').classList.contains('active'),
-        chatSelected: document.getElementById('tabbtn-chat').getAttribute('aria-selected'),
-        aboutSelected: document.getElementById('tabbtn-about').getAttribute('aria-selected'),
+        chatSelected: document.getElementById('tabbtn-chat').getAttribute('aria-current'),
+        aboutSelected: document.getElementById('tabbtn-about').getAttribute('aria-current'),
         navOrder: Array.from(document.querySelectorAll('.tab-btn')).map(b => b.dataset.tab),
     })""")
-    record(f"[{label}] Dashboard aria-selected=true", state["dashSelected"] == "true", state)
-    record(f"[{label}] Dashboard tabindex=0", state["dashTabindex"] == 0)
+    # Round 6: the tabs are links; the active one has aria-current="page" (all three are in the Tab order).
+    record(f"[{label}] Dashboard aria-current=page", state["dashSelected"] == "page", state)
+    record(f"[{label}] Dashboard link is focusable (tabIndex 0)", state["dashTabindex"] == 0)
     record(f"[{label}] Dashboard panel active", state["dashPanelActive"])
-    record(f"[{label}] Chat/About inactive", state["chatSelected"] == "false" and state["aboutSelected"] == "false")
+    record(f"[{label}] Chat/About inactive", state["chatSelected"] is None and state["aboutSelected"] is None)
     record(f"[{label}] nav order is Dashboard, Chat, About", state["navOrder"] == ["dashboard", "chat", "about"], state["navOrder"])
 
 

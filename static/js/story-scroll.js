@@ -611,18 +611,21 @@
     if (h > avail && !phone) h = narrowest(stage, stage, avail, 0.55);
     return h;
   }
+  // Round 6: the sticky navbar covers the top of the window, so a screen is
+  // centred in what is left below it (--nav-h).
+  function navH() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0; }
   function layoutScreen(s) {
     // The stage's own padding is empty space: it counts towards the margin,
     // so what can be seen stays at least `m` from the window's edges.
     var pad = parseFloat(getComputedStyle(s.stage).paddingTop) || 0;
-    var m = margin(), avail = VH - 2 * Math.max(0, m - pad);
+    var N = navH(), m = margin(), avail = VH - N - 2 * Math.max(0, m - pad);
     var h = fitStage(s, avail);
     var head = s.stage.firstElementChild;
     if (h > avail && head && head.matches('.ds-head') && s.stage.children.length > 1) {
       s.el.parentNode.insertBefore(head, s.el); // the heading waits just above its stage
       h = fitStage(s, avail);
     }
-    var top = h <= avail ? (VH - h) / 2 : Math.max(0, m - pad);
+    var top = h <= avail ? N + (VH - N - h) / 2 : N + Math.max(0, m - pad);
     top = Math.round(top);
     var run = Math.round(Math.min(s.maxRun, Math.max(RUN_MIN, s.weight / 100 / PLAY)) * VH);
     var gap = Math.ceil(Math.max(GAP * VH, VH - top - h));

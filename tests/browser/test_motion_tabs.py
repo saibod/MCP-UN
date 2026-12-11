@@ -40,9 +40,12 @@ async def fresh(browser, path="/", **kw):
     return ctx, page
 
 
+# Round 6: the indicator is the underline under the active tab's label (the
+# link's side padding left out), always visible, at the bar's bottom edge.
 PILL_VS_TAB = """(name) => { const p = document.querySelector('.tab-indicator'), b = document.querySelector('.tab-btn[data-tab="' + name + '"]');
-  const pr = p.getBoundingClientRect(), br = b.getBoundingClientRect();
-  return { dx: Math.abs(pr.left - br.left), dw: Math.abs(pr.width - br.width), dy: Math.abs(pr.top - br.top) }; }"""
+  const pr = p.getBoundingClientRect(), br = b.getBoundingClientRect(), cs = getComputedStyle(b);
+  const l = br.left + parseFloat(cs.paddingLeft), w = br.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  return { dx: Math.abs(pr.left - l), dw: Math.abs(pr.width - w), dy: Math.abs(pr.bottom - br.bottom) }; }"""
 
 
 async def main():
@@ -56,20 +59,24 @@ async def main():
             dash: getComputedStyle(document.getElementById('tab-dashboard')).display })""")
         record("the new tab appears at once - no waiting for the old one to fade",
                shown["chat"] != "none" and shown["dash"] == "none", shown)
-        sliding = await page.evaluate("document.querySelector('.tabbar').classList.contains('tab-sliding')")
-        record("the pill takes over the fill while it slides", sliding)
-        # Caught on the filmstrip: mid-slide, the selected label was dark text
-        # on the dark page and vanished. It must stay readable on the page.
+        moving = await page.evaluate("document.querySelector('.tab-indicator').getAnimations().length")
+        record("the underline slides to the new tab", moving == 1, moving)
+        # Caught on the filmstrip (round 5): mid-slide, the selected label was dark
+        # text on the dark page and vanished. It must stay readable on the page.
         label = await page.evaluate("""() => { const b = document.querySelector('.tab-btn.active');
+            const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+            const L = rgb => 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
             const c = getComputedStyle(b).color.match(/\\d+/g).map(Number);
-            const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
-            return { color: getComputedStyle(b).color, lum: (0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2]) / 255, bg }; }""")
-        record("mid-slide, the selected tab's label stays readable against the page (bright, not dark)", label["lum"] > 0.6, label)
+            const probe = document.createElement('div'); probe.style.color = getComputedStyle(document.documentElement).getPropertyValue('--bg'); document.body.appendChild(probe);
+            const bg = getComputedStyle(probe).color.match(/\\d+/g).map(Number); probe.remove();
+            const a = L(c), z = L(bg);
+            return { color: getComputedStyle(b).color, contrast: (Math.max(a, z) + 0.05) / (Math.min(a, z) + 0.05) }; }""")
+        record("mid-slide, the selected tab's label stays readable against the page (4.5:1 or more)", label["contrast"] >= 4.5, label)
         await page.wait_for_timeout(700)
         anims = await page.evaluate("window.__anims")
         pill = [a for a in anims if a["label"] == ".tab-indicator"]
         content = [a for a in anims if a["label"] != ".tab-indicator"]
-        record("the pill slides over --motion-fast on --ease-out, with transform only",
+        record("the underline slides over --motion-fast on --ease-out, with transform only",
                len(pill) == 1 and pill[0]["duration"] == 160 and pill[0]["easing"] == EASE
                and "opacity" not in pill[0]["frames"] and "translateX" in pill[0]["frames"], pill)
         record("the content fades up --rise-sm over --motion-base on --ease-out, all together",
@@ -82,12 +89,10 @@ async def main():
         record("the question box and the conversation never animate",
                not [l for l in labels if l in (".input-box", "#question", "#askBtn", "#chatThread")], labels)
         rest = await page.evaluate(PILL_VS_TAB, "chat")
-        state = await page.evaluate("""() => ({ sliding: document.querySelector('.tabbar').classList.contains('tab-sliding'),
-            pillOpacity: getComputedStyle(document.querySelector('.tab-indicator')).opacity,
-            fill: getComputedStyle(document.querySelector('.tab-btn.active')).backgroundColor })""")
-        record("the pill lands exactly on the new tab", rest["dx"] < 1 and rest["dw"] < 1 and rest["dy"] < 1, rest)
-        record("at rest the tab has its own fill again and the pill is hidden",
-               not state["sliding"] and state["pillOpacity"] == "0" and state["fill"] not in ("rgba(0, 0, 0, 0)", "transparent"), state)
+        state = await page.evaluate("""() => ({ opacity: getComputedStyle(document.querySelector('.tab-indicator')).opacity,
+            current: document.querySelector('.tab-btn[aria-current="page"]').dataset.tab })""")
+        record("the underline lands exactly under the new tab's label", rest["dx"] < 1 and rest["dw"] < 1 and rest["dy"] < 1, rest)
+        record("at rest the underline stays visible under the active tab", state == {"opacity": "1", "current": "chat"}, state)
         running = await page.evaluate("document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.target && !a.effect.target.classList.contains('active-dot') && !a.effect.target.closest('.cb-shine')).length")  # the heading's light sweep loops by design (MOTION.md section 12)
         record("everything holds still once the switch has settled", running == 0, running)
         await ctx.close()
@@ -99,16 +104,13 @@ async def main():
         # Measure the pill and switch in the same instant: a real mouse click
         # takes a few milliseconds, during which the pill keeps moving.
         probe = await page.evaluate("""() => {
-            const pill = document.querySelector('.tab-indicator');
+            const pill = document.querySelector('.tab-indicator'), links = pill.parentElement.getBoundingClientRect();
             const before = pill.getBoundingClientRect();
             switchTab('about');
-            const about = document.querySelector('.tab-btn[data-tab="about"]').getBoundingClientRect();
             const last = window.__anims.filter(a => a.label === '.tab-indicator').pop();
-            const dx = parseFloat(last.frames.split('translateX(')[1]);
-            const sx = parseFloat(last.frames.split('scaleX(')[1]);
-            return { pillLeft: before.left, pillWidth: before.width, startLeft: about.left + dx, startWidth: about.width * sx,
-                     midSlide: before.left > 0 }; }""")
-        record("a second click mid-slide starts from where the pill is, not from a tab",
+            const m = JSON.parse(last.frames)[0].transform.match(/matrix\\(([^)]+)\\)/)[1].split(',').map(parseFloat);
+            return { pillLeft: before.left, pillWidth: before.width, startLeft: links.left + m[4], startWidth: 100 * m[0] }; }""")
+        record("a second click mid-slide starts from where the underline is, not from a tab",
                abs(probe["startLeft"] - probe["pillLeft"]) < 1 and abs(probe["startWidth"] - probe["pillWidth"]) < 1, probe)
         await page.wait_for_timeout(800)
         end = await page.evaluate(PILL_VS_TAB, "about")
@@ -133,7 +135,7 @@ async def main():
         await ctx.add_init_script(RECORDER)
         page = await ctx.new_page(); await page.goto(BASE + "/#about"); await page.wait_for_timeout(1500)
         anims = await page.evaluate("window.__anims")
-        record("opening /#about directly: no pill slide, only the page-load reveal",
+        record("opening /#about directly: no underline slide, only the page-load reveal",
                not [a for a in anims if a["label"] == ".tab-indicator"], [a["label"] for a in anims][:6])
         await ctx.close()
 
@@ -142,14 +144,14 @@ async def main():
             ctx, page = await fresh(browser, viewport={"width": w, "height": 800})
             await page.click('.tab-btn[data-tab="about"]'); await page.wait_for_timeout(250)
             at = await page.evaluate(PILL_VS_TAB, "about")
-            record(f"{w}px: the pill lands exactly on the tab", at["dx"] < 1 and at["dw"] < 1, at)
+            record(f"{w}px: the underline lands exactly under the tab's label", at["dx"] < 1 and at["dw"] < 1, at)
             await ctx.close()
 
         # ---------------- reduced motion (section 8, decision E) ----------------
         ctx, page = await fresh(browser, viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
         await page.click('.tab-btn[data-tab="chat"]'); await page.wait_for_timeout(400)
         anims = await page.evaluate("window.__anims")
-        record("reduced motion: no pill slide - the fill simply moves",
+        record("reduced motion: no slide - the underline simply moves",
                not [a for a in anims if a["label"] == ".tab-indicator"], [a["label"] for a in anims])
         content = [a for a in anims if a["label"] != ".tab-indicator"]
         record("reduced motion: the content only fades, over --motion-fast",

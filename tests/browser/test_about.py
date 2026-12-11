@@ -109,7 +109,7 @@ JSTATE = """() => {
         const hits = S.map((s, m) => (m !== i && s.x > b.x - r && s.x < b.x + b.width + r && s.y > b.y - r && s.y < b.y + b.height + r) ? t.textContent + ' covers ' + s.name : '').filter(Boolean);
         return { name: t.textContent, inside, hits, halo: +t.getAttribute('stroke-width') / k }; }); })(),
     deckMid: (deck.top + deck.bottom) / 2, passMid: pr ? (pr.top + pr.bottom) / 2 : null,
-    top: st.top + parseFloat(cs.paddingTop), bottom: st.bottom - parseFloat(cs.paddingBottom), vh: innerHeight,
+    top: st.top + parseFloat(cs.paddingTop), bottom: st.bottom - parseFloat(cs.paddingBottom), vh: innerHeight, nav: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0,
     count: document.getElementById('abDeckCount').textContent };
 }"""
 
@@ -169,7 +169,9 @@ async def journey_checks(page, label, full):
             a, b = S[q["from"]], S[q["to"]]
             if st["plane"] is None or math.dist(st["plane"], a) < 2 or math.dist(st["plane"], b) < 2: why.append(f"mid-flight plane {st['plane']}")
             if st["now"] != 1: why.append("no flight drawn mid-flight")
-        if abs((st["top"] + st["bottom"]) / 2 - st["vh"] / 2) > 2 or st["top"] < 0 or st["bottom"] > st["vh"]:
+        # round 6: the stage is centred in the space under the sticky navbar
+        nav = st.get("nav", 0)
+        if abs((st["top"] + st["bottom"]) / 2 - (st["vh"] + nav) / 2) > 2 or st["top"] < nav - 1 or st["bottom"] > st["vh"]:
             why.append(f"stage not centred ({st['top']:.0f}-{st['bottom']:.0f} of {st['vh']})")
         if why: bad.append((q["id"], f, why[:3]))
     record(f"{label}: each pass, in turn, is current, centred in the deck, flies the plane to its place and lights it; the camera holds the flight; the stage stays centred",
