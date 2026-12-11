@@ -114,7 +114,14 @@
   function chapter(n, title, body, id) {
     return '<section class="ds-chapter" id="' + id + '" aria-labelledby="' + id + '-h">' +
       '<h2 class="ds-head" id="' + id + '-h" data-ds-reveal>' + (n ? '<span class="ds-n">' + n + ' · </span>' : '') + esc(title) + '</h2>' +
-      '<div class="ds-body ds-grid">' + body + '</div></section>';
+      '<div class="ds-body ds-grid">' + body + '</div>' + askLink(n) + '</section>';
+  }
+  // Round 6, Part F: a quiet link at the end of each chapter. It opens the Chat
+  // with the question written in the box, not sent (index.html: openChatWith).
+  var ASK = {"1": "How many displaced people stay inside their own country?", "2": "Which countries host the most refugees?", "3": "Where do most refugees come from?", "4": "How many refugees returned home recently?", "5": "Where does UNOPS work?", "6": "How much of the 2025 humanitarian appeals was funded?"};
+  function askLink(n) {
+    var q = ASK[String(n)];
+    return q ? '<p class="ds-ask"><a class="ask-link" href="#chat" data-ask="' + esc(q) + '">Ask the chat about this <span aria-hidden="true">→</span></a></p>' : '';
   }
   // One figure: big number, one line, visual, extra lines, meta.
   // Pattern V: an illustration plays (story-illustrations.js) and the

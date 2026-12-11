@@ -269,6 +269,9 @@
     return '<section class="ab-sec ab-hero" id="abHero" aria-label="Introduction" data-ab-name="Hello">' +
       '<p class="ab-lede">Hello, I\'m Saber. Six years of UN data work, one personal side project, and an unreasonable number of open browser tabs.</p>' +
       '<p class="ab-disclaimer">A personal prototype. Not an official UN product, and not endorsed by any UN agency.</p>' +
+      // Round 6, Part F: the way into the Chat, beside the way to reach me.
+      '<p class="ab-cta-row"><a class="cta-primary ask-open" href="#chat">Ask the UN\u2019s data <span aria-hidden="true">→</span></a>' +
+      '<a class="cta-secondary" href="mailto:saibo.mj@outlook.com">Message me</a></p>' +
       '</section>';
   }
 

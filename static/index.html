@@ -2838,6 +2838,31 @@ body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-foo
 }
 .answer-error { color: var(--danger-text); }
 .answer-stopped { color: var(--muted); font-size: var(--fs-small); margin-top: 8px; }
+
+/* ---------- Calls to action (round 6, Part F; MOTION.md section 22) ----------
+   Primary: amber fill. Secondary: outline. Links: the accent text colour. */
+.ds-ask { margin: 1.5rem 0 0; }
+.ask-link { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; color: var(--accent-text); font-size: var(--fs-small); font-weight: 600; text-decoration: none; }
+.ask-link span { display: inline-block; transition: transform var(--motion-fast) var(--ease-out); }
+.ask-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ask-link:hover span, .ask-link:focus-visible span { transform: translateX(var(--lift)); }
+.ask-link:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 4px; }
+.ab-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1.25rem; }
+.cta-primary, .cta-secondary {
+  display: inline-flex; align-items: center; gap: 0.4rem; height: 44px; padding: 0 18px; border-radius: 999px; box-sizing: border-box;
+  font-size: var(--fs-small); font-weight: 700; text-decoration: none; cursor: pointer;
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+.cta-primary { background: var(--accent1); color: var(--on-accent); border: 0; }
+.cta-secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.cta-primary:hover, .cta-secondary:hover { transform: translateY(calc(-1 * var(--lift))); opacity: 1; }
+.cta-secondary:hover { border-color: var(--accent-text); color: var(--accent-text); }
+.cta-primary:active, .cta-secondary:active { transform: scale(0.97); }
+.cta-primary:focus-visible, .cta-secondary:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .ask-link span, .cta-primary, .cta-secondary { transition: none; }
+  .ask-link:hover span, .ask-link:focus-visible span, .cta-primary:hover, .cta-secondary:hover, .cta-primary:active, .cta-secondary:active { transform: none; }
+}
 </style>
 <!-- ======== First paint, without the page jumping (MOTION.md section 7) ========
      a) The scripts that draw the first screen start downloading now, in
@@ -3040,6 +3065,7 @@ body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-foo
       <p class="map-validation-note" id="mapValidationNote"></p>
       <p class="ds-caveat">Where every record on this page comes from: <a href="#dashSources">see Sources</a>.</p>
       </div>
+      <p class="ds-ask"><a class="ask-link" href="#chat" data-ask="What does the live data show for refugees from Syria?">Ask the chat about this <span aria-hidden="true">→</span></a></p>
     </section>
 
     <!-- Sources: one compact list, rendered by dashboard-story.js -->
@@ -4414,6 +4440,14 @@ function updateChatBoardsRowLayout() {
 }
 setInterval(refreshRecentTimestamps, 20000);
 
+// Round 6, Part F: "Ask the chat about this" links and the About button.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a.ask-link, a.ask-open');
+  if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  if (a.dataset.ask) openChatWith(a.dataset.ask);
+  else { switchTab('chat'); focusComposer(); }
+});
 // ===================== Chat (multi-turn) =====================
 let conversationHistory = [];
 let chartCounter = 0;
