@@ -1535,8 +1535,8 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .cb-about { border-top: 1px solid var(--rule); padding-top: 2rem; margin-top: 0.5rem; }
 .how-modal { max-width: 640px; }
 .how-modal .cb-about { border-top: 0; padding-top: 0; margin-top: 0.4rem; }
-.cb-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.4rem; }
-.cb-actions .browse-sources-btn.browse-sources-inline { margin: 0; }
+.cb-actions-wrap { max-width: var(--content-max); margin: 0 auto; padding: 0 var(--content-pad); box-sizing: border-box; width: 100%; }
+.cb-actions { margin-top: 0.25rem; }
 #workingSetExtras { margin-top: 2rem; }
 #workingSetExtras[hidden] { display: none; }
 .cb-intro { padding-bottom: 0.5rem; }
@@ -2701,6 +2701,12 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
     </div>
   </div>
 
+  <div class="cb-actions-wrap">
+      <div class="cb-actions chip-row">
+      <button type="button" class="browse-sources-btn chip" id="chatHowBtn" onclick="openHowItWorks(this)">How does this work?</button>
+      <button type="button" class="browse-sources-btn chip" id="chatBrowseSourcesBtn" onclick="openSourceLibrary(this)">Browse sources</button>
+    </div>
+  </div>
   <div class="container">
     <!-- Block 1: the question first (Step 16): heading, Ask box, the
          conversation, then Recently asked, then the live count. -->
@@ -2752,10 +2758,6 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
 
 
     <p class="cost-note">Built mainly from public UNHCR and UNOPS repositories, combining cached reports, live APIs and data I have cross checked through my work on this project. AI helps retrieve and explain the material, but mistakes can still happen. If you spot one, please <a href="mailto:saibo.mj@outlook.com?subject=Possible%20data%20issue%20on%20the%20UN%20data%20explorer" aria-label="Report a possible data error by email">flag it</a> and I'll update it as soon as possible. Follow up questions keep the recent conversation context.</p>
-    <div class="cb-actions">
-      <button type="button" class="browse-sources-btn browse-sources-inline" id="chatHowBtn" onclick="openHowItWorks(this)">How does this work?</button>
-      <button type="button" class="browse-sources-btn browse-sources-inline" id="chatBrowseSourcesBtn" onclick="openSourceLibrary(this)">Browse sources</button>
-    </div>
   </div>
 </section>
 
