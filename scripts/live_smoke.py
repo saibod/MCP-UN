@@ -12,8 +12,8 @@ import json, os, sys, time, urllib.request
 
 DRAFTS = ["How many displaced people stay inside their own country?", "Which countries host the most refugees?",
           "Where do most refugees come from?", "How many refugees returned home recently?", "Where does UNOPS work?",
-          "How much of the 2025 humanitarian appeals was funded?", "What does the live data show for refugees from Syria?"]
-NOT_ANSWERED = ("didn't answer this time", "could not verify that answer")
+          "How much of the 2025 humanitarian appeals was funded?", "What is the official total of forcibly displaced people at the end of 2025?"]
+NOT_ANSWERED = ("didn't answer this time", "could not verify that answer", "didn't respond in time", "can't pull the current numbers")
 
 
 def ask(url, q):
@@ -65,7 +65,7 @@ def drafts(url):
         except Exception as e:
             print(f"DRAFT {i} ERROR {q}: {e}"); continue
         a = d.get("answer") or ""
-        ok = a and not any(x in a for x in NOT_ANSWERED) and (d.get("sources") or "Source" in a)
+        ok = bool(a) and not any(x in a for x in NOT_ANSWERED) and bool(d.get("sources") or "Sources:" in a)
         print(f"DRAFT {i} {'SOURCED' if ok else 'NOT SOURCED'} [{s:.1f}s] {q}\n   sources={[x.get('title') for x in (d.get('sources') or [])][:3]}\n   {a[:240]!r}")
     return 0
 

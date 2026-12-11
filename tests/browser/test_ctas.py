@@ -15,7 +15,7 @@ from playwright.async_api import async_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8099"
 DRAFTS = ["How many displaced people stay inside their own country?", "Which countries host the most refugees?",
           "Where do most refugees come from?", "How many refugees returned home recently?", "Where does UNOPS work?",
-          "How much of the 2025 humanitarian appeals was funded?", "What does the live data show for refugees from Syria?"]
+          "How much of the 2025 humanitarian appeals was funded?", "What is the official total of forcibly displaced people at the end of 2025?"]
 results = []
 def record(name, ok, detail=""):
     results.append((name, ok)); print(("PASS " if ok else "FAIL ") + name + ("" if ok else f" - {detail}"))
