@@ -61,7 +61,7 @@
   // Never animated: the question box and the conversation must be usable,
   // and readable, from the very first frame.
   function mustStayStill(el) {
-    return !!(el.matches && (el.matches('.input-box, #chatThread') || el.querySelector('.input-box, #question, #chatThread')));
+    return !!(el.matches && (el.matches('.input-box, .composer, #chatThread') || el.querySelector('.input-box, .composer, #question, #chatThread')));
   }
 
   function reveal(el, delay, rise) {
@@ -97,7 +97,7 @@
       // MOTION.md section 7 in the question-first order (section 12): the
       // title with the header; the Ask box never animates; then Recently
       // asked, then the live count, then everything else as one block.
-      var taglines = Array.prototype.slice.call(panel.querySelectorAll('.container > .cb-intro'));
+      var taglines = Array.prototype.slice.call(panel.querySelectorAll('.chat-empty > .cb-intro'));
       taglines.forEach(function (el) { reveal(el, 2 * STEP, RISE_SM); });
       // The source switch now sits straight under the conversation
       // (December 2026), so it comes first, then Recently asked, then the

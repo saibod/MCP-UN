@@ -90,9 +90,9 @@ async def main():
         # ---------------- nothing jumps when the list arrives ----------------
         for w, h in ((1440, 900), (560, 800), (480, 800), (390, 844), (360, 800)):
             ctx, page = await open_page(browser, "/#chat", viewport={"width": w, "height": h})
-            before = await page.evaluate("document.querySelector('.input-box').getBoundingClientRect().top + scrollY")
+            before = await page.evaluate("document.querySelector('#composer').getBoundingClientRect().top + scrollY")
             await page.wait_for_timeout(int(HOLD * 1000) + 900)
-            after = await page.evaluate("document.querySelector('.input-box').getBoundingClientRect().top + scrollY")
+            after = await page.evaluate("document.querySelector('#composer').getBoundingClientRect().top + scrollY")
             rows = await page.evaluate("document.querySelectorAll('#recentList .board-row').length")
             moved = after - before
             # Before this batch: 91px on desktop, 296px on a 390px phone. The
@@ -107,8 +107,9 @@ async def main():
         await page.wait_for_timeout(int(HOLD * 1000) + 100)
         anims = await page.evaluate("window.__anims")
         ghosts = [a for a in anims if "skeleton-ghost" in a["label"]]
+        # Round 6: only the Recently asked placeholder is on screen (the topic board is not shown).
         record("the placeholder fades out over --motion-fast, ease-in-out (MOTION.md section 7)",
-               len(ghosts) >= 2 and all(a["duration"] == 160 and a["easing"] == "ease-in-out"
+               len(ghosts) >= 1 and all(a["duration"] == 160 and a["easing"] == "ease-in-out"
                                         and a["frames"] == '[{"opacity":1},{"opacity":0}]' for a in ghosts), ghosts[:2])
         rows = [a for a in anims if a["label"].startswith(".board-row")]
         record("...while the real list fades in at the same moment", len(rows) >= 3 and min(r["t"] for r in rows) - min(g["t"] for g in ghosts) < 50,

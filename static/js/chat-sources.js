@@ -147,6 +147,8 @@
     var x = byId('workingSetExtras');
     if (x) x.hidden = id !== 'working';
     if (o) o.hidden = id !== 'official';
+    var app = byId('tab-chat'); if (app) app.dataset.source = id;
+    var sel = byId('chatModelSel'); if (sel && sel.value !== id) sel.value = id;
     if (id === 'official') { ensureDataCommons(); loadLive(); }
   }
 

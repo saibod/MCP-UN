@@ -42,8 +42,10 @@ def check_pair(name, w, theme, cs):
     record(f"{name} @{w} {theme}: same font, weight and radius", same, (a, b))
     record(f"{name} @{w} {theme}: 36px tall", abs(a["h"] - 36) < 0.6 and abs(b["h"] - 36) < 0.6, (a["h"], b["h"]))
     if phone:
-        record(f"{name} @{w} {theme}: a clean stack, equal width, same left edge, 12px apart",
-               abs(a["x"] - b["x"]) < 1 and abs(a["w"] - b["w"]) < 1 and abs(b["y"] - (a["y"] + a["h"]) - 12) < 1, (a, b))
+        stack = abs(a["x"] - b["x"]) < 1 and abs(b["y"] - (a["y"] + a["h"]) - 12) < 1
+        row = abs(a["cy"] - b["cy"]) < 0.6 and abs(b["x"] - (a["x"] + a["w"]) - 12) < 1
+        record(f"{name} @{w} {theme}: equal width, 12px apart, as a clean stack or one row",
+               abs(a["w"] - b["w"]) < 1 and (stack or row), (a, b))
     else:
         record(f"{name} @{w} {theme}: one centre line, 12px gap",
                abs(a["cy"] - b["cy"]) < 0.6 and abs(b["x"] - (a["x"] + a["w"]) - 12) < 1, (a, b))

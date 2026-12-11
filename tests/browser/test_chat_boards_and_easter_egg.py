@@ -44,28 +44,28 @@ async def main():
         tag_names = await page.eval_on_selector_all("#recentList .board-row", "els => els.map(e => e.tagName)")
         record("every question row is a real <button>, not a clickable div", tag_names and all(t == "BUTTON" for t in tag_names), tag_names)
 
+        # Round 6, Part E: a suggestion chip sends its question at once (mouse, Enter, Space, tap).
+        # The answer is stubbed so no question reaches the model; New chat resets between tries.
+        await page.route("**/api/ask-stream", lambda r: r.fulfill(status=200, content_type="text/event-stream",
+                         body='data: {"type": "done", "result": {"answer": "Stub answer.", "category": "un_question"}}\n\n'))
         first_row_text = await page.eval_on_selector("#recentList .board-row", "el => el.getAttribute('aria-label')")
+        async def sent():
+            await page.wait_for_timeout(400)
+            return await page.evaluate("(() => { const u = [...document.querySelectorAll('#chatThread .turn-user .turn-user-text')]; return u.length ? u[u.length - 1].textContent : null; })()")
+        async def reset():
+            await page.wait_for_timeout(1800); await page.evaluate("newChat()"); await page.wait_for_timeout(400)
         await page.click("#recentList .board-row")
-        input_value = await page.eval_on_selector("#question", "el => el.value")
-        thread_children = await page.eval_on_selector("#chatThread", "el => el.children.length")
-        record("mouse click populates the chat input without submitting", input_value == first_row_text and thread_children == 0, {"input_value": input_value, "expected": first_row_text, "thread_children": thread_children})
-
-        await page.fill("#question", "")
-        await page.focus("#recentList .board-row")
-        await page.keyboard.press("Enter")
-        input_after_enter = await page.eval_on_selector("#question", "el => el.value")
-        record("Enter on a focused row populates the input without submitting", input_after_enter == first_row_text, input_after_enter)
-
-        await page.fill("#question", "")
-        await page.focus("#recentList .board-row")
-        await page.keyboard.press(" ")
-        input_after_space = await page.eval_on_selector("#question", "el => el.value")
-        record("Space on a focused row populates the input without submitting", input_after_space == first_row_text, input_after_space)
-
-        await page.fill("#question", "")
+        got = await sent()
+        record("mouse click sends the suggested question", got == first_row_text, {"sent": got, "expected": first_row_text})
+        await reset()
+        await page.focus("#recentList .board-row"); await page.keyboard.press("Enter")
+        record("Enter on a focused chip sends the question", await sent() == first_row_text)
+        await reset()
+        await page.focus("#recentList .board-row"); await page.keyboard.press(" ")
+        record("Space on a focused chip sends the question", await sent() == first_row_text)
+        await reset()
         await page.tap("#recentList .board-row")
-        input_after_tap = await page.eval_on_selector("#question", "el => el.value")
-        record("tap populates the input without submitting", input_after_tap == first_row_text, input_after_tap)
+        record("tap sends the question", await sent() == first_row_text)
         await page.close()
 
         # ---------------- Typewriter: stable height, once only, screen-reader text immediate ----------------
@@ -104,9 +104,13 @@ async def main():
         await page.wait_for_timeout(1200)
         overflow_mobile = await page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
         record("mobile: no horizontal overflow from Recently Asked question text", not overflow_mobile, overflow_mobile)
-        wraps = await page.eval_on_selector_all("#recentList .board-text-ghost", "els => els.map(e => e.getBoundingClientRect().height)")
-        line_height = await page.eval_on_selector("#recentList .board-text-ghost", "el => parseFloat(getComputedStyle(el).lineHeight)")
-        record("mobile: long question text wraps onto multiple lines rather than forcing one line", any(h > line_height * 1.3 for h in wraps), {"heights": wraps, "lineHeight": line_height})
+        # Round 6, Part E: suggestions are one-line chips; a long question ends in an ellipsis inside
+        # the chip, and the full question stays the chip's accessible name.
+        fit = await page.evaluate("""() => [...document.querySelectorAll('#recentList .board-row')].filter(r => r.getClientRects().length).map(r => {
+            const t = r.querySelector('.board-text-ghost'), b = r.getBoundingClientRect();
+            return {inside: b.right <= innerWidth + 0.5, ellipsis: getComputedStyle(t).textOverflow === 'ellipsis', label: (r.getAttribute('aria-label') || '').length > 5}; })""")
+        record("mobile: each suggestion chip stays inside the screen, long text ends in an ellipsis, full question in its label",
+               fit and all(f["inside"] and f["ellipsis"] and f["label"] for f in fit), fit)
         await page.close()
 
         # ---------------- Reduced motion ----------------
@@ -120,41 +124,16 @@ async def main():
         record("reduced motion: no typing cursor element left behind", cursor_present == 0, cursor_present)
         await page.close()
 
-        # ---------------- Most Asked Topics: empty state, layout, no raw data leaked ----------------
-        page = await browser.new_page(color_scheme="dark", viewport={"width": 1440, "height": 900})
-        await page.goto(BASE + "/#chat")
-        await page.wait_for_timeout(1000)
-        topics_empty_text = await page.eval_on_selector("#topicsList", "el => el.textContent")
-        record("'No live topic ranking yet.' shown when there is no genuine activity", "No live topic ranking yet." in topics_empty_text, topics_empty_text)
-        topics_heading_font = await page.eval_on_selector("#topicsBoard .board-label", "el => getComputedStyle(el).fontFamily")
-        record("'Most Asked Topics' heading uses Doto", "Doto" in topics_heading_font, topics_heading_font)
-
-        # Desktop: balanced ~2/3 + 1/3 row.
-        row_widths = await page.evaluate("""() => {
-            const recent = document.getElementById('recentBoard');
-            const topics = document.getElementById('topicsBoard');
-            if (!recent || !topics) return null;
-            const r = recent.getBoundingClientRect(), t = topics.getBoundingClientRect();
-            return { recentWidth: r.width, topicsWidth: t.width, sameTop: Math.abs(r.top - t.top) < 2 };
-        }""")
-        balanced = row_widths is not None and row_widths["sameTop"] and row_widths["recentWidth"] > row_widths["topicsWidth"] * 1.3
-        record("Recently Asked and Most Asked Topics form a balanced desktop row (Recently Asked wider)", balanced, row_widths)
-        await page.close()
-
-        # 390x844 and 360x800 stacking.
-        for w, h in [(390, 844), (360, 800)]:
+        # ---------------- Most Asked Topics ----------------
+        # Round 6, Part E: the one-screen chat shows the five things the brief lists; the topic
+        # ranking is not one of them, so it is not shown (its data still loads, no raw data leaks).
+        for w, h in [(1440, 900), (390, 844), (360, 800)]:
             page = await browser.new_page(color_scheme="dark", viewport={"width": w, "height": h})
             await page.goto(BASE + "/#chat")
             await page.wait_for_timeout(900)
-            stack_info = await page.evaluate("""() => {
-                const recent = document.getElementById('recentBoard');
-                const topics = document.getElementById('topicsBoard');
-                if (!recent || !topics) return null;
-                const r = recent.getBoundingClientRect(), t = topics.getBoundingClientRect();
-                return { recentFirst: r.top < t.top, stacked: t.top >= r.bottom - 2 };
-            }""")
+            hidden = await page.evaluate("!document.getElementById('topicsBoard').getClientRects().length")
             overflow = await page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
-            record(f"{w}x{h}: Recently Asked and Most Asked Topics stack cleanly, Recently Asked first", stack_info is not None and stack_info["recentFirst"] and stack_info["stacked"], stack_info)
+            record(f"{w}x{h}: the topic ranking is not shown on the one-screen chat", hidden, hidden)
             record(f"{w}x{h}: no horizontal overflow", not overflow, overflow)
             await page.close()
 

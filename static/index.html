@@ -2624,6 +2624,220 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
   button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
   .project-card:active { transform: none; }
 }
+/* ---------- The one-screen chat (round 6, Part E; MOTION.md section 22) ----------
+   The Chat tab is exactly one screen under the navbar: a header bar, the
+   scrolling thread, and the composer docked at the bottom. Only the thread
+   scrolls. Before the first message the thread area holds the empty state
+   (heading, model cards, composer, suggestions, live count) in a centred
+   720px column; static/js/chat-layout.js moves between the two. */
+:root { --chat-col: 720px; }
+#tab-chat { flex-direction: column; height: calc(var(--vvh, 100dvh) - var(--nav-h)); min-height: 0; overflow: hidden; }
+#tab-chat.active, html[data-initial-tab="chat"] #tab-chat { display: flex; }
+body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-footer { display: none; }
+
+/* The header bar: the profile, then (in a conversation) the model selector and the actions. */
+.chat-bar {
+  flex: none; width: 100%; max-width: var(--content-max); margin: 0 auto; box-sizing: border-box;
+  padding: 16px var(--content-pad) 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+  position: relative; z-index: 2;
+}
+#tab-chat .chat-bar .site-header { flex: 1 0 100%; max-width: none; margin: 0; padding: 0; gap: 12px; }
+#tab-chat .site-header .avatar { width: 40px; height: 40px; border-width: 2px; box-shadow: none; }
+#tab-chat .header-text h1 { font-size: var(--fs-lead); margin: 0; line-height: 1.2; }
+#tab-chat .intro-rotator { min-height: 0; }
+#tab-chat .intro-text { font-size: var(--fs-label); }
+.chat-bar .cb-actions { margin: 0; }
+.chat-model, .chat-new-btn { display: none; }
+#tab-chat[data-state="conversation"] .chat-bar { flex-wrap: nowrap; padding-bottom: 8px; border-bottom: 1px solid var(--rule); max-width: none; padding-left: max(var(--content-pad), calc((100% - var(--content-max)) / 2 + var(--content-pad))); padding-right: max(var(--content-pad), calc((100% - var(--content-max)) / 2 + var(--content-pad))); }
+#tab-chat[data-state="conversation"] .chat-bar .site-header { flex: 0 0 auto; }
+#tab-chat[data-state="conversation"] .intro-rotator { display: none; }
+#tab-chat[data-state="conversation"] .chat-model { display: block; }
+#tab-chat[data-state="conversation"] .chat-bar .cb-actions { margin-left: auto; flex-wrap: nowrap; }
+#tab-chat[data-state="conversation"] .chat-new-btn { display: inline-flex; }
+.chat-model select {
+  height: 36px; padding: 0 32px 0 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel);
+  color: var(--text); font-size: var(--fs-small); font-weight: 600; cursor: pointer; appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%; background-size: 5px 5px; background-repeat: no-repeat;
+}
+.chat-model select:hover { border-color: var(--accent-text); }
+.chat-model select:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.chat-new-btn.chip { background: var(--accent1); color: var(--on-accent); border: 0; }
+.chat-new-btn.chip:hover { opacity: 1; filter: brightness(1.06); }
+
+/* The scrolling area: the only part of the Chat tab that scrolls. */
+.chat-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; position: relative; }
+#tab-chat[data-state="conversation"] .chat-scroll {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%);
+}
+.chat-col { position: relative; max-width: calc(var(--chat-col) + 2 * var(--content-pad)); margin: 0 auto; padding: 0 var(--content-pad); box-sizing: border-box; }
+
+/* The empty state. */
+.chat-empty { display: flex; flex-direction: column; gap: 20px; padding: 12px 0 24px; }
+#tab-chat[data-state="conversation"] .chat-empty { display: none; }
+#tab-chat .chat-empty.is-leaving { display: flex; position: absolute; left: var(--content-pad); right: var(--content-pad); pointer-events: none; z-index: 1; }
+.chat-empty .cb-intro { padding: 0; }
+.chat-empty .cb-title { font-size: var(--fs-section); line-height: 1.15; margin: 0; }
+.chat-empty .cb-sources { border-top: 0; padding-top: 0; }
+.chat-empty .cb-head { font-family: var(--font-mono); font-size: var(--fs-label); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-secondary); margin: 0 0 8px; }
+.chat-empty .cb-cols.src-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.chat-empty .cb-cols .src-opt {
+  gap: 4px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel);
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+.chat-empty .cb-cols .src-opt:hover { border-color: var(--accent-text); }
+.chat-empty .cb-cols .src-opt[aria-checked="true"] { border-color: var(--accent-dynamic); box-shadow: inset 0 0 0 1px var(--accent-dynamic); }
+.chat-empty .cb-cols .src-opt-name { font-size: var(--fs-body); }
+.chat-empty .cb-cols .src-opt-blurb { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.chat-empty .cb-under { display: none; }
+.chat-empty #workingSetPanel { display: block; }
+.chat-try { margin: 0 0 8px; font-size: var(--fs-small); color: var(--text-secondary); }
+.chat-empty .chat-boards-row { display: block; margin: 0; }
+.chat-empty .board-topics { display: none; }
+.chat-empty .board { background: none; border: 0; padding: 0; box-shadow: none; }
+.chat-empty .board-recent .board-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.chat-empty #recentList { display: flex; flex-wrap: wrap; gap: 8px; }
+.chat-empty .board-row {
+  width: auto; max-width: 100%; min-height: 36px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--panel); gap: 8px; box-sizing: border-box; position: relative;
+}
+.chat-empty .board-row::after { content: ''; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
+.chat-empty .board-row:nth-child(n+5) { display: none; }
+.chat-empty .board-row .board-left { gap: 6px; }
+.chat-empty .board-row .board-text, .chat-empty .board-row .board-text-ghost { font-size: var(--fs-small); color: var(--text); }
+.chat-empty .board-row .board-text, .chat-empty .board-row .board-text-ghost { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-empty .board-row .board-text-wrap { min-width: 0; overflow: hidden; }
+.chat-empty .cb-cols { margin: 0; }
+.chat-empty #workingSetExtras { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "try live" "chips chips"; align-items: center; column-gap: 12px; }
+.chat-empty #workingSetExtras[hidden] { display: none; }
+.chat-empty .chat-try { grid-area: try; }
+.chat-empty .chat-boards-row { grid-area: chips; }
+.chat-empty .chat-active-row { grid-area: live; margin: 0 0 8px; }
+@media (max-width: 640px) { .chat-empty #workingSetExtras { grid-template-columns: minmax(0, 1fr); grid-template-areas: "try" "chips" "live"; } .chat-empty .chat-active-row { margin: 12px 0 0; } }
+@media (max-height: 760px) and (min-width: 641px) { .chat-empty { gap: 16px; } .chat-empty .board-row:nth-child(n+4) { display: none; } }
+.chat-empty .board-row .board-time, .chat-empty .board-row .board-archive-badge { display: none; }
+.chat-empty .board-row:hover { border-color: var(--accent-text); background: var(--panel); }
+.chat-empty .chat-active-row { margin: 0; }
+.chat-empty .chat-top-status { margin: 0; align-self: auto; }
+
+/* The composer: in the empty state it sits in the column; in a conversation it is docked. */
+.composer {
+  display: flex; align-items: flex-end; gap: 8px; padding: 6px 6px 6px 16px; margin: 0;
+  border: 1px solid var(--border); border-radius: 16px; background: var(--panel);
+  box-shadow: 0 1px 2px var(--shadow-1);
+}
+.composer:focus-within { border-color: var(--accent-text); box-shadow: 0 0 0 1px var(--accent-text); }
+.composer textarea {
+  flex: 1 1 auto; min-width: 0; resize: none; border: 0; border-radius: 0; background: transparent; color: var(--text);
+  font: inherit; font-size: var(--fs-body); line-height: 1.5; padding: 8px 0; margin: 0; outline: none; overflow-y: hidden;
+  height: calc(1.5em + 16px);
+}
+.composer textarea::placeholder { color: var(--muted); opacity: 1; }
+.send-btn {
+  flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; display: grid; place-items: center;
+  background: var(--accent1); color: var(--on-accent); cursor: pointer;
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+.send-btn:hover { opacity: 1; filter: brightness(1.06); }
+.send-btn:disabled { opacity: 1; background: var(--border); color: var(--muted); cursor: default; filter: none; }
+.send-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.send-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.send-btn .ic-stop { display: none; fill: currentColor; stroke: none; }
+#tab-chat.is-streaming .send-btn .ic-send { display: none; }
+#tab-chat.is-streaming .send-btn .ic-stop { display: block; }
+
+.chat-dock {
+  flex: none; position: relative; width: 100%; max-width: calc(var(--chat-col) + 2 * var(--content-pad)); margin: 0 auto;
+  box-sizing: border-box; padding: 8px var(--content-pad) max(10px, env(safe-area-inset-bottom));
+}
+.chat-dock .cost-note { margin: 8px 0 0; text-align: center; line-height: 1.45; }
+.cost-more { display: none; }
+#tab-chat[data-source="official"] .chat-dock .composer,
+#tab-chat[data-source="official"] #chatThread { display: none; }
+
+/* Jump to latest: appears above the dock when the reader has scrolled up. */
+.jump-latest {
+  position: absolute; left: 0; right: 0; top: -48px; margin: 0 auto; width: max-content; height: 36px; padding: 0 14px;
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--panel); color: var(--text); font-size: var(--fs-small); font-weight: 600; box-shadow: 0 4px 16px var(--shadow-1);
+  animation: chat-fade-in var(--motion-fast) var(--ease-out);
+}
+.jump-latest[hidden] { display: none; }
+.jump-latest:hover { opacity: 1; border-color: var(--accent-text); }
+@keyframes chat-fade-in { from { opacity: 0; } }
+
+/* Messages. */
+#tab-chat #chatThread { gap: 20px; margin: 0; padding: 16px 0 28px; }
+#tab-chat[data-state="empty"] #chatThread { display: none; }
+#tab-chat .turn-user {
+  align-self: flex-end; max-width: min(80%, 560px); display: flex; flex-direction: column; align-items: flex-end;
+  background: none; border: 0; padding: 0; font-size: var(--fs-body);
+}
+.turn-user-text {
+  background: color-mix(in srgb, var(--accent1) 14%, var(--panel)); color: var(--text);
+  border-radius: 16px 16px 4px 16px; padding: 10px 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+#tab-chat .turn-answer {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 12px; align-items: start;
+  background: none; border: 0; border-radius: 0; padding: 0; line-height: var(--lh-body); overflow: visible;
+}
+#tab-chat .turn-answer > * { grid-column: 2; min-width: 0; }
+#tab-chat .turn-answer > .turn-avatar { grid-column: 1; grid-row: 1 / span 8; }
+.turn-avatar { width: 28px; height: 28px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--accent1); margin-top: 2px; }
+.turn-avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+#tab-chat .turn-content { overflow-x: auto; }
+#tab-chat .turn-status:empty { display: none; }
+.answer-meta { margin: 8px 0 0; font-size: var(--fs-label); color: var(--text-secondary); }
+
+/* Copy and Retry: shown on hover or keyboard focus; always shown on touch screens. */
+.msg-actions { display: flex; gap: 4px; margin-top: 4px; opacity: 0; transition: opacity var(--motion-fast) var(--ease-out); }
+.turn-user:hover .msg-actions, .turn-answer:hover .msg-actions, .msg-actions:focus-within { opacity: 1; }
+@media (hover: none) { .msg-actions { opacity: 1; } }
+.msg-action {
+  display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--text-secondary); font-size: var(--fs-label); font-weight: 600; position: relative;
+}
+.msg-action::after { content: ''; position: absolute; inset: -8px -2px; }
+.msg-action:hover, .msg-action:focus-visible { opacity: 1; color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); }
+.msg-action:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+.msg-action svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.msg-action.is-done { color: var(--good-text); }
+
+.follow-ups { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip.follow-up { height: auto; min-height: 36px; padding: 6px 14px; white-space: normal; text-align: left; line-height: 1.3;
+  background: transparent; color: var(--accent-text); border: 1px solid color-mix(in srgb, var(--accent-text) 45%, transparent); }
+.chip.follow-up:hover { opacity: 1; border-color: var(--accent-text); background: color-mix(in srgb, var(--accent-text) 8%, transparent); }
+
+@media (max-width: 640px) {
+  .chat-bar { padding-top: 10px; gap: 8px 10px; }
+  #tab-chat .site-header .avatar { width: 36px; height: 36px; }
+  /* On phones the pair sits side by side, equal width. */
+  #tab-chat .chat-bar .cb-actions.chip-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #tab-chat[data-state="conversation"] .chat-bar { flex-wrap: wrap; }
+  #tab-chat[data-state="conversation"] .chat-bar .site-header { flex: 0 0 auto; }
+  #tab-chat[data-state="conversation"] .header-text { display: none; }
+  #tab-chat[data-state="conversation"] .chat-model { flex: 1 1 auto; min-width: 0; }
+  #tab-chat[data-state="conversation"] .chat-model select { width: 100%; height: 44px; }
+  #tab-chat[data-state="conversation"] .chat-new-btn { height: 44px; }
+  #tab-chat[data-state="conversation"] .chat-bar .cb-actions { order: 5; flex: 1 0 100%; margin-left: 0; }
+  .chat-empty { gap: 16px; padding-top: 4px; }
+  .chat-empty .cb-cols .src-opt { padding: 10px 12px; }
+  .chat-empty .cb-cols .src-opt-status { display: none; }
+  .chat-empty .board-row:nth-child(n+4) { display: none; }
+  .send-btn { width: 44px; height: 44px; }
+  .chat-dock .cost-note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-align: left; }
+  .chat-dock.note-open .cost-note { display: block; }
+  .cost-more { display: inline-block; margin-top: 2px; padding: 0; min-height: 24px; border: 0; background: none; color: var(--accent-text); font-size: var(--fs-label); font-weight: 600; text-decoration: underline; }
+  .cost-more:hover { opacity: 1; }
+  .jump-latest { height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msg-actions, .send-btn, .chat-empty .cb-cols .src-opt { transition: none; }
+  .jump-latest { animation: none; }
+}
+.answer-error { color: var(--danger-text); }
+.answer-stopped { color: var(--muted); font-size: var(--fs-small); margin-top: 8px; }
 </style>
 <!-- ======== First paint, without the page jumping (MOTION.md section 7) ========
      a) The scripts that draw the first screen start downloading now, in
@@ -2686,78 +2900,84 @@ button:not(:disabled):not(.about-link-internal):not(.about-link-tool):active,
 
 <main id="main" tabindex="-1">
 <!-- ============ CHAT TAB ============ -->
-<section id="tab-chat" class="tab-panel" role="region" aria-labelledby="tabbtn-chat" tabindex="-1">
-  <div class="site-header">
-    <div class="avatar-wrap tilt-target">
-      <div class="avatar">
-        <img src="/static/img/saber-normal.svg" class="gaze-avatar" alt="Saber's portrait">
+<section id="tab-chat" class="tab-panel chat-app" role="region" aria-labelledby="tabbtn-chat" tabindex="-1" data-state="empty" data-source="working">
+  <!-- Round 6, Part E: one screen. The header bar, the thread (the only part
+       that scrolls) and the composer docked at the bottom. Before the first
+       message the thread area holds the empty state. static/js/chat-layout.js -->
+  <div class="chat-bar">
+    <div class="site-header">
+      <div class="avatar-wrap tilt-target">
+        <div class="avatar">
+          <img src="/static/img/saber-normal.svg" class="gaze-avatar" alt="Saber's portrait">
+        </div>
+      </div>
+      <div class="header-text">
+        <div class="intro-rotator" aria-live="polite">
+          <span class="intro-text" lang="en" dir="ltr">Hello world, it's Saber</span>
+        </div>
+        <h1>UN MCP Chat</h1>
       </div>
     </div>
-    <div class="header-text">
-      <div class="intro-rotator" aria-live="polite">
-        <span class="intro-text" lang="en" dir="ltr">Hello world, it's Saber</span>
-      </div>
-      <h1>UN MCP Chat</h1>
+    <div class="chat-model">
+      <label class="sr-only" for="chatModelSel">Model</label>
+      <select id="chatModelSel"><option value="working">UN MCP Chat</option><option value="official">Official UN System</option></select>
     </div>
-  </div>
-
-  <div class="cb-actions-wrap">
-      <div class="cb-actions chip-row">
+    <div class="cb-actions chip-row">
       <button type="button" class="browse-sources-btn chip" id="chatHowBtn" onclick="openHowItWorks(this)">How does this work?</button>
       <button type="button" class="browse-sources-btn chip" id="chatBrowseSourcesBtn" onclick="openSourceLibrary(this)">Browse sources</button>
     </div>
+    <button type="button" class="chip chat-new-btn" id="chatNewBtn">New chat</button>
   </div>
-  <div class="container">
-    <!-- Block 1: the question first (Step 16): heading, Ask box, the
-         conversation, then Recently asked, then the live count. -->
-    <section class="cb-intro" aria-labelledby="cbIntro-h">
-      <h2 class="ds-head cb-title cb-shine" id="cbIntro-h">Ask the UN&rsquo;s data.<span class="cb-shine-win" aria-hidden="true"><span class="cb-shine-txt">Ask the UN&rsquo;s data.</span></span></h2>
-    </section>
 
-    <!-- Choose your model (round 3, step 6): the switch comes first, then the
-         Ask box and the conversation, then Recently asked, then the live
-         count. UN MCP Chat (left, the default) or Official UN System
-         (right, the UN's own Data Commons). See static/js/chat-sources.js. -->
-    <div id="chatSourceSelector" class="cb-sources"></div>
-
-    <div id="workingSetPanel">
-    <div class="input-box">
-      <input type="text" id="question" placeholder="Ask about displacement, asylum, demographics or UNOPS projects…" onkeypress="if(event.key==='Enter') ask()">
-      <button class="new-chat-btn" onclick="newChat()" title="Clear conversation and start fresh">New chat</button>
-      <button id="askBtn" onclick="ask()">Ask the data</button>
-    </div>
-
-    <div id="chatThread"></div>
-    </div><!-- /#workingSetPanel -->
-
-
-    <div id="officialPanel" hidden></div>
-
-    <!-- The rest of the working set: shown and hidden with #workingSetPanel. -->
-    <div id="workingSetExtras">
-    <div class="chat-boards-row">
+  <div class="chat-scroll" id="chatScroll">
+    <div class="chat-col">
+      <div class="chat-empty" id="chatEmpty">
+        <section class="cb-intro" aria-labelledby="cbIntro-h">
+          <h2 class="ds-head cb-title cb-shine" id="cbIntro-h">Ask the UN&rsquo;s data.<span class="cb-shine-win" aria-hidden="true"><span class="cb-shine-txt">Ask the UN&rsquo;s data.</span></span></h2>
+        </section>
+        <!-- Choose your model: UN MCP Chat (the default) or Official UN System. static/js/chat-sources.js -->
+        <div id="chatSourceSelector" class="cb-sources"></div>
+        <div id="workingSetPanel"><div class="composer-slot" id="composerSlotEmpty">
+          <form class="composer" id="composer" autocomplete="off" onsubmit="event.preventDefault()">
+            <textarea id="question" rows="1" placeholder="Ask the data…" aria-label="Ask the data" enterkeyhint="send"></textarea>
+            <button type="submit" id="askBtn" class="send-btn" aria-label="Send" title="Send" disabled>
+              <svg class="ic-send" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg>
+              <svg class="ic-stop" viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="2"/></svg>
+            </button>
+          </form>
+        </div></div>
+        <!-- The rest of the working set: shown and hidden with #workingSetPanel. -->
+        <div id="workingSetExtras">
+          <p class="chat-try">Not sure where to start? Try one of these.</p>
+          <div class="chat-boards-row">
       <div class="board board-recent" id="recentBoard">
         <div class="board-label">Recently Asked and Worth Asking</div>
         <div id="recentList"><div class="skeleton skeleton-recent" role="status"><span class="sr-only">Loading recent questions…</span><div class="skeleton-row" aria-hidden="true"><span class="skeleton-bar"></span><span class="skeleton-bar"></span></div><div class="skeleton-row" aria-hidden="true"><span class="skeleton-bar"></span><span class="skeleton-bar"></span></div><div class="skeleton-row" aria-hidden="true"><span class="skeleton-bar"></span></div></div></div>
       </div>
-
       <div class="board board-topics" id="topicsBoard">
         <div class="board-label">Most Asked Topics</div>
         <div id="topicsList"><div class="skeleton skeleton-topics" role="status"><span class="sr-only">Loading topic ranking…</span><span class="skeleton-bar" aria-hidden="true"></span></div></div>
         <p class="board-scope-note">Based on recent successful anonymous questions available to this prototype. The ranking can reset when the service restarts.</p>
       </div>
+          </div>
+          <div class="chat-top-status chat-active-row">
+            <span class="active-badge" id="activeBadge" title="Estimated from anonymous activity during the past five minutes.">
+              <span class="active-dot"></span>
+              <span id="activeBadgeText">Estimated people asking now: —</span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div id="chatThread" role="log" aria-live="polite" aria-label="Conversation"></div>
+      <div id="officialPanel" hidden></div>
     </div>
+  </div>
 
-    <div class="chat-top-status chat-active-row">
-      <span class="active-badge" id="activeBadge" title="Estimated from anonymous activity during the past five minutes.">
-        <span class="active-dot"></span>
-        <span id="activeBadgeText">Estimated people asking now: —</span>
-      </span>
-    </div>
-    </div><!-- /#workingSetExtras -->
-
-
+  <div class="chat-dock">
+    <button type="button" class="jump-latest" id="jumpLatest" hidden>Jump to latest <span aria-hidden="true">↓</span></button>
+    <div class="composer-slot" id="composerSlotDock"></div>
     <p class="cost-note">Built mainly from public UNHCR and UNOPS repositories, combining cached reports, live APIs and data I have cross checked through my work on this project. AI helps retrieve and explain the material, but mistakes can still happen. If you spot one, please <a href="mailto:saibo.mj@outlook.com?subject=Possible%20data%20issue%20on%20the%20UN%20data%20explorer" aria-label="Report a possible data error by email">flag it</a> and I'll update it as soon as possible. Follow up questions keep the recent conversation context.</p>
+    <button type="button" class="cost-more" id="costMore" aria-expanded="false" onclick="var d=this.parentNode, o=d.classList.toggle('note-open'); this.setAttribute('aria-expanded', o); this.textContent = o ? 'Less' : 'More';">More</button>
   </div>
 </section>
 
@@ -3893,8 +4113,10 @@ if (IS_PHONE) {
 
 function setQ(q) {
   switchTab('chat');
-  document.getElementById('question').value = q;
-  document.getElementById('question').focus();
+  const input = document.getElementById('question');
+  input.value = q;
+  input.dispatchEvent(new Event('input'));
+  input.focus({ preventScroll: true });
 }
 
 // ===================== Reusable expandable section component =====================
@@ -4087,7 +4309,7 @@ function renderRecentList(questions) {
   el.innerHTML = questions.map((q, i) => boardRowHtml(q, i)).join('');
   el.querySelectorAll('.board-row[data-index]').forEach(row => {
     const i = Number(row.dataset.index);
-    row.addEventListener('click', () => setQ(questions[i].text));
+    row.addEventListener('click', () => { setQ(questions[i].text); ask(); });
   });
   el.querySelectorAll('.board-text').forEach((span, i) => {
     const isNew = !renderedRecentTexts.includes(newTexts[i]);
@@ -4204,7 +4426,9 @@ function chartColors() {
 
 function newChat() {
   conversationHistory = [];
+  if (window.ChatLayout && ChatLayout.setStreaming) { const c = document.getElementById('tab-chat'); if (c && c.classList.contains('is-streaming')) document.getElementById('askBtn').click(); }
   document.getElementById('chatThread').innerHTML = '';
+  if (window.ChatLayout) ChatLayout.enterEmpty();
 }
 
 function renderChartInto(canvasId, chart) {
@@ -4294,10 +4518,10 @@ function toolStageLabel(name) {
 // before anything arrived. Returns exactly what /api/ask returns.
 // December 2026: "chart" events arrive as soon as a tool's data is here,
 // before any words; onChart draws them (chat-charts.js).
-async function askStreaming(payload, onText, onStage, onChart) {
+async function askStreaming(payload, onText, onStage, onChart, signal) {
   let started = false;
   try {
-    const r = await fetch('/api/ask-stream', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const r = await fetch('/api/ask-stream', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal });
     if (!r.ok || !r.body) throw new Error('HTTP ' + r.status);
     const reader = r.body.getReader(), dec = new TextDecoder();
     let buf = '', result = null;
@@ -4321,8 +4545,8 @@ async function askStreaming(payload, onText, onStage, onChart) {
     if (result) return result;
     throw new Error('stream ended early');
   } catch (e) {
-    if (started) throw e;
-    const r = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    if (started || (e && e.name === 'AbortError')) throw e;
+    const r = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return r.json();
   }
@@ -4377,17 +4601,30 @@ async function ask() {
   const input = document.getElementById('question'), btn = document.getElementById('askBtn'), thread = document.getElementById('chatThread');
   const q = input.value.trim();
   if (!q) return;
+  const CL = window.ChatLayout;
+  if (CL && document.getElementById('tab-chat').classList.contains('is-streaming')) return;
 
-  btn.disabled = true;
-  input.value = '';
+  // Round 6: the first message moves the composer to the bottom dock.
+  if (CL) { CL.enterConversation(); CL.remember(q); CL.setStreaming(true); }
+  const abort = CL ? CL.newAbort() : null;
 
   const userTurn = document.createElement('div');
   userTurn.className = 'turn-user';
-  userTurn.textContent = q;
+  const userText = document.createElement('div');
+  userText.className = 'turn-user-text';
+  userText.textContent = q;
+  userTurn.appendChild(userText);
+  if (CL) CL.addActions(userTurn, () => q, null);
   thread.appendChild(userTurn);
+  if (CL) CL.afterSend(); else input.value = '';
 
   const answerTurn = document.createElement('div');
   answerTurn.className = 'turn-answer';
+  const avatar = document.createElement('div');
+  avatar.className = 'turn-avatar';
+  avatar.setAttribute('aria-hidden', 'true');
+  avatar.innerHTML = '<img src="/static/img/saber-normal.svg" alt="">';
+  answerTurn.appendChild(avatar);
   const statusEl = document.createElement('div');
   statusEl.className = 'turn-status';
   const contentEl = document.createElement('div');
@@ -4415,7 +4652,6 @@ async function ask() {
   // 1. Submission immediately displays the thinking image.
   renderThinkingStatus(statusEl);
   thread.appendChild(answerTurn);
-  answerTurn.scrollIntoView({ behavior: PREFERS_REDUCED_MOTION ? 'auto' : 'smooth', block: 'end' });
 
   // Long response check-in: if THIS SAME request is still genuinely pending
   // 8s after it was actually submitted, update the existing loading area
@@ -4476,7 +4712,7 @@ async function ask() {
         // A data or report tool started: a grey placeholder holds the place.
         if (tool && DATA_TOOL.test(tool) && window.ChatCharts && !chartsEl.querySelector('.cc-skeleton')) chartsEl.appendChild(window.ChatCharts.skeleton());
       },
-      drawChart);
+      drawChart, abort ? abort.signal : undefined);
     clearInterval(stagePoll);
     contentEl.classList.remove('answer-streaming');
     removeSkeleton();
@@ -4537,6 +4773,17 @@ async function ask() {
       }
     });
 
+    // The follow-up context is kept as soon as the answer is here, so a quick follow-up has it.
+    conversationHistory.push({ role: 'user', content: q });
+    conversationHistory.push({ role: 'assistant', content: d.answer || '' });
+    conversationHistory = conversationHistory.slice(-12);
+    // Round 6: Copy and Retry, then follow-up chips from fixed templates (no extra model call).
+    if (CL) {
+      CL.addActions(answerTurn, () => contentEl.innerText.trim(), q);
+      CL.addFollowUps(answerTurn, answerText, d);
+      CL.setStreaming(false);
+    }
+
     // 4. Only now, with the answer already visible, replace the status
     // with the okay image.
     renderReadyStatus(statusEl);
@@ -4546,26 +4793,36 @@ async function ask() {
     // 6. Return the status area smoothly to idle.
     await settleStatusToIdle(statusEl);
 
-    conversationHistory.push({ role: 'user', content: q });
-    conversationHistory.push({ role: 'assistant', content: d.answer || '' });
-    conversationHistory = conversationHistory.slice(-12);
 
     if (d.category === 'un_question') { loadRecentQuestions(); loadMostAskedTopics(); } // pick up the newly stored question and topic event
   } catch (err) {
+    if (err && err.name === 'AbortError') {
+      // Round 6: Stop. What had arrived stays; the status says it was stopped.
+      statusEl.innerHTML = '';
+      contentEl.classList.remove('answer-streaming');
+      removeSkeleton();
+      const p = document.createElement('p');
+      p.className = 'answer-stopped';
+      p.textContent = 'Stopped.';
+      contentEl.appendChild(p);
+      if (CL) CL.addActions(answerTurn, () => contentEl.innerText.trim(), q);
+    } else {
     // 7. Any HTTP, parsing, rendering or network error lands here - the
     // okay image is never shown, since renderReadyStatus above is only
     // reached after every prior step already succeeded.
     renderErrorStatus(statusEl);
-    contentEl.innerHTML = `<p style="color:var(--danger-text)">${FETCH_FAILED_TEXT}</p>`;
+    contentEl.innerHTML = `<p class="answer-error">${FETCH_FAILED_TEXT}</p>`;
+    if (CL) CL.addActions(answerTurn, () => contentEl.innerText.trim(), q);
+    }
   } finally {
     clearTimeout(longWaitTimer);
     clearInterval(longWaitRotation);
     clearInterval(stagePoll);
-    btn.disabled = false;
-    answerTurn.scrollIntoView({ behavior: PREFERS_REDUCED_MOTION ? 'auto' : 'smooth', block: 'end' });
+    if (CL) CL.setStreaming(false);
   }
 }
 </script>
+<script src="/static/js/chat-layout.js"></script>
 <script src="/static/js/end-face.js"></script>
 <script src="/static/js/end-block.js"></script>
 <script src="/static/js/about.js"></script>

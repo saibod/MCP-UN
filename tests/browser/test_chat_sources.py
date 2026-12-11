@@ -86,8 +86,10 @@ async def main():
             text: document.getElementById('tab-chat').textContent })""")
         record("the Mid-Year Trends block is gone: no figures in the Chat", not gone["midYear"] and gone["nums"] == 0, gone["nums"])
         o = gone["order"]
-        record("round 3 order: heading, Choose your model, Ask box and conversation, Recently asked, people asking now at the bottom",
-               o[0] < o[1] < o[2] < o[3] < o[4] < o[5], o)
+        # Round 6, Part E: the empty state holds heading, model cards, composer, suggestions and the live count;
+        # the conversation follows it (it replaces the empty state after the first message).
+        record("round 6 order: heading, Choose your model, composer, Recently asked, people asking now, then the conversation",
+               o[0] < o[1] < o[2] < o[4] < o[5] < o[3], o)
         record("nothing in the Chat is hidden behind a toggle", gone["details"] == 0, gone["details"])
         record("the Chat repeats no Dashboard figure", "117.8" not in gone["text"])
 

@@ -160,7 +160,7 @@ async def main():
         record("chat: Recently asked at 280ms", delay_of(".chat-boards-row") in ([280], []), delay_of(".chat-boards-row"))
         below = delay_of(".chat-top-status") + delay_of(".cb-actions")
         record("chat: the live count and anything below it on the first screen at 350ms", set(below) <= {350}, below)
-        ask = [a for a in anims if a["label"] in (".input-box", "#question", "#askBtn")]
+        ask = [a for a in anims if a["label"] in (".input-box", "#composer", ".composer", "#question", "#askBtn")]
         record("chat: the Ask box never animates", ask == [], ask)
         record("chat: the question box and thread are never animated",
                not [a for a in anims if a["label"] in ("#question", "#askBtn", "#chatThread", ".input-box")], [a["label"] for a in anims])

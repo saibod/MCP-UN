@@ -142,6 +142,8 @@ async def main():
         record("the answer itself is untouched by the motion", "117.8 million" in answer_text, answer_text[:80])
 
         # ---------------- switching data source ----------------
+        # Round 6: the model cards live in the empty state; New chat brings it back.
+        await page.evaluate("newChat()"); await page.wait_for_timeout(700)
         await page.evaluate("window.scrollTo(0, 0)")
         await page.evaluate("window.__anims = []")
         await page.click(".src-opt[data-source='official']"); await page.wait_for_timeout(200)

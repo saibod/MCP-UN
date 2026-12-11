@@ -218,6 +218,7 @@ async def main():
 
         await page.evaluate("""
           () => {
+            if (window.ChatLayout) ChatLayout.enterConversation(); // answers live in the conversation view (round 6)
             const thread = document.getElementById('chatThread');
             const turn = document.createElement('div');
             turn.className = 'turn-answer';
