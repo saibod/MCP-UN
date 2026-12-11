@@ -315,7 +315,7 @@ async def main():
         await page.evaluate("document.getElementById('dsDelivers').scrollIntoView()")
         await page.wait_for_timeout(400)
         # (The page-load fade of the first screen, decision E, is not story motion.)
-        anims = [a for a in await page.evaluate("window.__anims") if a["cls"].startswith("ds-") and a["cls"] not in ("ds-topline", "ds-story")]
+        anims = [a for a in await page.evaluate("window.__anims") if a["cls"].startswith("ds-") and a["cls"].split()[0] not in ("ds-topline", "ds-story")]
         record("reduced motion: final values at once, nothing rolls, nothing waiting is offset",
                rm["odo"] == 0 and rm["nums"] == ["3.2 billion", "154 million"] and rm["pendingTransforms"] == 0, rm)
         record("reduced motion: a reveal is a 150ms opacity fade, no movement",
@@ -336,7 +336,8 @@ async def main():
                 tab = "Dashboard" if path == "/" else "Chat"
                 # Bento cards (section 12): numbers scale with their card. The
                 # timeline's final Doto number is kept to one line on phones.
-                want = 44 if w >= 768 else 34  # the Chat has no big numbers now: the check is vacuous there
+                # Round 6: stat numbers follow --fs-stat, clamp(40px, 5vw, 72px), so 40px is the floor from 768px up.
+                want = 40 if w >= 768 else 34  # the Chat has no big numbers now: the check is vacuous there
                 record(f"{w}px {tab}: no sideways scroll, numbers ≥ {want}px, all revealed after scrolling",
                        info["over"] <= 0 and info["smallest"] >= want and info["pending"] == 0, info)
                 await ctx.close()
