@@ -312,6 +312,57 @@
     });
   });
 
+  // ---------- round 7: the flight (About section 1; MOTION.md section 23) ----------
+  // One plane, one curved route, one movement: Question -> UN Data -> Answer, the first
+  // time the figure is on screen. --motion-slow on --ease-in-out; each stop's halo fades
+  // in (opacity) as the plane reaches it. Transform and opacity only; the route and the
+  // labels never move. Reduced motion: the plane has landed and every stop is lit.
+  safe('flight', function () {
+    var fig = root.querySelector('.ab-flight');
+    if (!fig) return;
+    var path = fig.querySelector('.ab-fl-route'), plane = fig.querySelector('.ab-fl-plane');
+    var stops = all(fig, '.ab-fl-stop'), steps = all(fig, '.ab-fl-step'), AT = [0, 0.5, 1];
+    var L = path.getTotalLength ? path.getTotalLength() : 0;
+    function place(q) {
+      if (!L) return;
+      var a = path.getPointAtLength(q * L), b = path.getPointAtLength(Math.min(L, q * L + 1)), c = path.getPointAtLength(Math.max(0, q * L - 1));
+      var ang = Math.atan2(b.y - c.y, b.x - c.x) * 180 / Math.PI;
+      plane.setAttribute('transform', 'translate(' + f2(a.x) + ' ' + f2(a.y) + ') rotate(' + f2(ang) + ')');
+      stops.forEach(function (s, i) { s.classList.toggle('is-reached', q >= AT[i] - 0.001); });
+      steps.forEach(function (s, i) { s.classList.toggle('is-reached', q >= AT[i] - 0.001); });
+    }
+    fig.classList.add('is-ready');
+    if (REDUCED || !('IntersectionObserver' in window)) { place(1); return; }
+    place(0);
+    var flown = false;
+    var dur = (typeof motionMs === 'function') ? motionMs('--motion-slow', 900) : 900;
+    // --ease-in-out is CSS ease-in-out, cubic-bezier(0.42, 0, 0.58, 1): solved here, exactly.
+    function inOut(t) {
+      var x1 = 0.42, x2 = 0.58, u = t;
+      for (var k = 0; k < 8; k++) {
+        var x = 3 * (1 - u) * (1 - u) * u * x1 + 3 * (1 - u) * u * u * x2 + u * u * u - t;
+        var dx = 3 * (1 - u) * (1 - u) * x1 + 6 * (1 - u) * u * (x2 - x1) + 3 * u * u * (1 - x2);
+        if (Math.abs(x) < 1e-5 || !dx) break; u = Math.min(1, Math.max(0, u - x / dx));
+      }
+      return 3 * (1 - u) * u * u + u * u * u; // y1 = 0, y2 = 1
+    }
+    var io = new IntersectionObserver(function (es) {
+      if (flown || !es.some(function (e) { return e.isIntersecting; }) || !panel.classList.contains('active')) return;
+      flown = true; io.disconnect();
+      var t0 = null;
+      (function step(now) {
+        if (t0 == null) t0 = now;
+        var t = Math.min(1, (now - t0) / dur);
+        place(inOut(t));
+        if (t < 1) requestAnimationFrame(step);
+      })(performance.now());
+    }, { threshold: 0.6 });
+    io.observe(fig);
+    // The About tab may be hidden when the observer first looks: check again when it opens.
+    new MutationObserver(function () { if (!flown && panel.classList.contains('active')) { io.unobserve(fig); io.observe(fig); } })
+      .observe(panel, { attributes: true, attributeFilter: ['class'] });
+  });
+
   // ---------- odometers for the receipts, on the scroll ----------
   safe('odometers', function () {
     if (REDUCED) return;
@@ -403,9 +454,10 @@
     // One dot per main section (step 8), on the right of the About page.
     // Round 4, step 5: Intro, Journey, Rabbit holes, Music, Build crew, Credits.
     // Round 5: one dot per numbered section, 1 to 7 (a dot scrolls to the heading; it does not open 6 or 7).
-    var TARGETS = [['abMission', "1 · What I'm trying to do"], ['abTrip', '2 · The journey'], ['abReceipts', '3 · The receipts'],
-      ['abLibrary', '4 · The report library'], ['abBrains', '5 · Borrowed brains'], ['abMusic', '6 · The other soundtrack'],
-      ['abDashSources', "7 · The Dashboard's sources"]];
+    // Round 7: the six sections and the journey.
+    var TARGETS = [['abHero', '1 · From a question to an answer'], ['abProblem', '2 · The problem'], ['abRetrieval', '3 · How the data is retrieved'],
+      ['abSources', '4 · Where the information comes from'], ['abAccuracy', '5 · Accuracy and limitations'], ['abTrip', 'The journey'],
+      ['abProject', '6 · Project and contact']];
     var secs = TARGETS.map(function (t) { return document.getElementById(t[0]); });
     var nav = document.createElement('nav');
     nav.className = 'ds-dotnav ab-dotnav';

@@ -2963,6 +2963,39 @@ body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-foo
   .sl-dl { grid-template-columns: minmax(0, 1fr); gap: 2px 0; }
   .sl-dl dd { margin-bottom: 8px; }
 }
+
+/* ---------- About, round 7: a short, flight-led introduction (static/js/about.js; MOTION.md section 23) ---------- */
+.ab-flight { margin: 1.5rem 0 1.25rem; max-width: 760px; }
+.ab-fl-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ab-fl-route { fill: none; stroke: var(--rule); stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; }
+.ab-fl-dot { fill: var(--panel); stroke: var(--accent-text); stroke-width: 2.5; }
+.ab-fl-halo { fill: color-mix(in srgb, var(--accent1) 22%, transparent); opacity: 0; transition: opacity var(--motion-fast) var(--ease-out); }
+.ab-flight:not(.is-ready) .ab-fl-halo, .ab-fl-stop.is-reached .ab-fl-halo { opacity: 1; }
+.ab-fl-plane path { fill: var(--accent-text); }
+.ab-fl-legend { list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.ab-fl-step { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; row-gap: 2px; align-items: baseline; font-size: var(--fs-small); color: var(--text-secondary); line-height: 1.45; }
+.ab-fl-step strong { color: var(--text); font-size: var(--fs-body); }
+.ab-fl-step span:last-child { grid-column: 2; }
+.ab-fl-n { grid-row: 1 / span 2; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--accent-text);
+  color: var(--accent-text); font-size: var(--fs-label); font-weight: 700; }
+.ab-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: none; }
+.ab-step, .ab-src-cat { position: relative; padding: var(--pad-card); border: 1px solid var(--border); border-radius: 14px; background: var(--panel); }
+.ab-step p, .ab-src-cat p { margin: 0.4rem 0 0; font-size: var(--fs-small); line-height: 1.6; color: var(--text-secondary); }
+.ab-step-n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--accent1) 18%, transparent);
+  color: var(--text); font-size: var(--fs-small); font-weight: 700; margin-bottom: 0.5rem; }
+.ab-step-h { margin: 0; font-size: var(--fs-lead); line-height: 1.25; color: var(--text); }
+.ab-src-cats { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.ab-accuracy { padding: var(--pad-card); border: 1px solid var(--border); border-left: 3px solid var(--un-blue); border-radius: 14px; background: var(--panel); max-width: 820px; }
+.ab-acc-list { margin: 0; padding-left: 1.2rem; display: grid; gap: 8px; font-size: var(--fs-body); line-height: 1.6; color: var(--text); }
+.ab-acc-list li { max-width: var(--measure); }
+.ab-acc-note { margin: 1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: var(--fs-small); line-height: 1.6; color: var(--text-secondary); }
+.ab-acc-note a, .ab-project a { color: var(--accent-text); }
+.ab-more { margin-top: 2.5rem; }
+.ab-more-h { font-size: var(--fs-label); font-family: var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-secondary); margin: 0 0 0.5rem; }
+@media (max-width: 760px) {
+  .ab-fl-legend, .ab-steps, .ab-src-cats { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .ab-fl-halo { transition: none; } }
 </style>
 <!-- ======== First paint, without the page jumping (MOTION.md section 7) ========
      a) The scripts that draw the first screen start downloading now, in

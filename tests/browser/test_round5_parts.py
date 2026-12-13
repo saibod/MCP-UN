@@ -53,9 +53,9 @@ async def curtain(b):
         st = await page.evaluate("""() => { const c = document.getElementById('abCurtain'), btn = c.querySelector('.cu-btn'), body = c.querySelector('.cu-body');
           return { exp: btn.getAttribute('aria-expanded'), inert: body.hasAttribute('inert'), h: Math.round(body.getBoundingClientRect().height),
                    mounted: c.querySelector('.cu-content').children.length, title: c.querySelector('.cu-title').textContent,
-                   inSec1: !!c.closest('#abMission') }; }""")
+                   inSec1: !!c.closest('#abRetrieval') }; }""")
         if rm == "no-preference":
-            record(G, "closed by default inside section 1, nothing loaded yet, content not focusable",
+            record(G, "closed by default inside section 3 (round 7: 'How the data is retrieved'), nothing loaded yet, content not focusable",
                    st == {"exp": "false", "inert": True, "h": 0, "mounted": 0, "title": "How does it work? Behind the curtain", "inSec1": True} and not imgs, (st, imgs))
         await page.click("#abCurtain .cu-btn")
         await page.wait_for_timeout(1000 if rm != "reduce" else 400)
@@ -194,27 +194,11 @@ async def chat(b):
 async def followups(b):
     """Round 5 follow-up: the glass funnel, the number matrix, sections 4 and 5, the name UN MCP Chat."""
     G = "test_followups"
-    for rm in ("no-preference", "reduce"):
-        ctx, page = await open_page(b, "/#about", reduced_motion=rm)
-        await page.locator(".ab-funnel").scroll_into_view_if_needed()
-        await page.wait_for_timeout(2000 if rm != "reduce" else 600)
-        f = await page.evaluate("""() => { const st = document.querySelector('.ab-funnel').closest('.ab-station'), c = st.querySelector('.ab-funnel-canvas'),
-              mx = document.querySelector('.ab-think-mx'), r = mx.getBoundingClientRect(), fr = document.querySelector('.ab-funnel').getBoundingClientRect();
-          return { pdfIcons: st.querySelectorAll('.ab-pdf, .ab-pdfs, img').length, glass: !!st.querySelector('.ab-funnel-glass .ab-fg-body'),
-                   tilt: getComputedStyle(document.querySelector('.ab-funnel')).transform !== 'none', particles: +document.querySelector('.ab-funnel').dataset.particles,
-                   count: st.querySelector('.ab-funnel-count').textContent, out: !st.querySelector('.ab-funnel-out').hidden,
-                   label: st.querySelector('.ab-funnel-out').textContent, meta: st.querySelector('[data-ab-count="reports"]').textContent,
-                   mx: [Math.round(r.width), Math.round(r.height)], mxTag: mx.tagName, fw: Math.round(fr.width) }; }""")
-        live = re.match(r"\d+", f["meta"] or "")
-        if rm == "no-preference":
-            record(G, "the PDF station is a tilted glass funnel with pages and letters pouring in",
-                   f["glass"] and f["tilt"] and f["particles"] > 20 and not f["pdfIcons"], f)
-            record(G, "the thinking station is a number matrix, the same 72px as the old icon", f["mxTag"] == "CANVAS" and f["mx"] == [72, 72], f["mx"])
-        else:
-            record(G, "reduced motion: a still funnel frame", f["glass"] and f["particles"] > 0, f["particles"])
-        record(G, f"{rm}: the counter rolls up to the live report count, then '+ live API data'",
-               bool(live) and f["out"] and f["count"] == live.group(0) and "reports + live API data" in f["label"], (f["count"], f["meta"], f["label"]))
-        await ctx.close()
+    # Round 7: the funnel and the number matrix belonged to the old section 1, which is gone.
+    ctx, page = await open_page(b, "/#about")
+    record(G, "round 7: the old section 1 stations (funnel, number matrix) are gone",
+           await page.evaluate("!document.querySelector('.ab-funnel') && !document.querySelector('.ab-station')"))
+    await ctx.close()
     ctx, page = await open_page(b, "/#about")
     n = await page.evaluate("""() => { const t = document.title, body = document.body.innerText;
       return { title: t, oldName: /Saber UN MCP|Saber's chat|Ask Saber/i.test(body + t), product: body.includes('UN MCP Chat') }; }""")

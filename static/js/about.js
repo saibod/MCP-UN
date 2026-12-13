@@ -265,13 +265,91 @@
       '<div class="ab-exp-body" id="' + id + 'Body" inert><div class="ab-exp-inner">' + body + '</div></div></section>';
   }
 
+  // ---------- Round 7: a short, flight-led introduction to the product ----------
+  // 1 · the flight: one plane on one curved route, Question -> UN Data -> Answer.
+  // It flies once when the section is first seen (about-motion.js, "flight").
+  // Labels never move; reduced motion shows the plane landed and every stop lit.
   function hero() {
-    return '<section class="ab-sec ab-hero" id="abHero" aria-label="Introduction" data-ab-name="Hello">' +
+    var STOPS = [['Question', 'You ask about a country, a topic or a figure.', 60, 150],
+      ['UN Data', 'The site looks through official UN reports and agency data.', 320, 55],
+      ['Answer', 'You get an explanation, with its sources linked.', 580, 150]];
+    var stops = STOPS.map(function (st, i) {
+      return '<g class="ab-fl-stop" data-i="' + i + '"><circle class="ab-fl-halo" cx="' + st[2] + '" cy="' + st[3] + '" r="13"/>' +
+        '<circle class="ab-fl-dot" cx="' + st[2] + '" cy="' + st[3] + '" r="6"/></g>';
+    }).join('');
+    var legend = STOPS.map(function (st, i) {
+      return '<li class="ab-fl-step" data-i="' + i + '"><span class="ab-fl-n" aria-hidden="true">' + (i + 1) + '</span><strong>' + esc(st[0]) + '</strong><span>' + esc(st[1]) + '</span></li>';
+    }).join('');
+    return '<section class="ab-sec ab-hero ab-flight-sec" id="abHero" aria-labelledby="abHeroH" data-ab-name="Hello">' +
+      '<h2 class="ab-head" id="abHeroH"><span class="ds-n">1 · </span>From a question to a sourced answer</h2>' +
       '<p class="ab-lede">Hello, I\'m Saber. Six years of UN data work, one personal side project, and an unreasonable number of open browser tabs.</p>' +
+      '<figure class="ab-flight" aria-label="How a question travels: from your question, to UN data, to an answer with sources.">' +
+      '<svg class="ab-fl-svg" viewBox="0 0 640 190" focusable="false" aria-hidden="true">' +
+      '<path class="ab-fl-route" d="M60 150 Q320 -40 580 150"/>' + stops +
+      '<g class="ab-fl-plane" transform="translate(60 150)"><path d="M-9 -3 L4 -3 L10 0 L4 3 L-9 3 L-6 0 Z M-2 -3 L-6 -10 L-3 -10 L3 -3 Z M-2 3 L-6 10 L-3 10 L3 3 Z"/></g>' +
+      '</svg>' +
+      '<ol class="ab-fl-legend">' + legend + '</ol></figure>' +
       '<p class="ab-disclaimer">A personal prototype. Not an official UN product, and not endorsed by any UN agency.</p>' +
       // Round 6, Part F: the way into the Chat, beside the way to reach me.
-      '<p class="ab-cta-row"><a class="cta-primary ask-open" href="#chat">Ask the UN\u2019s data <span aria-hidden="true">→</span></a>' +
+      '<p class="ab-cta-row"><a class="cta-primary ask-open" href="#chat">Ask the UN’s data <span aria-hidden="true">→</span></a>' +
       '<a class="cta-secondary" href="mailto:saibo.mj@outlook.com">Message me</a></p>' +
+      '</section>';
+  }
+
+  // 2 · the problem
+  function problem() {
+    return section(2, 'abProblem', 'UN information is public, but it can be difficult to find, compare and verify.',
+      '<p class="ab-sub">UN MCP brings together official UN data and reports, and uses AI to help people explore information, understand trends and put findings into context.</p>');
+  }
+
+  // 3 · how the data is retrieved: what main.py actually does, in order (lane 0, the tools, the web last).
+  function retrieval() {
+    var steps = [
+      ['Question', 'You ask about a country, topic, statistic or issue. Follow-up questions keep the recent conversation as context.'],
+      ['Retrieval', 'The chat first checks the sourced figures shown on Explore Data. If they do not answer it, it asks the UNHCR Refugee Statistics API and the UNOPS project data published to the IATI Datastore at that moment, searches its library of official reports (<span data-ab-count="lib">over 130 reports</span>), and reads a weekly copy of selected UN Data Commons indicators. Only when none of these covers the question does it search official UN websites.'],
+      ['Answer', 'An AI language model writes the explanation from what was retrieved. The sources listed under each answer come from the tools that were actually used, not from the model’s own words, and link to the originals.']
+    ];
+    return section(3, 'abRetrieval', 'How the data is retrieved',
+      '<ol class="ab-steps">' + steps.map(function (st, i) {
+        return '<li class="ab-step"><span class="ab-step-n" aria-hidden="true">' + (i + 1) + '</span><h3 class="ab-step-h">' + esc(st[0]) + '</h3><p>' + st[1] + '</p></li>';
+      }).join('') + '</ol>' +
+      // Round 5, Part D: "How does it work? Behind the curtain" (curtain.js fills it when opened).
+      '<div class="ab-curtain-host" id="abCurtainHost"></div>');
+  }
+
+  // 4 · sources: categories, with counts from /api/sources when it answers (renderSourceCounts below).
+  function sourcesSec() {
+    return section(4, 'abSources', 'Where the information comes from',
+      '<ul class="ab-src-cats">' +
+      '<li class="ab-src-cat"><h3 class="ab-step-h">UNHCR</h3><p>Refugee, asylum and return statistics from UNHCR’s own API, and UNHCR reports such as Global Trends (<span data-ab-count="UNHCR">reports</span>).</p></li>' +
+      '<li class="ab-src-cat"><h3 class="ab-step-h">UNOPS</h3><p>Project data published to the IATI standard, and UNOPS annual and results reports (<span data-ab-count="UNOPS">reports</span>).</p></li>' +
+      '<li class="ab-src-cat"><h3 class="ab-step-h">Other UN agencies</h3><p>Reports from <span data-ab-count="others">UNICEF, WHO, UNFPA and UNEP</span>, selected UN Data Commons indicators, and, when needed, pages on official UN websites.</p></li>' +
+      '</ul>' +
+      '<p class="ab-sub">Coverage varies: most reports come from a few agencies, and many UN bodies are not covered at all. Every document, with whether it is stored here or read live, is listed in Sources.</p>' +
+      '<p class="ab-cta-row"><a class="cta-secondary" href="#sources" onclick="return navTo(event, \'sources\')">Open the Source Library <span aria-hidden="true">→</span></a></p>');
+  }
+
+  // 5 · accuracy and limitations
+  function accuracy() {
+    var items = [
+      'Answers depend on the documents and data available to the site. If something is not in them, the chat should say so rather than guess.',
+      'Reporting periods differ between agencies, so two figures for "2025" can cover different months.',
+      'Some figures are historical rather than current: a report describes the year it covers.',
+      'Some numbers are calculated from reported figures. On Explore Data these are marked †, with the sum shown.',
+      'Cached documents and the weekly data copy can be older than what the agency publishes today.',
+      'Agencies use different definitions and methods, so similar-sounding figures are not always comparable.',
+      'For important decisions or detailed research, check the original document. Every answer links to it.'
+    ];
+    return section(5, 'abAccuracy', 'Accuracy and limitations',
+      '<div class="ab-accuracy"><ul class="ab-acc-list">' + items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+      '<p class="ab-acc-note"><strong>UN MCP is not an official United Nations product.</strong> It is a personal prototype, not endorsed by any UN agency. If you spot a mistake, please <a href="mailto:saibo.mj@outlook.com?subject=Possible%20data%20issue%20on%20the%20UN%20data%20explorer">tell me</a> and I will fix it.</p></div>');
+  }
+
+  // 6 · project and contact: the shared end block below carries Message me, LinkedIn and GitHub.
+  function project() {
+    return '<section class="ab-sec ab-project" id="abProject" aria-labelledby="abProjectH" data-ab-name="Project and contact">' +
+      '<h2 class="ab-head" id="abProjectH"><span class="ds-n">6 · </span>Project and contact</h2>' +
+      '<p class="ab-sub">The code behind UN MCP is on <a href="https://github.com/saibod/MCP-UN" target="_blank" rel="noopener noreferrer">GitHub</a>. Questions, corrections and ideas are welcome by <a href="mailto:saibo.mj@outlook.com">email</a>.</p>' +
       '</section>';
   }
 
@@ -340,7 +418,7 @@
       return '<button type="button" class="ab-chip" data-lane="' + l[0] + '" aria-pressed="' + (i === 0) + '">' + esc(l[1]) + ' <span class="ab-chip-n">' + n + '</span></button>';
     }).join('');
     var list = STOPS.map(function (s) { return '<li>' + esc(s.name + ' (' + s.when + '): ' + s.line) + '</li>'; }).join('');
-    return section(2, 'abTrip', 'The journey', '<div class="ab-chips" id="abJourneyChips" role="group" aria-label="Highlight boarding passes by lane">' + chips + '</div>' +
+    return section(null, 'abTrip', 'The journey', '<div class="ab-chips" id="abJourneyChips" role="group" aria-label="Highlight boarding passes by lane">' + chips + '</div>' +
       // About 24vh of scroll per pass: the journey asks for up to 6 window heights.
       '<div class="ab-journey" id="abJourney" data-scene="aboutJourney" data-sticky data-weight="' + (PASSES.length * 24) + '" data-max-run="6">' +
       '<div class="ab-journey-stage" data-stage>' +
@@ -359,7 +437,7 @@
     var bars = '';
     // Twelve bars; at rest each holds its own height (no data, just a shape).
     for (var i = 0; i < 12; i++) bars += '<span style="--i:' + i + ';--h:' + (0.3 + ((i * 7) % 10) / 14).toFixed(2) + '"></span>';
-    return section(6, 'abMusic', 'The other soundtrack',
+    return section(null, 'abMusic', 'The other soundtrack',
       '<div class="ab-music">' +
       '<div class="ab-eq" aria-hidden="true">' + bars + '</div>' +
       '<p class="ab-music-copy" data-ab-reveal>Music is the other side of the story. I work with Comperi through International Matters. Comperi is seriously talented. I quite literally borrow his ears and skills, and together we bring music from all over the world to you. There\'s probably something in there your algorithm forgot to recommend.</p>' +
@@ -413,11 +491,11 @@
     var crew = CREW.map(function (c) {
       return '<li class="ab-card ab-crew" data-ab-reveal><h3 class="ab-card-h">' + ext(c.url, c.name, 'ab-crew-link') + '</h3><p class="ab-crew-by">' + esc(c.by) + '</p><p>' + esc(c.text) + '</p></li>';
     }).join('');
-    return '<section class="ab-sec ab-closing-block" id="abClosing" aria-label="The build crew and credits">' +
+    return section(null, 'abClosing', 'The build crew and credits',
       '<h3 class="ab-sub-h" id="abCrew">The build crew</h3>' +
       '<ul class="ab-crew-grid">' + crew + '</ul>' +
       '<h3 class="ab-sub-h" id="abCredits">Credits</h3>' +
-      '<ul class="ab-credits">' + credits + '</ul></section>';
+      '<ul class="ab-credits">' + credits + '</ul>', 'ab-closing-block', 'The tools and people that built it');
   }
 
   var CAT_LABEL = {};
@@ -443,7 +521,7 @@
         '<small>' + esc(r.desc) + (r.creator ? ' &middot; ' + esc(r.creator) : '') + '</small>' +
         '<span class="ext-link">Open<span class="ext-indicator" aria-hidden="true">&#8599;</span></span></a>';
     }).join('');
-    return section(5, 'abBrains', 'Borrowed brains and other rabbit holes',
+    return section(null, 'abBrains', 'Borrowed brains and other rabbit holes',
       '<p class="ab-sub">None of this came out of a digital vacuum. Here are the people, repos and tools that shaped it, or that are worth a look if humanitarian data, reproducible analysis and AI are your kind of rabbit hole.</p>' +
       '<p class="section-note">These are independent references and experiments, not endorsements by the UN. Repository and Space status may change.</p>' +
       '<div class="ab-chips" id="resourceFilters" role="group" aria-label="Filter by category">' + chips + '</div>' +
@@ -476,7 +554,11 @@
   // ---------- render ----------
   var root = document.getElementById('aboutRoot');
   if (!root) return;
-  root.innerHTML = hero() + mission() + journey() + receipts() + brains() + music() + dashSources() + closing() + signoff() +
+  // Round 7: six short sections, the journey (the one pinned scene), then the personal sections folded away.
+  // The report library and the receipts now live in the Sources tab; the Dashboard's sources on Explore Data.
+  root.innerHTML = hero() + problem() + retrieval() + sourcesSec() + accuracy() + journey() +
+    '<div class="ab-more"><h2 class="ab-more-h">More about the project</h2>' + brains() + music() + closing() + '</div>' +
+    project() + signoff() +
     '<div class="ab-end" id="abEnd" aria-hidden="true"></div>';
 
   // Buttons that scroll to a section (never touching the address, which
@@ -749,12 +831,25 @@
   }
 
   function loadReceipts() {
-    var done = function () { renderStats(); renderConstellation(); renderLibrary(); renderDashSources(); };
+    // Round 7: About shows only the counts (sections 3 and 4); the library itself is the Sources tab.
+    var done = function () { renderStats(); renderSourceCounts(); };
     if (typeof fetch !== 'function') { done(); return; }
     fetch('/api/sources').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
       data.docs = (d && Array.isArray(d.documents)) ? d.documents : null;
     }).catch(function () { data.docs = null; }).then(done);
-    loadLive();
+  }
+  // Fills the counts in sections 3 and 4 from the catalogue; without it the plain words stay.
+  function renderSourceCounts() {
+    if (!data.docs || !data.docs.length) return;
+    var by = {};
+    data.docs.forEach(function (d) { var a = agencyOf(d.org); if (a) by[a] = (by[a] || 0) + 1; });
+    var cached = data.docs.filter(function (d) { return d.cached; }).length;
+    function set(key, text) { Array.prototype.forEach.call(root.querySelectorAll('[data-ab-count="' + key + '"]'), function (el) { el.textContent = text; }); }
+    set('lib', data.docs.length + ' reports, ' + cached + ' of them stored here in full, the rest read from the agency\u2019s site when needed');
+    if (by.UNHCR) set('UNHCR', by.UNHCR + ' reports in the library');
+    if (by.UNOPS) set('UNOPS', by.UNOPS + ' reports in the library');
+    var others = Object.keys(by).filter(function (k) { return k !== 'UNHCR' && k !== 'UNOPS'; }).sort(function (a, b) { return by[b] - by[a]; });
+    if (others.length) set('others', others.map(function (k) { return k + ' (' + by[k] + ')'; }).join(', '));
   }
   loadReceipts();
 })();

@@ -223,40 +223,58 @@ async def main():
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
         await offline_libs(page)
         await page.goto(BASE + "/#about")
-        await page.wait_for_function("document.querySelector('.ab-stat[data-stat=\"reports\"]') && !document.querySelector('.ab-stat[data-stat=\"reports\"]').hidden", timeout=8000)
+        await page.wait_for_function("(document.querySelector('[data-ab-count=\"lib\"]') || {}).textContent && document.querySelector('[data-ab-count=\"lib\"]').textContent.includes('stored here')", timeout=8000)
 
+        # ---------- round 7: six short sections, the journey, then project and contact ----------
         ids = await page.evaluate("[...document.querySelectorAll('#aboutRoot > section')].map(s => s.id)")
-        record("the header, sections 1 to 7, then the build crew and credits, in Saber's order",
-               ids[:9] == ["abHero", "abMission", "abTrip", "abReceipts", "abLibrary", "abBrains", "abMusic", "abDashSources", "abClosing"], ids)
+        record("sections 1 to 5, the journey, then 6 (project and contact)",
+               ids[:7] == ["abHero", "abProblem", "abRetrieval", "abSources", "abAccuracy", "abTrip", "abProject"], ids)
         heads = await page.evaluate("[...document.querySelectorAll('#aboutRoot > section > h2')].map(h => h.textContent.replace(/[+−]$/, '').trim())")
-        record("numbered titles like the Dashboard", heads[:7] == ["1 · What I'm trying to do", "2 · The journey", "3 · The receipts", "4 · The report library",
-                                                              "5 · Borrowed brains and other rabbit holes", "6 · The other soundtrack", "7 · The Dashboard's sources"], heads)
-        gone = await page.evaluate("""() => { const t = document.getElementById('tab-about').textContent;
-            return { story: t.includes('The story so far'), what: t.includes('What this site does'), receipts_btn: t.includes('See the receipts'), beats: document.querySelectorAll('.ab-beat').length }; }""")
-        record("'The story so far', 'What this site does' and 'See the receipts' are gone", gone == {"story": False, "what": False, "receipts_btn": False, "beats": 0}, gone)
-        order = await page.evaluate("(() => { const a = document.getElementById('abCrew'), b = document.getElementById('abCredits'), c = document.getElementById('abDashSources'); return !!(c.compareDocumentPosition(a) & 4) && !!(a.compareDocumentPosition(b) & 4); })()")
-        record("the build crew comes after section 7, and Credits after the build crew", order)
-        copy = await page.inner_text("#abMission")
-        record("section 1 copy: headline, new paragraph, new closing line",
-               "Turn a 200-page report into a 20-second answer, without losing the footnotes." in copy
-               and "Plenty of unique reports are scattered across URLs that mostly UN people know how to find. This site finds them, reads them and brings you the answer, with the source and the year." in copy
-               and "Built for anyone who hears “refugee crisis” and wants to see the real numbers, not the ones that come from an opinion or a feeling." in copy, copy[:200])
-        big = await page.evaluate("[getComputedStyle(document.querySelector('.ab-bubble-num')).color, getComputedStyle(document.body).color]")
-        record("the 117.8 million in section 1 is the normal text colour", big[0] == big[1], big)
-        # 4, 5, 6 and 7: closed by default, open and close with the + button
-        exp = await page.evaluate("""() => ['abLibrary', 'abBrains', 'abMusic', 'abDashSources'].map(id => { const s = document.getElementById(id), b = s.querySelector('.ab-exp-btn'), body = s.querySelector('.ab-exp-body');
-            return [b.getAttribute('aria-expanded'), body.hasAttribute('inert'), Math.round(body.getBoundingClientRect().height), s.querySelector('.ab-exp-teaser').textContent]; })""")
-        record("sections 4, 5, 6 and 7 are closed by default, with a teaser, and their content is not focusable",
-               exp == [["false", True, 0, "Every report the chat can read, grouped by agency, with a search"],
-                       ["false", True, 0, "People, repositories and tools worth a look"], ["false", True, 0, "Comperi, International Matters and Outside"], ["false", True, 0, "Every source behind the Dashboard figures"]], exp)
+        record("numbered titles like the Dashboard, with the brief's wording", heads[:7] == ["1 · From a question to a sourced answer",
+               "2 · UN information is public, but it can be difficult to find, compare and verify.", "3 · How the data is retrieved",
+               "4 · Where the information comes from", "5 · Accuracy and limitations", "The journey", "6 · Project and contact"], heads)
+        gone = await page.evaluate("['abMission', 'abReceipts', 'abLibrary', 'abDashSources'].filter(id => document.getElementById(id))")  # the curtain moved into section 3
+        record("the long sections are gone from About (the library and receipts live in Sources and Explore Data)", gone == [], gone)
+        sticky = await page.evaluate("[...document.querySelectorAll('#tab-about [data-sticky], #tab-about .sc-pinned')].map(e => e.id)")
+        record("the journey is the only pinned scene on About", sticky == ["abJourney"], sticky)
+        prob = await page.inner_text("#abProblem")
+        record("section 2: the agreed explanation", "UN MCP brings together official UN data and reports, and uses AI to help people explore information, understand trends and put findings into context." in prob, prob[:160])
+        steps = await page.evaluate("[...document.querySelectorAll('#abRetrieval .ab-step')].map(s => [s.querySelector('.ab-step-h').textContent, s.querySelector('p').textContent])")
+        record("section 3: Question, Retrieval, Answer", [x[0] for x in steps] == ["Question", "Retrieval", "Answer"], steps)
+        truth = await page.evaluate("""async () => { const d = await (await fetch('/api/sources')).json(); const docs = d.documents; const by = {};
+            docs.forEach(x => { const a = String(x.org || '').toUpperCase(); by[a] = (by[a] || 0) + 1; });
+            return { n: docs.length, cached: docs.filter(x => x.cached).length, by }; }""")
+        ret = steps[1][1] if len(steps) > 1 else ""
+        record("section 3 describes the real pipeline: verified figures, the UNHCR API, UNOPS via IATI, the library, a weekly Data Commons copy, the web last",
+               all(k in ret for k in ("Explore Data", "UNHCR Refugee Statistics API", "IATI Datastore", "weekly copy", "official UN websites")), ret)
+        record("section 3's library count comes from the catalogue", f"{truth['n']} reports, {truth['cached']} of them stored here in full" in ret, ret)
+        srcs = await page.inner_text("#abSources")
+        record("section 4: UNHCR, UNOPS and other agencies, with counts from the catalogue",
+               f"{truth['by']['UNHCR']} reports in the library" in srcs and f"{truth['by']['UNOPS']} reports in the library" in srcs
+               and all(f"{k} ({v})" in srcs for k, v in truth["by"].items() if k not in ("UNHCR", "UNOPS")), srcs[:300])
+        record("section 4 says coverage varies and points to Sources", "Coverage varies" in srcs and await page.evaluate("!!document.querySelector('#abSources a[href=\"#sources\"]')"))
+        acc = await page.evaluate("[document.querySelectorAll('#abAccuracy .ab-acc-list li').length, document.getElementById('abAccuracy').textContent]")
+        record("section 5: seven limitations and the non-affiliation statement",
+               acc[0] == 7 and "UN MCP is not an official United Nations product." in acc[1] and "not endorsed by any UN agency" in acc[1], acc[0])
+        proj = await page.evaluate("[...document.querySelectorAll('#abProject a')].map(a => a.getAttribute('href'))")
+        record("section 6: the GitHub and email links already used on the site", proj == ["https://github.com/saibod/MCP-UN", "mailto:saibo.mj@outlook.com"], proj)
+        # the flight: one plane, one route, three stops; it flies once, then rests at the answer
+        await page.wait_for_timeout(1500)
+        fl = await page.evaluate("""() => { const f = document.querySelector('.ab-flight'); return { planes: f.querySelectorAll('.ab-fl-plane').length, routes: f.querySelectorAll('.ab-fl-route').length,
+            labels: [...f.querySelectorAll('.ab-fl-step strong')].map(x => x.textContent), at: f.querySelector('.ab-fl-plane').getAttribute('transform'),
+            lit: [...f.querySelectorAll('.ab-fl-stop')].map(s => s.classList.contains('is-reached')) }; }""")
+        record("section 1: one plane on one route, Question to UN Data to Answer", fl["planes"] == 1 and fl["routes"] == 1 and fl["labels"] == ["Question", "UN Data", "Answer"], fl)
+        record("...it has flown to the answer and every stop is lit", fl["at"].startswith("translate(580.00 150.00)") and fl["lit"] == [True, True, True], fl)
+        # the personal sections stay, folded away
+        exp = await page.evaluate("""() => ['abBrains', 'abMusic', 'abClosing'].map(id => { const s = document.getElementById(id), b = s.querySelector('.ab-exp-btn'), body = s.querySelector('.ab-exp-body');
+            return [b.getAttribute('aria-expanded'), body.hasAttribute('inert'), Math.round(body.getBoundingClientRect().height)]; })""")
+        record("Borrowed brains, Music and the build crew stay, closed by default", exp == [["false", True, 0]] * 3, exp)
         await page.focus("#abMusic .ab-exp-btn"); await page.keyboard.press("Enter"); await page.wait_for_timeout(800)
         op = await page.evaluate("(() => { const s = document.getElementById('abMusic'); return [s.querySelector('.ab-exp-btn').getAttribute('aria-expanded'), s.querySelector('.ab-exp-body').hasAttribute('inert'), s.querySelector('.ab-exp-body').getBoundingClientRect().height > 100, s.querySelector('.ab-exp-icon').textContent]; })()")
         await page.keyboard.press("Space"); await page.wait_for_timeout(800)
         cl = await page.evaluate("(() => { const s = document.getElementById('abMusic'); return [s.querySelector('.ab-exp-btn').getAttribute('aria-expanded'), Math.round(s.querySelector('.ab-exp-body').getBoundingClientRect().height)]; })()")
-        record("the + opens section 6 with Enter (it turns into −) and Space closes it", op == ["true", False, True, "−"] and cl == ["false", 0], (op, cl))
-        await page.click("#abDashSources .ab-exp-btn"); await page.wait_for_timeout(800)
-        d7 = await page.evaluate("document.querySelector('#abDashSources .ab-exp-btn').getAttribute('aria-expanded')")
-        record("clicking the heading row opens section 7", d7 == "true", d7)
+        record("the + opens Music with Enter (it turns into −) and Space closes it", op == ["true", False, True, "−"] and cl == ["false", 0], (op, cl))
+        await page.click("#abClosing .ab-exp-btn"); await page.wait_for_timeout(800)
         # headings on the Dashboard's left edge
         await page.evaluate("document.getElementById('tabbtn-dashboard') && document.getElementById('tabbtn-dashboard').click()"); await page.wait_for_timeout(600)
         dl = await page.evaluate("document.querySelector('#dashStory .ds-chapter .ds-head').getBoundingClientRect().left")
@@ -268,61 +286,10 @@ async def main():
         record("the disclaimer sits near the top", "Not an official UN product, and not endorsed by any UN agency." in hero)
         foot = await page.inner_text(".site-footer")
         record("the footer disclaimer (every tab)", "A personal prototype by Saber. Built with public UN sources, Claude Code, Codex and Kimi. Not an official UN product and not endorsed by any UN agency." in foot)
-        old = await page.evaluate("""() => ({ x: document.querySelectorAll('#tab-about .xsection').length,
-            longer: document.getElementById('tab-about').textContent.includes('open a chapter below'),
-            passes: !!document.getElementById('abPasses'), route: !!document.getElementById('abRouteMap') })""")
-        record("the accordion, the old route map and the separate passes section are gone", old == {"x": 0, "longer": False, "passes": False, "route": False}, old)
         record("the 2020 UNHCR pass has Saber's new line, with no AI in it",
                await page.evaluate("document.querySelector('#pass-unhcr .ab-pass-note').textContent") == "Landed my dream job and started the UN adventure, applying data from scratch and building up capacity, CRM and knowledge management tools.")
         txt = await page.evaluate("document.getElementById('tab-about').textContent")
         record("no MMA anywhere on the tab", not re.search(r"\bMMA\b|mixed martial", txt, re.I))
-
-        # ---------- counters match the data ----------
-        truth = await page.evaluate("""async () => {
-            const d = await (await fetch('/api/sources')).json();
-            const docs = d.documents;
-            const ag = new Set(docs.map(x => String(x.org || '').trim().toUpperCase()).filter(Boolean));
-            return { reports: docs.length, agencies: ag.size, cached: docs.filter(x => x.cached).length,
-                     dashboard: window.DASHBOARD_SOURCES.length, dashBoxes: document.querySelectorAll('#dashSources .ds-src-box').length,
-                     pipes: document.querySelectorAll('#abLive .ab-live:not(.ab-facets)').length }; }""")
-        shown = await page.evaluate("""() => Object.fromEntries([...document.querySelectorAll('.ab-stat')].map(li =>
-            [li.dataset.stat, li.hidden ? null : +li.querySelector('.ab-odo').getAttribute('aria-label')]))""")
-        for k in ("reports", "agencies", "cached", "dashboard", "pipes"):
-            record(f"counter '{k}' equals the data", shown.get(k) == truth[k], f"shown {shown.get(k)}, data {truth[k]}")
-        record("the Dashboard list is the one the Dashboard shows", truth["dashboard"] == truth["dashBoxes"], truth)
-        meta = await page.inner_text('[data-ab-count="reports"]')
-        record("the PDF station shows the live report count", meta == f"{truth['reports']} reports", meta)
-        lib_rows = await page.evaluate("document.querySelectorAll('#abLib .ab-libbox').length")
-        record("the report library lists every report, as boxes", lib_rows == truth["reports"], lib_rows)
-        order = await page.evaluate("""() => [...document.querySelectorAll('#abLib .ab-libgroup')].map(g =>
-            [...g.querySelectorAll('.ab-libbox')].map(r => r.dataset.year).filter(Boolean))""")
-        record("each agency's reports are newest first", all(y == sorted(y, reverse=True) for y in order))
-        await page.click("#abLibrary .ab-exp-btn"); await page.wait_for_timeout(800)
-        lo = await page.evaluate("[document.querySelector('#abLibrary .ab-exp-btn').getAttribute('aria-expanded'), document.querySelector('#abLibrary .ab-exp-body').hasAttribute('inert')]")
-        record("the + opens section 4 (the report library)", lo == ["true", False], lo)
-        await page.fill("#abLibSearch", "global trends")
-        found = await page.evaluate("[...document.querySelectorAll('#abLib .ab-libbox')].filter(b => !b.hidden).length")
-        record("the library search narrows the boxes", 0 < found < truth["reports"], found)
-        await page.fill("#abLibSearch", "")
-
-        # ---------- each Dashboard source appears once in the receipts ----------
-        dup = await page.evaluate("""() => {
-            const ids = [...document.querySelectorAll('#abDashSrc [data-src-id]')].map(x => x.dataset.srcId);
-            const want = window.DASHBOARD_SOURCES.map(s => s.id);
-            const urlsDash = [...document.querySelectorAll('#dashSources .ds-src-title')].map(a => a.href).sort();
-            const urlsAbout = [...document.querySelectorAll('#abDashSrc .ab-dsrc-item a')].map(a => a.href).sort();
-            return { n: ids.length, unique: new Set(ids).size, same: JSON.stringify([...ids].sort()) === JSON.stringify([...want].sort()),
-                     urls: JSON.stringify(urlsDash) === JSON.stringify(urlsAbout) }; }""")
-        record("each Dashboard source appears exactly once in the receipts", dup["n"] == dup["unique"] and dup["same"] and dup["urls"], dup)
-
-        # ---------- constellation is built from the data ----------
-        const = await page.evaluate("""() => [...document.querySelectorAll('.ab-const-node')].map(g => g.getAttribute('aria-label'))""")
-        record("the constellation has one node per agency, labelled for screen readers", len(const) >= 6 and all(":" in c for c in const), const[:3])
-        role = await page.evaluate("document.querySelector('.ab-const-svg').getAttribute('role')")
-        record("the constellation is a list for screen readers", role == "list")
-        await page.focus(".ab-const-node")
-        panel = await page.inner_text("#abConstPanel")
-        record("focusing an agency fills the side panel", "library" in panel or "Dashboard" in panel, panel[:80])
 
         # ---------- the journey: passes and places ----------
         got = await page.evaluate("""() => [...document.querySelectorAll('#abJourney .ab-pass')].map(p => [p.id.replace('pass-', ''),
@@ -364,7 +331,7 @@ async def main():
         # ---------- borrowed brains ----------
         await page.click("#abBrains .ab-exp-btn"); await page.wait_for_timeout(800)
         bo = await page.evaluate("[document.querySelector('#abBrains .ab-exp-btn').getAttribute('aria-expanded'), document.querySelector('#abBrains .ab-exp-body').hasAttribute('inert')]")
-        record("the + opens section 5 (borrowed brains)", bo == ["true", False], bo)
+        record("the + opens Borrowed brains", bo == ["true", False], bo)
         res = await page.evaluate("""() => ({ n: document.querySelectorAll('#resourceGrid .ab-res').length,
             chips: [...document.querySelectorAll('#resourceFilters .ab-chip')].map(b => [b.dataset.filter, +b.querySelector('.ab-chip-n').textContent]),
             build: ['claude-code','openai-codex','kimi-k26','kimi-k3','xirp','face-looker'].filter(id => document.querySelector('#resourceGrid #' + id)).length })""")
@@ -402,13 +369,12 @@ async def main():
         record("end block buttons: Message me (email), LinkedIn, GitHub", [x[0] for x in so] == ["Message me", "LinkedIn", "GitHub"] and so[0][1].startswith("mailto:"), so)
         dots = await page.evaluate("""() => { const n = document.querySelector('.ab-dotnav'), r = n.getBoundingClientRect();
             return { labels: [...n.querySelectorAll('.ds-dot-btn')].map(b => b.getAttribute('aria-label')), right: r.left > innerWidth / 2 }; }""")
-        record("seven side dots on the right, one per section",
-               dots == {"labels": ["1 · What I'm trying to do", "2 · The journey", "3 · The receipts", "4 · The report library", "5 · Borrowed brains",
-                                   "6 · The other soundtrack", "7 · The Dashboard's sources"], "right": True}, dots)
-        await page.evaluate("document.querySelector('#abMusic .ab-exp-btn').getAttribute('aria-expanded') === 'true' && document.querySelector('#abMusic .ab-exp-btn').click()"); await page.wait_for_timeout(700)
-        await page.click('.ab-dotnav .ds-dot-btn[data-target="abMusic"]'); await page.wait_for_timeout(1500)
-        dot = await page.evaluate("[Math.round(document.getElementById('abMusicH').getBoundingClientRect().top), document.querySelector('#abMusic .ab-exp-btn').getAttribute('aria-expanded')]")
-        record("a side dot scrolls to its heading and does not open the section", dot[0] < 200 and dot[1] == "false", dot)
+        record("seven side dots on the right: the six sections and the journey",
+               dots == {"labels": ["1 · From a question to an answer", "2 · The problem", "3 · How the data is retrieved", "4 · Where the information comes from",
+                                   "5 · Accuracy and limitations", "The journey", "6 · Project and contact"], "right": True}, dots)
+        await page.click('.ab-dotnav .ds-dot-btn[data-target="abAccuracy"]'); await page.wait_for_timeout(1500)
+        dot = await page.evaluate("Math.round(document.getElementById('abAccuracyH').getBoundingClientRect().top)")
+        record("a side dot scrolls to its heading", 0 < dot < 200, dot)
         await page.evaluate("window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })"); await page.wait_for_timeout(700)
         top = await page.evaluate("document.querySelector('.ab-totop').classList.contains('is-shown')")
         bub = await page.evaluate("[document.getElementById('abEndBubble').classList.contains('is-shown'), document.getElementById('abEndBubble').textContent]")
@@ -435,7 +401,7 @@ async def main():
         await offline_libs(page)
         await page.goto(BASE + "/#about"); await page.wait_for_timeout(1500)
         vis = await page.evaluate("""() => [...document.querySelectorAll('#aboutRoot > section')].map(s => s.getBoundingClientRect().height > 50)""")
-        record("375px: every section renders", len(vis) >= 9 and all(vis), vis)
+        record("375px: every section renders", len(vis) >= 7 and all(vis), vis)
         await journey_checks(page, "375px", False)
         H = await page.evaluate("document.documentElement.scrollHeight")
         widest = 0
@@ -443,8 +409,6 @@ async def main():
             await page.evaluate(f"window.scrollTo(0, {y})"); await page.wait_for_timeout(60)
             widest = max(widest, await page.evaluate("document.documentElement.scrollWidth"))
         record("375px: no sideways scrolling", widest <= 375, widest)
-        chips = await page.evaluate("getComputedStyle(document.querySelector('.ab-const-chips')).display")
-        record("375px: the constellation becomes a chip list", chips != "none", chips)
         await ctx.close()
 
         # ---------- reduced motion: nothing moves ----------
@@ -455,7 +419,7 @@ async def main():
         g0 = await page.inner_text("#abGreet"); await page.wait_for_timeout(2800); g1 = await page.inner_text("#abGreet")
         record("reduced motion: the greeting holds still", g0 == g1 == "Hello, I'm Saber", (g0, g1))
         moving = []
-        for sid in ("abMission", "abTrip", "abJourney", "abReceipts", "abLibrary", "abBrains", "abMusic", "abDashSources", "abEndBlock"):
+        for sid in ("abHero", "abRetrieval", "abSources", "abAccuracy", "abTrip", "abJourney", "abBrains", "abMusic", "abProject", "abEndBlock"):
             await page.evaluate(f"document.getElementById('{sid}').scrollIntoView()"); await page.wait_for_timeout(250)
             moving += await page.evaluate("""() => document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.target
                 && a.effect.target.closest && a.effect.target.closest('#tab-about')).map(a => a.effect.target.className + ' ' + (a.animationName || a.transitionProperty || ''))""")
@@ -469,10 +433,12 @@ async def main():
             trails: [...document.querySelectorAll('.ab-jleg')].every(l => l.classList.contains('is-past')) && document.querySelectorAll('.ab-jleg').length === 16,
             lit: [...document.querySelectorAll('.ab-jstop .ab-jdot')].every(d => d.style.opacity === '1'),
             passes: [...document.querySelectorAll('#abJourney .ab-pass')].every(p => !p.style.transform && getComputedStyle(p).opacity === '1'),
-            bubble: getComputedStyle(document.getElementById('abEndBubble')).transitionDuration })""")
+            bubble: getComputedStyle(document.getElementById('abEndBubble')).transitionDuration,
+            plane: document.querySelector('.ab-fl-plane').getAttribute('transform').startsWith('translate(580.00 150.00)'),
+            stops: [...document.querySelectorAll('.ab-fl-stop')].every(s => s.classList.contains('is-reached')) })""")
         record("reduced motion: every final state shows at once (the whole route drawn, every pass in a plain list)",
                {k: v for k, v in final.items() if k != "bubble"} == {"pre": 0, "stations": True, "odo": True, "eq": False, "live": False, "screen": False,
-                                                                    "trails": True, "lit": True, "passes": True}, final)
+                                                                    "trails": True, "lit": True, "passes": True, "plane": True, "stops": True}, final)
         await ctx.close()
         await browser.close()
 
