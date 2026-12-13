@@ -102,9 +102,10 @@
       // The source switch now sits straight under the conversation
       // (December 2026), so it comes first, then Recently asked, then the
       // live count and anything else.
-      var steps = ['#chatSourceSelector', '.chat-boards-row']
+      // Round 7: the model switch, then the two start columns, one step apart.
+      var steps = ['#chatSourceSelector', '.start-try']
         .map(function (s) { return panel.querySelector(s); }).filter(Boolean);
-      var below = ['.chat-active-row', '.cb-actions']
+      var below = ['.start-asking', '.cb-actions']
         .map(function (s) { return panel.querySelector(s); }).filter(Boolean);
       return steps.concat([below]);
     }

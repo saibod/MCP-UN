@@ -21,119 +21,46 @@ async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path="/opt/pw-browsers/chromium")
 
-        # ---------------- Recently Asked: Doto font, no proprietary font requested ----------------
-        page = await browser.new_page(color_scheme="dark", viewport={"width": 1440, "height": 900})
+        # ---------------- Round 7: the start columns replace the "Recently asked" board ----------------
+        page = await browser.new_page(color_scheme="dark", viewport={"width": 1440, "height": 900}, has_touch=True)
         requested_urls = []
         page.on("request", lambda req: requested_urls.append(req.url))
+        await page.route("**/api/ask-stream", lambda r: r.fulfill(status=200, content_type="text/event-stream",
+                         body='data: {"type": "done", "result": {"answer": "Stub answer.", "category": "un_question"}}\n\n'))
         await page.goto(BASE + "/#chat")
         await page.wait_for_timeout(1000)
-        board_text_font = await page.eval_on_selector(".board-text-ghost", "el => getComputedStyle(el).fontFamily")
-        record("Recently Asked question text uses the locally bundled Doto font", "Doto" in board_text_font, board_text_font)
-        heading_font = await page.eval_on_selector(".board-label", "el => getComputedStyle(el).fontFamily")
-        record("'Recently Asked and Worth Asking' heading uses Doto", "Doto" in heading_font, heading_font)
+        heading_font = await page.eval_on_selector("#startTryH", "el => getComputedStyle(el).fontFamily")
+        record("'Not sure where to start?' uses the locally bundled Doto font", "Doto" in heading_font, heading_font)
         no_nothing_font = not any("nothing" in u.lower() for u in requested_urls)
         record("no proprietary Nothing font is ever requested from the network", no_nothing_font, [u for u in requested_urls if "nothing" in u.lower()])
         doto_all_local = all(("doto" not in u.lower()) or u.startswith(BASE) for u in requested_urls)
         record("every Doto font file request is served from this origin, not a third party", doto_all_local, [u for u in requested_urls if "doto" in u.lower() and not u.startswith(BASE)])
-        await page.close()
-
-        # ---------------- Semantic buttons, mouse/keyboard activation, no submit ----------------
-        page = await browser.new_page(color_scheme="dark", viewport={"width": 1440, "height": 900}, has_touch=True)
-        await page.goto(BASE + "/#chat")
-        await page.wait_for_timeout(1000)
-        tag_names = await page.eval_on_selector_all("#recentList .board-row", "els => els.map(e => e.tagName)")
-        record("every question row is a real <button>, not a clickable div", tag_names and all(t == "BUTTON" for t in tag_names), tag_names)
-
-        # Round 6, Part E: a suggestion chip sends its question at once (mouse, Enter, Space, tap).
-        # The answer is stubbed so no question reaches the model; New chat resets between tries.
-        await page.route("**/api/ask-stream", lambda r: r.fulfill(status=200, content_type="text/event-stream",
-                         body='data: {"type": "done", "result": {"answer": "Stub answer.", "category": "un_question"}}\n\n'))
-        first_row_text = await page.eval_on_selector("#recentList .board-row", "el => el.getAttribute('aria-label')")
+        tag_names = await page.eval_on_selector_all(".start-card", "els => els.map(e => e.tagName)")
+        record("every example card is a real <button>", tag_names and all(t == "BUTTON" for t in tag_names), tag_names)
+        record("visitors' verbatim questions are not shown, nor requested", not await page.evaluate("!!document.getElementById('recentList')")
+               and not any("/api/recent-questions" in u for u in requested_urls))
+        first = await page.eval_on_selector(".start-card", "el => el.dataset.q")
         async def sent():
             await page.wait_for_timeout(400)
             return await page.evaluate("(() => { const u = [...document.querySelectorAll('#chatThread .turn-user .turn-user-text')]; return u.length ? u[u.length - 1].textContent : null; })()")
         async def reset():
             await page.wait_for_timeout(1800); await page.evaluate("newChat()"); await page.wait_for_timeout(400)
-        await page.click("#recentList .board-row")
-        got = await sent()
-        record("mouse click sends the suggested question", got == first_row_text, {"sent": got, "expected": first_row_text})
-        await reset()
-        await page.focus("#recentList .board-row"); await page.keyboard.press("Enter")
-        record("Enter on a focused chip sends the question", await sent() == first_row_text)
-        await reset()
-        await page.focus("#recentList .board-row"); await page.keyboard.press(" ")
-        record("Space on a focused chip sends the question", await sent() == first_row_text)
-        await reset()
-        await page.tap("#recentList .board-row")
-        record("tap sends the question", await sent() == first_row_text)
+        await page.click(".start-card"); record("mouse click asks the card's question", await sent() == first)
+        await reset(); await page.focus(".start-card"); await page.keyboard.press("Enter"); record("Enter on a focused card asks it", await sent() == first)
+        await reset(); await page.focus(".start-card"); await page.keyboard.press(" "); record("Space on a focused card asks it", await sent() == first)
+        await reset(); await page.tap(".start-card"); record("tap asks it", await sent() == first)
         await page.close()
 
-        # ---------------- Typewriter: stable height, once only, screen-reader text immediate ----------------
-        page = await browser.new_page(color_scheme="dark", viewport={"width": 1440, "height": 900})
-        await page.goto(BASE + "/#chat")
-        # Check immediately - the accessible name must already be the complete
-        # question before the typing animation has had time to finish.
-        await page.wait_for_timeout(80)
-        immediate_label = await page.eval_on_selector("#recentList .board-row", "el => el.getAttribute('aria-label')")
-        record("complete question is available to screen readers from the very first frame", bool(immediate_label) and len(immediate_label) > 5, immediate_label)
-
-        await page.wait_for_timeout(1500)  # let typing finish
-        settled_text = await page.eval_on_selector("#recentList .board-text", "el => el.textContent")
-        record("typewriter settles on the exact final text", settled_text == immediate_label, {"settled": settled_text, "expected": immediate_label})
-
-        # Refresh timestamps only - must not restart the typing animation.
-        rows_before = await page.eval_on_selector_all("#recentList .board-text", "els => els.map(e => e.textContent)")
-        await page.evaluate("refreshRecentTimestamps()")
-        await page.wait_for_timeout(50)
-        rows_after_refresh = await page.eval_on_selector_all("#recentList .board-text", "els => els.map(e => e.textContent)")
-        record("refreshing timestamps does not restart the typewriter animation", rows_before == rows_after_refresh, {"before": rows_before, "after": rows_after_refresh})
-
-        # A full loadRecentQuestions() re-fetch of the SAME data must not
-        # replay the animation either - text should already be settled at
-        # the moment the new DOM nodes are built, i.e. right away, not after
-        # another full typing pass.
-        await page.evaluate("loadRecentQuestions()")
-        await page.wait_for_timeout(80)
-        text_right_after_refetch = await page.eval_on_selector("#recentList .board-text", "el => el.textContent")
-        record("re-fetching the same already-seen question renders instantly, no replay", text_right_after_refetch == settled_text, text_right_after_refetch)
-        await page.close()
-
-        # ---------------- Mobile: wrapping, no overflow ----------------
-        page = await browser.new_page(color_scheme="dark", viewport={"width": 390, "height": 844})
-        await page.goto(BASE + "/#chat")
-        await page.wait_for_timeout(1200)
-        overflow_mobile = await page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
-        record("mobile: no horizontal overflow from Recently Asked question text", not overflow_mobile, overflow_mobile)
-        # Round 6, Part E: suggestions are one-line chips; a long question ends in an ellipsis inside
-        # the chip, and the full question stays the chip's accessible name.
-        fit = await page.evaluate("""() => [...document.querySelectorAll('#recentList .board-row')].filter(r => r.getClientRects().length).map(r => {
-            const t = r.querySelector('.board-text-ghost'), b = r.getBoundingClientRect();
-            return {inside: b.right <= innerWidth + 0.5, ellipsis: getComputedStyle(t).textOverflow === 'ellipsis', label: (r.getAttribute('aria-label') || '').length > 5}; })""")
-        record("mobile: each suggestion chip stays inside the screen, long text ends in an ellipsis, full question in its label",
-               fit and all(f["inside"] and f["ellipsis"] and f["label"] for f in fit), fit)
-        await page.close()
-
-        # ---------------- Reduced motion ----------------
-        page = await browser.new_page(color_scheme="dark", viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
-        await page.goto(BASE + "/#chat")
-        await page.wait_for_timeout(200)
-        rm_text = await page.eval_on_selector("#recentList .board-text", "el => el.textContent")
-        rm_label = await page.eval_on_selector("#recentList .board-row", "el => el.getAttribute('aria-label')")
-        record("reduced motion: complete question text shown immediately, no cursor animation", rm_text == rm_label and len(rm_text) > 5, {"text": rm_text, "label": rm_label})
-        cursor_present = await page.eval_on_selector_all("#recentList .tw-cursor", "els => els.length")
-        record("reduced motion: no typing cursor element left behind", cursor_present == 0, cursor_present)
-        await page.close()
-
-        # ---------------- Most Asked Topics ----------------
-        # Round 6, Part E: the one-screen chat shows the five things the brief lists; the topic
-        # ranking is not one of them, so it is not shown (its data still loads, no raw data leaks).
+        # ---------------- What people are asking: no invented numbers ----------------
         for w, h in [(1440, 900), (390, 844), (360, 800)]:
             page = await browser.new_page(color_scheme="dark", viewport={"width": w, "height": h})
             await page.goto(BASE + "/#chat")
             await page.wait_for_timeout(900)
-            hidden = await page.evaluate("!document.getElementById('topicsBoard').getClientRects().length")
+            st = await page.evaluate("""() => ({ rows: document.querySelectorAll('#topicsList .topic-row').length, board: !document.getElementById('topicsBoard').hidden,
+                themes: !document.getElementById('startThemes').hidden, themeText: document.getElementById('startThemes').textContent })""")
+            ok = (st["rows"] > 0 and st["board"] and not st["themes"]) or (st["rows"] == 0 and not st["board"] and st["themes"] and not any(c.isdigit() for c in st["themeText"]))
+            record(f"{w}x{h}: a genuine ranking, or popular topics with no numbers", ok, st)
             overflow = await page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
-            record(f"{w}x{h}: the topic ranking is not shown on the one-screen chat", hidden, hidden)
             record(f"{w}x{h}: no horizontal overflow", not overflow, overflow)
             await page.close()
 

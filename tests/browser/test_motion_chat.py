@@ -87,29 +87,24 @@ async def main():
         server = Server()
         ctx, page = await open_chat(browser, server, viewport={"width": 1440, "height": 900})
         anims = await page.evaluate("window.__anims")
-        rows = labelled(anims, ".board-row")
-        record("first 'Recently asked' list: each row arrives with its typewriter, 220ms apart",
-               [r["delay"] for r in rows] == [0, 220, 440] and all("translateY(6px)" in r["frames"] and r["duration"] == 520 for r in rows),
-               [(r["delay"], r["duration"]) for r in rows])
+        # Round 7: the verbatim "Recently asked" list is gone; the topic ranking keeps its motion.
         tops = labelled(anims, "#topicsList")
         record("first topic ranking fades in over --motion-base, without moving",
                len(tops) == 1 and tops[0]["duration"] == 520 and "transform" not in tops[0]["frames"], tops)
 
         await page.evaluate("window.__anims = []")
-        await page.evaluate("loadRecentQuestions(); loadMostAskedTopics();")
+        await page.evaluate("loadMostAskedTopics();")
         await page.wait_for_timeout(500)
         anims = await page.evaluate("window.__anims")
-        record("a refresh with nothing new: nothing moves (both lists are rebuilt every 25-45s)",
+        record("a refresh with nothing new: nothing moves (the ranking is rebuilt every 45s)",
                anims == [], [a["label"] for a in anims])
 
         server.recent.insert(0, {"text": "How many people returned to Syria?", "source": "live", "asked_at": int(time.time())})
         server.topics = [{"rank": 1, "label": "Sudan", "count": 10}, {"rank": 2, "label": "Asylum", "count": 4}]
         await page.evaluate("window.__anims = []")
-        await page.evaluate("loadRecentQuestions(); loadMostAskedTopics();")
+        await page.evaluate("loadMostAskedTopics();")
         await page.wait_for_timeout(500)
         anims = await page.evaluate("window.__anims")
-        rows = labelled(anims, ".board-row")
-        record("a refresh with one new question: only that row arrives", len(rows) == 1 and rows[0]["delay"] == 0, rows)
         record("a changed topic ranking fades in once", len(labelled(anims, "#topicsList")) == 1, [a["label"] for a in anims])
 
         # ---------------- a question and its answer ----------------
@@ -152,7 +147,7 @@ async def main():
         shown = [a["label"] for a in anims]
         record("switching source: the official panel fades up", "#officialPanel" in shown, shown)
         record("switching back: the working set's parts fade up, the question box does not",
-               {".chat-boards-row"} <= set(shown)
+               ".chat-start-col" in shown
                and not [l for l in shown if l in ("#workingSetPanel", ".input-box", "#question", "#chatThread")], shown)
         await ctx.close()
 

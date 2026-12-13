@@ -34,7 +34,7 @@
   // 4. source appreciation
   // 5. copy reaction
   // 6. chart-category reaction
-  var PRIORITY = { SOURCE_APPRECIATION: 4, COPY_REACTION: 5, CHART_REACTION: 6 };
+  var PRIORITY = { COPY_REACTION: 5, CHART_REACTION: 6 };
 
   function higherPriorityBlockActive() {
     // Tier 2: portrait lights-out recovery overlay currently showing.
@@ -252,51 +252,6 @@
     };
   }
   installChartLegendReactionHook();
-
-  // ---------------- Source appreciation ----------------
-  var OFFICIAL_SOURCE_DOMAINS = [
-    'un.org', 'data.un.org', 'unhcr.org', 'data.unhcr.org', 'help.unhcr.org',
-    'refworld.org', 'unops.org', 'content.unops.org', 'data.unops.org',
-    'ungm.org', 'iatistandard.org', 'iatiregistry.org', 'unocha.org',
-    'reliefweb.int', 'unrwa.org'
-  ];
-  var SOURCE_APPRECIATION_TEXT = "Oh, a person of culture. I did my best to trace every figure to the correct official report, repository or dataset. If you spot anything that looks wrong, please let me know. I'm always trying to make this project clearer, more accurate and more useful.";
-  var sourceAppreciationShown = false;
-
-  function isOfficialSourceHref(href) {
-    try {
-      var u = new URL(href, window.location.href);
-      if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
-      var host = u.hostname.toLowerCase();
-      return OFFICIAL_SOURCE_DOMAINS.some(function (d) { return host === d || host.slice(-(d.length + 1)) === ('.' + d); });
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function triggerSourceAppreciation(controlEl) {
-    if (sourceAppreciationShown) return;
-    // Only latch the once-per-visit flag if the toast actually appeared -
-    // an attempt postponed by a higher-priority state (a pending request,
-    // an error) must not permanently burn the one showing this visit gets.
-    var shown = showEasterEgg({
-      priority: PRIORITY.SOURCE_APPRECIATION,
-      text: SOURCE_APPRECIATION_TEXT,
-      anchorEl: controlEl,
-      feedbackLabel: 'Flag a source or data issue',
-      autoHideMs: 7000
-    });
-    if (shown) sourceAppreciationShown = true;
-  }
-
-  document.addEventListener('click', function (e) {
-    var browseBtn = e.target.closest && e.target.closest('.browse-sources-btn');
-    if (browseBtn) { triggerSourceAppreciation(browseBtn); return; }
-    var link = e.target.closest && e.target.closest('a[href]');
-    // Never delays or prevents the source from opening - this only ever
-    // reads the click, it never calls preventDefault/stopPropagation.
-    if (link && isOfficialSourceHref(link.href)) triggerSourceAppreciation(link);
-  }, true);
 
   // ---------------- Copy reaction ----------------
   var COPY_REACTION_TEXT = 'That looks like a serious copy. I hope it earned the clipboard space. If it was not useful, or if something looks wrong, please flag it. I\'m always trying to make this site clearer, more accurate and more useful.';

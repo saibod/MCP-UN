@@ -2,7 +2,7 @@
 # The server's list and status replies are held back so each placeholder can
 # be inspected while it shows, then let through to check the hand-over.
 # Run with the dev server on 127.0.0.1:8099.
-import asyncio
+import asyncio, json
 import sys
 from playwright.async_api import async_playwright
 
@@ -23,7 +23,6 @@ RECORDER = """
 """
 
 ORIGINAL_WORDS = {
-    "#recentList": "Loading recent questions…",
     "#topicsList": "Loading topic ranking…",
     "#connectorPanel": "Loading…",
     "#sourceLibStatus": "Loading source library…",
@@ -37,6 +36,9 @@ def record(name, ok, detail=""):
 
 async def held(route):
     await asyncio.sleep(HOLD)
+    if "most-asked-topics" in route.request.url:  # round 7: a genuine-looking ranking, so the hand-over has rows to show
+        return await route.fulfill(status=200, content_type="application/json", body=json.dumps({"available": True, "topics": [
+            {"rank": 1, "id": "a", "label": "Forced displacement and returns", "count": 5}, {"rank": 2, "id": "b", "label": "Asylum and international protection", "count": 3}]}))
     await route.continue_()
 
 
@@ -67,17 +69,17 @@ async def main():
 
         # ---------------- placeholders while loading ----------------
         ctx, page = await open_page(browser, "/#chat", viewport={"width": 1440, "height": 900})
-        for sel in ("#recentList", "#topicsList"):
+        for sel in ("#topicsList",):  # round 7: the verbatim "Recently asked" list is gone
             info = await page.evaluate("""(sel) => { const s = document.querySelector(sel + ' .skeleton');
                 return s && { bars: s.querySelectorAll('.skeleton-bar').length, role: s.getAttribute('role'),
                               words: (s.querySelector('.sr-only') || {}).textContent }; }""", sel)
             record(f"{sel}: a placeholder of grey bars shows instead of 'Loading...' text",
-                   info and info["bars"] >= (3 if sel == "#recentList" else 1), info)
+                   info and info["bars"] >= 1, info)
             record(f"{sel}: screen readers still hear exactly '{ORIGINAL_WORDS[sel]}' (role=status)",
                    info and info["role"] == "status" and info["words"] == ORIGINAL_WORDS[sel], info)
             visible = await page.evaluate(VISIBLE_TEXT, sel)
             record(f"{sel}: no 'Loading' text is shown on screen", visible == "", visible)
-        pulse = await page.evaluate("""() => { const cs = getComputedStyle(document.querySelector('#recentList .skeleton-bar'));
+        pulse = await page.evaluate("""() => { const cs = getComputedStyle(document.querySelector('#topicsList .skeleton-bar'));
             return { name: cs.animationName, d: cs.animationDuration, ease: cs.animationTimingFunction, n: cs.animationIterationCount }; }""")
         record("the bars breathe on the live dot's 1.6s rhythm, ease-in-out (MOTION.md section 3)",
                pulse == {"name": "skeleton-pulse", "d": "1.6s", "ease": "ease-in-out", "n": "infinite"}, pulse)
@@ -93,13 +95,11 @@ async def main():
             before = await page.evaluate("document.querySelector('#composer').getBoundingClientRect().top + scrollY")
             await page.wait_for_timeout(int(HOLD * 1000) + 900)
             after = await page.evaluate("document.querySelector('#composer').getBoundingClientRect().top + scrollY")
-            rows = await page.evaluate("document.querySelectorAll('#recentList .board-row').length")
+            rows = await page.evaluate("document.querySelectorAll('#topicsList .topic-row').length")
             moved = after - before
-            # Before this batch: 91px on desktop, 296px on a 390px phone. The
-            # placeholder holds the height of the 3 archive rows and never
-            # more, so the box may only settle a little lower, never higher.
-            record(f"{w}px: when the list arrives the question box barely moves ({moved:+.0f}px; it dropped {91 if w > 640 else 296}px before)",
-                   rows >= 3 and -1 <= moved <= 40, (rows, moved))  # -1: sub-pixel rounding
+            # Round 7: the ranking sits below the composer, so the composer does not move at all.
+            record(f"{w}px: when the ranking arrives the question box does not move ({moved:+.0f}px)",
+                   rows >= 2 and abs(moved) <= 1, (rows, moved))
             await ctx.close()
 
         # ---------------- the hand-over: a real cross-fade ----------------
@@ -111,13 +111,13 @@ async def main():
         record("the placeholder fades out over --motion-fast, ease-in-out (MOTION.md section 7)",
                len(ghosts) >= 1 and all(a["duration"] == 160 and a["easing"] == "ease-in-out"
                                         and a["frames"] == '[{"opacity":1},{"opacity":0}]' for a in ghosts), ghosts[:2])
-        rows = [a for a in anims if a["label"].startswith(".board-row")]
-        record("...while the real list fades in at the same moment", len(rows) >= 3 and min(r["t"] for r in rows) - min(g["t"] for g in ghosts) < 50,
+        rows = [a for a in anims if a["label"] == "#topicsList"]
+        record("...while the real ranking fades in at the same moment", len(rows) >= 1 and min(r["t"] for r in rows) - min(g["t"] for g in ghosts) < 50,
                (len(rows), [round(r["t"]) for r in rows[:1]], [round(g["t"]) for g in ghosts[:1]]))
         await page.wait_for_timeout(400)
         leftover = await page.evaluate("document.querySelectorAll('.skeleton-ghost').length")
         record("the fading placeholder is removed once it has faded", leftover == 0, leftover)
-        placed = await page.evaluate("""() => { const b = document.getElementById('recentList').getBoundingClientRect();
+        placed = await page.evaluate("""() => { const b = document.getElementById('topicsList').getBoundingClientRect();
             return { listTop: Math.round(b.top + scrollY) }; }""")
         await ctx.close()
 
@@ -140,7 +140,7 @@ async def main():
 
         # ---------------- reduced motion ----------------
         ctx, page = await open_page(browser, "/#chat", viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
-        still = await page.evaluate("getComputedStyle(document.querySelector('#recentList .skeleton-bar')).animationName")
+        still = await page.evaluate("getComputedStyle(document.querySelector('#topicsList .skeleton-bar')).animationName")
         record("reduced motion: the placeholder bars stand still", still == "none", still)
         await page.wait_for_timeout(int(HOLD * 1000) + 300)
         anims = await page.evaluate("window.__anims")

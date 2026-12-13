@@ -61,13 +61,16 @@ async def main():
 
                 # navbar CTA
                 await pg.evaluate("document.getElementById('question').value = ''")
-                await pg.click("#navCta"); await pg.wait_for_timeout(500)
+                if w > 640:  # round 7: phones show the four destinations instead of this button
+                    nav = await pg.evaluate("(() => { const b = document.getElementById('navCta'); const s = getComputedStyle(b); return [s.backgroundColor, getComputedStyle(document.documentElement).getPropertyValue('--accent1').trim()]; })()")
+                    record(f"{tag}: the primary CTA is the amber fill", bool(nav[0]) and nav[0] != "rgba(0, 0, 0, 0)", nav)
+                    await pg.click("#navCta"); await pg.wait_for_timeout(500)
+                else:
+                    await pg.click("#tabbtn-chat"); await pg.wait_for_timeout(500); await pg.evaluate("focusComposer()"); await pg.wait_for_timeout(100)
                 st = await pg.evaluate("[document.querySelector('.tab-panel.active').id, document.activeElement.id]")
-                record(f"{tag}: the navbar 'Ask the data' opens Chat with the composer focused", st == ["tab-chat", "question"], st)
-                nav = await pg.evaluate("(() => { const b = document.getElementById('navCta'); const s = getComputedStyle(b); return [s.backgroundColor, getComputedStyle(document.documentElement).getPropertyValue('--accent1').trim()]; })()")
-                record(f"{tag}: the primary CTA is the amber fill", bool(nav[0]) and nav[0] != "rgba(0, 0, 0, 0)", nav)
-                tl = await pg.evaluate("(() => { const t = document.querySelector('.chat-try'), c = document.querySelector('#recentList'); return [t && t.textContent.trim(), t && c && t.getBoundingClientRect().bottom <= c.getBoundingClientRect().top + 1]; })()")
-                record(f"{tag}: 'Not sure where to start? Try one of these.' sits above the chips", tl == ["Not sure where to start? Try one of these.", True], tl)
+                record(f"{tag}: the navbar opens Chat with the composer focused", st == ["tab-chat", "question"], st)
+                tl = await pg.evaluate("(() => { const t = document.getElementById('startTryH'), c = document.querySelector('.start-cards'); return [t && t.textContent.trim(), t && c && t.getBoundingClientRect().bottom <= c.getBoundingClientRect().top + 1]; })()")
+                record(f"{tag}: 'Not sure where to start?' sits above the example cards", tl == ["Not sure where to start?", True], tl)
 
                 # About
                 await pg.evaluate("switchTab('about')"); await pg.wait_for_timeout(700)

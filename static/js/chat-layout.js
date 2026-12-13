@@ -56,6 +56,7 @@
       a.onfinish = function () { outgoing.classList.remove('is-leaving'); outgoing.style.top = ''; a.cancel(); };
     }
     app.dataset.state = 'conversation';
+    twStop('Ask the data…');
     flip(composer, from, function () { slotDock.appendChild(composer); });
     scroller.scrollTop = 0;
     stick = true;
@@ -67,6 +68,7 @@
     if (state() === 'empty') return;
     app.dataset.state = 'empty';
     slotEmpty.appendChild(composer);
+    tw.i = 0; tw.n = 0; tw.phase = 'type'; twStart();
     scroller.scrollTop = 0;
     if (!reduce && typeof emptyEl.animate === 'function') {
       emptyEl.animate([{ opacity: 0, transform: 'translateY(var(--rise-sm))' }, { opacity: 1, transform: 'none' }],
@@ -191,6 +193,84 @@
     turn.appendChild(row);
   }
 
+  // ---------- example questions typed into the empty composer (round 7) ----------
+  // Placeholder text only: the composer's value is never touched, nothing is sent.
+  // Types at --motion-stagger per letter, holds 2s, deletes at the site's 16ms
+  // letter rhythm (MOTION.md section 3). Pauses while the composer is hovered or
+  // focused (showing the whole question), stops once a message is sent, and
+  // starts again after New chat. Screen readers get the whole question once, as
+  // the composer's description, never letter by letter. Reduced motion: the
+  // first question, still.
+  var EXAMPLES = [
+    'How many people were forcibly displaced at the end of 2025?',
+    'Which countries host the largest refugee populations?',
+    'How much of the 2025 humanitarian appeals was funded?',
+    'What did UNOPS deliver across the world in 2025?',
+    'How many children received treatment for severe wasting in 2025?'
+  ];
+  var tw = { i: 0, n: 0, phase: 'type', timer: null, running: false, hover: false };
+  var HOLD_MS = 2000, DELETE_MS = 16;
+  function twDescribe(text) { var d = $('questionExample'); if (d) d.textContent = 'Example question: ' + text; }
+  function twIdle() { return state() === 'empty' && !input.value && !tw.hover && document.activeElement !== input; }
+  function twStop(placeholder) {
+    clearTimeout(tw.timer); tw.timer = null; tw.running = false;
+    if (placeholder != null) input.placeholder = placeholder;
+  }
+  function twTick() {
+    tw.timer = null;
+    if (!twIdle()) { input.placeholder = EXAMPLES[tw.i]; tw.running = false; return; } // paused: show the whole question
+    var q = EXAMPLES[tw.i], delay;
+    if (tw.phase === 'type') {
+      tw.n++; input.placeholder = q.slice(0, tw.n);
+      if (tw.n >= q.length) { tw.phase = 'hold'; delay = HOLD_MS; } else delay = ms('--motion-stagger', 70);
+    } else if (tw.phase === 'hold') {
+      tw.phase = 'delete'; delay = DELETE_MS;
+    } else {
+      tw.n--; input.placeholder = q.slice(0, Math.max(0, tw.n));
+      if (tw.n <= 0) { tw.i = (tw.i + 1) % EXAMPLES.length; tw.phase = 'type'; twDescribe(EXAMPLES[tw.i]); delay = ms('--motion-fast', 160); }
+      else delay = DELETE_MS;
+    }
+    tw.timer = setTimeout(twTick, delay);
+  }
+  function twStart() {
+    twDescribe(EXAMPLES[tw.i]);
+    if (reduce) { input.placeholder = EXAMPLES[0]; return; }
+    if (tw.timer || !twIdle()) return;
+    tw.running = true;
+    if (tw.phase === 'type' && tw.n === 0) input.placeholder = '';
+    tw.timer = setTimeout(twTick, ms('--motion-stagger', 70));
+  }
+  function wireTypewriter() {
+    composer.addEventListener('pointerenter', function () { tw.hover = true; });
+    composer.addEventListener('pointerleave', function () { tw.hover = false; twStart(); });
+    input.addEventListener('focus', function () { if (state() === 'empty') { twStop(EXAMPLES[tw.i]); } });
+    input.addEventListener('blur', function () { if (state() === 'empty') twStart(); });
+    input.addEventListener('input', function () { if (!input.value && state() === 'empty') twStart(); });
+    twStart();
+  }
+
+  // ---------- the start columns (round 7) ----------
+  var THEMES = ['Displacement', 'Refugee hosting', 'Humanitarian funding', 'UN operations', 'Health and development', 'Country data'];
+  function wireStart() {
+    Array.prototype.forEach.call(document.querySelectorAll('.start-card[data-q]'), function (b) {
+      b.addEventListener('click', function () { if (streaming) return; input.value = b.dataset.q; grow(); syncSend(); submit(); });
+    });
+    var list = document.querySelector('#startThemes .theme-list');
+    if (list && !list.children.length) {
+      list.innerHTML = THEMES.map(function (t) {
+        return '<li><button type="button" class="chip theme-chip" data-theme="' + t + '">' + t + '</button></li>';
+      }).join('');
+      Array.prototype.forEach.call(list.querySelectorAll('.theme-chip'), function (b) {
+        // Writes a question into the composer for the visitor to finish or send; never sends it.
+        b.addEventListener('click', function () {
+          input.value = 'What do the latest UN figures say about ' + b.dataset.theme.toLowerCase() + '?';
+          grow(); syncSend(); twStop(); input.focus({ preventScroll: true });
+          input.setSelectionRange(input.value.length, input.value.length);
+        });
+      });
+    }
+  }
+
   // ---------- the model selector in the header ----------
   function wireModel() {
     var sel = $('chatModelSel');
@@ -219,7 +299,7 @@
     input = $('question'); sendBtn = $('askBtn'); jump = $('jumpLatest'); emptyEl = $('chatEmpty');
     slotEmpty = $('composerSlotEmpty'); slotDock = $('composerSlotDock');
     if (!app || !scroller || !composer || !input) return;
-    wireComposer(); wireModel(); wireViewport();
+    wireComposer(); wireModel(); wireViewport(); wireTypewriter(); wireStart();
     grow(); syncSend();
     scroller.addEventListener('scroll', function () { stick = atBottom(); updateJump(); }, { passive: true });
     jump.addEventListener('click', function () { stick = true; toBottom(true); input.focus({ preventScroll: true }); });

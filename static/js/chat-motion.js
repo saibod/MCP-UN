@@ -160,5 +160,5 @@
   watchPanel('officialPanel', null);
   // The working set's question box and conversation never move; its boards
   // (below the source switch) arrive.
-  watchPanel('workingSetExtras', ['.chat-boards-row']);
+  watchPanel('workingSetExtras', ['.start-try', '.start-asking']); // round 7: the two start columns
 })();

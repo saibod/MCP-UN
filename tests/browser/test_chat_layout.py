@@ -45,9 +45,9 @@ GEOM = r"""() => {
   return {vh: innerHeight, vw: innerWidth, nav: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')),
     docH: document.documentElement.scrollHeight, app: R('#tab-chat'), scroll: R('#chatScroll'), dock: R('.chat-dock'),
     title: R('#cbIntro-h'), shine: !!q('#cbIntro-h .cb-shine-win'), cards: [...document.querySelectorAll('.chat-empty .src-opt')].filter(e => e.getClientRects().length).length,
-    composer: R('#composer'), tryLine: R('.chat-try'), chips: R('#recentList .board-row'), active: R('#activeBadge'),
+    composer: R('#composer'), tryLine: R('#startTryH'), chips: R('.start-card'), asking: R('#startAskH'), active: R('#activeBadge'),
     state: q('#tab-chat').dataset.state, inDock: !!q('.chat-dock #composer'), inEmpty: !!q('#chatEmpty #composer'),
-    model: R('#chatModelSel'), newBtn: R('#chatNewBtn'), how: R('#chatHowBtn'), browse: R('#chatBrowseSourcesBtn'),
+    model: R('#chatModelSel'), newBtn: R('#chatNewBtn'), how: R('#chatHowBtn'), browse: R('#chatBrowseSourcesBtn'), selector: R('#chatSourceSelector'),
     footer: R('.site-footer')};
 }"""
 
@@ -69,19 +69,22 @@ async def run_size(b, w, h, theme):
     ov = await pg.evaluate("getComputedStyle(document.getElementById('chatScroll')).overflowY")
     record(f"{tag}: only the thread area scrolls", ov == "auto", ov)
 
-    # empty state, in order, all above the dock
-    order = [g[k] for k in ("title", "composer", "tryLine", "chips", "active")]
-    record(f"{tag}: empty state has heading, composer, prompt line, chips and live count", all(order), order)
-    if all(order):
-        seq = order[:4]
-        beside = abs((g["active"]["t"] + g["active"]["b"]) / 2 - (g["tryLine"]["t"] + g["tryLine"]["b"]) / 2) < 14 and g["active"]["l"] > g["tryLine"]["l"]
-        record(f"{tag}: ...in that order (the live count last, or beside the prompt line)",
-               all(seq[i]["t"] < seq[i + 1]["t"] for i in range(3)) and (beside or g["active"]["t"] > g["chips"]["t"]), order)
-        record(f"{tag}: ...all on one screen", g["active"]["b"] <= g["dock"]["t"] + 1, (g["active"], g["dock"]))
+    # Round 7: heading, composer (the focal point), a quiet model switch, then two columns:
+    # 'Not sure where to start?' and 'What people are asking' (side by side, stacked on phones).
+    order = [g[k] for k in ("title", "composer", "selector", "tryLine", "chips")]
+    record(f"{tag}: empty state has heading, composer, model switch, examples and what people are asking", all(order) and g["asking"] and g["active"], order)
+    if all(order) and g["asking"]:
+        record(f"{tag}: ...in that order", all(order[i]["t"] < order[i + 1]["t"] for i in range(4)), order)
+        if g["vw"] > 720:
+            record(f"{tag}: ...two columns side by side", abs(g["asking"]["t"] - g["tryLine"]["t"]) < 20 and g["asking"]["l"] > g["tryLine"]["r"], (g["tryLine"], g["asking"]))
+        else:
+            record(f"{tag}: ...stacked on a phone", g["asking"]["t"] > g["chips"]["b"], (g["chips"], g["asking"]))
+        record(f"{tag}: the composer and the first examples are on the first screen", g["chips"]["b"] <= g["dock"]["t"] + 1, (g["chips"], g["dock"]))
+    record(f"{tag}: no Browse sources button in Chat (Sources has its own tab)", g["browse"] is None and not await pg.evaluate("!!document.getElementById('chatBrowseSourcesBtn')"))
     record(f"{tag}: the heading keeps its shine", g["shine"])
-    record(f"{tag}: two compact model cards", g["cards"] == 2, g["cards"])
-    tl = await pg.evaluate("document.querySelector('.chat-try').textContent.trim()")
-    record(f"{tag}: 'Not sure where to start? Try one of these.'", tl == "Not sure where to start? Try one of these.", tl)
+    record(f"{tag}: the model switch has its two options", g["cards"] == 2, g["cards"])
+    tl = await pg.evaluate("[document.getElementById('startTryH').textContent.trim(), document.getElementById('startAskH').textContent.trim(), document.querySelectorAll('.start-card').length]")
+    record(f"{tag}: 'Not sure where to start?' with five example cards, and 'What people are asking'", tl == ["Not sure where to start?", "What people are asking", 5], tl)
     col = await pg.evaluate("document.getElementById('chatEmpty').getBoundingClientRect().width")
     record(f"{tag}: empty state is a column of at most 720px", col <= 720.5, col)
     if g["vw"] > 800:
@@ -91,7 +94,9 @@ async def run_size(b, w, h, theme):
 
     # composer
     attrs = await pg.evaluate("(() => { const t = document.getElementById('question'); return [t.tagName, t.placeholder, t.getAttribute('aria-label'), document.getElementById('askBtn').disabled]; })()")
-    record(f"{tag}: composer is a textarea, 'Ask the data…', labelled", attrs[:3] == ["TEXTAREA", "Ask the data…", "Ask the data"], attrs)
+    # Round 7: while the chat is empty the placeholder types example questions (test_chat_start.py covers it).
+    record(f"{tag}: composer is a labelled textarea whose placeholder types an example question", attrs[0] == "TEXTAREA" and attrs[2] == "Ask the data"
+           and "How many people were forcibly displaced at the end of 2025?".startswith(attrs[1]), attrs)
     record(f"{tag}: send is disabled while empty", attrs[3] is True)
     await pg.click("#question"); await pg.keyboard.type("first line")
     record(f"{tag}: send is enabled once there is text", not await pg.evaluate("document.getElementById('askBtn').disabled"))
@@ -119,9 +124,9 @@ async def run_size(b, w, h, theme):
     g = await pg.evaluate(GEOM)
     record(f"{tag}: the conversation state replaces the empty state", g["state"] == "conversation" and g["title"] is None, g["state"])
     record(f"{tag}: the composer is docked at the bottom", g["inDock"] and g["composer"]["b"] <= g["vh"] and g["composer"]["t"] > g["vh"] * 0.6, g["composer"])
-    record(f"{tag}: header has the model selector, New chat, How does this work?, Browse sources",
-           all(g[k] for k in ("model", "newBtn", "how", "browse")), {k: bool(g[k]) for k in ("model", "newBtn", "how", "browse")})
-    record(f"{tag}: header controls stay inside the screen", all(g[k]["r"] <= g["vw"] + 0.5 for k in ("model", "newBtn", "how", "browse")))
+    record(f"{tag}: header has the model selector, New chat and How does this work?",
+           all(g[k] for k in ("model", "newBtn", "how")) and not g["browse"], {k: bool(g[k]) for k in ("model", "newBtn", "how", "browse")})
+    record(f"{tag}: header controls stay inside the screen", all(g[k]["r"] <= g["vw"] + 0.5 for k in ("model", "newBtn", "how")))
     msg = await pg.evaluate("""() => { const col = document.querySelector('.chat-col').getBoundingClientRect(), pad = parseFloat(getComputedStyle(document.querySelector('.chat-col')).paddingRight);
       const u = document.querySelector('.turn-user .turn-user-text').getBoundingClientRect(), a = document.querySelector('.turn-answer'), av = a.querySelector('.turn-avatar');
       const c = a.querySelector('.turn-content').getBoundingClientRect();

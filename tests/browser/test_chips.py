@@ -31,8 +31,8 @@ PAIR = r"""(sel) => { const cs = [...document.querySelectorAll(sel)].filter(c =>
     return {t: c.textContent.trim().slice(0, 24), x: r.left, y: r.top, w: r.width, h: r.height, cy: r.top + r.height / 2,
             fs: s.fontSize, fw: s.fontWeight, ff: s.fontFamily, rad: s.borderTopLeftRadius}; }); }"""
 
-PAIRS = [("Dashboard: Browse sources + live badge", "dashboard", "#tab-dashboard .ds-topline > .chip"),
-         ("Chat: How does this work? + Browse sources", "chat", "#tab-chat .chip-row > .chip")]
+# Round 7: Chat no longer has a Browse sources chip (Sources has its own tab), so only the Dashboard pair remains.
+PAIRS = [("Dashboard: Browse sources + live badge", "dashboard", "#tab-dashboard .ds-topline > .chip")]
 
 def check_pair(name, w, theme, cs):
     if len(cs) < 2: record(f"{name} @{w} {theme}: both chips present", False, cs); return

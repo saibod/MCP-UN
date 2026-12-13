@@ -166,47 +166,16 @@ async def main():
         record("15. reduced motion: the toast shows/removes instantly (no transition class)", rm["instant"], rm)
         await page.close()
 
-        # ================= Source appreciation =================
+        # ================= Source appreciation: removed in round 7 =================
         page = await browser.new_page(viewport={"width": 1440, "height": 900})
-        console_errors2 = []
-        page.on("console", lambda msg: console_errors2.append(msg.text) if msg.type == "error" else None)
         await page.goto(BASE + "/")
         await page.wait_for_timeout(800)
-        browse_btn = await page.query_selector("#dashBrowseSourcesBtn")
-        await browse_btn.click()
-        await page.wait_for_timeout(400)
+        await page.click("#dashBrowseSourcesBtn")
+        await page.wait_for_timeout(500)
         toast_text = await page.evaluate("() => { const t = document.querySelector('.egg-toast-text'); return t ? t.textContent : null; }")
-        record("16. source-appreciation toast appears when Browse Sources is activated", bool(toast_text) and SOURCE_TEXT_MARKER in (toast_text or ""), toast_text)
-        modal_open = await page.evaluate("!document.getElementById('sourceLibOverlay').hidden")
-        record("17. Browse Sources still opens normally - the toast never delays or blocks it", modal_open)
-        feedback_href = await page.evaluate("() => { const a = document.querySelector('.egg-toast-feedback'); return a ? a.getAttribute('href') : null; }")
-        record("18. feedback link reuses the existing mailto with no question/selection/session data appended", bool(feedback_href) and feedback_href == "mailto:saibo.mj@outlook.com?subject=Possible%20data%20issue%20on%20the%20UN%20data%20explorer", feedback_href)
-        feedback_label = await page.evaluate("() => { const a = document.querySelector('.egg-toast-feedback'); return a ? a.textContent : null; }")
-        record('19. feedback link label reads exactly "Flag a source or data issue"', feedback_label == "Flag a source or data issue", feedback_label)
-
-        close_btn = await page.query_selector("#sourceLibClose")
-        await close_btn.click()
-        await page.evaluate("window.EasterEgg.dismiss()")
-        await page.wait_for_timeout(300)
-        await browse_btn.click()
-        await page.wait_for_timeout(300)
-        second_toast = await page.evaluate("() => { const t = document.querySelector('.egg-toast-text'); return t ? t.textContent : null; }")
-        record("20. source-appreciation is shown at most once per visit", second_toast is None, second_toast)
-        close_btn2 = await page.query_selector("#sourceLibClose")
-        if close_btn2:
-            await close_btn2.click()
-
-        yt_link = await page.query_selector("a.watch-youtube-link")
-        if yt_link:
-            href = await yt_link.get_attribute("href")
-            is_official = await page.evaluate(
-                "(h) => { try { const u = new URL(h); return ['un.org','unhcr.org','unops.org','data.un.org','refworld.org','reliefweb.int'].some(d => u.hostname===d||u.hostname.endsWith('.'+d)); } catch(e){return true;} }",
-                href)
-            record("21. an unrelated link (UNHCR YouTube video) is correctly NOT classified as an official source domain", not is_official, href)
-        else:
-            record("21. an unrelated link (UNHCR YouTube video) is correctly NOT classified as an official source domain", True, "no youtube link present, vacuously true")
-
-        record("22. no console errors from source-appreciation interactions", len(real_console_errors(console_errors2)) == 0, str(real_console_errors(console_errors2))[:300])
+        record("16. round 7: 'Oh, a person of culture' is gone: Browse sources shows no toast", toast_text is None, toast_text)
+        scripts = await page.evaluate("Promise.all([...document.scripts].filter(s => s.src).map(s => fetch(s.src).then(r => r.text()).catch(() => ''))).then(t => t.join(' ') + document.documentElement.innerHTML)")
+        record("17. ...and its text and trigger are nowhere in the page or its scripts", SOURCE_TEXT_MARKER not in scripts and "SOURCE_APPRECIATION" not in scripts)
         await page.close()
 
         # ================= Copy reaction =================
@@ -315,24 +284,21 @@ async def main():
         await page.fill("#question", "priority arbitration test")
         await page.click("#askBtn")
         await page.wait_for_timeout(500)
-        chat_browse_btn = await page.query_selector("#chatBrowseSourcesBtn")
-        await chat_browse_btn.click()
+        # Round 7: the source toast is gone, so the copy reaction stands in as the lower-priority message.
+        copy_in_answer = """() => { if (window.ChatLayout) ChatLayout.enterConversation();
+            const t = document.createElement('div'); t.className = 'turn-answer'; const c = document.createElement('div'); c.className = 'turn-content';
+            c.id = 'egg-copy-' + Date.now(); c.textContent = 'B'.repeat(200); t.appendChild(c); document.getElementById('chatThread').appendChild(t);
+            const r = document.createRange(); r.selectNodeContents(c); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return document.execCommand('copy'); }"""
+        await page.evaluate(copy_in_answer)
         await page.wait_for_timeout(400)
         blocked_toast = await page.evaluate("() => { const t = document.querySelector('.egg-toast-text'); return t ? t.textContent : null; }")
-        record("34. a lower-priority toast (source appreciation) is postponed while a Chat request is still pending", blocked_toast is None, blocked_toast)
-        close_btn3 = await page.query_selector("#sourceLibClose")
-        if close_btn3:
-            await close_btn3.click()
+        record("34. a lower-priority toast (the copy reaction) is postponed while a Chat request is still pending", blocked_toast is None, blocked_toast)
         await page.wait_for_timeout(9000)
         await page.wait_for_timeout(2500)
-        chat_browse_btn2 = await page.query_selector("#chatBrowseSourcesBtn")
-        await chat_browse_btn2.click()
+        await page.evaluate(copy_in_answer)
         await page.wait_for_timeout(400)
         allowed_toast = await page.evaluate("() => { const t = document.querySelector('.egg-toast-text'); return t ? t.textContent : null; }")
-        record("35. the postponed message becomes available again once the higher-priority state clears (not permanently discarded)", bool(allowed_toast) and SOURCE_TEXT_MARKER in allowed_toast, allowed_toast)
-        close_btn4 = await page.query_selector("#sourceLibClose")
-        if close_btn4:
-            await close_btn4.click()
+        record("35. the postponed message becomes available again once the higher-priority state clears (not permanently discarded)", bool(allowed_toast) and COPY_TEXT_MARKER in allowed_toast, allowed_toast)
         await page.evaluate("window.EasterEgg.dismiss()")
         await page.close()
 
@@ -342,14 +308,11 @@ async def main():
         await page.wait_for_timeout(800)
         await page.click("#tabbtn-dashboard")
         await page.wait_for_timeout(300)
-        browse_btn5 = await page.query_selector("#dashBrowseSourcesBtn")
-        await browse_btn5.click()
+        await page.click("#tabbtn-chat"); await page.wait_for_timeout(300)
+        await page.evaluate(copy_in_answer)  # round 7: the copy reaction raises the toast
         await page.wait_for_timeout(400)
         shown = await page.evaluate("!!document.querySelector('.egg-toast')")
         record("36. a toast is showing before the Escape check", shown)
-        close_btn5 = await page.query_selector("#sourceLibClose")
-        if close_btn5:
-            await close_btn5.click()
         await page.keyboard.press("Escape")
         await page.wait_for_timeout(400)
         gone = await page.evaluate("!document.querySelector('.egg-toast')")
@@ -385,8 +348,8 @@ async def main():
             page = await browser.new_page(viewport={"width": w, "height": h})
             await page.goto(BASE + "/")
             await page.wait_for_timeout(800)
-            browse_btn_vp = await page.query_selector("#dashBrowseSourcesBtn")
-            await browse_btn_vp.click()
+            await page.click("#tabbtn-chat"); await page.wait_for_timeout(300)
+            await page.evaluate(copy_in_answer)  # round 7: the copy reaction raises the toast
             await page.wait_for_timeout(400)
             box = await page.evaluate("""
               () => { const t = document.querySelector('.egg-toast'); if (!t) return null; const r = t.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; }
@@ -395,9 +358,6 @@ async def main():
             record(f"41. [{label} {w}x{h}] the toast stays fully within the viewport", in_viewport, box)
             no_horizontal_overflow = await page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
             record(f"42. [{label} {w}x{h}] no horizontal page overflow after the toast appears", no_horizontal_overflow)
-            close_btn_vp = await page.query_selector("#sourceLibClose")
-            if close_btn_vp:
-                await close_btn_vp.click()
             await page.evaluate("window.EasterEgg.dismiss()")
             # Dashboard/Chat still function after the easter egg fired at this viewport.
             await page.click("#tabbtn-chat")

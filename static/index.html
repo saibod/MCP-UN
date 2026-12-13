@@ -1262,11 +1262,16 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   padding: 1.5rem 1.75rem 2rem; box-shadow: 0 20px 60px var(--shadow-2);
 }
 .source-lib-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.source-lib-head h2 { margin: 0; }
+.source-lib-head h2 { margin: 0; line-height: 1.2; }
 .source-lib-close {
-  background: transparent; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 999px;
-  width: 2.1rem; height: 2.1rem; font-size: var(--fs-lead); line-height: 1; cursor: pointer; flex-shrink: 0;
+  /* Round 7: a fixed square with the cross drawn as an SVG, so it sits dead centre (no glyph baseline, no inherited padding). */
+  box-sizing: border-box; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; margin: 0;
+  background: transparent; border: 1px solid var(--border); color: var(--text-secondary); border-radius: 10px;
+  line-height: 0; cursor: pointer; flex-shrink: 0; align-self: center;
 }
+.source-lib-close svg { display: block; width: 16px; height: 16px; }
+.source-lib-close:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+@media (max-width: 640px) { .source-lib-close { width: 44px; height: 44px; } }
 .source-lib-close:hover, .source-lib-close:focus-visible { border-color: var(--accent-text); color: var(--accent-text); }
 .source-lib-sub { color: var(--text-secondary); font-size: var(--fs-small); margin: 0.6rem 0 1rem; }
 .source-lib-status { font-size: var(--fs-small); color: var(--text-secondary); margin-bottom: 1rem; }
@@ -2660,8 +2665,18 @@ body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-foo
 }
 .chat-model select:hover { border-color: var(--accent-text); }
 .chat-model select:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.chat-new-btn.chip { background: var(--accent1); color: var(--on-accent); border: 0; }
-.chat-new-btn.chip:hover { opacity: 1; filter: brightness(1.06); }
+.chat-new-btn.chip { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.chat-new-btn.chip:hover { opacity: 1; border-color: var(--accent-text); color: var(--accent-text); }
+/* On Chat the navbar's button reads "New chat": an outline there too, so the composer stays the focal point. */
+.nav-cta.is-new { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+.nav-cta.is-new:hover { box-shadow: inset 0 0 0 1px var(--accent-text); color: var(--accent-text); }
+/* Round 7: answers read as editorial text: paragraphs at a reading measure, clear headings, figures that
+   stand out, and the sources set apart under a hairline. */
+#tab-chat .turn-content p, #tab-chat .turn-content li { max-width: var(--measure); }
+#tab-chat .turn-content h3, #tab-chat .turn-content h4 { font-size: var(--fs-lead); line-height: 1.3; margin: 1.1rem 0 0.4rem; color: var(--text); }
+#tab-chat .turn-content strong { font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+#tab-chat .turn-content .answer-sources { border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 16px; }
+#tab-chat .turn-content .answer-sources::before { content: 'Sources'; flex: 1 0 100%; font-size: var(--fs-label); font-weight: 600; color: var(--text-secondary); letter-spacing: 0.02em; }
 
 /* The scrolling area: the only part of the Chat tab that scrolls. */
 .chat-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; position: relative; }
@@ -2677,58 +2692,68 @@ body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-foo
 #tab-chat .chat-empty.is-leaving { display: flex; position: absolute; left: var(--content-pad); right: var(--content-pad); pointer-events: none; z-index: 1; }
 .chat-empty .cb-intro { padding: 0; }
 .chat-empty .cb-title { font-size: var(--fs-section); line-height: 1.15; margin: 0; }
-.chat-empty .cb-sources { border-top: 0; padding-top: 0; }
-.chat-empty .cb-head { font-family: var(--font-mono); font-size: var(--fs-label); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-secondary); margin: 0 0 8px; }
-.chat-empty .cb-cols.src-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+/* Round 7: the model choice is a quiet two-option switch under the composer (the composer is the focal point). */
+.chat-empty .cb-sources { border-top: 0; padding-top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: -8px; }
+.chat-empty .cb-head { font-size: var(--fs-label); font-family: inherit; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text-secondary); margin: 0; }
+.chat-empty .cb-cols.src-switch { display: inline-flex; gap: 0; margin: 0; padding: 2px; border: 1px solid var(--border); border-radius: 999px; background: transparent; }
 .chat-empty .cb-cols .src-opt {
-  gap: 4px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel);
-  transition: transform var(--motion-fast) var(--ease-out);
+  display: inline-flex; align-items: center; justify-content: center; height: 32px; min-height: 32px; padding: 0 12px; line-height: 1; border: 0; border-radius: 999px; background: transparent; box-sizing: border-box;
+  color: var(--text-secondary); position: relative; transition: transform var(--motion-fast) var(--ease-out);
 }
-.chat-empty .cb-cols .src-opt:hover { border-color: var(--accent-text); }
-.chat-empty .cb-cols .src-opt[aria-checked="true"] { border-color: var(--accent-dynamic); box-shadow: inset 0 0 0 1px var(--accent-dynamic); }
-.chat-empty .cb-cols .src-opt-name { font-size: var(--fs-body); }
-.chat-empty .cb-cols .src-opt-blurb { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.chat-empty .cb-cols .src-opt::after { content: ''; position: absolute; left: 0; right: 0; top: -6px; bottom: -6px; }
+.chat-empty .cb-cols .src-opt:hover { color: var(--text); }
+.chat-empty .cb-cols .src-opt[aria-checked="true"] { background: color-mix(in srgb, var(--accent-dynamic) 16%, transparent); color: var(--text); box-shadow: none; }
+.chat-empty .cb-cols .src-opt:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.chat-empty .cb-cols .src-opt-name { font-family: inherit; font-size: var(--fs-small); font-weight: 600; }
+.chat-empty .cb-cols .src-opt-kind, .chat-empty .cb-cols .src-opt-blurb, .chat-empty .cb-cols .src-opt-status {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .chat-empty .cb-under { display: none; }
 .chat-empty #workingSetPanel { display: block; }
-.chat-try { margin: 0 0 8px; font-size: var(--fs-small); color: var(--text-secondary); }
-.chat-empty .chat-boards-row { display: block; margin: 0; }
-.chat-empty .board-topics { display: none; }
-.chat-empty .board { background: none; border: 0; padding: 0; box-shadow: none; }
-.chat-empty .board-recent .board-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-.chat-empty #recentList { display: flex; flex-wrap: wrap; gap: 8px; }
-.chat-empty .board-row {
-  width: auto; max-width: 100%; min-height: 36px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 999px;
-  background: var(--panel); gap: 8px; box-sizing: border-box; position: relative;
-}
-.chat-empty .board-row::after { content: ''; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
-.chat-empty .board-row:nth-child(n+5) { display: none; }
-.chat-empty .board-row .board-left { gap: 6px; }
-.chat-empty .board-row .board-text, .chat-empty .board-row .board-text-ghost { font-size: var(--fs-small); color: var(--text); }
-.chat-empty .board-row .board-text, .chat-empty .board-row .board-text-ghost { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chat-empty .board-row .board-text-wrap { min-width: 0; overflow: hidden; }
 .chat-empty .cb-cols { margin: 0; }
-.chat-empty #workingSetExtras { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "try live" "chips chips"; align-items: center; column-gap: 12px; }
+
+/* Round 7: two columns under the composer: examples on the left, what people are asking on the right. */
+.chat-empty #workingSetExtras.chat-start { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 8px 0 0; }
 .chat-empty #workingSetExtras[hidden] { display: none; }
-.chat-empty .chat-try { grid-area: try; }
-.chat-empty .chat-boards-row { grid-area: chips; }
-.chat-empty .chat-active-row { grid-area: live; margin: 0 0 8px; }
-@media (max-width: 640px) { .chat-empty #workingSetExtras { grid-template-columns: minmax(0, 1fr); grid-template-areas: "try" "chips" "live"; } .chat-empty .chat-active-row { margin: 12px 0 0; } }
-@media (max-height: 760px) and (min-width: 641px) { .chat-empty { gap: 16px; } .chat-empty .board-row:nth-child(n+4) { display: none; } }
-.chat-empty .board-row .board-time, .chat-empty .board-row .board-archive-badge { display: none; }
-.chat-empty .board-row:hover { border-color: var(--accent-text); background: var(--panel); }
-.chat-empty .chat-active-row { margin: 0; }
+.chat-start-col { min-width: 0; }
+.chat-start-h { font-family: var(--font-heading); font-weight: var(--heading-weight); font-size: var(--fs-lead); line-height: 1.2; margin: 0 0 12px; color: var(--text); }
+.start-cards, .theme-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.start-card {
+  width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 0; box-sizing: border-box;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--panel); color: var(--text); text-align: left;
+  font-size: var(--fs-small); font-weight: 600; line-height: 1.35; white-space: normal; cursor: pointer;
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+.start-card:hover { opacity: 1; border-color: var(--accent-text); transform: translateY(calc(-1 * var(--lift))); }
+.start-card:active { transform: scale(0.97); }
+.start-card:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.start-ic { flex: 0 0 auto; width: 18px; height: 18px; fill: none; stroke: var(--accent-text); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.start-asking { align-self: start; }
+.ask-box { padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: color-mix(in srgb, var(--panel) 60%, transparent); }
+.start-asking .board { background: none; border: 0; padding: 0; margin: 0; box-shadow: none; }
+.start-sub { font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); margin: 0 0 10px; }
+.start-asking .board-scope-note { margin-top: 10px; }
+.theme-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.theme-chip.chip { height: auto; min-height: 36px; background: transparent; border: 1px solid var(--border); color: var(--text); }
+.theme-chip.chip:hover { opacity: 1; border-color: var(--accent-text); color: var(--accent-text); }
+.start-asking .chat-active-row { margin: 14px 0 0; }
 .chat-empty .chat-top-status { margin: 0; align-self: auto; }
+@media (max-width: 720px) { .chat-empty #workingSetExtras.chat-start { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+@media (prefers-reduced-motion: reduce) {
+  .start-card, .chat-empty .cb-cols .src-opt { transition: none; }
+  .start-card:hover, .start-card:active { transform: none; }
+}
 
 /* The composer: in the empty state it sits in the column; in a conversation it is docked. */
 .composer {
-  display: flex; align-items: flex-end; gap: 8px; padding: 6px 6px 6px 16px; margin: 0;
-  border: 1px solid var(--border); border-radius: 16px; background: var(--panel);
+  display: flex; align-items: flex-end; gap: 8px; padding: 8px 8px 8px 18px; margin: 0;
+  border: 1px solid color-mix(in srgb, var(--accent-text) 45%, var(--border)); border-radius: 18px; background: var(--panel);
   box-shadow: 0 1px 2px var(--shadow-1);
 }
 .composer:focus-within { border-color: var(--accent-text); box-shadow: 0 0 0 1px var(--accent-text); }
 .composer textarea {
+  /* Round 7: the question box is the focal point: a size up from body text. */
   flex: 1 1 auto; min-width: 0; resize: none; border: 0; border-radius: 0; background: transparent; color: var(--text);
-  font: inherit; font-size: var(--fs-body); line-height: 1.5; padding: 8px 0; margin: 0; outline: none; overflow-y: hidden;
+  font: inherit; font-size: var(--fs-lead); line-height: 1.5; padding: 8px 0; margin: 0; outline: none; overflow-y: hidden;
   height: calc(1.5em + 16px);
 }
 .composer textarea::placeholder { color: var(--muted); opacity: 1; }
@@ -2946,7 +2971,6 @@ body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-foo
     </div>
     <div class="cb-actions chip-row">
       <button type="button" class="browse-sources-btn chip" id="chatHowBtn" onclick="openHowItWorks(this)">How does this work?</button>
-      <button type="button" class="browse-sources-btn chip" id="chatBrowseSourcesBtn" onclick="openSourceLibrary(this)">Browse sources</button>
     </div>
     <button type="button" class="chip chat-new-btn" id="chatNewBtn">New chat</button>
   </div>
@@ -2957,37 +2981,50 @@ body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-foo
         <section class="cb-intro" aria-labelledby="cbIntro-h">
           <h2 class="ds-head cb-title cb-shine" id="cbIntro-h">Ask the UN&rsquo;s data.<span class="cb-shine-win" aria-hidden="true"><span class="cb-shine-txt">Ask the UN&rsquo;s data.</span></span></h2>
         </section>
-        <!-- Choose your model: UN MCP Chat (the default) or Official UN System. static/js/chat-sources.js -->
-        <div id="chatSourceSelector" class="cb-sources"></div>
-        <div id="workingSetPanel"><div class="composer-slot" id="composerSlotEmpty">
+<div id="workingSetPanel"><div class="composer-slot" id="composerSlotEmpty">
           <form class="composer" id="composer" autocomplete="off" onsubmit="event.preventDefault()">
-            <textarea id="question" rows="1" placeholder="Ask the data…" aria-label="Ask the data" enterkeyhint="send"></textarea>
+            <textarea id="question" rows="1" placeholder="Ask the data…" aria-label="Ask the data" aria-describedby="questionExample" enterkeyhint="send"></textarea>
+            <span class="sr-only" id="questionExample"></span>
             <button type="submit" id="askBtn" class="send-btn" aria-label="Send" title="Send" disabled>
               <svg class="ic-send" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg>
               <svg class="ic-stop" viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="2"/></svg>
             </button>
           </form>
         </div></div>
-        <!-- The rest of the working set: shown and hidden with #workingSetPanel. -->
-        <div id="workingSetExtras">
-          <p class="chat-try">Not sure where to start? Try one of these.</p>
-          <div class="chat-boards-row">
-      <div class="board board-recent" id="recentBoard">
-        <div class="board-label">Recently Asked and Worth Asking</div>
-        <div id="recentList"><div class="skeleton skeleton-recent" role="status"><span class="sr-only">Loading recent questions…</span><div class="skeleton-row" aria-hidden="true"><span class="skeleton-bar"></span><span class="skeleton-bar"></span></div><div class="skeleton-row" aria-hidden="true"><span class="skeleton-bar"></span><span class="skeleton-bar"></span></div><div class="skeleton-row" aria-hidden="true"><span class="skeleton-bar"></span></div></div></div>
-      </div>
-      <div class="board board-topics" id="topicsBoard">
-        <div class="board-label">Most Asked Topics</div>
+        <!-- Choose your model: UN MCP Chat (the default) or Official UN System. static/js/chat-sources.js -->
+        <div id="chatSourceSelector" class="cb-sources"></div>
+                <!-- The rest of the working set: shown and hidden with #workingSetPanel. -->
+        <div id="workingSetExtras" class="chat-start">
+          <section class="chat-start-col start-try" aria-labelledby="startTryH">
+            <h2 class="chat-start-h" id="startTryH">Not sure where to start?</h2>
+            <ul class="start-cards">
+              <li><button type="button" class="start-card" data-q="How has global displacement changed?"><svg class="start-ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 13l4-4 3 3 7-7"/><path d="M13 5h4v4"/></svg><span>How has global displacement changed?</span></button></li>
+              <li><button type="button" class="start-card" data-q="Which countries host the most refugees?"><svg class="start-ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 10l7-6 7 6"/><path d="M5 9v7h10V9"/></svg><span>Which countries host the most refugees?</span></button></li>
+              <li><button type="button" class="start-card" data-q="Where is humanitarian funding falling short?"><svg class="start-ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.5v7M8 8.2h3a1.4 1.4 0 0 1 0 2.8H9a1.4 1.4 0 0 0 0 2.8h3"/></svg><span>Where is humanitarian funding falling short?</span></button></li>
+              <li><button type="button" class="start-card" data-q="What is the UN delivering in vulnerable countries?"><svg class="start-ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5"/><path d="M3.5 10h13M10 3.5c2 2 2 11 0 13M10 3.5c-2 2-2 11 0 13"/></svg><span>What is the UN delivering in vulnerable countries?</span></button></li>
+              <li><button type="button" class="start-card" data-q="How are global displacement patterns changing?"><svg class="start-ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 7h11l-3-3M16 13H5l3 3"/></svg><span>How are global displacement patterns changing?</span></button></li>
+            </ul>
+          </section>
+          <section class="chat-start-col start-asking" aria-labelledby="startAskH">
+            <h2 class="chat-start-h" id="startAskH">What people are asking</h2>
+            <div class="ask-box">
+            <div class="board board-topics" id="topicsBoard">
+        <p class="board-label start-sub">Most discussed themes, last 24 hours</p>
         <div id="topicsList"><div class="skeleton skeleton-topics" role="status"><span class="sr-only">Loading topic ranking…</span><span class="skeleton-bar" aria-hidden="true"></span></div></div>
         <p class="board-scope-note">Based on recent successful anonymous questions available to this prototype. The ranking can reset when the service restarts.</p>
       </div>
-          </div>
-          <div class="chat-top-status chat-active-row">
-            <span class="active-badge" id="activeBadge" title="Estimated from anonymous activity during the past five minutes.">
-              <span class="active-dot"></span>
-              <span id="activeBadgeText">Estimated people asking now: —</span>
-            </span>
-          </div>
+            <div class="start-themes" id="startThemes" hidden>
+              <p class="board-label start-sub">Explore popular topics</p>
+              <ul class="theme-list"></ul>
+            </div>
+            <div class="chat-top-status chat-active-row">
+              <span class="active-badge" id="activeBadge" title="Estimated from anonymous activity during the past five minutes.">
+                <span class="active-dot"></span>
+                <span id="activeBadgeText">Estimated people asking now: —</span>
+              </span>
+            </div>
+            </div>
+          </section>
         </div>
       </div>
       <div id="chatThread" role="log" aria-live="polite" aria-label="Conversation"></div>
@@ -3127,7 +3164,7 @@ body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-foo
   <div class="source-lib-modal how-modal" role="dialog" aria-modal="true" aria-labelledby="howTitle" id="howModal">
     <div class="source-lib-head">
       <h2 class="heading-dotted" id="howTitle">How does this work?</h2>
-      <button type="button" class="source-lib-close" id="howClose" aria-label="Close: how does this work">&times;</button>
+      <button type="button" class="source-lib-close" id="howClose" aria-label="Close: how does this work"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     </div>
     <div class="cb-about">
       <p class="cb-lead">Ask a question in everyday language about refugees, asylum, displacement or UNOPS projects, or about what UNICEF, WHO, UNEP and UNFPA report in their official publications, and get an answer built from official UN sources. Behind the chat, an AI model does the searching and reading for you: it queries the live UNHCR and UNOPS data, searches the reports kept on this site, and only when those are not enough does it read pages from a short list of official UN websites.</p>
@@ -3140,7 +3177,7 @@ body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-foo
   <div class="source-lib-modal" role="dialog" aria-modal="true" aria-labelledby="sourceLibTitle" id="sourceLibModal">
     <div class="source-lib-head">
       <h2 class="heading-dotted" id="sourceLibTitle">Source Library</h2>
-      <button type="button" class="source-lib-close" id="sourceLibClose" aria-label="Close source library">&times;</button>
+      <button type="button" class="source-lib-close" id="sourceLibClose" aria-label="Close source library"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     </div>
     <p class="source-lib-sub">Cached and catalogued UNHCR and UNOPS reports, plus the same live connector status shown on the dashboard. Every entry here links to a real document or a real API - nothing on this list is a placeholder.</p>
     <div class="source-lib-status" id="sourceLibStatus" aria-live="polite"><div class="skeleton"><span class="sr-only">Loading source library…</span><span class="skeleton-bar" aria-hidden="true"></span><span class="skeleton-bar" aria-hidden="true"></span><span class="skeleton-bar" aria-hidden="true"></span></div></div>
@@ -4301,98 +4338,10 @@ function typeText(span, text, delayMs) {
   return { cancel() { cancelled = true; clearTimeout(timerId); } };
 }
 
-// Tracks which question texts have already been rendered/typed, so a
-// refresh only animates genuinely NEW questions rather than replaying the
-// whole list (and a timestamp-only refresh never touches the typed text).
-let renderedRecentTexts = [];
-let activeTypeAnimations = [];
-
-function boardRowHtml(q, i) {
-  const isArchive = q.source === 'archive';
-  const rightHtml = isArchive
-    ? `<span class="board-archive-badge">From the archive</span>`
-    : `<span class="board-time" data-asked-at="${q.asked_at}">${escapeHtml(formatAgo(q.asked_at))}</span>`;
-  // The complete question is the button's accessible name (aria-label) -
-  // set once here, at render time, and never modified by the typing
-  // animation, so assistive technology has the full text immediately and
-  // permanently, independent of what the aria-hidden visual layer is
-  // doing. A real <button>, not a clickable div - native activation
-  // already covers click, tap, Enter and Space with no extra keydown code.
-  return `
-    <button type="button" class="board-row" data-index="${i}" aria-label="${escapeHtml(q.text)}">
-      <span class="board-left">
-        <span class="board-prefix" aria-hidden="true">&gt;</span>
-        <span class="board-text-wrap">
-          <span class="board-text-ghost" aria-hidden="true">${escapeHtml(q.text)}</span>
-          <span class="board-text"></span>
-        </span>
-      </span>
-      ${rightHtml}
-    </button>`;
-}
-
-function renderRecentList(questions) {
-  const el = document.getElementById('recentList');
-  activeTypeAnimations.forEach(a => a && a.cancel());
-  activeTypeAnimations = [];
-  if (!questions.length) {
-    el.innerHTML = '<div class="board-empty">No questions asked yet. Be the first.</div>';
-    renderedRecentTexts = [];
-    return;
-  }
-  const isFirstRender = renderedRecentTexts.length === 0;
-  const newTexts = questions.map(q => q.text);
-  // Every LIVE entry here is a real, successful, safe United Nations
-  // question with a real server timestamp; ARCHIVE entries are curated
-  // "worth asking" examples that only fill slots live activity hasn't and
-  // never receive any timestamp, fake or otherwise (see
-  // /api/recent-questions) - the badge is the only thing distinguishing them.
-  el.innerHTML = questions.map((q, i) => boardRowHtml(q, i)).join('');
-  el.querySelectorAll('.board-row[data-index]').forEach(row => {
-    const i = Number(row.dataset.index);
-    row.addEventListener('click', () => { setQ(questions[i].text); ask(); });
-  });
-  el.querySelectorAll('.board-text').forEach((span, i) => {
-    const isNew = !renderedRecentTexts.includes(newTexts[i]);
-    if (isFirstRender || isNew) {
-      activeTypeAnimations.push(typeText(span, newTexts[i], i * TW_STAGGER_MS));
-    } else {
-      // Already seen this page visit - render instantly, no replay. The
-      // row is still a fresh DOM node each refresh (innerHTML was rebuilt
-      // above), so the visible text needs to be set here too - the
-      // aria-label carrying the accessible name was already set in
-      // boardRowHtml above and needs no further attention.
-      span.textContent = newTexts[i];
-      span.setAttribute('aria-hidden', 'true');
-    }
-  });
-  renderedRecentTexts = newTexts;
-}
-
-function refreshRecentTimestamps() {
-  // Refreshing a timestamp only ever touches .board-time text content -
-  // the typewriter/aria-label machinery on .board-text is untouched, so a
-  // periodic timestamp tick can never restart an animation.
-  document.querySelectorAll('#recentList .board-time[data-asked-at]').forEach(span => {
-    const askedAt = Number(span.dataset.askedAt);
-    if (askedAt) span.textContent = formatAgo(askedAt);
-  });
-}
-
-async function loadRecentQuestions() {
-  try {
-    const r = await fetch('/api/recent-questions');
-    const d = await r.json();
-    renderRecentList(d.questions || []);
-    updateChatBoardsRowLayout();
-  } catch (e) {
-    document.getElementById('recentList').innerHTML = '<div class="board-empty">Recently asked is unavailable right now.</div>';
-    updateChatBoardsRowLayout();
-  }
-}
-loadRecentQuestions();
-setInterval(loadRecentQuestions, 25000); // re-fetches the list (animates only new entries) and refreshes relative times together
-setInterval(refreshRecentTimestamps, 20000);
+// Round 7: the verbatim "Recently asked" list is no longer shown. Visitors'
+// questions are free text and could carry personal details, so the Chat shows
+// only the aggregated topic ranking below (counts, never question text). The
+// /api/recent-questions endpoint is unchanged.
 
 // ===================== Chat tab: Most Asked Topics (server-classified, real activity only) =====================
 function topicRowHtml(topic, maxCount) {
@@ -4446,14 +4395,14 @@ setInterval(loadMostAskedTopics, 45000);
 // being fine is the overwhelmingly common case, so this only ever changes
 // anything in the rare unavailable case.
 function updateChatBoardsRowLayout() {
-  const topicsBoard = document.getElementById('topicsBoard');
-  const recentBoard = document.getElementById('recentBoard');
-  if (!topicsBoard || !recentBoard) return;
-  const topicsUnavailable = !lastTopicsAvailable;
-  topicsBoard.classList.toggle('board-unavailable', topicsUnavailable);
-  recentBoard.classList.toggle('board-solo', topicsUnavailable);
+  // Round 7: with no genuine ranking (none yet, or unavailable), the column shows
+  // curated themes instead, with no counts at all.
+  const topicsBoard = document.getElementById('topicsBoard'), themes = document.getElementById('startThemes');
+  if (!topicsBoard || !themes) return;
+  const hasRanking = lastTopicsAvailable && !!document.querySelector('#topicsList .topic-row');
+  topicsBoard.hidden = !hasRanking && !document.querySelector('#topicsList .skeleton');
+  themes.hidden = !topicsBoard.hidden;
 }
-setInterval(refreshRecentTimestamps, 20000);
 
 // Round 6, Part F: "Ask the chat about this" links and the About button.
 document.addEventListener('click', (e) => {
@@ -4843,7 +4792,7 @@ async function ask() {
     await settleStatusToIdle(statusEl);
 
 
-    if (d.category === 'un_question') { loadRecentQuestions(); loadMostAskedTopics(); } // pick up the newly stored question and topic event
+    if (d.category === 'un_question') { loadMostAskedTopics(); } // pick up the newly stored question and topic event
   } catch (err) {
     if (err && err.name === 'AbortError') {
       // Round 6: Stop. What had arrived stays; the status says it was stopped.

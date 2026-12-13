@@ -70,7 +70,7 @@ CONTRAST_JS = """
     ['.src-opt-blurb', 4.5],
     ['.cb-lead', 4.5],
     ['.src-opt-kind', 4.5],
-    ['.board-text', 4.5],
+    ['.start-card', 4.5],
     ['.map-unavailable-note', 4.5],
     ['.cost-note', 4.5],
     ['a', 4.5],
