@@ -44,7 +44,7 @@ async def main():
         # ---------- sticky on every tab, at the top, middle and bottom ----------
         for cs in ("light", "dark"):
             ctx, page, errors = await open_page(b, color_scheme=cs)
-            for tab in ("dashboard", "chat", "about"):
+            for tab in ("dashboard", "chat", "sources", "about"):
                 await page.click(f"#tabbtn-{tab}")
                 await page.wait_for_timeout(700)
                 states = []
@@ -89,11 +89,11 @@ async def main():
         await page.wait_for_timeout(300)  # the skip link slides in over --motion-fast
         skip = await page.evaluate("[document.activeElement.className, document.activeElement.getBoundingClientRect().top >= 0]")
         order = []
-        for _ in range(5):
+        for _ in range(6):
             await page.keyboard.press("Tab")
             order.append(await page.evaluate("document.activeElement.id || document.activeElement.className"))
-        record("Tab order: skip link (visible when focused), brand, Dashboard, Chat, About, call to action",
-               skip == ["skip-link", True] and order == ["navBrand", "tabbtn-dashboard", "tabbtn-chat", "tabbtn-about", "navCta"], (skip, order))
+        record("Tab order: skip link (visible when focused), brand, Explore Data, Chat, Sources, About, call to action",
+               skip == ["skip-link", True] and order == ["navBrand", "tabbtn-dashboard", "tabbtn-chat", "tabbtn-sources", "tabbtn-about", "navCta"], (skip, order))
         await page.focus("#tabbtn-dashboard"); await page.keyboard.press("Enter"); await page.wait_for_timeout(300)
         await page.focus("#tabbtn-about"); await page.keyboard.press("Enter"); await page.wait_for_timeout(500)
         st = await page.evaluate(NAV_STATE)
@@ -128,13 +128,15 @@ async def main():
         # ---------- phones ----------
         for cs in ("light", "dark"):
             ctx, page, errors = await open_page(b, viewport={"width": 390, "height": 844}, color_scheme=cs, has_touch=True)
-            ph = await page.evaluate("""() => { const items = [document.querySelector('.nav-brand'), ...document.querySelectorAll('.tab-btn'), document.getElementById('navCta')];
+            ph = await page.evaluate("""() => { const items = [document.querySelector('.nav-brand'), ...document.querySelectorAll('.tab-btn')];
               const rs = items.map(e => e.getBoundingClientRect());
               return { h: Math.round(document.getElementById('siteNav').getBoundingClientRect().height), oneLine: rs.every(r => Math.abs(r.top + r.height / 2 - (rs[0].top + rs[0].height / 2)) < 2),
                        minTarget: Math.min(...rs.map(r => Math.min(r.width, r.height))), right: Math.round(rs[rs.length - 1].right),
-                       word: getComputedStyle(document.querySelector('.nav-word')).display, overflow: document.documentElement.scrollWidth > innerWidth }; }""")
-            record(f"390px {cs}: 52px bar, one line, targets at least 44px, the brand is the mark only, no overflow",
-                   ph["h"] == 52 and ph["oneLine"] and ph["minTarget"] >= 44 and ph["word"] == "none" and ph["right"] <= 390 and not ph["overflow"], ph)
+                       word: document.querySelector('.nav-brand').textContent.trim(), mark: !!document.querySelector('.nav-brand img, .nav-mark'),
+                       labels: [...document.querySelectorAll('.tab-btn')].map(e => e.textContent.trim()), overflow: document.documentElement.scrollWidth > innerWidth }; }""")
+            record(f"390px {cs}: 52px bar, one line, the text brand and four destinations, targets at least 44px, no overflow",
+                   ph["h"] == 52 and ph["oneLine"] and ph["minTarget"] >= 44 and ph["word"] == "UN MCP" and not ph["mark"]
+                   and ph["labels"] == ["Explore Data", "Chat", "Sources", "About"] and ph["right"] <= 390 and not ph["overflow"], ph)
             await ctx.close()
 
         # ---------- reduced motion: the underline is placed, not animated ----------

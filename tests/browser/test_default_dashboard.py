@@ -24,7 +24,7 @@ async def check_default(page, label):
     record(f"[{label}] Dashboard link is focusable (tabIndex 0)", state["dashTabindex"] == 0)
     record(f"[{label}] Dashboard panel active", state["dashPanelActive"])
     record(f"[{label}] Chat/About inactive", state["chatSelected"] is None and state["aboutSelected"] is None)
-    record(f"[{label}] nav order is Dashboard, Chat, About", state["navOrder"] == ["dashboard", "chat", "about"], state["navOrder"])
+    record(f"[{label}] nav order is Explore Data, Chat, Sources, About", state["navOrder"] == ["dashboard", "chat", "sources", "about"], state["navOrder"])
 
 
 async def main():
@@ -108,7 +108,7 @@ async def main():
         record("ArrowRight from Dashboard goes to Chat (matches visual order)", focus1 == "chat", focus1)
         await page.keyboard.press("ArrowRight")
         focus2 = await page.evaluate("document.activeElement.dataset.tab")
-        record("ArrowRight again goes to About", focus2 == "about", focus2)
+        record("ArrowRight again goes to Sources", focus2 == "sources", focus2)
         await page.keyboard.press("Home")
         focus3 = await page.evaluate("document.activeElement.dataset.tab")
         record("Home returns to Dashboard (first tab)", focus3 == "dashboard", focus3)

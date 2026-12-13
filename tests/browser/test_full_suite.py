@@ -18,7 +18,7 @@ async def main():
         browser = await p.chromium.launch(executable_path="/opt/pw-browsers/chromium")
 
         # ---------------- Portrait responsive dimensions ----------------
-        for width, height, label, expected in [(1440, 900, "desktop", 96), (390, 844, "mobile", 72)]:
+        for width, height, label, expected in [(1440, 900, "desktop", 72), (390, 844, "mobile", 56)]:  # round 7: one header size on every tab
             page = await browser.new_page(viewport={"width": width, "height": height})
             await page.goto(BASE + "/")
             box = await page.eval_on_selector(".tab-panel.active .avatar", "el => { const r = el.getBoundingClientRect(); return {w: r.width, h: r.height}; }")
@@ -114,7 +114,7 @@ async def main():
         # Round 6: the tabs are links in a real <nav aria-label="Main">, the active one aria-current="page".
         roles_ok = await page.eval_on_selector(".site-nav", "el => el.tagName === 'NAV' && el.getAttribute('aria-label') === 'Main'")
         record("the tabs sit in a <nav aria-label=\"Main\">", roles_ok)
-        tabs_ok = await page.eval_on_selector_all(".tab-btn", "els => els.every(e => e.tagName === 'A' && /^#(dashboard|chat|about)$/.test(e.getAttribute('href')))")
+        tabs_ok = await page.eval_on_selector_all(".tab-btn", "els => els.every(e => e.tagName === 'A' && /^#(dashboard|chat|sources|about)$/.test(e.getAttribute('href')))")
         record("every tab is a link to its hash route", tabs_ok)
         # Dashboard is the default landing tab as of task #26 - see test_default_dashboard.py
         # for the full default-state suite. Here we just sanity-check the starting state
@@ -129,10 +129,10 @@ async def main():
         record("clicking the chat tab selects it", chat_selected_after_click)
         await page.focus("#tabbtn-chat")
         await page.keyboard.press("ArrowRight")
-        about_selected = await page.eval_on_selector('#tabbtn-about', "el => el.getAttribute('aria-current') === 'page' && document.activeElement === el")
+        about_selected = await page.eval_on_selector('#tabbtn-sources', "el => el.getAttribute('aria-current') === 'page' && document.activeElement === el")
         record("ArrowRight moves to + activates + focuses next tab", about_selected)
-        about_panel_visible = await page.eval_on_selector('#tab-about', "el => el.classList.contains('active')")
-        record("keyboard tab switch actually shows the about panel", about_panel_visible)
+        about_panel_visible = await page.eval_on_selector('#tab-sources', "el => el.classList.contains('active')")
+        record("keyboard tab switch actually shows the next panel (Sources, round 7)", about_panel_visible)
         await page.close()
 
         # ---------------- Map category selector wiring (mocked data, no live egress needed) ----------------

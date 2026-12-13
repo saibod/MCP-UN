@@ -379,9 +379,6 @@ main#main { display: block; flex: 1; outline: none; }
   display: flex; align-items: center; gap: 24px; }
 .nav-brand { display: inline-flex; align-items: center; gap: 0.55rem; text-decoration: none; color: var(--text); flex: 0 0 auto;
   min-height: 44px; border-radius: 8px; }
-.nav-mark { width: 28px; height: 28px; border-radius: 50%; overflow: hidden; flex: 0 0 auto; background: var(--panel);
-  box-shadow: 0 0 0 2px var(--accent1); }
-.nav-mark img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .nav-word { font-family: var(--font-heading); font-weight: var(--heading-weight); font-size: var(--fs-body); letter-spacing: 0.02em; line-height: 1; white-space: nowrap; }
 .nav-links { position: relative; display: flex; align-items: stretch; gap: 0.25rem; height: 100%; flex: 0 1 auto; min-width: 0; }
 .tab-btn { position: relative; display: inline-flex; align-items: center; padding: 0 0.85rem; min-height: 44px; height: 100%; box-sizing: border-box;
@@ -405,14 +402,15 @@ main#main { display: block; flex: 1; outline: none; }
 .nav-cta.is-new .nav-cta-arrow { display: none; }
 .nav-cta-icon { flex: 0 0 auto; }
 @media (max-width: 640px) {
+  /* Round 7: four destinations and the text brand on one line. The Chat link
+     replaces the "Ask the data" button here, which phones do not show. */
   .nav-inner { gap: 0.5rem; }
-  .nav-word { display: none; }
-  .nav-brand { min-width: 44px; justify-content: center; }
-  .tab-btn { padding: 0 0.6rem; font-size: var(--fs-small); }
-  .nav-cta { width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; }
-  .nav-cta-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .nav-word { font-size: var(--fs-small); }
+  .nav-links { gap: 0; margin-left: auto; }
+  .tab-btn { padding: 0 0.45rem; font-size: var(--fs-label); min-width: 44px; justify-content: center; }
+  .nav-cta { display: none; }
 }
-@media (max-width: 360px) { .tab-btn { padding: 0 0.45rem; } }
+@media (max-width: 360px) { .tab-btn { padding: 0 0.28rem; } .nav-word { letter-spacing: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .site-nav::after, .tab-btn, .nav-cta, .skip-link { transition: none; }
   .tab-btn:active, .nav-cta:active { transform: none; }
@@ -426,6 +424,7 @@ main#main { display: block; flex: 1; outline: none; }
    the small script in <head>), so the first paint is already the right tab. */
 html[data-initial-tab] .tab-panel.active { display: none; }
 html[data-initial-tab="chat"] #tab-chat,
+html[data-initial-tab="sources"] #tab-sources,
 html[data-initial-tab="about"] #tab-about { display: block; }
 
 /* ---------- Shared header: portrait + animated multilingual greeting + title ---------- */
@@ -436,8 +435,9 @@ html[data-initial-tab="about"] #tab-about { display: block; }
    above the 44px minimum touch target so no extra padding is needed. */
 .site-header {
   /* Round 6: the same left edge and width as the content and the navbar. */
-  max-width: var(--content-max); margin: 0 auto; padding: 2.5rem var(--content-pad) 1rem; box-sizing: border-box;
-  display: flex; align-items: center; gap: 1.5rem;
+  /* Round 7: one introduction, identical on every tab (portrait, type, spacing). */
+  max-width: var(--content-max); margin: 0 auto; padding: var(--hdr-pad-top) var(--content-pad) 1rem; box-sizing: border-box;
+  display: flex; align-items: flex-start; gap: var(--hdr-gap);
   position: relative; z-index: 1;
 }
 .site-header .avatar-wrap {
@@ -446,7 +446,7 @@ html[data-initial-tab="about"] #tab-about { display: block; }
 }
 .site-header .avatar {
   position: relative;
-  width: 96px; height: 96px; border-radius: 50%; overflow: hidden;
+  width: var(--hdr-face); height: var(--hdr-face); border-radius: 50%; overflow: hidden;
   transform-style: preserve-3d; transition: transform var(--motion-fast) var(--ease-out);
   box-shadow: 0 20px 60px -20px var(--glow-color);
   border: 2px solid var(--accent-dynamic);
@@ -646,10 +646,12 @@ html[data-initial-tab="about"] #tab-about { display: block; }
   [data-card-pending] { opacity: 0; transform: translateY(var(--rise-lg)) scale(0.985); }
 }
 
-.header-text { flex: 1; min-width: 0; }
-.intro-rotator { min-height: 2.7em; display: flex; align-items: center; overflow: hidden; }
+.header-text { flex: 1; min-width: 0; min-height: var(--hdr-face); display: flex; flex-direction: column; justify-content: center; }
+:root { --hdr-face: 72px; --hdr-gap: 1.25rem; --hdr-pad-top: 1.5rem; }
+@media (max-width: 640px) { :root { --hdr-face: 56px; --hdr-gap: 0.9rem; --hdr-pad-top: 1rem; } }
+.intro-rotator { min-height: 1.6em; display: flex; align-items: center; overflow: hidden; }
 .intro-text {
-  color: var(--accent-text); font-weight: 700; font-size: var(--fs-body); letter-spacing: 0.01em;
+  color: var(--accent-text); font-weight: 700; font-size: var(--fs-small); letter-spacing: 0.01em;
   transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out);
   opacity: 1; transform: translateY(0);
 }
@@ -658,7 +660,7 @@ html[data-initial-tab="about"] #tab-about { display: block; }
   .intro-text { transition: none !important; animation: none !important; }
 }
 .header-text h1 {
-  font-size: var(--fs-section); color: var(--text); margin-top: 0.15rem;
+  font-size: var(--fs-section); line-height: 1.15; color: var(--text); margin: 0.15rem 0 0;
 }
 .chat-top-status { margin-left: auto; flex-shrink: 0; align-self: flex-start; }
 
@@ -1358,11 +1360,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 }
 
 @media (max-width: 640px) {
-  .site-header { gap: 0.9rem; padding-top: 2rem; flex-wrap: wrap; }
-  .site-header .avatar { width: 72px; height: 72px; }
-  .header-text h1 { font-size: var(--fs-section); }
-  .intro-text { font-size: var(--fs-small); }
-  .intro-rotator { min-height: 2.3em; }
+  .site-header { flex-wrap: wrap; }
   /* The live badge sits on its own line under the title on phones; beside
      it, it squeezed the greeting and the title into one-word lines. */
   .chat-top-status { margin-left: 0; flex-basis: 100%; order: 3; }
@@ -2050,7 +2048,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
    transform and opacity animate; every duration is fast, base or slow; the
    two curves only. Reduced motion: everything final, nothing moves. */
 .ab-parallax { flex-shrink: 0; }
-.ab-greet .ab-flip { display: inline-block; font-size: var(--fs-body); font-weight: 600; color: var(--text-secondary); perspective: 400px; }
+.ab-greet .ab-flip { display: inline-block; font-size: var(--fs-small); font-weight: 700; color: var(--text-secondary); perspective: 400px; }
 .ab-cell { display: inline-block; white-space: pre; animation: ab-flip var(--motion-fast) var(--ease-out) backwards; }
 @keyframes ab-flip { from { opacity: 0; transform: rotateX(-90deg); } to { opacity: 1; transform: none; } }
 
@@ -2638,18 +2636,18 @@ body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-foo
 /* The header bar: the profile, then (in a conversation) the model selector and the actions. */
 .chat-bar {
   flex: none; width: 100%; max-width: var(--content-max); margin: 0 auto; box-sizing: border-box;
-  padding: 16px var(--content-pad) 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+  padding: var(--hdr-pad-top) var(--content-pad) 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
   position: relative; z-index: 2;
 }
-#tab-chat .chat-bar .site-header { flex: 1 0 100%; max-width: none; margin: 0; padding: 0; gap: 12px; }
-#tab-chat .site-header .avatar { width: 40px; height: 40px; border-width: 2px; box-shadow: none; }
-#tab-chat .header-text h1 { font-size: var(--fs-lead); margin: 0; line-height: 1.2; }
-#tab-chat .intro-rotator { min-height: 0; }
-#tab-chat .intro-text { font-size: var(--fs-label); }
+#tab-chat .chat-bar .site-header { flex: 1 0 100%; max-width: none; margin: 0; padding: 0; }
 .chat-bar .cb-actions { margin: 0; }
 .chat-model, .chat-new-btn { display: none; }
 #tab-chat[data-state="conversation"] .chat-bar { flex-wrap: nowrap; padding-bottom: 8px; border-bottom: 1px solid var(--rule); max-width: none; padding-left: max(var(--content-pad), calc((100% - var(--content-max)) / 2 + var(--content-pad))); padding-right: max(var(--content-pad), calc((100% - var(--content-max)) / 2 + var(--content-pad))); }
 #tab-chat[data-state="conversation"] .chat-bar .site-header { flex: 0 0 auto; }
+/* In a conversation the bar becomes a toolbar: the same portrait, smaller (a state of the page, not another header). */
+#tab-chat[data-state="conversation"] .chat-bar { padding-top: 10px; }
+#tab-chat[data-state="conversation"] .site-header { --hdr-face: 40px; }
+#tab-chat[data-state="conversation"] .header-text h1 { font-size: var(--fs-lead); }
 #tab-chat[data-state="conversation"] .intro-rotator { display: none; }
 #tab-chat[data-state="conversation"] .chat-model { display: block; }
 #tab-chat[data-state="conversation"] .chat-bar .cb-actions { margin-left: auto; flex-wrap: nowrap; }
@@ -2810,8 +2808,7 @@ body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-foo
 .chip.follow-up:hover { opacity: 1; border-color: var(--accent-text); background: color-mix(in srgb, var(--accent-text) 8%, transparent); }
 
 @media (max-width: 640px) {
-  .chat-bar { padding-top: 10px; gap: 8px 10px; }
-  #tab-chat .site-header .avatar { width: 36px; height: 36px; }
+  .chat-bar { gap: 8px 10px; }
   /* On phones the pair sits side by side, equal width. */
   #tab-chat .chat-bar .cb-actions.chip-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   #tab-chat[data-state="conversation"] .chat-bar { flex-wrap: wrap; }
@@ -2892,7 +2889,7 @@ body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-foo
 (function () {
   try {
     var h = decodeURIComponent((location.hash || '').replace('#', '')).toLowerCase();
-    if (h === 'chat' || h === 'about') document.documentElement.setAttribute('data-initial-tab', h);
+    if (h === 'chat' || h === 'about' || h === 'sources') document.documentElement.setAttribute('data-initial-tab', h);
   } catch (e) { /* a malformed hash just means the default tab, as in getTabFromHash() */ }
 })();
 </script>
@@ -2906,14 +2903,14 @@ body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-foo
      aria-current="page" and the sliding underline. -->
 <nav class="site-nav tabbar" id="siteNav" aria-label="Main">
   <div class="nav-inner">
-    <a class="nav-brand" href="#dashboard" id="navBrand" aria-label="UN MCP: back to the top of the Dashboard">
-      <span class="nav-mark" aria-hidden="true"><img src="/static/img/saber-normal.svg" alt="" width="28" height="28"></span>
+    <a class="nav-brand" href="#dashboard" id="navBrand" aria-label="UN MCP: back to the top of Explore Data">
       <span class="nav-word">UN MCP</span>
     </a>
     <div class="nav-links">
       <span class="tab-indicator" aria-hidden="true"></span>
-      <a class="tab-btn active" id="tabbtn-dashboard" data-tab="dashboard" href="#dashboard" aria-current="page" onclick="return navTo(event, 'dashboard')">Dashboard</a>
+      <a class="tab-btn active" id="tabbtn-dashboard" data-tab="dashboard" href="#dashboard" aria-current="page" onclick="return navTo(event, 'dashboard')">Explore Data</a>
       <a class="tab-btn" id="tabbtn-chat" data-tab="chat" href="#chat" onclick="return navTo(event, 'chat')">Chat</a>
+      <a class="tab-btn" id="tabbtn-sources" data-tab="sources" href="#sources" onclick="return navTo(event, 'sources')">Sources</a>
       <a class="tab-btn" id="tabbtn-about" data-tab="about" href="#about" onclick="return navTo(event, 'about')">About</a>
     </div>
     <button type="button" class="nav-cta" id="navCta" aria-label="Ask the data">
@@ -3077,6 +3074,24 @@ body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-foo
 </section>
 
 <!-- ============ ABOUT TAB ============ -->
+<!-- ============ SOURCES TAB (round 7): the research library. static/js/source-library.js ============ -->
+<section id="tab-sources" class="tab-panel" role="region" aria-labelledby="tabbtn-sources" tabindex="-1">
+  <div class="site-header">
+    <div class="avatar-wrap tilt-target">
+      <div class="avatar">
+        <img src="/static/img/saber-normal.svg" class="gaze-avatar" alt="Saber's portrait">
+      </div>
+    </div>
+    <div class="header-text">
+      <div class="intro-rotator" aria-live="polite">
+        <span class="intro-text" lang="en" dir="ltr">Hello world, it's Saber</span>
+      </div>
+      <h1>Source Library</h1>
+    </div>
+  </div>
+  <div class="container sl-page" id="sourceLibraryPage"></div>
+</section>
+
 <section id="tab-about" class="tab-panel" role="region" aria-labelledby="tabbtn-about" tabindex="-1">
   <div class="site-header">
     <div class="ab-parallax">
@@ -3252,7 +3267,7 @@ let lastAppliedGazeSrc = null;
 let gazeRequestVersion = 0;      // bumped on every cell change, so a slower/stale image load can never overwrite a newer one
 const gazeImageCache = new Map(); // "px,py" -> decoded HTMLImageElement, or null once confirmed unavailable
 
-const VALID_TABS = ['dashboard', 'chat', 'about'];
+const VALID_TABS = ['dashboard', 'chat', 'sources', 'about'];
 function getTabFromHash() {
   const h = decodeURIComponent((location.hash || '').replace('#', '')).toLowerCase();
   return VALID_TABS.includes(h) ? h : 'dashboard';
