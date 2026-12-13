@@ -30,7 +30,9 @@ TOPICS = {"available": True, "scope_label": "Recent successful anonymous questio
           "topics": [{"rank": 1, "id": "displacement_returns", "label": "Forced displacement and returns", "count": 7},
                      {"rank": 2, "id": "humanitarian_funding", "label": "Humanitarian funding and procurement", "count": 4}]}
 
-async def open_chat(b, w, h, theme, topics=None, reduced=False):
+NO_TOPICS = {"available": True, "scope_label": "Recent successful anonymous questions", "topics": []}
+
+async def open_chat(b, w, h, theme, topics=NO_TOPICS, reduced=False):
     ctx = await b.new_context(viewport={"width": w, "height": h}, color_scheme=theme, reduced_motion="reduce" if reduced else "no-preference")
     await ctx.route("https://cdn.jsdelivr.net/**", lambda r: r.abort()); await ctx.route("https://unpkg.com/**", lambda r: r.abort())
     sent = []

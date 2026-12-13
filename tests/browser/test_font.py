@@ -33,8 +33,9 @@ async def main():
         record("h1 uses Doto in its font stack", "Doto" in h1_font, h1_font)
         h2_font = await page.eval_on_selector("#dashStory .ds-chapter h2", "el => getComputedStyle(el).fontFamily")
         record("dashboard h2 uses Doto", "Doto" in h2_font, h2_font)
-        board_label_font = await page.eval_on_selector(".board-label", "el => getComputedStyle(el).fontFamily")
-        record("'Recently asked' label uses Doto", "Doto" in board_label_font, board_label_font)
+        # Round 7: the Chat's start columns are headed in Doto ("Not sure where to start?", "What people are asking").
+        board_label_font = await page.eval_on_selector("#startTryH", "el => getComputedStyle(el).fontFamily")
+        record("the Chat's start headings use Doto", "Doto" in board_label_font, board_label_font)
 
         # Body text must NOT use Doto
         await page.click("#tabbtn-dashboard")
