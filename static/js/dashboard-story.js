@@ -739,8 +739,10 @@
       figure({ fact: 'idp-share', num: '58%', pattern: 'V', span: 'half', line: 'Never cross a border. Displaced inside their own country.', vis: stayMap() }) +
       figure({ fact: 'next-door', num: '65%', pattern: 'V', span: 'half', line: 'Of refugees stay in the country next door.',
         vis: sy ? syriaMap(sy) : '', tail: syLine }) +
-      figure({ fact: 'europe-sea', num: 'under 3%', pattern: 'V', span: 'full', cls: 'ds-card-big', line: 'Of people who fled abroad in 2025 reached Europe by sea.',
-        vis: seaGrid(), after: '<p class="ds-small">≈154,500 reached Europe by sea, of 5.4M who fled abroad in 2025.<span class="ds-dagger" aria-hidden="true">†</span></p>' }) +
+      // Round 7: a sense of scale, not a share (the record's own caveat): sea arrivals include migrants
+      // and people who fled in earlier years. Not the same as chapter 4's 3% (resettlement).
+      figure({ fact: 'europe-sea', num: 'under 3%', pattern: 'V', span: 'full', cls: 'ds-card-big', line: 'A sense of scale: arrivals in Europe by sea, set against everyone who fled abroad in 2025.',
+        vis: seaGrid(), after: '<p class="ds-small">≈154,500 sea arrivals ÷ 5.4M who fled across borders in 2025 = 2.9%.<span class="ds-dagger" aria-hidden="true">†</span> Arrivals include migrants and people who fled in earlier years, so this is a comparison, not a share.</p>' }) +
       caveat('Sea arrivals include migrants and people who fled in earlier years. 2,950 died or went missing.'),
       'dsMostNeverLeave'));
   })();
@@ -793,12 +795,15 @@
       { name: 'Syria', v: 1300000, label: '1.3 million' },
       { name: 'Sudan', v: 651500, label: '651,500' }] : null;
     html.push(chapter(4, 'Home is not always safe',
-      figure({ record: solution(4400000), num: '4.4M', pattern: 'A', span: 'full', line: 'Refugees returned home in 2025. Many to insecurity and damaged homes.',
+      // Round 7: the chapter's three stories side by side: returns (4.4M) and resettlement (3%), each with its
+      // own denominator, under the chapter's heading. Checked against Global Trends 2025: "Nearly 4.4 million
+      // refugees returned to their countries of origin in 2025" (UNHCR's own total, not Syria plus Afghanistan).
+      figure({ record: solution(4400000), num: '4.4M', pattern: 'A', span: 'half', cls: 'ds-home-card', line: 'Refugees returned to their country of origin in 2025. Many to insecurity and damaged homes.',
         derivation: 'reported', period: '2025', sources: ['unhcr-global-trends-2025-report'],
         vis: rows ? returnsPath(rows) : '',
-        after: rows ? '<p class="ds-small">To 72 countries of origin. Over 90 per cent went back to three: Afghanistan, Syria and Sudan. Even in hardship, many choose home.</p>' : '' }) +
-      figure({ fact: 'resettlement', num: '3%', pattern: 'V', span: 'full', cls: 'ds-rainy', line: '3% got a place. 97% still wait.', vis: tents(),
-        after: '<p class="ds-small">81,800 of 2.9M refugees needing resettlement, 2025.</p>' }) +
+        after: rows ? '<p class="ds-small">UNHCR\u2019s total for refugee returns in 2025, to 72 countries of origin. Over 90 per cent went back to three: Afghanistan, Syria and Sudan.</p>' : '' }) +
+      figure({ fact: 'resettlement', num: '3%', pattern: 'V', span: 'half', cls: 'ds-rainy ds-home-card', line: 'of refugees who needed resettlement got a place in 2025. 97% still wait.', vis: tents(),
+        after: '<p class="ds-small">81,800 arrived through resettlement or sponsorship, of the 2.9 million UNHCR estimated needed it: 2.8%, shown rounded.</p>' }) +
       caveat('UNHCR says many returns happened under adverse circumstances. A recorded return is not proof it was safe or voluntary.') +
       '<p class="ds-line ds-person ds-span-full" data-ds-reveal>Behind every number is a person.</p>' +
       '<div id="returnedVideoGrid" class="ds-video ds-span-full"></div>',
@@ -933,9 +938,9 @@
       '<div class="ds-src-notes-grid">' +
       '<section class="ds-src-notebox"><h3 class="ds-src-h">† Calculated here from reported figures</h3>' +
       '<ul class="ds-src-notes">' +
-      '<li>Sea arrivals: 154,500 ÷ 5.4M = 2.9%, under 3%.</li>' +
+      '<li>Sea arrivals: 154,500 ÷ 5.4M = 2.9%, under 3%. A sense of scale, not a share: arrivals include migrants and people who fled in earlier years.</li>' +
       '<li>Syria: 3.7M ÷ 4.9M = 76% of Syrian refugees live in neighbouring countries.</li>' +
-      '<li>Resettlement: 100% − 3% = 97% still waiting.</li>' +
+      '<li>Resettlement: 81,800 ÷ 2.9M needing it = 2.8%, shown as 3%; 100% − 3% = 97% still waiting.</li>' +
       '<li>Food: 1,050M tonnes ÷ 2.3M tonnes = 457, about 450 times.</li>' +
       '<li>Humanitarian appeal: $33B ÷ $2.7T = 1.2%, just over 1%. Peacekeeping: $5.1B ÷ $2.7T = 0.19%, under 0.5%.</li>' +
       '<li>UN income vs military spending: $2.7T ÷ 365 = $7.4B a day; $67.6B ÷ $7.4B = 9.1 days.</li>' +

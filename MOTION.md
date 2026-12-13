@@ -869,3 +869,25 @@ height changes with its text (1 to 6 lines); that is input, not animation, so it
 
 All pass 4.5:1 for text in light and dark (`tests/browser/test_contrast_scan.py`, `test_ctas.py`).
 
+
+## 23. Round 7: typewriter examples, the flight, the semicircular arrow (December 2026)
+
+The foundation is unchanged: three durations, two easing curves, transform and
+opacity only, a final state for reduced motion, scroll scenes that rewind.
+Round 7 adds no new timing or curve; every value below is an existing token.
+
+| Element | Movement | Values | Reduced motion |
+|---|---|---|---|
+| Chat: example questions in the empty composer | the **placeholder** text is typed, held, deleted, then the next question (five, in order, repeating). Controlled text updates, never a width animation; the composer's value is never touched and nothing is sent | a letter every `--motion-stagger` (70ms); hold 2s (the brief); delete at the site's 16ms letter rhythm (section 3); `--motion-fast` between questions | the first question, still |
+| | pauses on hover or focus (showing the whole question), stops at the first message, starts again after New chat; screen readers get the whole question once, as the composer's description | — | — |
+| Chat: example cards, theme chips | hover lifts by `--lift`, press 97% (decision G) | `--motion-fast`, `--ease-out` | no lift, no dip |
+| About 1: the flight | one plane flies one curved route, Question → UN Data → Answer, **once**, the first time the figure is 60% on screen; each stop's halo fades in as the plane reaches it. The route and the labels never move | plane: `transform` along the path, `--motion-slow` on `--ease-in-out` (solved exactly as cubic-bezier(0.42, 0, 0.58, 1)); halos: opacity over `--motion-fast` | landed, every stop lit |
+| Explore Data intro: the arrow to the portrait ("more than six years") | replaces round 6's looped, self-drawing, blinking arrow. One **semicircular arc** in the left margin, a simple arrowhead pointing at the head. The arc fades in; a small dot travels it once, then rests at the tip. No stroke animation, no loop. Drawn only where a true semicircle fits the margin (about 1440px and wider); it never crosses text, chips or the face | arc: opacity over `--motion-base`, `--ease-out`; dot: `transform` along the arc over `--motion-slow`, `--ease-in-out` | the arc and head, still; no dot |
+| Sources tab | none of its own: results appear at once; the detail panel is the site's modal | — | — |
+
+**Scene lengths (section 17).** The four Dashboard scenes that hold their stage
+while they play (the timeline, the food plate, the weapons pile, the Sahel map)
+keep their scrubbing, but their extra scroll is shorter, so each takes about
+160vh in all instead of 225–311vh: timeline `--pin: 82svh`, the others `90svh`.
+The Journey is still the only pinned scene on About. Chapter 4's 4.4 million
+and 3% now sit side by side (half-width cards), which halves the 3% tents scene.

@@ -1,11 +1,13 @@
 // ===================== Dashboard intro: the arrow to the portrait =====================
-// A hand-drawn arrow, with one loop in it, from the intro's first line up to
-// Saber's portrait ("this is me"). It draws itself once when the intro is on
-// screen (stroke-dashoffset over --motion-slow, like a chart drawing in), then
-// blinks on the live-dot rhythm (1.6s, opacity only) while it is on screen.
-// Desktop only: it lives in the empty margin left of the text, so it is drawn
-// only where that margin is wide enough. Reduced motion: drawn at once, no
-// blink. MOTION.md section 14.
+// Round 7: a classical editorial arrow. One semicircular arc in the empty
+// margin left of the intro, from beside its first line ("For more than six
+// years...") up to Saber's portrait, ending in a simple arrowhead that points
+// at the head. When the intro is first on screen the arc fades in over
+// --motion-base and a small dot travels along it once over --motion-slow on
+// --ease-in-out (transform only); then everything rests. No stroke animation,
+// no loop, no blinking. The arc stays in the margin: it never crosses the text,
+// the chips or the portrait. Drawn only where the margin is wide enough.
+// Reduced motion: the arc and head, still, with no dot. MOTION.md section 23.
 (function () {
   'use strict';
   var panel = document.getElementById('tab-dashboard');
@@ -14,12 +16,11 @@
   var NS = 'http://www.w3.org/2000/svg';
   var svg = null, drawn = false;
 
-  // Round 6 (note 1): the arrow points at the portrait's head and stops a small,
-  // fixed gap outside its ring. Everything is measured from the portrait's own
-  // box, so it stays right when the layout or the text size changes.
+  // Measured from the portrait's own box, so it stays right when the layout or the text size changes.
   var GAP = 8;          // px between the arrowhead's tip and the portrait's ring
   var HEAD_Y = 0.40;    // the drawn head's centre, as a share of the portrait's height
-  var MIN_ROOM = 56;    // px of margin left of the text needed for the loop
+  var MIN_ROOM = 56;    // px of margin left of the text needed for the arc
+  var EDGE = 10;        // px the arc keeps from the panel's left edge and from the text
   function tipOnRing(S, H, C, R) {
     // The point on the straight line S -> H that is R + GAP from the centre C,
     // on S's side: where the arrow stops.
@@ -42,36 +43,25 @@
     if (room < MIN_ROOM || fr.bottom > lr.top || window.innerWidth < 900) return;
     var R = fr.width / 2, C = { x: fr.left - pr.left + R, y: fr.top - pr.top + fr.height / 2 };
     var H = { x: C.x, y: fr.top - pr.top + fr.height * HEAD_Y };          // the head's centre
-    var S = { x: room - Math.min(22, room * 0.35), y: lr.top - pr.top + 30 }; // beside the first line
-    // The bend: just above-left of the chips row under the portrait, so the
-    // straight last stretch to the head never crosses a chip or any text.
-    var tl = panel.querySelector('.ds-topline'), tr = tl && tl.getBoundingClientRect();
-    var Q = (tr && tr.height && tr.top > fr.bottom && tr.top < lr.top)
-      ? { x: Math.min(S.x + 12, room - 10), y: tr.top - pr.top - 6 }
-      : { x: S.x, y: (S.y + C.y) / 2 };
-    var E = tipOnRing(Q, H, C, R);
-    // S -> Q: one loop on the way (a circle added to the straight line), bowed
-    // out into the margin; the bow fades to nothing at Q. Then Q -> E: straight
-    // at the head.
-    var dx = Q.x - S.x, dy = Q.y - S.y, L = Math.sqrt(dx * dx + dy * dy) || 1;
-    var d = { x: dx / L, y: dy / L }, n = { x: d.y, y: -d.x }; // n points left of the direction of travel
-    if (n.x > 0) { n.x = -n.x; n.y = -n.y; }                     // bow into the left margin
-    var r = Math.max(8, Math.min(22, L * 0.2, (room - 12) / 2.6)), pts = [];
-    var bowMax = Math.min(L * 0.3, Math.max(0, S.x - 2 * r - 4) / 0.62);
-    for (var i = 0; i <= 120; i++) {
-      var t = i / 120, w = (t - 0.15) / 0.3, ox = 0, oy = 0;
-      if (w > 0 && w < 1) {
-        var th = 2 * Math.PI * w;
-        ox = r * (-Math.sin(th) * d.x + (1 - Math.cos(th)) * n.x);
-        oy = r * (-Math.sin(th) * d.y + (1 - Math.cos(th)) * n.y);
-      }
-      var bow = Math.sin(Math.PI * t) * (1 - t) * 2.5 * bowMax;
-      pts.push([S.x + dx * t + n.x * bow + ox, S.y + dy * t + n.y * bow + oy]);
-    }
-    for (var k = 1; k <= 20; k++) pts.push([Q.x + (E.x - Q.x) * k / 20, Q.y + (E.y - Q.y) * k / 20]);
-    var path = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L');
-    // The head points from the tip straight at the head's centre.
-    var a = [E.x, E.y], ang = Math.atan2(H.y - E.y, H.x - E.x), h = 11;
+    // The arc: from beside the intro's first line (S) to the ring on the portrait's left (E),
+    // a circular arc bulging into the margin. A true semicircle where the margin allows it,
+    // a shallower arc of the same circle family where it does not.
+    var lineH = parseFloat(getComputedStyle(lead).lineHeight) || 40;
+    var S = { x: room - EDGE - 4, y: lr.top - pr.top + lineH / 2 };
+    var E = tipOnRing({ x: C.x - R - 40, y: H.y }, H, C, R);           // approached from the left, level with the head
+    var cx = (S.x + E.x) / 2, cy = (S.y + E.y) / 2, ch = Math.hypot(E.x - S.x, E.y - S.y);
+    var sag = ch / 2;                                                   // a true semicircle: it bows half its chord
+    if (Math.min(S.x, E.x) - sag < EDGE) return;                        // no room for it in the margin: no arrow
+    var rad = sag / 2 + (ch * ch) / (8 * sag);                         // the circle through S and E with that bow
+    var ux = (E.x - S.x) / ch, uy = (E.y - S.y) / ch, nx = uy, ny = -ux; // n: left of the travel direction
+    if (nx > 0) { nx = -nx; ny = -ny; }
+    var O = { x: cx - nx * (rad - sag), y: cy - ny * (rad - sag) };     // the circle's centre, right of the chord
+    var big = sag > ch / 2 ? 1 : 0;
+    var path = 'M' + S.x.toFixed(1) + ' ' + S.y.toFixed(1) + ' A' + rad.toFixed(1) + ' ' + rad.toFixed(1) + ' 0 ' + big + ' 1 ' + E.x.toFixed(1) + ' ' + E.y.toFixed(1);
+    // The head: along the arc's last direction, turned the rest of the way to the head's centre.
+    var ta = Math.atan2(E.y - O.y, E.x - O.x) + Math.PI / 2;            // tangent at E (clockwise travel)
+    var ang = Math.atan2(H.y - E.y, H.x - E.x);
+    var h = 10, a = [E.x, E.y];
     var head = 'M' + (a[0] - h * Math.cos(ang - 0.5)).toFixed(1) + ' ' + (a[1] - h * Math.sin(ang - 0.5)).toFixed(1) +
       'L' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) +
       'L' + (a[0] - h * Math.cos(ang + 0.5)).toFixed(1) + ' ' + (a[1] - h * Math.sin(ang + 0.5)).toFixed(1);
@@ -82,28 +72,47 @@
     svg.setAttribute('width', String(Math.ceil(pr.width)));
     svg.setAttribute('height', String(Math.ceil(lr.bottom - pr.top + 20)));
     svg.setAttribute('data-tip', E.x.toFixed(1) + ',' + E.y.toFixed(1));
-    svg.innerHTML = '<g class="ds-intro-arrow-g"><path class="ds-intro-arrow-line" pathLength="1" d="' + path + '"/>' +
-      '<path class="ds-intro-arrow-head" d="' + head + '"/></g>';
+    svg.setAttribute('data-tangent', (ta * 180 / Math.PI).toFixed(1));
+    svg.innerHTML = '<g class="ds-intro-arrow-g"><path class="ds-intro-arrow-line" d="' + path + '"/>' +
+      '<path class="ds-intro-arrow-head" d="' + head + '"/></g>' +
+      '<circle class="ds-intro-arrow-dot" r="3.5" cx="0" cy="0" transform="translate(' + S.x.toFixed(1) + ' ' + S.y.toFixed(1) + ')"/>';
     panel.appendChild(svg);
     watch();
   }
 
-  // Draw once when the intro is on screen; blink only while it is.
+  // Once, when the intro is first on screen: the arc fades in and the dot travels it.
   var io = null;
+  // The dot's one journey. Kept outside the drawing, so a rebuild (fonts, resize) carries on from where it was.
+  var travelStart = null;
+  function inOut(t) { // --ease-in-out: CSS ease-in-out, cubic-bezier(0.42, 0, 0.58, 1)
+    var u = t;
+    for (var k = 0; k < 8; k++) {
+      var x = 3 * (1 - u) * (1 - u) * u * 0.42 + 3 * (1 - u) * u * u * 0.58 + u * u * u - t;
+      var dx = 3 * (1 - u) * (1 - u) * 0.42 + 6 * (1 - u) * u * 0.16 + 3 * u * u * 0.42;
+      if (Math.abs(x) < 1e-5 || !dx) break; u = Math.min(1, Math.max(0, u - x / dx));
+    }
+    return 3 * (1 - u) * u * u + u * u * u;
+  }
+  function step(now) {
+    var line = svg && svg.querySelector('.ds-intro-arrow-line'), dot = svg && svg.querySelector('.ds-intro-arrow-dot');
+    if (!line || !dot || travelStart == null) return;
+    var dur = (typeof motionMs === 'function') ? motionMs('--motion-slow', 900) : 900;
+    var t = Math.min(1, (now - travelStart) / dur), pt = line.getPointAtLength(inOut(t) * line.getTotalLength());
+    dot.setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1) + ')');
+    dot.classList.toggle('is-moving', t < 1);
+    if (t < 1) requestAnimationFrame(step); else travelStart = null;
+  }
+  function travel() { if (REDUCED) return; travelStart = performance.now(); requestAnimationFrame(step); }
+
   function watch() {
-    if (!('IntersectionObserver' in window)) { svg.classList.add('is-drawn', 'is-blinking'); return; }
+    if (drawn || REDUCED || !('IntersectionObserver' in window)) { svg.classList.add('is-drawn'); if (travelStart != null) requestAnimationFrame(step); return; }
     if (io) io.disconnect();
     var lead = panel.querySelector('.ds-intro-lead');
     io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!svg) return;
-        if (e.isIntersecting && !drawn) {
-          drawn = true;
-          requestAnimationFrame(function () { if (svg) svg.classList.add('is-drawn'); });
-        }
-        svg.classList.toggle('is-blinking', e.isIntersecting && !REDUCED);
-      });
-    }, { threshold: 0.2 });
+      if (drawn || !svg || !es.some(function (e) { return e.isIntersecting; })) return;
+      drawn = true; io.disconnect();
+      requestAnimationFrame(function () { if (!svg) return; svg.classList.add('is-drawn'); travel(); });
+    }, { threshold: 0.6 });
     io.observe(lead);
   }
 

@@ -246,7 +246,8 @@ window.OVERLOOKED_UN_FACTS = {
       "label": "Safe, legal routes (resettlement)",
       "value": "3%",
       "period": "2025",
-      "derivation": "reported",
+      "derivation": "calculated",
+      "formula": "81,800 ÷ 2,900,000 = 2.8% (shown as 3%)",
       "visual": "proportion",
       "insight": "Only 81,800 of 2.9 million refugees needing resettlement arrived in a new country in 2025, down from 188,800.",
       "sources": [

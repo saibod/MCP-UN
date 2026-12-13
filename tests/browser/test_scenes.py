@@ -57,8 +57,12 @@ PLACE = """async ([i, where]) => {
 }"""
 MID = """async (sel) => {
   const el = document.querySelector(sel), it = ScrollScenes.items().find(x => x.el === el);
-  el.scrollIntoView({ block: 'center', behavior: 'instant' });
-  for (let k = 0; k < 90; k++) await new Promise(r => requestAnimationFrame(r));
+  // Twice: chapters further down are content-visibility placeholders until seen; once they have their real
+  // height (round 7 made the page shorter), the second pass can centre the scene exactly.
+  for (let pass = 0; pass < 2; pass++) {
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    for (let k = 0; k < 90; k++) await new Promise(r => requestAnimationFrame(r));
+  }
   return { p: it.p, state: sel.includes('flags') ? [...el.querySelectorAll('.ds-fl')].map(t => +(t.style.opacity || 1)).filter(o => o < 1).length
                                                     : (el.querySelector('[class*=money]') || {}).getAttribute && el.querySelector('[class*=money]').getAttribute('transform') };
 }"""

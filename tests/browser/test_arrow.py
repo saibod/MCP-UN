@@ -66,18 +66,27 @@ TAIL = """() => {
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/opt/pw-browsers/chromium")
-        for w in (1440, 1280, 1024, 390):
+        for w in (1920, 1440, 1280, 1024, 390):
             for cs in ("light", "dark"):
                 ctx = await b.new_context(viewport={"width": w, "height": 900}, color_scheme=cs)
                 await ctx.route("https://unpkg.com/**", lambda r: r.abort()); await ctx.route("https://cdn.jsdelivr.net/**", lambda r: r.abort())
                 page = await ctx.new_page()
                 await page.goto(BASE + "/"); await page.wait_for_timeout(2200)
                 a = await page.evaluate(ARROW)
-                if w >= 1280:
+                # Round 7: a true semicircle in the left margin; it needs the room it has from about 1440px up.
+                if w >= 1440:
                     record(f"{w}px {cs}: the arrow's tip is within 12px of the portrait, outside its ring (never on the face)",
                            a["drawn"] and a["toBox"] <= 12 and 4 <= a["outsideRing"] <= 12, a)
                     record(f"{w}px {cs}: the arrowhead aims at the head (within 10 degrees)", a["drawn"] and a["aimErr"] <= 10, a.get("aimErr"))
                     record(f"{w}px {cs}: the line crosses no chip, no text and not the face", a["drawn"] and not a["hits"], a.get("hits"))
+                    shape = await page.evaluate("""() => { const svg = document.querySelector('#tab-dashboard .ds-intro-arrow'), d = svg.querySelector('.ds-intro-arrow-line').getAttribute('d');
+                      const m = /^M[\d.]+ [\d.]+ A([\d.]+) [\d.]+ 0 0 1 [\d.]+ [\d.]+$/.exec(d);
+                      const css = getComputedStyle(svg.querySelector('.ds-intro-arrow-line'));
+                      return { oneArc: !!m, tangent: +svg.dataset.tangent, dash: css.strokeDasharray, running: document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('.ds-intro-arrow') && a.playState === 'running').length,
+                               dotAtTip: (() => { const t = svg.querySelector('.ds-intro-arrow-dot').getAttribute('transform'); return t === 'translate(' + svg.dataset.tip.replace(',', ' ') + ')'; })() }; }""")
+                    record(f"{w}px {cs}: one semicircular arc, ending level, with no stroke animation and nothing looping",
+                           shape["oneArc"] and abs(shape["tangent"]) <= 10 and shape["dash"] == "none" and shape["running"] == 0, shape)
+                    record(f"{w}px {cs}: the dot has travelled the arc once and rests at the tip", shape["dotAtTip"], shape)
                 else:
                     record(f"{w}px {cs}: no room left of the text, so no arrow (nothing points at the wrong place)", not a["drawn"], a)
                 # The end bubble's tail, after the pop.

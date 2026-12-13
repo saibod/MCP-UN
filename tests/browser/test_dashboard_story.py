@@ -151,7 +151,8 @@ async def main():
         record("every figure links to an official source",
                all(m["links"] and all(re.search(OFFICIAL, h) for h in m["links"]) for m in metas), metas)
         calc = await page.eval_on_selector_all("#dashStory .ds-tag-calc", "els => els.length")
-        record("the six calculated figures are tagged Calculated (sea, Syria, food, appeal, 9 days, UNHCR 2026)", calc == 6, calc)
+        # Round 7: the resettlement 3% is 81,800 ÷ 2.9M (Global Trends states the two numbers, not the share), so it is Calculated too.
+        record("the seven calculated figures are tagged Calculated (sea, Syria, resettlement, food, appeal, 9 days, UNHCR 2026)", calc == 7, calc)
 
         src = await page.eval_on_selector("#dashSources", "el => el.textContent.replace(/\\s+/g, ' ')")
         record("Sources: one list with organisation, title and date",

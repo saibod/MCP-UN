@@ -1821,19 +1821,19 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .ds-intro { max-width: none; padding: 3rem 0 1.5rem; }
 .ds-intro .ds-intro-lead { font-size: var(--fs-title); line-height: 1.12; letter-spacing: -0.02em; max-width: 24ch; }
 .ds-intro .ds-intro-line { font-size: var(--fs-lead); line-height: 1.45; max-width: 46ch; margin-top: 1rem; }
-/* The arrow from the intro to the portrait (intro-arrow.js, MOTION.md section 14). */
+/* The arrow from the intro to the portrait (intro-arrow.js; round 7, MOTION.md section 23): one semicircular
+   arc in the left margin, a simple arrowhead, and a small dot that travels the arc once. The arc and head fade
+   in (opacity); the dot moves by transform. No stroke animation, no loop. */
 #tab-dashboard { position: relative; }
 .ds-intro-arrow { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 2; }
-.ds-intro-arrow-line, .ds-intro-arrow-head { fill: none; stroke: var(--accent-dynamic); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.ds-intro-arrow-line { stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--motion-slow) var(--ease-out); }
-.ds-intro-arrow-head { opacity: 0; transition: opacity var(--motion-fast) var(--ease-out) var(--motion-slow); }
-.ds-intro-arrow.is-drawn .ds-intro-arrow-line { stroke-dashoffset: 0; }
-.ds-intro-arrow.is-drawn .ds-intro-arrow-head { opacity: 1; }
-.ds-intro-arrow.is-blinking .ds-intro-arrow-g { animation: ds-arrow-blink 1.6s var(--ease-in-out) infinite; animation-delay: var(--motion-slow); }
-@keyframes ds-arrow-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.ds-intro-arrow-line, .ds-intro-arrow-head { fill: none; stroke: var(--accent-dynamic); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ds-intro-arrow-g { opacity: 0; transition: opacity var(--motion-base) var(--ease-out); }
+.ds-intro-arrow.is-drawn .ds-intro-arrow-g { opacity: 1; }
+.ds-intro-arrow-dot { fill: var(--accent-dynamic); opacity: 0; }
+.ds-intro-arrow-dot.is-moving { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
-  .ds-intro-arrow-line, .ds-intro-arrow-head { transition: none; }
-  .ds-intro-arrow.is-blinking .ds-intro-arrow-g { animation: none; }
+  .ds-intro-arrow-g { transition: none; }
+  .ds-intro-arrow-dot { display: none; }
 }
 .ds-intro-line + .ds-intro-line { margin-top: 0.4rem; }
 /* Hero: the slow timeline. With the scene running, the track is tall and
@@ -1859,7 +1859,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 /* Hero (round 3, step 2): the chart has its own cell with reserved height;
    nothing is ever positioned over text. */
 .ds-tl { padding: 1.5rem 0 2.5rem; }
-.ds-tl-track { --pin: 200svh; }
+.ds-tl-track { --pin: 82svh; } /* round 7: stage (~78vh) + run = about 160vh */
 .ds-tl-stage { display: grid; gap: 0.6rem; align-content: start; }
 .sc-pinned > .ds-tl-stage { padding: 4rem 0 1rem; box-sizing: border-box; }
 .ds-tl-head { display: grid; gap: 0.35rem; }
@@ -1918,7 +1918,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .ds-penny-shadow { fill: var(--ds-shadow); }
 .ds-lens-tag { font: 700 9px var(--font-mono); fill: var(--text); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; opacity: 0; }
 .ds-pin-stage { --pin-top: 10vh; }
-.ds-vis-weapons, .ds-vis-plate { --pin: 160svh; }
+.ds-vis-weapons, .ds-vis-plate, .ds-vis-food { --pin: 90svh; } /* round 7: about 160vh in all */
 .sc-pinned > .ds-pin-stage { background: var(--panel); }
 .ds-bill-c { fill: var(--panel); }
 /* Smallpox: shaded illustration, then the verified points. */
@@ -1963,7 +1963,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .ds-cash-key { display: flex; justify-content: space-between; gap: 1rem; font-family: var(--font-mono); font-size: var(--fs-label); color: var(--muted); margin: 0.5rem 0 0; }
 /* The Sahel map and its pins. */
 /* The Sahel as a tilted glass map (round 3, step 5). */
-.ds-vis-sahel { --pin: 150svh; }
+.ds-vis-sahel { --pin: 90svh; } /* round 7: about 160vh in all */
 .ds-sg-wrap { position: relative; margin: 1rem 0 0.75rem; border-radius: 14px; background: radial-gradient(120% 90% at 50% 100%, var(--quiet-surface), transparent); }
 .ds-sg-svg { display: block; width: 100%; height: auto; }
 .ds-sg-floor line { stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
