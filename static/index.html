@@ -2885,6 +2885,84 @@ body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-foo
   .ask-link span, .cta-primary, .cta-secondary { transition: none; }
   .ask-link:hover span, .ask-link:focus-visible span, .cta-primary:hover, .cta-secondary:hover, .cta-primary:active, .cta-secondary:active { transform: none; }
 }
+/* ---------- The Source Library (round 7, Phase C; static/js/source-library.js) ----------
+   The site's chips, cards and modal, arranged as a research library. No motion of its own. */
+#tab-sources .container.sl-page { max-width: var(--content-max); padding: 0.5rem var(--content-pad) 4rem; box-sizing: border-box; }
+.sl-lede { font-size: var(--fs-lead); line-height: 1.5; color: var(--text); max-width: var(--measure); margin: 0 0 0.5rem; }
+.sl-scope { font-size: var(--fs-small); color: var(--text-secondary); max-width: var(--measure); margin: 0 0 1.5rem; }
+.sl-search { position: relative; max-width: 720px; }
+.sl-search input {
+  width: 100%; box-sizing: border-box; height: 52px; padding: 0 16px 0 46px; margin: 0;
+  border: 1px solid color-mix(in srgb, var(--accent-text) 45%, var(--border)); border-radius: 14px; background: var(--panel);
+  color: var(--text); font: inherit; font-size: var(--fs-body);
+}
+.sl-search input::placeholder { color: var(--muted); opacity: 1; }
+.sl-search input:focus { outline: none; border-color: var(--accent-text); box-shadow: 0 0 0 1px var(--accent-text); }
+.sl-search-ic { position: absolute; left: 16px; top: 50%; width: 18px; height: 18px; margin-top: -9px; fill: none; stroke: var(--text-secondary); stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
+.sl-note { font-size: var(--fs-label); line-height: 1.5; color: var(--text-secondary); max-width: var(--measure); margin: 0.5rem 0 0; }
+.sl-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 1.25rem 0 0; }
+.sl-filter { display: grid; gap: 4px; min-width: 0; }
+.sl-filter-label { font-size: var(--fs-label); font-weight: 600; color: var(--text-secondary); }
+.sl-filter select {
+  height: 40px; max-width: 100%; padding: 0 34px 0 12px; border: 1px solid var(--border); border-radius: 10px; background-color: var(--panel);
+  color: var(--text); font: inherit; font-size: var(--fs-small); cursor: pointer; appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat;
+}
+.sl-filter select:hover { border-color: var(--accent-text); }
+.sl-filter select:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.sl-clear.chip { height: 40px; background: transparent; border: 1px solid var(--border); color: var(--text); }
+.sl-clear.chip:hover { opacity: 1; border-color: var(--accent-text); color: var(--accent-text); }
+.sl-count { font-size: var(--fs-small); color: var(--text-secondary); margin: 1.25rem 0 0.75rem; }
+.sl-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.sl-card { display: flex; flex-direction: column; gap: 6px; padding: var(--pad-card); border: 1px solid var(--border); border-radius: 14px; background: var(--panel); min-width: 0; }
+.sl-card-top { display: flex; }
+.sl-title { margin: 0; font-family: inherit; font-size: var(--fs-body); line-height: 1.35; font-weight: 700; letter-spacing: 0; }
+.sl-title-btn {
+  all: unset; box-sizing: border-box; cursor: pointer; color: var(--text); font: inherit; font-weight: 700; overflow-wrap: anywhere; border-radius: 4px;
+}
+.sl-title-btn:hover { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.sl-title-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.sl-meta { margin: 0; font-size: var(--fs-small); color: var(--text-secondary); }
+.sl-desc { margin: 0; font-size: var(--fs-small); line-height: 1.5; color: var(--text-secondary); }
+.sl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: auto; padding-top: 8px; }
+.sl-details.chip { height: 36px; background: transparent; border: 1px solid var(--border); color: var(--text); }
+.sl-details.chip:hover { opacity: 1; border-color: var(--accent-text); color: var(--accent-text); }
+.sl-open, .sl-url { color: var(--accent-text); font-size: var(--fs-small); font-weight: 600; overflow-wrap: anywhere; }
+.sl-open { display: inline-flex; align-items: center; min-height: 44px; }
+.sl-empty { padding: 1.5rem 0; color: var(--text-secondary); font-size: var(--fs-small); }
+/* Status: a shape and a word, never colour alone. */
+.sl-badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; font-size: var(--fs-label); font-weight: 700; border: 1px solid currentColor; }
+.sl-badge svg { width: 10px; height: 10px; fill: currentColor; }
+.sl-cached { color: var(--un-blue); }
+.sl-request { color: var(--text-secondary); }
+.sl-live { color: var(--good-text); }
+.sl-legend { margin: 2rem 0 0; max-width: var(--measure); font-size: var(--fs-small); color: var(--text-secondary); }
+.sl-legend summary { cursor: pointer; font-weight: 600; color: var(--text); min-height: 44px; display: flex; align-items: center; }
+.sl-legend dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; margin: 0.75rem 0 0; align-items: center; }
+.sl-legend dd { margin: 0; }
+.sl-detail { max-width: 640px; }
+.sl-detail-badge { margin: 1rem 0 0.5rem; }
+.sl-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; margin: 0; font-size: var(--fs-small); }
+.sl-dl dt { color: var(--text-secondary); font-weight: 600; }
+.sl-dl dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.sl-detail-open { margin: 1.25rem 0 0; }
+.sl-inside { margin: 1.25rem 0 0; display: grid; gap: 6px; }
+.sl-inside label { font-size: var(--fs-small); font-weight: 600; color: var(--text); }
+.sl-inside-row { display: flex; gap: 8px; }
+.sl-inside-row input { flex: 1 1 auto; min-width: 0; height: 40px; box-sizing: border-box; padding: 0 12px; margin: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; font-size: var(--fs-small); }
+.sl-inside-row input:focus { outline: none; border-color: var(--accent-text); box-shadow: 0 0 0 1px var(--accent-text); }
+.sl-inside-row .chip { height: 40px; background: transparent; border: 1px solid var(--border); color: var(--text); }
+.sl-excerpts { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; max-height: 240px; overflow-y: auto; }
+.sl-excerpts li { font-size: var(--fs-small); line-height: 1.5; color: var(--text-secondary); padding: 8px 10px; border-left: 2px solid var(--rule); background: color-mix(in srgb, var(--bg) 60%, transparent); }
+.sl-unavail { margin: 0.75rem 0 0; padding-left: 1.1rem; display: grid; gap: 6px; }
+@media (max-width: 640px) {
+  .sl-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sl-filter select { width: 100%; height: 44px; }
+  .sl-clear.chip { height: 44px; grid-column: 1 / -1; }
+  .sl-dl { grid-template-columns: minmax(0, 1fr); gap: 2px 0; }
+  .sl-dl dd { margin-bottom: 8px; }
+}
 </style>
 <!-- ======== First paint, without the page jumping (MOTION.md section 7) ========
      a) The scripts that draw the first screen start downloading now, in
@@ -3058,7 +3136,7 @@ body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-foo
 
   <div class="container dash-header">
     <div class="ds-topline chip-row">
-      <button type="button" class="browse-sources-btn chip" id="dashBrowseSourcesBtn" onclick="openSourceLibrary(this)">Browse sources</button>
+      <button type="button" class="browse-sources-btn chip" id="dashBrowseSourcesBtn" onclick="SourceLibrary.open()">Browse sources</button>
       <span class="active-badge chip" id="dashActiveBadge" title="Estimated from anonymous activity during the past minute or two. Not a stored identity, not a random number.">
         <span class="active-dot"></span>
         <span id="dashActiveBadgeText">Estimated people reading now: &mdash;</span>
@@ -4821,6 +4899,7 @@ async function ask() {
 }
 </script>
 <script src="/static/js/chat-layout.js"></script>
+<script src="/static/js/source-library.js"></script>
 <script src="/static/js/end-face.js"></script>
 <script src="/static/js/end-block.js"></script>
 <script src="/static/js/about.js"></script>
