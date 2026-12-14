@@ -265,9 +265,27 @@
       '<div class="ab-exp-body" id="' + id + 'Body" inert><div class="ab-exp-inner">' + body + '</div></div></section>';
   }
 
-  // ---------- Round 7: a short, flight-led introduction to the product ----------
-  // 1 · the flight: one plane on one curved route, Question -> UN Data -> Answer.
-  // It flies once when the section is first seen (about-motion.js, "flight").
+  // ---------- Round 8: About is two views, "About the Project" and "About Me" ----------
+  // The shared Saber header stays above both; a pair of tabs (setView, below)
+  // switches between them. #about opens the project, #about-me opens Saber's side.
+
+  // The two tabs, under the shared header.
+  function viewTabs() {
+    var T = [['project', 'abTabProject', 'abViewProject', 'About the Project', 'What UN MCP is, how it works and where its data comes from.'],
+      ['me', 'abTabMe', 'abViewMe', 'About Me', 'The person behind it, and My Journey.']];
+    return '<div class="ab-views" role="tablist" aria-label="About">' + T.map(function (t, i) {
+      return '<button type="button" class="ab-view-tab" role="tab" id="' + t[1] + '" data-view="' + t[0] + '" aria-controls="' + t[2] + '" aria-selected="' + (i === 0) + '" tabindex="' + (i === 0 ? 0 : -1) + '">' +
+        '<span class="ab-view-k">' + esc(t[3]) + '</span><span class="ab-view-d">' + esc(t[4]) + '</span></button>';
+    }).join('') + '</div>';
+  }
+  // The way across at the end of each view.
+  function crossLink(to, label) {
+    return '<p class="ab-cross"><button type="button" class="cta-secondary ab-cross-btn" data-view-go="' + to + '">' + esc(label) + ' <span aria-hidden="true">→</span></button></p>';
+  }
+
+  // ===== About the Project =====
+  // Intro: the flight (round 7). One plane on one curved route, Question -> UN Data -> Answer.
+  // It flies once when the figure is first seen (about-motion.js, "flight").
   // Labels never move; reduced motion shows the plane landed and every stop lit.
   function hero() {
     var STOPS = [['Question', 'You ask about a country, a topic or a figure.', 60, 150],
@@ -280,76 +298,114 @@
     var legend = STOPS.map(function (st, i) {
       return '<li class="ab-fl-step" data-i="' + i + '"><span class="ab-fl-n" aria-hidden="true">' + (i + 1) + '</span><strong>' + esc(st[0]) + '</strong><span>' + esc(st[1]) + '</span></li>';
     }).join('');
-    return '<section class="ab-sec ab-hero ab-flight-sec" id="abHero" aria-labelledby="abHeroH" data-ab-name="Hello">' +
-      '<h2 class="ab-head" id="abHeroH"><span class="ds-n">1 · </span>From a question to a sourced answer</h2>' +
-      '<p class="ab-lede">Hello, I\'m Saber. Six years of UN data work, one personal side project, and an unreasonable number of open browser tabs.</p>' +
+    return '<section class="ab-sec ab-hero ab-flight-sec" id="abHero" aria-labelledby="abHeroH" data-ab-name="About the Project">' +
+      '<h2 class="ab-head ab-view-title" id="abHeroH">About the Project</h2>' +
+      '<p class="ab-lede">UN MCP makes public United Nations information easier to explore, understand and verify through conversational AI and structured institutional data.</p>' +
       '<figure class="ab-flight" aria-label="How a question travels: from your question, to UN data, to an answer with sources.">' +
       '<svg class="ab-fl-svg" viewBox="0 0 640 190" focusable="false" aria-hidden="true">' +
       '<path class="ab-fl-route" d="M60 150 Q320 -40 580 150"/>' + stops +
       '<g class="ab-fl-plane" transform="translate(60 150)"><path d="M-9 -3 L4 -3 L10 0 L4 3 L-9 3 L-6 0 Z M-2 -3 L-6 -10 L-3 -10 L3 -3 Z M-2 3 L-6 10 L-3 10 L3 3 Z"/></g>' +
       '</svg>' +
       '<ol class="ab-fl-legend">' + legend + '</ol></figure>' +
-      '<p class="ab-disclaimer">A personal prototype. Not an official UN product, and not endorsed by any UN agency.</p>' +
+      '<p class="ab-disclaimer">A personal project. Not an official UN product, and not endorsed by any UN agency.</p>' +
       // Round 6, Part F: the way into the Chat, beside the way to reach me.
       '<p class="ab-cta-row"><a class="cta-primary ask-open" href="#chat">Ask the UN’s data <span aria-hidden="true">→</span></a>' +
       '<a class="cta-secondary" href="mailto:saibo.mj@outlook.com">Message me</a></p>' +
       '</section>';
   }
 
-  // 2 · the problem
-  function problem() {
-    return section(2, 'abProblem', 'UN information is public, but it can be difficult to find, compare and verify.',
-      '<p class="ab-sub">UN MCP brings together official UN data and reports, and uses AI to help people explore information, understand trends and put findings into context.</p>');
+  // A1 · why the project exists
+  function why() {
+    return section(null, 'abWhy', 'Making UN information easier to understand.',
+      '<p class="ab-sub">UN information is public, but it is spread across reports, datasets, institutional repositories and agency websites, so it can be difficult to find, compare and verify.</p>' +
+      '<p class="ab-sub">UN MCP brings these official sources together in one research experience, and uses AI to help people explore the information, understand trends and put findings into context.</p>');
   }
 
-  // 3 · how the data is retrieved: what main.py actually does, in order (lane 0, the tools, the web last).
-  function retrieval() {
+  // A2 · how the system works. The workflow diagram (round 5, "The same trip, as the
+  // code sees it"; moved out of the curtain in round 8) is now HTML, so it can be
+  // centred and laid out in a row on wide screens and a column on phones. Every
+  // node is a real step in main.py; get_refugee_population is one of its tools.
+  var FLOW = [['You', 'your question'], ['Kimi', 'picks a tool'], ['Tool', 'get_refugee_population', true],
+    ['UN data', 'UNHCR API or report library'], ['Answer', 'number, chart, source, year']];
+  function flowDiagram() {
+    // Each arrow is drawn twice: a quiet one, and a blue one on top whose opacity fades in when it lights.
+    var shape = '<path class="wf-a-line" d="M3 6 H27"/><path class="wf-a-head" d="M23 1.5 L29 6 L23 10.5"/>';
+    var arrow = '<li class="wf-arrow" role="presentation" aria-hidden="true"><span class="wf-a-box">' +
+      '<svg class="wf-a wf-a-base" viewBox="0 0 32 12" focusable="false">' + shape + '</svg>' +
+      '<svg class="wf-a wf-a-lit" viewBox="0 0 32 12" focusable="false">' + shape + '</svg></span></li>';
+    return '<ol class="wf" id="abFlow" role="list" aria-label="The same trip, as the code sees it: your question goes to Kimi, Kimi picks a tool such as get_refugee_population, the tool asks the UNHCR API or the report library, and the answer comes back with the number, a chart, the source and the year.">' +
+      FLOW.map(function (n, i) {
+        var sub = n[2] ? '<code class="wf-code">' + esc(n[1]).replace('_population', '_<wbr>population') + '</code>' : esc(n[1]);
+        return (i ? arrow : '') + '<li class="wf-node" data-i="' + i + '"><span class="wf-t">' + esc(n[0]) + '</span><span class="wf-s">' + sub + '</span></li>';
+      }).join('') + '</ol>';
+  }
+  function how() {
     var steps = [
-      ['Question', 'You ask about a country, topic, statistic or issue. Follow-up questions keep the recent conversation as context.'],
-      ['Retrieval', 'The chat first checks the sourced figures shown on Explore Data. If they do not answer it, it asks the UNHCR Refugee Statistics API and the UNOPS project data published to the IATI Datastore at that moment, searches its library of official reports (<span data-ab-count="lib">over 130 reports</span>), and reads a weekly copy of selected UN Data Commons indicators. Only when none of these covers the question does it search official UN websites.'],
-      ['Answer', 'An AI language model writes the explanation from what was retrieved. The sources listed under each answer come from the tools that were actually used, not from the model’s own words, and link to the originals.']
+      ['You ask a question', 'in everyday language, about a country, a topic or a figure. Follow-up questions keep the recent conversation as context.'],
+      ['The AI reads it', 'A fast language model (Kimi K2.6, by Moonshot AI, with its thinking switched off) works out what is being asked. Comparisons and tricky questions call in a deeper model (Kimi K3.1 Pro) to write the final answer.'],
+      ['It picks a tool', 'Each tool asks one official source one kind of question: <code class="cu-chip">get_refugee_population</code>, for example, asks the UNHCR API for refugee figures by country of origin and year. The sourced figures shown on Explore Data are checked first, official UN websites last.'],
+      ['The tool retrieves the data', 'from the UNHCR Refugee Statistics API or UNOPS project data on the IATI Datastore at that moment, from the library of official reports (<span data-ab-count="lib">over 130 reports</span>), or from a weekly copy of selected UN Data Commons indicators. The numbers come from these sources, not from the model’s memory.'],
+      ['You get the answer', 'with the relevant figures, a chart when the data allows, the reporting year, and links to the sources the tools actually used.']
     ];
-    return section(3, 'abRetrieval', 'How the data is retrieved',
-      '<ol class="ab-steps">' + steps.map(function (st, i) {
-        return '<li class="ab-step"><span class="ab-step-n" aria-hidden="true">' + (i + 1) + '</span><h3 class="ab-step-h">' + esc(st[0]) + '</h3><p>' + st[1] + '</p></li>';
+    return section(null, 'abHow', 'How the system works',
+      '<h3 class="ab-sub-h wf-h" id="abFlowH">The same trip, as the code sees it</h3>' + flowDiagram() +
+      '<ol class="ab-steps ab-steps-5">' + steps.map(function (st, i) {
+        return '<li class="ab-step"><span class="ab-step-n" aria-hidden="true">' + (i + 1) + '</span><h4 class="ab-step-h">' + esc(st[0]) + '</h4><p>' + st[1] + '</p></li>';
       }).join('') + '</ol>' +
-      // Round 5, Part D: "How does it work? Behind the curtain" (curtain.js fills it when opened).
+      // Round 5, Part D: "How does it work? Behind the curtain" (curtain.js fills it when opened): the toolbox and the library.
       '<div class="ab-curtain-host" id="abCurtainHost"></div>');
   }
 
-  // 4 · sources: categories, with counts from /api/sources when it answers (renderSourceCounts below).
+  // A3 · data and sources: the same three kinds the Source Library marks (Live, Cached, Fetched on request).
+  // Counts from /api/sources when it answers (renderSourceCounts below).
   function sourcesSec() {
-    return section(4, 'abSources', 'Where the information comes from',
+    return section(null, 'abSources', 'Data and sources',
       '<ul class="ab-src-cats">' +
-      '<li class="ab-src-cat"><h3 class="ab-step-h">UNHCR</h3><p>Refugee, asylum and return statistics from UNHCR’s own API, and UNHCR reports such as Global Trends (<span data-ab-count="UNHCR">reports</span>).</p></li>' +
-      '<li class="ab-src-cat"><h3 class="ab-step-h">UNOPS</h3><p>Project data published to the IATI standard, and UNOPS annual and results reports (<span data-ab-count="UNOPS">reports</span>).</p></li>' +
-      '<li class="ab-src-cat"><h3 class="ab-step-h">Other UN agencies</h3><p>Reports from <span data-ab-count="others">UNICEF, WHO, UNFPA and UNEP</span>, selected UN Data Commons indicators, and, when needed, pages on official UN websites.</p></li>' +
+      '<li class="ab-src-cat"><h3 class="ab-step-h">Live data connectors</h3><p>Asked at the moment you ask: the UNHCR Refugee Statistics API, UNOPS project data published to the IATI Datastore and, only when nothing else covers the question, a search of official UN websites.</p></li>' +
+      '<li class="ab-src-cat"><h3 class="ab-step-h">Cached reports and documents</h3><p><span data-ab-count="cached">Most of the reports in the library</span> are stored here in full, so they can be searched and quoted at once. A stored report describes the period it covers, not today. Selected UN Data Commons indicators are a weekly copy, so they are cached too.</p></li>' +
+      '<li class="ab-src-cat"><h3 class="ab-step-h">Other official UN publications</h3><p><span data-ab-count="request">Some catalogued documents</span> are read from the agency’s own website when a question needs them. The library covers <span data-ab-count="agencies">UNHCR, UNOPS, UNICEF, WHO, UNFPA and UNEP</span>.</p></li>' +
       '</ul>' +
-      '<p class="ab-sub">Coverage varies: most reports come from a few agencies, and many UN bodies are not covered at all. Every document, with whether it is stored here or read live, is listed in Sources.</p>' +
+      '<p class="ab-sub">Coverage varies: most reports come from a few agencies, and many UN bodies are not covered at all. The Source Library lists every document and marks it Live, Cached or Fetched on request.</p>' +
       '<p class="ab-cta-row"><a class="cta-secondary" href="#sources" onclick="return navTo(event, \'sources\')">Open the Source Library <span aria-hidden="true">→</span></a></p>');
   }
 
-  // 5 · accuracy and limitations
+  // A4 · accuracy and limitations
   function accuracy() {
     var items = [
       'Answers depend on the documents and data available to the site. If something is not in them, the chat should say so rather than guess.',
       'Reporting periods differ between agencies, so two figures for "2025" can cover different months.',
-      'Some figures are historical rather than current: a report describes the year it covers.',
+      'Historical statistics are not live totals: a report describes the year it covers.',
       'Some numbers are calculated from reported figures. On Explore Data these are marked †, with the sum shown.',
       'Cached documents and the weekly data copy can be older than what the agency publishes today.',
       'Agencies use different definitions and methods, so similar-sounding figures are not always comparable.',
-      'For important decisions or detailed research, check the original document. Every answer links to it.'
+      'AI-generated answers can contain errors, even when the data behind them is right.',
+      'For important research or decisions, check the original document. Every answer links to it.'
     ];
-    return section(5, 'abAccuracy', 'Accuracy and limitations',
+    return section(null, 'abAccuracy', 'Accuracy and limitations',
       '<div class="ab-accuracy"><ul class="ab-acc-list">' + items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
-      '<p class="ab-acc-note"><strong>UN MCP is not an official United Nations product.</strong> It is a personal prototype, not endorsed by any UN agency. If you spot a mistake, please <a href="mailto:saibo.mj@outlook.com?subject=Possible%20data%20issue%20on%20the%20UN%20data%20explorer">tell me</a> and I will fix it.</p></div>');
+      '<p class="ab-acc-note"><strong>UN MCP is a personal project, not an official United Nations product,</strong> and it is not endorsed by any UN agency. If you spot a mistake, please <a href="mailto:saibo.mj@outlook.com?subject=Possible%20data%20issue%20on%20the%20UN%20data%20explorer">tell me</a> and I will fix it.</p></div>');
   }
 
-  // 6 · project and contact: the shared end block below carries Message me, LinkedIn and GitHub.
+  // A5 · project links (the verified ones only: the repository and the email address).
   function project() {
-    return '<section class="ab-sec ab-project" id="abProject" aria-labelledby="abProjectH" data-ab-name="Project and contact">' +
-      '<h2 class="ab-head" id="abProjectH"><span class="ds-n">6 · </span>Project and contact</h2>' +
-      '<p class="ab-sub">The code behind UN MCP is on <a href="https://github.com/saibod/MCP-UN" target="_blank" rel="noopener noreferrer">GitHub</a>. Questions, corrections and ideas are welcome by <a href="mailto:saibo.mj@outlook.com">email</a>.</p>' +
+    return '<section class="ab-sec ab-project" id="abProject" aria-labelledby="abProjectH" data-ab-name="Project links">' +
+      '<h2 class="ab-head" id="abProjectH">Project links</h2>' +
+      '<ul class="ab-links">' +
+      '<li><a class="ab-btn ab-btn-quiet" href="https://github.com/saibod/MCP-UN" target="_blank" rel="noopener noreferrer">The code on GitHub<span class="ext-indicator" aria-hidden="true">&#8599;</span></a></li>' +
+      '<li><a class="ab-btn ab-btn-quiet" href="mailto:saibo.mj@outlook.com">Questions and corrections by email</a></li></ul>' +
+      '</section>';
+  }
+
+  // ===== About Me =====
+  // The introduction. The portrait is the shared header's, above the tabs (not repeated).
+  // Every sentence is Saber's own material from this page: the lede of round 7, "The UN
+  // years", the stations of round 2, the vibe-coding pass and the mission's closing line.
+  function meIntro() {
+    return '<section class="ab-sec ab-hero ab-me" id="abMe" aria-labelledby="abMeH" data-ab-name="About Me">' +
+      '<h2 class="ab-head ab-view-title" id="abMeH">About Me</h2>' +
+      '<p class="ab-lede">Hello, I’m Saber. I built UN MCP to make United Nations data and institutional research easier to access, explore and understand.</p>' +
+      '<p class="ab-sub">Six years of UN data work, one personal side project, and an unreasonable number of open browser tabs.</p>' +
+      '<p class="ab-sub">At UNHCR I worked across information management, data, knowledge management and AI. The UN publishes brilliant data, mostly in 200-page PDFs, scattered across addresses that mostly UN people know how to find. I have been working on UN MCP since the summer, to explore how APIs and an MCP network could work in the UN sphere. It is built for anyone who hears “refugee crisis” and wants to see the real numbers, not the ones that come from an opinion or a feeling.</p>' +
       '</section>';
   }
 
@@ -418,7 +474,8 @@
       return '<button type="button" class="ab-chip" data-lane="' + l[0] + '" aria-pressed="' + (i === 0) + '">' + esc(l[1]) + ' <span class="ab-chip-n">' + n + '</span></button>';
     }).join('');
     var list = STOPS.map(function (s) { return '<li>' + esc(s.name + ' (' + s.when + '): ' + s.line) + '</li>'; }).join('');
-    return section(null, 'abTrip', 'The journey', '<div class="ab-chips" id="abJourneyChips" role="group" aria-label="Highlight boarding passes by lane">' + chips + '</div>' +
+    return section(null, 'abTrip', 'My Journey', '<p class="ab-sub">The places, studies and jobs behind UN MCP, one boarding pass at a time: from Tunisia, Italy and France to UNHCR, and on to this project.</p>' +
+      '<div class="ab-chips" id="abJourneyChips" role="group" aria-label="Highlight boarding passes by lane">' + chips + '</div>' +
       // About 24vh of scroll per pass: the journey asks for up to 6 window heights.
       '<div class="ab-journey" id="abJourney" data-scene="aboutJourney" data-sticky data-weight="' + (PASSES.length * 24) + '" data-max-run="6">' +
       '<div class="ab-journey-stage" data-stage>' +
@@ -554,12 +611,82 @@
   // ---------- render ----------
   var root = document.getElementById('aboutRoot');
   if (!root) return;
-  // Round 7: six short sections, the journey (the one pinned scene), then the personal sections folded away.
-  // The report library and the receipts now live in the Sources tab; the Dashboard's sources on Explore Data.
-  root.innerHTML = hero() + problem() + retrieval() + sourcesSec() + accuracy() + journey() +
-    '<div class="ab-more"><h2 class="ab-more-h">More about the project</h2>' + brains() + music() + closing() + '</div>' +
-    project() + signoff() +
+  // Round 8: two views under the shared header. The project first (#about), Saber's side second (#about-me).
+  // The shared end marker stays last, after both views.
+  root.innerHTML = viewTabs() +
+    '<div class="ab-view" id="abViewProject" role="tabpanel" aria-labelledby="abTabProject" data-view="project">' +
+    hero() + why() + how() + sourcesSec() + accuracy() + closing() + project() + crossLink('me', 'Next: About Me') + '</div>' +
+    '<div class="ab-view" id="abViewMe" role="tabpanel" aria-labelledby="abTabMe" data-view="me" hidden>' +
+    meIntro() + journey() + music() + brains() + signoff() + crossLink('project', 'Back to About the Project') + '</div>' +
     '<div class="ab-end" id="abEnd" aria-hidden="true"></div>';
+
+  // ---------- the two views (round 8) ----------
+  // Tabs with the arrow keys, Home and End; the address follows (#about or
+  // #about-me), so a link, a reload and back/forward all land on the right view.
+  var viewTabsEls = Array.prototype.slice.call(root.querySelectorAll('.ab-view-tab'));
+  var current = 'project';
+  function viewFromHash() { return /^#about-me$/i.test(location.hash || '') ? 'me' : 'project'; }
+  function viewHash(v) { return v === 'me' ? '#about-me' : '#about'; }
+  function setView(v, opts) {
+    opts = opts || {};
+    if (v !== 'me') v = 'project';
+    var changed = v !== current;
+    current = v;
+    viewTabsEls.forEach(function (t) {
+      var on = t.getAttribute('data-view') === v;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+    });
+    var shown = null;
+    Array.prototype.forEach.call(root.querySelectorAll('.ab-view'), function (p) {
+      var on = p.getAttribute('data-view') === v;
+      p.hidden = !on;
+      if (on) shown = p;
+    });
+    if (opts.push && changed) {
+      var aboutOn = document.getElementById('tab-about') && document.getElementById('tab-about').classList.contains('active');
+      if (aboutOn && location.hash !== viewHash(v)) history.pushState({ tab: 'about', view: v }, '', viewHash(v));
+    }
+    // Entering: a fade with a --rise-sm rise over --motion-base on --ease-out; nothing leaves
+    // on screen (the old view is simply hidden), so there is no overlap and no layout jump.
+    if (changed && opts.animate && shown && typeof shown.animate === 'function' && !(typeof PREFERS_REDUCED_MOTION !== 'undefined' && PREFERS_REDUCED_MOTION)) {
+      var cs = getComputedStyle(document.documentElement);
+      var rise = parseFloat(cs.getPropertyValue('--rise-sm')) || 6, easeOut = cs.getPropertyValue('--ease-out').trim() || 'cubic-bezier(0.22, 1, 0.36, 1)';
+      try { shown.animate([{ opacity: 0, transform: 'translateY(' + rise + 'px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: (typeof motionMs === 'function') ? motionMs('--motion-base', 520) : 520, easing: easeOut }); } catch (e) { /* shown as is */ }
+    }
+    if (changed) {
+      // The hidden view measured nothing: the scroll scenes (the journey) measure again now.
+      if (window.ScrollScenes && window.ScrollScenes.layout) { try { window.ScrollScenes.layout(); } catch (e) {} }
+      document.dispatchEvent(new CustomEvent('about:view', { detail: { view: v } }));
+      window.dispatchEvent(new Event('scroll'));
+    }
+  }
+  function goView(v, focusTab) {
+    setView(v, { push: true, animate: true });
+    var tabs = root.querySelector('.ab-views');
+    if (tabs && tabs.getBoundingClientRect().top < 0) tabs.scrollIntoView({ behavior: 'auto', block: 'start' });
+    if (focusTab) { var t = root.querySelector('.ab-view-tab[data-view="' + v + '"]'); if (t) t.focus({ preventScroll: true }); }
+  }
+  viewTabsEls.forEach(function (t, i) {
+    t.addEventListener('click', function () { goView(t.getAttribute('data-view')); });
+    t.addEventListener('keydown', function (e) {
+      var k = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') k = (i + 1) % viewTabsEls.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') k = (i + viewTabsEls.length - 1) % viewTabsEls.length;
+      else if (e.key === 'Home') k = 0; else if (e.key === 'End') k = viewTabsEls.length - 1;
+      if (k == null) return;
+      e.preventDefault();
+      goView(viewTabsEls[k].getAttribute('data-view'), true);
+    });
+  });
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-view-go]');
+    if (b) goView(b.getAttribute('data-view-go'), true);
+  });
+  window.addEventListener('popstate', function () { if (/^#about/i.test(location.hash || '')) setView(viewFromHash(), { animate: true }); });
+  window.addEventListener('hashchange', function () { if (/^#about/i.test(location.hash || '')) setView(viewFromHash()); });
+  setView(viewFromHash());
+  window.AboutView = { set: function (v) { setView(v, { push: true, animate: true }); }, current: function () { return current; }, hash: function () { return viewHash(current); } };
 
   // Buttons that scroll to a section (never touching the address, which
   // picks the tab).
@@ -846,10 +973,10 @@
     var cached = data.docs.filter(function (d) { return d.cached; }).length;
     function set(key, text) { Array.prototype.forEach.call(root.querySelectorAll('[data-ab-count="' + key + '"]'), function (el) { el.textContent = text; }); }
     set('lib', data.docs.length + ' reports, ' + cached + ' of them stored here in full, the rest read from the agency\u2019s site when needed');
-    if (by.UNHCR) set('UNHCR', by.UNHCR + ' reports in the library');
-    if (by.UNOPS) set('UNOPS', by.UNOPS + ' reports in the library');
-    var others = Object.keys(by).filter(function (k) { return k !== 'UNHCR' && k !== 'UNOPS'; }).sort(function (a, b) { return by[b] - by[a]; });
-    if (others.length) set('others', others.map(function (k) { return k + ' (' + by[k] + ')'; }).join(', '));
+    set('cached', cached + ' of the ' + data.docs.length + ' reports in the library');
+    if (data.docs.length > cached) set('request', (data.docs.length - cached) + ' catalogued documents');
+    var all = Object.keys(by).sort(function (a, b) { return by[b] - by[a] || a.localeCompare(b); });
+    if (all.length) set('agencies', all.map(function (k) { return k + ' (' + by[k] + ')'; }).join(', '));
   }
   loadReceipts();
 })();

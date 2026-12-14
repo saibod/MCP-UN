@@ -137,7 +137,7 @@ async def run_size(b, w, h, theme):
               fups: [...document.querySelectorAll('.turn-answer .follow-up')].map(b => b.textContent),
               log: [document.getElementById('chatThread').getAttribute('role'), document.getElementById('chatThread').getAttribute('aria-live')]}; }""")
     record(f"{tag}: the question is right-aligned in a bubble", abs(msg["uRight"] - msg["colRight"]) < 2, msg)
-    record(f"{tag}: the answer is left-aligned with an avatar", msg["av"] is not None and abs(msg["av"] - msg["colLeft"]) < 2 and msg["cLeft"] > msg["av"], msg)
+    record(f"{tag}: the answer is left-aligned, with no avatar beside it (round 8)", msg["av"] is None and abs(msg["cLeft"] - msg["colLeft"]) < 2, msg)
     record(f"{tag}: Copy and Retry on the answer, Copy on the question", msg["acts"] == ["Copy", "Retry"] and msg["uacts"] == ["Copy"], (msg["acts"], msg["uacts"]))
     record(f"{tag}: 2 to 3 follow-up chips", 2 <= len(msg["fups"]) <= 3, msg["fups"])
     record(f"{tag}: the thread is a polite live log", msg["log"] == ["log", "polite"], msg["log"])

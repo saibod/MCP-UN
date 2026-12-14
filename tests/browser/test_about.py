@@ -1,4 +1,5 @@
-"""The About tab (Saber's "Rewrite the About tab" brief, December 2026; round 4).
+"""The About tab (Saber's "Rewrite the About tab" brief, December 2026; round 4;
+round 8: two views, "About the Project" (#about) and "About Me" (#about-me)).
 
 Checks: the intro and sections 1 to 6 render at desktop and at 375px; every
 counter matches the data it is read from; every Dashboard source appears
@@ -113,6 +114,59 @@ JSTATE = """() => {
     count: document.getElementById('abDeckCount').textContent };
 }"""
 
+# The workflow diagram's geometry (round 8): nodes, arrows, the column it sits in.
+FLOW_GEO = """() => {
+  const ol = document.getElementById('abFlow'), sec = document.getElementById('abHow');
+  const box = e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height, cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2 }; };
+  const nodes = [...ol.querySelectorAll('.wf-node')], arrows = [...ol.querySelectorAll('.wf-arrow')];
+  const cs = getComputedStyle(sec), sb = sec.getBoundingClientRect();
+  const head = document.getElementById('abFlowH');
+  return { titles: nodes.map(n => n.querySelector('.wf-t').textContent), subs: nodes.map(n => n.querySelector('.wf-s').textContent),
+    head: head.textContent, headMid: box(head).cx,
+    mid: (sb.left + parseFloat(cs.paddingLeft) + sb.right - parseFloat(cs.paddingRight)) / 2,
+    group: (() => { const a = box(nodes[0]), z = box(nodes[nodes.length - 1]); return { l: Math.min(a.l, z.l), r: Math.max(a.r, z.r) }; })(),
+    nodes: nodes.map(box), tbox: nodes.map(n => box(n.querySelector('.wf-t'))), sbox: nodes.map(n => box(n.querySelector('.wf-s'))),
+    arrows: arrows.map(a => box(a.querySelector('.wf-a-box'))), arrowsAll: arrows.map(a => box(a)),
+    minFont: Math.min(...[...ol.querySelectorAll('.wf-t, .wf-s')].map(e => parseFloat(getComputedStyle(e).fontSize))),
+    vw: innerWidth, sw: document.documentElement.scrollWidth };
+}"""
+
+
+def flow_checks(label, g, mode):
+    N, A = g["nodes"], g["arrows"]
+    record(f"{label}: the whole diagram is centred in its column (within 2px)", abs((g["group"]["l"] + g["group"]["r"]) / 2 - g["mid"]) < 2, ((g["group"]["l"] + g["group"]["r"]) / 2, g["mid"]))
+    record(f"{label}: every node has the same width" + (" and height" if mode == "row" else ""),
+           max(n["w"] for n in N) - min(n["w"] for n in N) < 1 and (mode != "row" or max(n["h"] for n in N) - min(n["h"] for n in N) < 1), [(round(n["w"]), round(n["h"])) for n in N])
+    record(f"{label}: every title and description is centred in its node", all(abs(t["cx"] - n["cx"]) < 1.5 and abs(s["cx"] - n["cx"]) < 1.5 for t, s, n in zip(g["tbox"], g["sbox"], N)),
+           [(round(t["cx"] - n["cx"], 1), round(s["cx"] - n["cx"], 1)) for t, s, n in zip(g["tbox"], g["sbox"], N)])
+    if mode == "row":
+        record(f"{label}: one row; the titles share one line", max(n["t"] for n in N) - min(n["t"] for n in N) < 1 and max(t["t"] for t in g["tbox"]) - min(t["t"] for t in g["tbox"]) < 1,
+               [round(t["t"]) for t in g["tbox"]])
+        gaps = [N[i + 1]["l"] - N[i]["r"] for i in range(len(N) - 1)]
+        record(f"{label}: even gaps between the nodes", max(gaps) - min(gaps) < 1, gaps)
+        record(f"{label}: each arrow sits in the middle of its gap, level with the nodes' centres",
+               len(A) == len(N) - 1 and all(abs(a["cx"] - (N[i]["r"] + N[i + 1]["l"]) / 2) < 1.5 and abs(a["cy"] - N[i]["cy"]) < 2 and N[i]["r"] <= a["l"] and a["r"] <= N[i + 1]["l"] for i, a in enumerate(A)),
+               [(round(a["cx"], 1), round((N[i]["r"] + N[i + 1]["l"]) / 2, 1), round(a["cy"] - N[i]["cy"], 1)) for i, a in enumerate(A)])
+    else:
+        record(f"{label}: one column, every node centred on the same line", all(abs(n["cx"] - N[0]["cx"]) < 1 for n in N) and all(N[i + 1]["t"] > N[i]["b"] for i in range(len(N) - 1)), [round(n["cx"]) for n in N])
+        record(f"{label}: each arrow points down between two nodes, on the same centre line",
+               len(A) == len(N) - 1 and all(N[i]["b"] <= a["t"] + 0.5 and a["b"] <= N[i + 1]["t"] + 0.5 and abs(a["cx"] - N[i]["cx"]) < 1.5 and a["h"] > a["w"] for i, a in enumerate(A)),
+               [(round(a["t"]), round(a["b"]), round(a["cx"])) for a in A])
+    record(f"{label}: readable text (12px or more) and nothing wider than the screen", g["minFont"] >= 12 and g["sw"] <= g["vw"], (g["minFont"], g["sw"], g["vw"]))
+
+
+DOTS = """() => { const n = document.querySelector('.ab-dotnav'), r = n.getBoundingClientRect();
+    return { labels: [...n.querySelectorAll('.ds-dot-btn')].filter(b => !b.parentNode.hidden).map(b => b.getAttribute('aria-label')), right: r.left > innerWidth / 2 }; }"""
+
+
+async def scan_width(page):
+    H, widest = await page.evaluate("document.documentElement.scrollHeight"), 0
+    for y in range(0, H, 700):
+        await page.evaluate(f"window.scrollTo(0, {y})"); await page.wait_for_timeout(40)
+        widest = max(widest, await page.evaluate("document.documentElement.scrollWidth"))
+    await page.evaluate("window.scrollTo(0, 0)")
+    return widest
+
 
 def near(a, b, tol):
     return a is not None and b is not None and all(abs(x - y) <= tol for x, y in zip(a, b))
@@ -225,71 +279,146 @@ async def main():
         await page.goto(BASE + "/#about")
         await page.wait_for_function("(document.querySelector('[data-ab-count=\"lib\"]') || {}).textContent && document.querySelector('[data-ab-count=\"lib\"]').textContent.includes('stored here')", timeout=8000)
 
-        # ---------- round 7: six short sections, the journey, then project and contact ----------
-        ids = await page.evaluate("[...document.querySelectorAll('#aboutRoot > section')].map(s => s.id)")
-        record("sections 1 to 5, the journey, then 6 (project and contact)",
-               ids[:7] == ["abHero", "abProblem", "abRetrieval", "abSources", "abAccuracy", "abTrip", "abProject"], ids)
-        heads = await page.evaluate("[...document.querySelectorAll('#aboutRoot > section > h2')].map(h => h.textContent.replace(/[+−]$/, '').trim())")
-        record("numbered titles like the Dashboard, with the brief's wording", heads[:7] == ["1 · From a question to a sourced answer",
-               "2 · UN information is public, but it can be difficult to find, compare and verify.", "3 · How the data is retrieved",
-               "4 · Where the information comes from", "5 · Accuracy and limitations", "The journey", "6 · Project and contact"], heads)
-        gone = await page.evaluate("['abMission', 'abReceipts', 'abLibrary', 'abDashSources'].filter(id => document.getElementById(id))")  # the curtain moved into section 3
-        record("the long sections are gone from About (the library and receipts live in Sources and Explore Data)", gone == [], gone)
+        # ---------- round 8: two views under the shared header ----------
+        tabs = await page.evaluate("""() => [...document.querySelectorAll('#aboutRoot .ab-views [role=tab]')].map(t => [t.querySelector('.ab-view-k').textContent, t.getAttribute('aria-selected'), t.tabIndex, t.getAttribute('aria-controls')])""")
+        record("two tabs under the header: About the Project (selected) and About Me",
+               tabs == [["About the Project", "true", 0, "abViewProject"], ["About Me", "false", -1, "abViewMe"]], tabs)
+        order = await page.evaluate("""() => { const h = document.querySelector('#tab-about .site-header'), t = document.querySelector('.ab-views'), v = document.getElementById('abViewProject');
+            return [h.getBoundingClientRect().bottom <= t.getBoundingClientRect().top, t.getBoundingClientRect().bottom <= v.getBoundingClientRect().top + 1,
+                    document.querySelectorAll('#tab-about .gaze-avatar').length]; }""")
+        record("the tabs sit under the shared Saber header, which is not repeated in either view", order == [True, True, 1], order)
+        views = await page.evaluate("[document.getElementById('abViewProject').hidden, document.getElementById('abViewMe').hidden, location.hash]")
+        record("#about opens About the Project", views == [False, True, "#about"], views)
+        ids = await page.evaluate("[...document.querySelectorAll('#abViewProject > section')].map(s => s.id)")
+        record("About the Project: intro, why, how it works, data and sources, accuracy, build crew, project links",
+               ids == ["abHero", "abWhy", "abHow", "abSources", "abAccuracy", "abClosing", "abProject"], ids)
+        heads = await page.evaluate("[...document.querySelectorAll('#abViewProject > section > h2')].map(h => h.textContent.replace(/[+−]$/, '').trim())")
+        record("About the Project: the brief's headings", heads == ["About the Project", "Making UN information easier to understand.", "How the system works",
+               "Data and sources", "Accuracy and limitations", "The build crew and credits", "Project links"], heads)
+        me_ids = await page.evaluate("[...document.querySelectorAll('#abViewMe > section')].map(s => s.id)")
+        record("About Me: the introduction, My Journey, the music, the rabbit holes, then the links", me_ids == ["abMe", "abTrip", "abMusic", "abBrains", "abEndBlock"], me_ids)
+        txt0 = await page.evaluate("document.getElementById('tab-about').textContent")
+        record("'The journey' is now 'My Journey' everywhere", "The journey" not in txt0 and "The Journey" not in txt0
+               and await page.evaluate("document.getElementById('abTripH').textContent.replace(/[+−]$/, '').trim()") == "My Journey")
+        gone = await page.evaluate("['abMission', 'abReceipts', 'abLibrary', 'abDashSources', 'abProblem', 'abRetrieval'].filter(id => document.getElementById(id))")
+        record("the round 7 sections are folded into the new ones", gone == [], gone)
         sticky = await page.evaluate("[...document.querySelectorAll('#tab-about [data-sticky], #tab-about .sc-pinned')].map(e => e.id)")
         record("the journey is the only pinned scene on About", sticky == ["abJourney"], sticky)
-        prob = await page.inner_text("#abProblem")
-        record("section 2: the agreed explanation", "UN MCP brings together official UN data and reports, and uses AI to help people explore information, understand trends and put findings into context." in prob, prob[:160])
-        steps = await page.evaluate("[...document.querySelectorAll('#abRetrieval .ab-step')].map(s => [s.querySelector('.ab-step-h').textContent, s.querySelector('p').textContent])")
-        record("section 3: Question, Retrieval, Answer", [x[0] for x in steps] == ["Question", "Retrieval", "Answer"], steps)
+        intro = await page.inner_text("#abHero")
+        record("project intro: the agreed sentence", "UN MCP makes public United Nations information easier to explore, understand and verify through conversational AI and structured institutional data." in intro, intro[:200])
+        why = await page.inner_text("#abWhy")
+        record("why it exists: public but fragmented across reports, datasets, repositories and agency websites",
+               all(k in why for k in ("reports, datasets, institutional repositories and agency websites", "brings these official sources together")), why[:200])
+
+        # ---------- the workflow: "The same trip, as the code sees it", centred ----------
+        main_py = (ROOT / "main.py").read_text()
+        record("get_refugee_population is a real tool in main.py", '"name": "get_refugee_population"' in main_py and "async def get_refugee_population(" in main_py)
+        await page.evaluate("document.getElementById('abFlow').scrollIntoView({ block: 'center' })"); await page.wait_for_timeout(900)
+        wf = await page.evaluate(FLOW_GEO)
+        record("the diagram: You, Kimi, Tool, UN data, Answer, with the same descriptions as before",
+               wf["titles"] == ["You", "Kimi", "Tool", "UN data", "Answer"] and wf["subs"] == ["your question", "picks a tool", "get_refugee_population", "UNHCR API or report library", "number, chart, source, year"], wf["titles"])
+        record("its heading is 'The same trip, as the code sees it', centred over it", wf["head"] == "The same trip, as the code sees it" and abs(wf["headMid"] - wf["mid"]) < 2, (wf["head"], wf["headMid"], wf["mid"]))
+        flow_checks("desktop", wf, "row")
+        steps = await page.evaluate("[...document.querySelectorAll('#abHow .ab-step')].map(s => [s.querySelector('.ab-step-h').textContent, s.querySelector('p').textContent])")
+        record("five steps: ask, the AI reads it, it picks a tool, the tool retrieves the data, the answer",
+               [x[0] for x in steps] == ["You ask a question", "The AI reads it", "It picks a tool", "The tool retrieves the data", "You get the answer"], [x[0] for x in steps])
         truth = await page.evaluate("""async () => { const d = await (await fetch('/api/sources')).json(); const docs = d.documents; const by = {};
             docs.forEach(x => { const a = String(x.org || '').toUpperCase(); by[a] = (by[a] || 0) + 1; });
             return { n: docs.length, cached: docs.filter(x => x.cached).length, by }; }""")
-        ret = steps[1][1] if len(steps) > 1 else ""
-        record("section 3 describes the real pipeline: verified figures, the UNHCR API, UNOPS via IATI, the library, a weekly Data Commons copy, the web last",
-               all(k in ret for k in ("Explore Data", "UNHCR Refugee Statistics API", "IATI Datastore", "weekly copy", "official UN websites")), ret)
-        record("section 3's library count comes from the catalogue", f"{truth['n']} reports, {truth['cached']} of them stored here in full" in ret, ret)
+        ret = steps[3][1] if len(steps) > 3 else ""
+        record("step 4 names the real sources: the UNHCR API, UNOPS via IATI, the library, a weekly Data Commons copy",
+               all(k in ret for k in ("UNHCR Refugee Statistics API", "IATI Datastore", "weekly copy", "not from the model")), ret)
+        record("step 4's library count comes from the catalogue", f"{truth['n']} reports, {truth['cached']} of them stored here in full" in ret, ret)
+        record("steps 2 and 5: the model names in the code, and the answer's year and sources",
+               "Kimi K2.6" in steps[1][1] and "Kimi K3.1 Pro" in steps[1][1] and "reporting year" in steps[4][1] and "sources the tools actually used" in steps[4][1])
+        record("the curtain (the toolbox and the library) is still under 'How the system works'", await page.evaluate("!!document.querySelector('#abHow #abCurtain')"))
         srcs = await page.inner_text("#abSources")
-        record("section 4: UNHCR, UNOPS and other agencies, with counts from the catalogue",
-               f"{truth['by']['UNHCR']} reports in the library" in srcs and f"{truth['by']['UNOPS']} reports in the library" in srcs
-               and all(f"{k} ({v})" in srcs for k, v in truth["by"].items() if k not in ("UNHCR", "UNOPS")), srcs[:300])
-        record("section 4 says coverage varies and points to Sources", "Coverage varies" in srcs and await page.evaluate("!!document.querySelector('#abSources a[href=\"#sources\"]')"))
-        acc = await page.evaluate("[document.querySelectorAll('#abAccuracy .ab-acc-list li').length, document.getElementById('abAccuracy').textContent]")
-        record("section 5: seven limitations and the non-affiliation statement",
-               acc[0] == 7 and "UN MCP is not an official United Nations product." in acc[1] and "not endorsed by any UN agency" in acc[1], acc[0])
+        record("data and sources: live connectors, cached reports, other UN publications",
+               all(k in srcs for k in ("Live data connectors", "Cached reports and documents", "Other official UN publications")), srcs[:200])
+        record("...with counts from the catalogue (cached, fetched on request, every agency)",
+               f"{truth['cached']} of the {truth['n']} reports in the library" in srcs and f"{truth['n'] - truth['cached']} catalogued documents" in srcs
+               and all(f"{k} ({v})" in srcs for k, v in truth["by"].items()), srcs[:400])
+        record("...the same three labels as the Source Library, and a way there", "Live, Cached or Fetched on request" in srcs and "Coverage varies" in srcs
+               and await page.evaluate("!!document.querySelector('#abSources a[href=\"#sources\"]')"))
+        acc = await page.evaluate("[[...document.querySelectorAll('#abAccuracy .ab-acc-list li')].map(l => l.textContent), document.getElementById('abAccuracy').textContent]")
+        need = ("Reporting periods differ", "Historical statistics are not live totals", "calculated from reported figures", "different definitions",
+                "AI-generated answers can contain errors", "check the original document")
+        record("accuracy and limitations: every point of the brief", all(any(k in li for li in acc[0]) for k in need), [k for k in need if not any(k in li for li in acc[0])])
+        record("the non-affiliation statement: a personal project, not official, not endorsed",
+               "personal project, not an official United Nations product," in acc[1] and "not endorsed by any UN agency" in acc[1])
         proj = await page.evaluate("[...document.querySelectorAll('#abProject a')].map(a => a.getAttribute('href'))")
-        record("section 6: the GitHub and email links already used on the site", proj == ["https://github.com/saibod/MCP-UN", "mailto:saibo.mj@outlook.com"], proj)
+        record("project links: the GitHub repository and the email already used on the site", proj == ["https://github.com/saibod/MCP-UN", "mailto:saibo.mj@outlook.com"], proj)
         # the flight: one plane, one route, three stops; it flies once, then rests at the answer
-        await page.wait_for_timeout(1500)
+        await page.evaluate("window.scrollTo(0, 0)"); await page.wait_for_timeout(1500)
         fl = await page.evaluate("""() => { const f = document.querySelector('.ab-flight'); return { planes: f.querySelectorAll('.ab-fl-plane').length, routes: f.querySelectorAll('.ab-fl-route').length,
             labels: [...f.querySelectorAll('.ab-fl-step strong')].map(x => x.textContent), at: f.querySelector('.ab-fl-plane').getAttribute('transform'),
             lit: [...f.querySelectorAll('.ab-fl-stop')].map(s => s.classList.contains('is-reached')) }; }""")
-        record("section 1: one plane on one route, Question to UN Data to Answer", fl["planes"] == 1 and fl["routes"] == 1 and fl["labels"] == ["Question", "UN Data", "Answer"], fl)
+        record("the flight intro: one plane on one route, Question to UN Data to Answer", fl["planes"] == 1 and fl["routes"] == 1 and fl["labels"] == ["Question", "UN Data", "Answer"], fl)
         record("...it has flown to the answer and every stop is lit", fl["at"].startswith("translate(580.00 150.00)") and fl["lit"] == [True, True, True], fl)
-        # the personal sections stay, folded away
-        exp = await page.evaluate("""() => ['abBrains', 'abMusic', 'abClosing'].map(id => { const s = document.getElementById(id), b = s.querySelector('.ab-exp-btn'), body = s.querySelector('.ab-exp-body');
-            return [b.getAttribute('aria-expanded'), body.hasAttribute('inert'), Math.round(body.getBoundingClientRect().height)]; })""")
-        record("Borrowed brains, Music and the build crew stay, closed by default", exp == [["false", True, 0]] * 3, exp)
-        await page.focus("#abMusic .ab-exp-btn"); await page.keyboard.press("Enter"); await page.wait_for_timeout(800)
-        op = await page.evaluate("(() => { const s = document.getElementById('abMusic'); return [s.querySelector('.ab-exp-btn').getAttribute('aria-expanded'), s.querySelector('.ab-exp-body').hasAttribute('inert'), s.querySelector('.ab-exp-body').getBoundingClientRect().height > 100, s.querySelector('.ab-exp-icon').textContent]; })()")
-        await page.keyboard.press("Space"); await page.wait_for_timeout(800)
-        cl = await page.evaluate("(() => { const s = document.getElementById('abMusic'); return [s.querySelector('.ab-exp-btn').getAttribute('aria-expanded'), Math.round(s.querySelector('.ab-exp-body').getBoundingClientRect().height)]; })()")
-        record("the + opens Music with Enter (it turns into −) and Space closes it", op == ["true", False, True, "−"] and cl == ["false", 0], (op, cl))
+        cl0 = await page.evaluate("(() => { const s = document.getElementById('abClosing'); return [s.querySelector('.ab-exp-btn').getAttribute('aria-expanded'), s.querySelector('.ab-exp-body').hasAttribute('inert')]; })()")
+        record("the build crew and credits stay, closed by default", cl0 == ["false", True], cl0)
+        dots = await page.evaluate(DOTS)
+        record("side dots on the right: the project's six sections only",
+               dots == {"labels": ["About the Project", "Why it exists", "How the system works", "Data and sources", "Accuracy and limitations", "Project links"], "right": True}, dots)
+        await page.click('.ab-dotnav .ds-dot-btn[data-target="abAccuracy"]'); await page.wait_for_timeout(1500)
+        dot = await page.evaluate("Math.round(document.getElementById('abAccuracyH').getBoundingClientRect().top)")
+        record("a side dot scrolls to its heading", 0 < dot < 200, dot)
+        await page.click("#abClosing .ab-exp-btn"); await page.wait_for_timeout(800)
+        crew = await page.evaluate("[...document.querySelectorAll('.ab-crew .ab-card-h')].map(h => h.textContent.replace('↗','').trim())")
+        record("the build crew lists the six tools", crew == ["Claude Code", "OpenAI Codex", "Kimi K3.1 Pro", "Kimi K2.6", "Xirp", "Face Looker"], crew)
+        kimi = await page.evaluate("Object.fromEntries([...document.querySelectorAll('.ab-card.ab-crew')].map(c => [c.querySelector('.ab-card-h').textContent.replace('↗','').trim(), c.textContent]))")
+        record("the Kimi cards say the two lanes (December 2026)",
+               "The fast lane, routes questions and writes most answers." in kimi.get("Kimi K2.6", "")
+               and "The deep lane, called in for comparisons and tricky questions." in kimi.get("Kimi K3.1 Pro", ""), kimi)
+        order2 = await page.evaluate("(() => { const a = document.getElementById('abCrew'), b = document.getElementById('abCredits'); return !!(a && b && (a.compareDocumentPosition(b) & 4)); })()")
+        record("Credits come after the Build crew", order2)
         await page.click("#abClosing .ab-exp-btn"); await page.wait_for_timeout(800)
         # headings on the Dashboard's left edge
         await page.evaluate("document.getElementById('tabbtn-dashboard') && document.getElementById('tabbtn-dashboard').click()"); await page.wait_for_timeout(600)
         dl = await page.evaluate("document.querySelector('#dashStory .ds-chapter .ds-head').getBoundingClientRect().left")
         await page.evaluate("document.getElementById('tabbtn-about').click()"); await page.wait_for_timeout(600)
-        al = await page.evaluate("[...document.querySelectorAll('#aboutRoot > section > h2')].map(h => Math.round(h.getBoundingClientRect().left))")
+        al = await page.evaluate("[...document.querySelectorAll('#abViewProject > section > h2')].map(h => Math.round(h.getBoundingClientRect().left))")
         record("About headings sit on the same left edge as the Dashboard's (within 2px)", all(abs(x - dl) <= 2 for x in al), (round(dl), al))
-        hero = await page.inner_text("#abHero")
-        record("hero copy", "Six years of UN data work, one personal side project, and an unreasonable number of open browser tabs." in hero, hero[:120])
-        record("the disclaimer sits near the top", "Not an official UN product, and not endorsed by any UN agency." in hero)
+        record("the disclaimer sits near the top", "Not an official UN product, and not endorsed by any UN agency." in await page.inner_text("#abHero"))
         foot = await page.inner_text(".site-footer")
         record("the footer disclaimer (every tab)", "A personal prototype by Saber. Built with public UN sources, Claude Code, Codex and Kimi. Not an official UN product and not endorsed by any UN agency." in foot)
+
+        # ---------- switching views: click, keys, the address, back and forward ----------
+        await page.evaluate("window.scrollTo(0, 0)")
+        await page.click("#abTabMe"); await page.wait_for_timeout(700)
+        sw = await page.evaluate("[location.hash, document.getElementById('abViewProject').hidden, document.getElementById('abViewMe').hidden, document.getElementById('abTabMe').getAttribute('aria-selected'), document.getElementById('abTabProject').getAttribute('aria-selected')]")
+        record("clicking About Me shows it, hides the project and sets #about-me", sw == ["#about-me", True, False, "true", "false"], sw)
+        await page.focus("#abTabMe"); await page.keyboard.press("ArrowLeft"); await page.wait_for_timeout(400)
+        k1 = await page.evaluate("[location.hash, document.activeElement.id, document.getElementById('abViewProject').hidden]")
+        await page.keyboard.press("End"); await page.wait_for_timeout(400)
+        k2 = await page.evaluate("[location.hash, document.activeElement.id, document.getElementById('abViewMe').hidden]")
+        record("the arrow keys, Home and End move between the two tabs and follow focus", k1 == ["#about", "abTabProject", False] and k2 == ["#about-me", "abTabMe", False], (k1, k2))
+        await page.go_back(); await page.wait_for_timeout(500)
+        b1 = await page.evaluate("[location.hash, document.getElementById('abViewProject').hidden]")
+        await page.go_forward(); await page.wait_for_timeout(500)
+        b2 = await page.evaluate("[location.hash, document.getElementById('abViewMe').hidden]")
+        record("back and forward move between the two views", b1 == ["#about", False] and b2 == ["#about-me", False], (b1, b2))
+        await page.click("#tabbtn-chat"); await page.wait_for_timeout(300); await page.click("#tabbtn-about"); await page.wait_for_timeout(400)
+        kept = await page.evaluate("[location.hash, document.getElementById('abViewMe').hidden]")
+        record("leaving About and coming back keeps the view that was open", kept == ["#about-me", False], kept)
+        me = await page.inner_text("#abMe")
+        record("About Me: the agreed introduction and Saber's own line",
+               "Hello, I’m Saber. I built UN MCP to make United Nations data and institutional research easier to access, explore and understand." in me
+               and "Six years of UN data work, one personal side project, and an unreasonable number of open browser tabs." in me, me[:200])
+        dots = await page.evaluate(DOTS)
+        record("side dots follow the view: About Me's five", dots["labels"] == ["About Me", "My Journey", "The other soundtrack", "Rabbit holes", "Get in touch"], dots)
         record("the 2020 UNHCR pass has Saber's new line, with no AI in it",
                await page.evaluate("document.querySelector('#pass-unhcr .ab-pass-note').textContent") == "Landed my dream job and started the UN adventure, applying data from scratch and building up capacity, CRM and knowledge management tools.")
         txt = await page.evaluate("document.getElementById('tab-about').textContent")
         record("no MMA anywhere on the tab", not re.search(r"\bMMA\b|mixed martial", txt, re.I))
+        exp = await page.evaluate("""() => ['abBrains', 'abMusic'].map(id => { const s = document.getElementById(id), b = s.querySelector('.ab-exp-btn'), body = s.querySelector('.ab-exp-body');
+            return [b.getAttribute('aria-expanded'), body.hasAttribute('inert'), Math.round(body.getBoundingClientRect().height)]; })""")
+        record("Borrowed brains and Music stay, closed by default", exp == [["false", True, 0]] * 2, exp)
+        await page.focus("#abMusic .ab-exp-btn"); await page.keyboard.press("Enter"); await page.wait_for_timeout(800)
+        op = await page.evaluate("(() => { const s = document.getElementById('abMusic'); return [s.querySelector('.ab-exp-btn').getAttribute('aria-expanded'), s.querySelector('.ab-exp-body').hasAttribute('inert'), s.querySelector('.ab-exp-body').getBoundingClientRect().height > 100, s.querySelector('.ab-exp-icon').textContent]; })()")
+        await page.keyboard.press("Space"); await page.wait_for_timeout(800)
+        cl = await page.evaluate("(() => { const s = document.getElementById('abMusic'); return [s.querySelector('.ab-exp-btn').getAttribute('aria-expanded'), Math.round(s.querySelector('.ab-exp-body').getBoundingClientRect().height)]; })()")
+        record("the + opens Music with Enter (it turns into −) and Space closes it", op == ["true", False, True, "−"] and cl == ["false", 0], (op, cl))
 
         # ---------- the journey: passes and places ----------
         got = await page.evaluate("""() => [...document.querySelectorAll('#abJourney .ab-pass')].map(p => [p.id.replace('pass-', ''),
@@ -359,22 +488,12 @@ async def main():
                and all(t == "_blank" and "noopener" in r for _, t, r in links), links)
         record("Comperi credited as a collaborator", "not a solo Saber project" in await page.inner_text("#abMusic"))
         record("Outside is in the music cards", any("outside.am" in h for h, _, _ in links))
-        order2 = await page.evaluate("(() => { const a = document.getElementById('abCrew'), b = document.getElementById('abCredits'); return !!(a && b && (a.compareDocumentPosition(b) & 4)); })()")
-        record("Credits come after the Build crew", order2)
         bars = await page.evaluate("document.querySelectorAll('.ab-eq span').length")
         record("the equaliser has 12 bars", bars == 12, bars)
 
         # ---------- sign-off and page level ----------
         so = await page.evaluate("[...document.querySelectorAll('#abEndBlock .eb-cta a')].map(a => [a.textContent.trim(), a.getAttribute('href')])")
         record("end block buttons: Message me (email), LinkedIn, GitHub", [x[0] for x in so] == ["Message me", "LinkedIn", "GitHub"] and so[0][1].startswith("mailto:"), so)
-        dots = await page.evaluate("""() => { const n = document.querySelector('.ab-dotnav'), r = n.getBoundingClientRect();
-            return { labels: [...n.querySelectorAll('.ds-dot-btn')].map(b => b.getAttribute('aria-label')), right: r.left > innerWidth / 2 }; }""")
-        record("seven side dots on the right: the six sections and the journey",
-               dots == {"labels": ["1 · From a question to an answer", "2 · The problem", "3 · How the data is retrieved", "4 · Where the information comes from",
-                                   "5 · Accuracy and limitations", "The journey", "6 · Project and contact"], "right": True}, dots)
-        await page.click('.ab-dotnav .ds-dot-btn[data-target="abAccuracy"]'); await page.wait_for_timeout(1500)
-        dot = await page.evaluate("Math.round(document.getElementById('abAccuracyH').getBoundingClientRect().top)")
-        record("a side dot scrolls to its heading", 0 < dot < 200, dot)
         await page.evaluate("window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })"); await page.wait_for_timeout(700)
         top = await page.evaluate("document.querySelector('.ab-totop').classList.contains('is-shown')")
         bub = await page.evaluate("[document.getElementById('abEndBubble').classList.contains('is-shown'), document.getElementById('abEndBubble').textContent]")
@@ -391,7 +510,8 @@ async def main():
         # ---------- laptop: the journey fits and stays centred ----------
         page = await browser.new_page(viewport={"width": 1366, "height": 700})
         await offline_libs(page)
-        await page.goto(BASE + "/#about"); await page.wait_for_timeout(1200)
+        await page.goto(BASE + "/#about-me"); await page.wait_for_timeout(1200)
+        record("laptop: a direct link to #about-me opens About Me", await page.evaluate("[document.getElementById('abViewMe').hidden, document.getElementById('abTabMe').getAttribute('aria-selected')]") == [False, "true"])
         await journey_checks(page, "laptop", False)
         await page.close()
 
@@ -400,15 +520,18 @@ async def main():
         page = await ctx.new_page()
         await offline_libs(page)
         await page.goto(BASE + "/#about"); await page.wait_for_timeout(1500)
-        vis = await page.evaluate("""() => [...document.querySelectorAll('#aboutRoot > section')].map(s => s.getBoundingClientRect().height > 50)""")
-        record("375px: every section renders", len(vis) >= 7 and all(vis), vis)
+        vis = await page.evaluate("""() => [...document.querySelectorAll('#abViewProject > section')].map(s => s.getBoundingClientRect().height > 50)""")
+        record("375px: every project section renders", len(vis) == 7 and all(vis), vis)
+        tb = await page.evaluate("""() => [...document.querySelectorAll('.ab-view-tab')].map(t => { const r = t.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.height), t.scrollWidth <= t.clientWidth + 1]; })""")
+        record("375px: both tabs side by side, on screen, at least 44px tall, nothing cut off", len(tb) == 2 and tb[0][1] <= tb[1][0] and tb[1][1] <= 375 and all(x[2] >= 44 and x[3] for x in tb), tb)
+        await page.evaluate("document.getElementById('abFlow').scrollIntoView({ block: 'center' })"); await page.wait_for_timeout(900)
+        flow_checks("375px", await page.evaluate(FLOW_GEO), "column")
+        widest = await scan_width(page)
+        await page.tap("#abTabMe"); await page.wait_for_timeout(700)
+        record("375px: a tap opens About Me", await page.evaluate("[location.hash, document.getElementById('abViewMe').hidden]") == ["#about-me", False])
         await journey_checks(page, "375px", False)
-        H = await page.evaluate("document.documentElement.scrollHeight")
-        widest = 0
-        for y in range(0, H, 700):
-            await page.evaluate(f"window.scrollTo(0, {y})"); await page.wait_for_timeout(60)
-            widest = max(widest, await page.evaluate("document.documentElement.scrollWidth"))
-        record("375px: no sideways scrolling", widest <= 375, widest)
+        widest = max(widest, await scan_width(page))
+        record("375px: no sideways scrolling in either view", widest <= 375, widest)
         await ctx.close()
 
         # ---------- reduced motion: nothing moves ----------
@@ -419,7 +542,10 @@ async def main():
         g0 = await page.inner_text("#abGreet"); await page.wait_for_timeout(2800); g1 = await page.inner_text("#abGreet")
         record("reduced motion: the greeting holds still", g0 == g1 == "Hello, I'm Saber", (g0, g1))
         moving = []
-        for sid in ("abHero", "abRetrieval", "abSources", "abAccuracy", "abTrip", "abJourney", "abBrains", "abMusic", "abProject", "abEndBlock"):
+        for sid in ("abHero", "abHow", "abFlow", "abSources", "abAccuracy", "abProject", "*me", "abMe", "abTrip", "abJourney", "abBrains", "abMusic", "abEndBlock"):
+            if sid == "*me":
+                await page.evaluate("window.scrollTo(0, 0)"); await page.click("#abTabMe"); await page.wait_for_timeout(60)
+                continue
             await page.evaluate(f"document.getElementById('{sid}').scrollIntoView()"); await page.wait_for_timeout(250)
             moving += await page.evaluate("""() => document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.target
                 && a.effect.target.closest && a.effect.target.closest('#tab-about')).map(a => a.effect.target.className + ' ' + (a.animationName || a.transitionProperty || ''))""")
@@ -435,10 +561,11 @@ async def main():
             passes: [...document.querySelectorAll('#abJourney .ab-pass')].every(p => !p.style.transform && getComputedStyle(p).opacity === '1'),
             bubble: getComputedStyle(document.getElementById('abEndBubble')).transitionDuration,
             plane: document.querySelector('.ab-fl-plane').getAttribute('transform').startsWith('translate(580.00 150.00)'),
+            flow: [...document.querySelectorAll('#abFlow .wf-node, #abFlow .wf-arrow')].every(n => n.classList.contains('is-lit')),
             stops: [...document.querySelectorAll('.ab-fl-stop')].every(s => s.classList.contains('is-reached')) })""")
         record("reduced motion: every final state shows at once (the whole route drawn, every pass in a plain list)",
                {k: v for k, v in final.items() if k != "bubble"} == {"pre": 0, "stations": True, "odo": True, "eq": False, "live": False, "screen": False,
-                                                                    "trails": True, "lit": True, "passes": True, "plane": True, "stops": True}, final)
+                                                                    "trails": True, "lit": True, "passes": True, "plane": True, "flow": True, "stops": True}, final)
         await ctx.close()
         await browser.close()
 

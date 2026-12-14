@@ -53,23 +53,26 @@ async def curtain(b):
         st = await page.evaluate("""() => { const c = document.getElementById('abCurtain'), btn = c.querySelector('.cu-btn'), body = c.querySelector('.cu-body');
           return { exp: btn.getAttribute('aria-expanded'), inert: body.hasAttribute('inert'), h: Math.round(body.getBoundingClientRect().height),
                    mounted: c.querySelector('.cu-content').children.length, title: c.querySelector('.cu-title').textContent,
-                   inSec1: !!c.closest('#abRetrieval') }; }""")
+                   inSec1: !!c.closest('#abHow') }; }""")
         if rm == "no-preference":
-            record(G, "closed by default inside section 3 (round 7: 'How the data is retrieved'), nothing loaded yet, content not focusable",
+            record(G, "closed by default inside 'How the system works' (round 8), nothing loaded yet, content not focusable",
                    st == {"exp": "false", "inert": True, "h": 0, "mounted": 0, "title": "How does it work? Behind the curtain", "inSec1": True} and not imgs, (st, imgs))
         await page.click("#abCurtain .cu-btn")
         await page.wait_for_timeout(1000 if rm != "reduce" else 400)
         o = await page.evaluate("""() => { const c = document.getElementById('abCurtain');
           return { exp: c.querySelector('.cu-btn').getAttribute('aria-expanded'), revealed: c.classList.contains('is-revealed'),
-                   parts: [...c.querySelectorAll('.cu-part h4')].map(h => h.textContent), svg: !!c.querySelector('#cuPipeline svg'),
+                   parts: [...c.querySelectorAll('.cu-part h4')].map(h => h.textContent), svg: !!c.querySelector('#cuPipeline, #cuDiagram'),
                    drapes: c.querySelectorAll('.cu-drape, .cu-rail, .cu-door-frame, .cu-door-leaf').length,
                    doors: [...c.querySelectorAll('.cu-door')].map(d => d.textContent.slice(0, 20)),
                    op: +getComputedStyle(c.querySelector('.cu-content')).opacity, text: c.querySelector('.cu-content').textContent }; }""")
-        record(G, f"{rm}: the + opens it plainly (no curtains, no door drawings) and shows the six parts from the README",
-               o["exp"] == "true" and o["revealed"] and len(o["parts"]) == 6 and o["svg"] and o["drapes"] == 0 and o["op"] == 1, {k: o[k] for k in ("exp", "revealed", "parts", "svg", "drapes", "op")})
+        # Round 8: "How one question travels" and the diagram moved out, into 'How the system works'.
+        record(G, f"{rm}: the + opens it plainly (no curtains, no door drawings) and shows the four remaining parts from the README",
+               o["exp"] == "true" and o["revealed"] and o["parts"] == ["Why use tools instead of just asking the AI?", "The toolbox: 15 things UN MCP Chat can do",
+               "The report library: three doors, one locked", "What's on screen"] and not o["svg"] and o["drapes"] == 0 and o["op"] == 1, {k: o[k] for k in ("exp", "revealed", "parts", "svg", "drapes", "op")})
         record(G, f"{rm}: the three doors are a plain readable list", len(o["doors"]) == 3 and "the cache" in o["doors"][0], o["doors"])
+        how = await page.inner_text("#abHow .ab-steps")
         record(G, f"{rm}: the model names match the code (Kimi K2.6 the fast lane, Kimi K3.1 Pro the deeper model)",
-               "Kimi K2.6" in o["text"] and "thinking switched off" in o["text"] and "deeper model (Kimi K3.1 Pro)" in o["text"])
+               "Kimi K2.6" in how and "thinking switched off" in how and "deeper model (Kimi K3.1 Pro)" in how)
         record(G, f"{rm}: the locked door says 403 Forbidden; 15 tools in six families",
                "403 Forbidden" in o["text"] and "15 things" in o["text"] and await page.evaluate("document.querySelectorAll('#abCurtain .cu-tab').length") == 6
                and await page.evaluate("document.querySelectorAll('#abCurtain .cu-tool').length") == 15)
@@ -82,7 +85,7 @@ async def curtain(b):
 
 async def end_block(b):
     G = "test_end_block"
-    for path, pre in (("/", "dsEnd"), ("/#about", "abEnd")):
+    for path, pre in (("/", "dsEnd"), ("/#about-me", "abEnd")):  # round 8: the end block is in About Me
         for rm in ("no-preference", "reduce"):
             ctx, page = await open_page(b, path, reduced_motion=rm)
             await page.evaluate("window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })")
@@ -133,7 +136,7 @@ async def hero(b):
 
 async def journey(b):
     G = "test_journey_places"
-    ctx, page = await open_page(b, "/#about")
+    ctx, page = await open_page(b, "/#about-me")  # round 8: My Journey is in About Me
     geo = await page.evaluate("window.ABOUT_GEO.stops")
     ll = lambda s: (84 - s["y"] / 5, s["x"] / 4 - 130)
     def km(a, c):
@@ -199,7 +202,7 @@ async def followups(b):
     record(G, "round 7: the old section 1 stations (funnel, number matrix) are gone",
            await page.evaluate("!document.querySelector('.ab-funnel') && !document.querySelector('.ab-station')"))
     await ctx.close()
-    ctx, page = await open_page(b, "/#about")
+    ctx, page = await open_page(b, "/#about-me")  # round 8: the UN MCP Chat pass is in My Journey
     n = await page.evaluate("""() => { const t = document.title, body = document.body.innerText;
       return { title: t, oldName: /Saber UN MCP|Saber's chat|Ask Saber/i.test(body + t), product: body.includes('UN MCP Chat') }; }""")
     record(G, "the product is called UN MCP Chat (Saber is only the author)", "UN MCP Chat" in n["title"] and not n["oldName"] and n["product"], n)

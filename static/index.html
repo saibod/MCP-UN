@@ -2470,15 +2470,6 @@ a.ab-btn:active { transform: scale(0.97); }
 .cu-step { display: flex; gap: 0.75rem; align-items: baseline; }
 .cu-step p { margin: 0; }
 .cu-step-n { font-family: var(--font-mono); font-weight: 700; color: var(--accent-text); }
-.cu-diagram-wrap { overflow-x: auto; }
-.cu-diagram { width: 100%; min-width: 560px; height: auto; display: block; }
-.cu-node rect { fill: var(--quiet-surface); stroke: var(--border); stroke-width: 2; transition: fill var(--motion-fast) var(--ease-out), stroke var(--motion-fast) var(--ease-out); }
-.cu-node-t { font: 700 16px var(--font-mono); fill: var(--muted); }
-.cu-node-s { font: 11px var(--font-mono); fill: var(--muted); }
-.cu-node.is-lit rect { stroke: var(--un-blue); }
-.cu-node.is-lit .cu-node-t { fill: var(--text); }
-.cu-link { stroke: var(--border); stroke-width: 2; stroke-dasharray: 0 6px; stroke-linecap: round; }
-.cu-link.is-lit { stroke: var(--un-blue); }
 .cu-versus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
 .cu-vs { border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.1rem; background: var(--quiet-surface); }
 .cu-vs p { margin: 0.25rem 0; }
@@ -2503,7 +2494,7 @@ a.ab-btn:active { transform: scale(0.97); }
 .cu-screens { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.4rem; }
 @media (max-width: 640px) { .cu-versus { grid-template-columns: minmax(0, 1fr); } .cu-content { padding: 1.1rem; } }
 @media (prefers-reduced-motion: reduce) {
-  .cu-body, .cu-reveal, .cu-node rect { transition: none; }
+  .cu-body, .cu-reveal { transition: none; }
   .cu-content { transition: opacity var(--motion-fast) var(--ease-in-out); }
   .cu-reveal { opacity: 1; }
 }
@@ -2802,13 +2793,10 @@ body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-foo
   border-radius: 16px 16px 4px 16px; padding: 10px 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 #tab-chat .turn-answer {
-  display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 12px; align-items: start;
+  display: grid; grid-template-columns: minmax(0, 1fr); align-items: start;
   background: none; border: 0; border-radius: 0; padding: 0; line-height: var(--lh-body); overflow: visible;
 }
-#tab-chat .turn-answer > * { grid-column: 2; min-width: 0; }
-#tab-chat .turn-answer > .turn-avatar { grid-column: 1; grid-row: 1 / span 8; }
-.turn-avatar { width: 28px; height: 28px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--accent1); margin-top: 2px; }
-.turn-avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+#tab-chat .turn-answer > * { min-width: 0; }
 #tab-chat .turn-content { overflow-x: auto; }
 #tab-chat .turn-status:empty { display: none; }
 .answer-meta { margin: 8px 0 0; font-size: var(--fs-label); color: var(--text-secondary); }
@@ -2996,6 +2984,80 @@ body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-foo
   .ab-fl-legend, .ab-steps, .ab-src-cats { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .ab-fl-halo { transition: none; } }
+
+/* ---------- About, round 8: two views, the workflow diagram (static/js/about.js; MOTION.md section 24) ---------- */
+.ab-views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 760px; margin: 0.25rem 0 0.5rem; }
+.ab-view-tab {
+  position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0.35rem; min-width: 0; min-height: 44px; text-align: left;
+  padding: var(--pad-card); background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 16px;
+  font: inherit; cursor: pointer; transition: transform var(--motion-fast) var(--ease-out);
+}
+/* The active outline is its own layer, so only its opacity changes (like the cards' hover glow). */
+.ab-view-tab::after {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 0 2px var(--accent-dynamic), 0 10px 32px -12px var(--glow-color);
+  transition: opacity var(--motion-fast) var(--ease-out);
+}
+.ab-view-tab[aria-selected="true"]::after { opacity: 1; }
+@media (hover: hover) { .ab-view-tab[aria-selected="false"]:hover::after { opacity: 0.45; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .ab-view-tab:hover { transform: translateY(calc(-1 * var(--lift))); } }
+.ab-view-tab:active { transform: scale(0.97); }
+.ab-view-tab:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; }
+.ab-view-k { font-family: var(--font-heading); font-weight: var(--heading-weight); font-size: var(--fs-lead); line-height: 1.2; white-space: normal; }
+.ab-me .ab-lede { margin-bottom: 1rem; }
+.ab-view-d { font-size: var(--fs-small); line-height: 1.45; color: var(--text-secondary); white-space: normal; overflow-wrap: anywhere; }
+.ab-view-tab[aria-selected="true"] .ab-view-k { color: var(--accent-text); }
+.ab-view > .ab-sec:first-child { padding-top: 2rem; }
+.ab-view-title { font-size: var(--fs-section); }
+.ab-cross { margin: 2.5rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+.ab-cross-btn { font-family: inherit; }
+.ab-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.ab-steps-5 { grid-template-columns: minmax(0, 1fr); gap: 10px; max-width: 760px; margin: 0 auto 1.5rem; }
+.ab-steps-5 .ab-step { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 14px; align-items: start; }
+.ab-steps-5 .ab-step-n { grid-row: 1 / span 2; margin: 0; }
+.ab-steps-5 .ab-step-h { font-size: var(--fs-body); font-family: inherit; font-weight: 700; line-height: 28px; }
+.ab-steps-5 .ab-step p { margin-top: 0.15rem; max-width: var(--measure); }
+/* "The same trip, as the code sees it": one centred row of equal nodes joined by arrows; a centred column on phones. */
+.wf-h { text-align: center; margin: 0.5rem 0 0; }
+.wf {
+  list-style: none; padding: 0; margin: 1.25rem auto 2rem; max-width: 960px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr) 40px minmax(0, 1fr) 40px minmax(0, 1fr) 40px minmax(0, 1fr);
+  align-items: stretch; justify-content: center;
+}
+.wf-node {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px;
+  min-height: 104px; padding: 22px 10px 16px; text-align: center; box-sizing: border-box;
+  background: var(--quiet-surface); border: 1px solid var(--border); border-radius: 14px;
+}
+.wf-node::after {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 0 1.5px var(--un-blue); transition: opacity var(--motion-fast) var(--ease-out);
+}
+.wf-node.is-lit::after { opacity: 1; }
+.wf-t { font-family: var(--font-mono); font-weight: 700; font-size: var(--fs-body); line-height: 1.2; color: var(--text); }
+.wf-s { font-family: var(--font-mono); font-size: var(--fs-label); line-height: 1.4; color: var(--text-secondary); overflow-wrap: anywhere; }
+.wf-code { font: inherit; color: inherit; background: none; padding: 0; }
+.wf-arrow { display: flex; align-items: center; justify-content: center; }
+.wf-a-box { position: relative; display: block; width: 32px; height: 12px; }
+.wf-a { position: absolute; inset: 0; width: 32px; height: 12px; overflow: visible; }
+.wf-a path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.wf-a-base path { stroke: var(--border); }
+.wf-a-lit { opacity: 0; transition: opacity var(--motion-fast) var(--ease-out); }
+.wf-a-lit path { stroke: var(--un-blue); }
+.wf-arrow.is-lit .wf-a-lit { opacity: 1; }
+@media (max-width: 760px) {
+  .ab-views { gap: 10px; }
+  .ab-view-tab { padding: 0.85rem 0.9rem; }
+  .ab-view-d { font-size: var(--fs-label); }
+  .wf { grid-template-columns: minmax(0, 320px); grid-auto-rows: auto; }
+  .wf-node { min-height: 0; padding: 12px 14px; justify-content: center; }
+  .wf-arrow { height: 32px; }
+  .wf-a-box { transform: rotate(90deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-view-tab, .ab-view-tab::after, .wf-node::after, .wf-a-lit { transition: none; }
+  .ab-view-tab:active { transform: none; }
+}
 </style>
 <!-- ======== First paint, without the page jumping (MOTION.md section 7) ========
      a) The scripts that draw the first screen start downloading now, in
@@ -3025,6 +3087,7 @@ body:has(#tab-chat.active) .site-footer, html[data-initial-tab="chat"] .site-foo
 (function () {
   try {
     var h = decodeURIComponent((location.hash || '').replace('#', '')).toLowerCase();
+    if (h === 'about-me') h = 'about'; // round 8: About Me is a view of the About tab
     if (h === 'chat' || h === 'about' || h === 'sources') document.documentElement.setAttribute('data-initial-tab', h);
   } catch (e) { /* a malformed hash just means the default tab, as in getTabFromHash() */ }
 })();
@@ -3417,7 +3480,8 @@ const gazeImageCache = new Map(); // "px,py" -> decoded HTMLImageElement, or nul
 
 const VALID_TABS = ['dashboard', 'chat', 'sources', 'about'];
 function getTabFromHash() {
-  const h = decodeURIComponent((location.hash || '').replace('#', '')).toLowerCase();
+  let h = decodeURIComponent((location.hash || '').replace('#', '')).toLowerCase();
+  if (h === 'about-me') h = 'about'; // round 8: #about-me is About's second view (about.js)
   return VALID_TABS.includes(h) ? h : 'dashboard';
 }
 // ---------- Tab change motion (MOTION.md sections 3-4; batch 6c) ----------
@@ -3551,7 +3615,8 @@ function switchTab(name, opts) {
   // script's own synchronous execution, before dashboard.js has loaded).
   if (name === 'dashboard' && typeof initMapOnce === 'function') initMapOnce();
   if (!opts || opts.updateHash !== false) {
-    const newHash = '#' + name;
+    // Round 8: About keeps whichever of its two views is open (#about or #about-me).
+    const newHash = (name === 'about' && window.AboutView) ? window.AboutView.hash() : '#' + name;
     if (location.hash !== newHash) history.pushState({ tab: name }, '', newHash);
   }
   // The portrait that was tracking the pointer a moment ago is now hidden
@@ -4729,11 +4794,8 @@ async function ask() {
 
   const answerTurn = document.createElement('div');
   answerTurn.className = 'turn-answer';
-  const avatar = document.createElement('div');
-  avatar.className = 'turn-avatar';
-  avatar.setAttribute('aria-hidden', 'true');
-  avatar.innerHTML = '<img src="/static/img/saber-normal.svg" alt="">';
-  answerTurn.appendChild(avatar);
+  // Round 8: no decorative avatar beside the answer; the status line (label,
+  // thinking dots, the matrix strip) is what says the answer is on its way.
   const statusEl = document.createElement('div');
   statusEl.className = 'turn-status';
   const contentEl = document.createElement('div');

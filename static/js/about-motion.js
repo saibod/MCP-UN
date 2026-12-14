@@ -170,8 +170,14 @@
         }
         return it;
       });
-      return { M: M, items: items, deck: el.querySelector('.ab-deck'), list: el.querySelector('.ab-pass-list'),
+      var state = { M: M, items: items, deck: el.querySelector('.ab-deck'), list: el.querySelector('.ab-pass-list'),
         count: el.querySelector('#abDeckCount'), live: live, size: null, centres: null };
+      // Reduced motion draws the final frame once. If the map has no size yet (About Me, or the
+      // whole About tab, hidden at load), draw it again as soon as it has one (round 8).
+      if (!live && M && host && typeof ResizeObserver === 'function') {
+        new ResizeObserver(function () { try { SCENES.aboutJourney.render(el, 1, state); } catch (e) { /* stays as drawn */ } }).observe(host);
+      }
+      return state;
     },
     render: function (el, p, st) {
       var N = st.items.length, M = st.M;
@@ -363,6 +369,24 @@
       .observe(panel, { attributes: true, attributeFilter: ['class'] });
   });
 
+  // ---------- round 8: the workflow diagram lights up with the scroll ----------
+  // ("The same trip, as the code sees it", moved from the curtain.) Each node and
+  // arrow lights in turn as the diagram scrolls through the window: the blue outline
+  // and the blue arrow are separate layers whose opacity fades (--motion-fast).
+  // Reduced motion: everything lit at once.
+  safe('flow', function () {
+    var wrap = document.getElementById('abFlow');
+    if (!wrap) return;
+    var nodes = all(wrap, '.wf-node'), arrows = all(wrap, '.wf-arrow'), n = nodes.length;
+    function draw(p) {
+      nodes.forEach(function (g, i) { g.classList.toggle('is-lit', p >= i / n); });
+      arrows.forEach(function (a, i) { a.classList.toggle('is-lit', p >= (i + 1) / n); });
+    }
+    if (REDUCED || !SS || !SS.add) { draw(1); return; }
+    draw(0);
+    SS.add(wrap, { render: function (el, p) { draw(p); } }, { end: 0.35, free: true });
+  });
+
   // ---------- odometers for the receipts, on the scroll ----------
   safe('odometers', function () {
     if (REDUCED) return;
@@ -455,9 +479,10 @@
     // Round 4, step 5: Intro, Journey, Rabbit holes, Music, Build crew, Credits.
     // Round 5: one dot per numbered section, 1 to 7 (a dot scrolls to the heading; it does not open 6 or 7).
     // Round 7: the six sections and the journey.
-    var TARGETS = [['abHero', '1 · From a question to an answer'], ['abProblem', '2 · The problem'], ['abRetrieval', '3 · How the data is retrieved'],
-      ['abSources', '4 · Where the information comes from'], ['abAccuracy', '5 · Accuracy and limitations'], ['abTrip', 'The journey'],
-      ['abProject', '6 · Project and contact']];
+    // Round 8: one set per view; only the dots of the view on screen are shown.
+    var TARGETS = [['abHero', 'About the Project'], ['abWhy', 'Why it exists'], ['abHow', 'How the system works'],
+      ['abSources', 'Data and sources'], ['abAccuracy', 'Accuracy and limitations'], ['abProject', 'Project links'],
+      ['abMe', 'About Me'], ['abTrip', 'My Journey'], ['abMusic', 'The other soundtrack'], ['abBrains', 'Rabbit holes'], ['abEndBlock', 'Get in touch']];
     var secs = TARGETS.map(function (t) { return document.getElementById(t[0]); });
     var nav = document.createElement('nav');
     nav.className = 'ds-dotnav ab-dotnav';
@@ -487,12 +512,16 @@
       top.classList.toggle('is-shown', shown);
       top.tabIndex = shown ? 0 : -1;
       var mid = window.innerHeight * 0.4, cur = -1;
-      secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= mid) cur = i; });
+      var vis = secs.map(function (s) { return !!s && !s.closest('[hidden]'); });
+      secs.forEach(function (s, i) { if (vis[i] && s.getBoundingClientRect().top <= mid) cur = i; });
       dots.forEach(function (b, i) {
+        b.parentNode.hidden = !vis[i];
         b.classList.toggle('is-current', i === cur);
         if (i === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
       });
-      var first = secs[0].getBoundingClientRect().top, last = secs[secs.length - 1].getBoundingClientRect().top;
+      var on = secs.filter(function (s, i) { return vis[i]; });
+      if (!on.length) return;
+      var first = on[0].getBoundingClientRect().top, last = on[on.length - 1].getBoundingClientRect().top;
       navFill.style.transform = 'scaleY(' + clamp01(last - first > 0 ? (mid - first) / (last - first) : 0).toFixed(4) + ')';
       nav.classList.add('is-shown');
       if (par && PARALLAX) par.style.transform = 'translate3d(0,' + Math.min(40, y * 0.12).toFixed(1) + 'px,0)';
@@ -500,6 +529,7 @@
     function onScroll() { if (!queued) { queued = true; requestAnimationFrame(update); } }
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
+    document.addEventListener('about:view', onScroll);
     if (typeof MutationObserver === 'function') new MutationObserver(onScroll).observe(panel, { attributes: true, attributeFilter: ['class'] });
     update();
   });

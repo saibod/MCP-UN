@@ -114,7 +114,7 @@ async def main():
             if top < 56: bad.append((tgt, top))
         record("side-dot jumps land below the bar", dots and not bad, (dots[:4], bad))
         await ctx.close()
-        ctx, page, _ = await open_page(b, "/#about")
+        ctx, page, _ = await open_page(b, "/#about-me")  # round 8: Music and the Journey are in About Me
         await page.evaluate("document.getElementById('abMusic').scrollIntoView({block: 'start'})"); await page.wait_for_timeout(500)
         top = await page.evaluate("document.getElementById('abMusic').getBoundingClientRect().top")
         record("an anchor stops below the bar (scroll-margin-top)", 56 <= top <= 80, top)

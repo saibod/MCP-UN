@@ -179,31 +179,35 @@ flowchart LR
 - **Door 2, the catalogue.** `reports_catalog.json` lists the official PDF addresses, so the app knows where to look.
 - **Door 3, the live search.** It's still in the code, but in production the UNHCR website answers 403. It stays as a fallback, not a plan.
 
-The library holds **130+ reports from 6 UN agencies** (UNHCR, UNOPS, UNICEF, WHO, UNEP and UNFPA): appeals, annual and results reports, Global Trends and flagship publications. The exact live count, and how many are read in full, is shown on the Chat and About pages.
+The library holds **130+ reports from 6 UN agencies** (UNHCR, UNOPS, UNICEF, WHO, UNEP and UNFPA): appeals, annual and results reports, Global Trends and flagship publications. The exact live count, and how many are read in full, is shown on the Sources and About pages.
 
 ---
 
 ## What's on screen
 
-The site has three tabs.
+The site has four tabs.
 
 ```mermaid
 flowchart TB
-    subgraph Dashboard["📊 Dashboard: the story"]
+    subgraph Dashboard["📊 Explore Data: the story"]
       A1[Scroll-driven chapters:<br/>displacement, delivery, cost] --> A2[Verified figures,<br/>each with its source]
       A2 --> A3[Live map: UNHCR + UNOPS<br/>records by country]
     end
     subgraph Chat["💬 Chat: ask anything"]
       B1[UN MCP Chat<br/>APIs + report library] --- B2[Official UN System<br/>Data Commons, no AI]
     end
-    subgraph About["👋 About: who and why"]
-      C1[The story, every source,<br/>and the rabbit holes]
+    subgraph Sources["📚 Sources: the library"]
+      D1[Every report and data source,<br/>marked Live, Cached or Fetched on request]
+    end
+    subgraph About["👋 About: the project and the person"]
+      C1[About the Project:<br/>how it works, sources, limits] --- C2[About Me:<br/>My Journey, music, rabbit holes]
     end
 ```
 
-- **Dashboard.** A story you scroll through, built from official totals in published reports. Every figure links to its source. The map at the bottom uses live records to show patterns; it never replaces the official totals.
-- **Chat.** Questions in, answers with receipts out. Follow-ups keep context ("and what about Ukraine?"). A **How does this work?** button explains the chat in plain words, and **Browse sources** lists every report.
-- **About.** The person behind it, the full list of sources ("the receipts"), and the projects that inspired it.
+- **Explore Data.** A story you scroll through, built from official totals in published reports. Every figure links to its source. The map at the bottom uses live records to show patterns; it never replaces the official totals.
+- **Chat.** Questions in, answers with receipts out. Follow-ups keep context ("and what about Ukraine?"). A **How does this work?** button explains the chat in plain words.
+- **Sources.** The Source Library: every report and data source the chat can use, with filters, and whether each is live, cached or fetched on request.
+- **About.** Two views under one header. **About the Project** (`#about`): why it exists, how the system works (the workflow diagram), the data and sources, accuracy and limitations, and the project links. **About Me** (`#about-me`): Saber's introduction, My Journey, the music and the rabbit holes, and how to get in touch.
 
 ---
 

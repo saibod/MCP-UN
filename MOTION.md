@@ -891,3 +891,20 @@ keep their scrubbing, but their extra scroll is shorter, so each takes about
 160vh in all instead of 225–311vh: timeline `--pin: 82svh`, the others `90svh`.
 The Journey is still the only pinned scene on About. Chapter 4's 4.4 million
 and 3% now sit side by side (half-width cards), which halves the 3% tents scene.
+
+## 24. Round 8: About in two views, the workflow diagram, no answer avatar (December 2026)
+
+No new duration, curve, distance or colour: every value below is an existing token
+(sections 3, 4 and 22). Everything has a reduced-motion final state.
+
+| Element | Movement | Values | Reduced motion |
+|---|---|---|---|
+| About: the two tabs ("About the Project", "About Me"), under the shared header | hover lifts the card by `--lift`; the active outline (`--accent-dynamic`, with the cards' `--glow-color` shadow) is its own layer whose **opacity** changes, like the bento hover glow (section 12); press 97% (decision G) | `--motion-fast`, `--ease-out` | no lift, no dip; the outline simply shows |
+| About: switching view | the new view appears at once and its content fades up `--rise-sm`, like a tab change (section 3's "the new tab appears at once"); the old view is hidden at once, so the two never overlap and nothing below jumps | `--motion-base`, `--ease-out` | instant |
+| About the Project: "The same trip, as the code sees it" | now HTML, not a fixed-width SVG: a centred row of five equal nodes joined by arrows; a centred column on phones (≤ 760px). Each node and arrow lights as the diagram scrolls through the window (the round 5 behaviour): a blue outline layer and a blue copy of the arrow fade in. The old stroke and fill colour transitions are gone, so only opacity changes | `--un-blue`; opacity over `--motion-fast`, `--ease-out`; lit by p = 0.35 (section 15's scene) | every node and arrow lit |
+| My Journey (renamed from "The journey"), in About Me | unchanged (section 18). Under reduced motion the final frame is drawn again as soon as the map has a size, so it is complete when About Me (or the About tab) was hidden at load | — | the whole route, every place lit |
+| Chat: the answer | the small portrait beside each answer is gone. The status line says the work is happening: the label, the thinking dots (1.1s, section 3) and the matrix strip (section 20), unchanged | — | as section 8 |
+
+The side dots show only the sections of the view on screen. `#about` opens About the
+Project and `#about-me` opens About Me; back and forward move between them, and leaving
+About and coming back keeps the view that was open.
