@@ -737,7 +737,7 @@
       subline('Syria: 3.7M of its 4.9M refugees live next door.', 'calculated', sy.period, sy.sources) : '';
     html.push(chapter(1, 'Most never leave',
       figure({ fact: 'idp-share', num: '58%', pattern: 'V', span: 'half', line: 'Never cross a border. Displaced inside their own country.', vis: stayMap() }) +
-      figure({ fact: 'next-door', num: '65%', pattern: 'V', span: 'half', line: 'Of refugees stay in the country next door.',
+      figure({ fact: 'next-door', num: '65%', pattern: 'V', span: 'half', line: 'Of those who leave their country stay in a neighbouring one.',
         vis: sy ? syriaMap(sy) : '', tail: syLine }) +
       // Round 7: a sense of scale, not a share (the record's own caveat): sea arrivals include migrants
       // and people who fled in earlier years. Not the same as chapter 4's 3% (resettlement).

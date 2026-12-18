@@ -118,15 +118,14 @@ async def hero(b):
         col = await page.evaluate("[getComputedStyle(document.querySelector('#dashStory .ds-tl-final')).color, getComputedStyle(document.body).color, getComputedStyle(document.querySelector('#dashStory .ds-tl-final')).fontFamily]")
         record(G, f"{scheme}: 117.8 million is the normal text colour, in Doto", col[0] == col[1] and "Doto" in col[2], col)
         await ctx.close()
+    # December 2026: the dots no longer turn into people; the number scrolls away like every other figure.
     ctx, page = await open_page(b, "/")
-    state = """async (f) => { const t = document.querySelector('#dashStory .ds-tl-track'), r = t.getBoundingClientRect();
-      window.scrollTo({ top: Math.round(r.bottom + scrollY - innerHeight + innerHeight * f), behavior: 'instant' });
-      for (let k = 0; k < 30; k++) await new Promise(r => requestAnimationFrame(r));
-      const c = document.querySelector('.ds-crowd-canvas'), n = document.querySelector('#dashStory .ds-tl-final');
-      return { people: c ? +c.dataset.people : -1, canvas: c ? getComputedStyle(c).opacity : null, text: n.style.color, label: n.getAttribute('aria-label') }; }"""
-    a = await page.evaluate(state, 0.0); m = await page.evaluate(state, 0.3); z = await page.evaluate(state, 0.65); back = await page.evaluate(state, 0.0)
-    record(G, "the people fade as you scroll down (fewer and fewer)", a["people"] > 100 and m["people"] < a["people"] and z["people"] < m["people"], (a["people"], m["people"], z["people"]))
-    record(G, "scrolling back up brings them back and the number reads clearly again", back["canvas"] == "0" and back["text"] == "" and back["label"] == "117.8 million", back)
+    await page.evaluate("""async () => { const t = document.querySelector('#dashStory .ds-tl-track'), r = t.getBoundingClientRect();
+      for (const f of [0, 0.3, 0.65]) { window.scrollTo({ top: Math.round(r.bottom + scrollY - innerHeight + innerHeight * f), behavior: 'instant' });
+        for (let k = 0; k < 20; k++) await new Promise(q => requestAnimationFrame(q)); } }""")
+    st = await page.evaluate("""() => { const n = document.querySelector('#dashStory .ds-tl-final');
+      return [!!document.querySelector('.ds-crowd-canvas'), n.style.color, getComputedStyle(n).opacity, n.getAttribute('aria-label')]; }""")
+    record(G, "117.8 million stays a plain number while scrolling past (no crowd of people)", st == [False, "", "1", "117.8 million"], st)
     await ctx.close()
     ctx, page = await open_page(b, "/", reduced_motion="reduce")
     rm = await page.evaluate("[!!document.querySelector('.ds-crowd-canvas'), getComputedStyle(document.querySelector('#dashStory .ds-tl-final')).color === getComputedStyle(document.body).color]")

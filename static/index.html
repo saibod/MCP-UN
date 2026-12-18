@@ -2559,9 +2559,8 @@ a.ab-btn:active { transform: scale(0.97); }
   .eb.is-playing .eb-m-surface, .eb.is-playing .eb-m-foam, .eb.is-playing .eb-m-whisk, .eb.is-playing .eb-m-steam, .eb.is-typing .eb-caret { animation: none; }
 }
 
-/* Round 5, Part E: the hero number in the normal text colour (no blue, no glow); its dots become people (hero-crowd.js). */
+/* Round 5, Part E: the hero number in the normal text colour (no blue, no glow). The dots-to-people effect was removed (December 2026). */
 #dashStory .ds-tl-final { color: var(--text); text-shadow: none; }
-.ds-crowd-canvas { position: absolute; pointer-events: none; opacity: 0; }
 /* Round 5, Part F: the matrix strip while the chat thinks (matrix-thinking.js). */
 .answer-streaming { white-space: pre-wrap; color: var(--text-secondary); }
 .thinking-status.has-matrix { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
@@ -5012,7 +5011,6 @@ async function ask() {
 <script src="/static/js/about-motion.js"></script>
 <script src="/static/js/progress-bar.js"></script>
 <script src="/static/js/curtain.js"></script>
-<script src="/static/js/hero-crowd.js"></script>
 <script src="/static/js/matrix-thinking.js"></script>
 <script src="/static/js/funnel.js"></script>
 
